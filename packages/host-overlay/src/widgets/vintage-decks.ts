@@ -26,6 +26,11 @@ let lastDeckThemeId = '';
 let lastPodThemeId = '';
 let lastDeckStreamState = '';
 let lastDeckPhaseText = '';
+let lastDeckBackState = '';
+let subviewEntered = false;
+let wasInHostSubview = false;
+let lastConvEl: HTMLElement | null = null;
+let lastConvLabel = '';
 
 function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   const p = preset.palette;
@@ -128,6 +133,140 @@ function proxyNativeClick(target: HTMLElement | null, onKeyClick: () => void): v
     target.click();
   } catch {
     target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+}
+
+function isElementEnabledButton(btn: HTMLElement): boolean {
+  if ((btn as HTMLButtonElement).disabled) return false;
+  if (btn.getAttribute('aria-disabled') === 'true') return false;
+  try {
+    const st = window.getComputedStyle(btn);
+    if (st.display === 'none' || st.visibility === 'hidden' || st.pointerEvents === 'none') {
+      return false;
+    }
+    if (st.opacity && parseFloat(st.opacity) <= 0.45) {
+      return false;
+    }
+  } catch {
+    // Fallback cleanly in minimal DOM environments
+  }
+  return true;
+}
+
+function rememberActiveConversation(): void {
+  const activeRow = document.querySelector(
+    'div[data-testid="conversation-row-sidebar"][data-selected="true"], div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary, div[data-testid="conversation-row-sidebar"][aria-selected="true"]'
+  );
+  if (activeRow instanceof HTMLElement) {
+    lastConvEl = activeRow;
+    const label = (activeRow.textContent || '').replace(/\s+/g, ' ').trim();
+    if (label) {
+      lastConvLabel = label;
+    }
+  }
+}
+
+function findNativeBackButton(): HTMLElement | null {
+  const candidates = document.querySelectorAll(
+    'button[data-testid*="back"], button[data-testid*="Back"], button[aria-label*="Back"], button[aria-label*="back"], button[aria-label*="返回"], button[title*="Back"], button[title*="back"], button[title*="返回"]'
+  );
+  for (let i = 0; i < candidates.length; i += 1) {
+    const btn = candidates[i];
+    if (!(btn instanceof HTMLElement)) continue;
+    const rect = btn.getBoundingClientRect();
+    if (rect.width <= 0 || rect.width > 64 || rect.top < 0 || rect.top >= 96) continue;
+    if (isElementEnabledButton(btn)) return btn;
+  }
+
+  const sidebarToggle = document.querySelector('[data-testid="sidebar-toggle"]');
+  if (sidebarToggle instanceof HTMLElement && sidebarToggle.parentElement) {
+    const parentBtns = sidebarToggle.parentElement.querySelectorAll('button');
+    let seenToggle = false;
+    for (let i = 0; i < parentBtns.length; i += 1) {
+      const btn = parentBtns[i];
+      if (!(btn instanceof HTMLElement)) continue;
+      if (btn === sidebarToggle || btn.contains(sidebarToggle)) {
+        seenToggle = true;
+        continue;
+      }
+      if (!seenToggle) continue;
+      if (btn.getAttribute('data-testid') === 'sidebar-search-button') continue;
+      const rect = btn.getBoundingClientRect();
+      if (rect.width > 0 && rect.width <= 44 && rect.top >= 0 && rect.top < 96) {
+        if (isElementEnabledButton(btn)) return btn;
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+function findConversationReturnTarget(): HTMLElement | null {
+  let row: HTMLElement | null = lastConvEl && lastConvEl.isConnected ? lastConvEl : null;
+
+  if (!row && lastConvLabel) {
+    const allRows = document.querySelectorAll('div[data-testid="conversation-row-sidebar"]');
+    for (let i = 0; i < allRows.length; i += 1) {
+      const candidate = allRows[i];
+      if (!(candidate instanceof HTMLElement)) continue;
+      const txt = (candidate.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt === lastConvLabel) {
+        row = candidate;
+        break;
+      }
+    }
+  }
+
+  if (!row) {
+    const fallbackRow = document.querySelector(
+      'div[data-testid="conversation-row-sidebar"][data-selected="true"], div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary, div[data-testid="conversation-row-sidebar"][aria-selected="true"], div[data-testid="conversation-row-sidebar"]'
+    );
+    if (fallbackRow instanceof HTMLElement) {
+      row = fallbackRow;
+    }
+  }
+
+  if (!row) return null;
+  const clickable = row.querySelector('a, button');
+  if (clickable instanceof HTMLElement && !clickable.closest('.agy-row-actions')) {
+    return clickable;
+  }
+  return row;
+}
+
+function triggerBackNavigation(callbacks: VintageDecksCallbacks): void {
+  subviewEntered = false;
+  wasInHostSubview = false;
+  callbacks.onViewSwitch?.('chat');
+
+  const closeBtns = document.querySelectorAll(
+    '[role="dialog"] button[aria-label*="Close"], [role="dialog"] button[aria-label*="close"], [role="dialog"] button[aria-label*="关闭"], [role="dialog"] button[data-testid*="close"]'
+  );
+  for (let i = 0; i < closeBtns.length; i += 1) {
+    const btn = closeBtns[i];
+    if (btn instanceof HTMLElement && isElementEnabledButton(btn)) {
+      proxyNativeClick(btn, callbacks.onKeyClick);
+      return;
+    }
+  }
+
+  const nativeBack = findNativeBackButton();
+  if (nativeBack) {
+    proxyNativeClick(nativeBack, callbacks.onKeyClick);
+    return;
+  }
+
+  const convTarget = findConversationReturnTarget();
+  if (convTarget) {
+    proxyNativeClick(convTarget, callbacks.onKeyClick);
+    return;
+  }
+
+  callbacks.onKeyClick();
+  try {
+    window.history?.back?.();
+  } catch {
+    // Ignore restricted history back calls
   }
 }
 
@@ -485,6 +624,62 @@ function mountCommandDeck(
           border-radius: 3px;
           object-fit: cover;
         }
+        .deck-back-wrap {
+          display: inline-flex;
+          align-items: center;
+          padding-right: 10px;
+          margin-right: 2px;
+          border-right: 1px dashed var(--deck-line, #c6c1b3);
+          flex-shrink: 0;
+        }
+        .deck-back-btn {
+          -webkit-app-region: no-drag;
+          height: 33px;
+          padding: 0 11px;
+          border-radius: 9px;
+          border: 1px solid var(--deck-line-soft, #d1cdc0);
+          border-bottom: 2.5px solid var(--deck-line, #c6c1b3);
+          background: var(--deck-elev, #faf9f3);
+          color: var(--deck-ink, #181a1f);
+          font-family: inherit;
+          font-size: 11.5px;
+          font-weight: 700;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+        }
+        .deck-back-btn.standby {
+          opacity: 0.72;
+        }
+        .deck-back-btn.ready {
+          opacity: 0.96;
+          border-bottom-color: var(--deck-teal, #74b8ae);
+        }
+        .deck-back-btn.active {
+          opacity: 1;
+          border-color: var(--deck-accent, #b93a32);
+          border-bottom-color: var(--deck-accent, #b93a32);
+          background: var(--deck-active-bg, var(--deck-elev, #faf9f3));
+          box-shadow: 0 0 0 2px rgba(185, 58, 50, 0.16);
+        }
+        .deck-back-btn:hover {
+          opacity: 1;
+          transform: translateY(-1px);
+          border-color: var(--deck-accent, #b93a32);
+          border-bottom-color: var(--deck-accent, #b93a32);
+        }
+        .deck-back-btn:active {
+          transform: translateY(1px);
+          border-bottom-width: 1px;
+        }
+        .deck-back-btn svg {
+          width: 13px;
+          height: 13px;
+          flex-shrink: 0;
+        }
         .utility-cluster {
           display: flex;
           align-items: center;
@@ -573,6 +768,15 @@ function mountCommandDeck(
         }
       </style>
       <div class="deck">
+        <div class="deck-back-wrap">
+          <button type="button" class="deck-back-btn standby" id="deck-back-btn" title="返回上一界面 / 对话">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10.5 3.5L6 8L10.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6.5 8H13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>返回</span>
+          </button>
+        </div>
         <div class="keycap-rail" id="keycap-rail"></div>
         <div class="utility-cluster">
           <div class="stream-led" id="stream-led" title="Telemetry Link"></div>
@@ -592,6 +796,11 @@ function mountCommandDeck(
       </div>
     `;
 
+    shadow.getElementById('deck-back-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerBackNavigation(callbacks);
+    });
     shadow.getElementById('deck-phase-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -609,6 +818,8 @@ function mountCommandDeck(
     shadow.getElementById('deck-settings-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      rememberActiveConversation();
+      subviewEntered = true;
       const target = queryFirst(HOST_SELECTORS.settingsButton);
       callbacks.onViewSwitch?.('settings');
       proxyNativeClick(target, callbacks.onKeyClick);
@@ -624,6 +835,7 @@ function mountCommandDeck(
     lastDeckThemeId = '';
     lastDeckStreamState = '';
     lastDeckPhaseText = '';
+    lastDeckBackState = '';
   } else {
     shadow = host.shadowRoot!;
   }
@@ -652,6 +864,26 @@ function mountCommandDeck(
   }
 
   const items = collectModuleTabs();
+  rememberActiveConversation();
+
+  const hasComposer = Boolean(document.querySelector('.surface-composer'));
+  const hasActiveModule = items.some((x) => x.isActive);
+  const hostInSubview = hasActiveModule || !hasComposer;
+  if (wasInHostSubview && !hostInSubview) {
+    subviewEntered = false;
+  }
+  wasInHostSubview = hostInSubview;
+  const inSubview = subviewEntered || hostInSubview;
+  const hasNativeBack = Boolean(findNativeBackButton());
+  const nextBackState = inSubview ? 'active' : hasNativeBack ? 'ready' : 'standby';
+  if (nextBackState !== lastDeckBackState) {
+    lastDeckBackState = nextBackState;
+    const backBtn = shadow.getElementById('deck-back-btn');
+    if (backBtn) {
+      backBtn.className = `deck-back-btn ${nextBackState}`;
+    }
+  }
+
   const sig = `${preset.id}:${items.map((x) => `${x.isActive ? '1' : '0'}:${x.label}`).join('|')}`;
   if (sig === lastDeckSignature) return;
   lastDeckSignature = sig;
@@ -693,6 +925,8 @@ function mountCommandDeck(
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      rememberActiveConversation();
+      subviewEntered = true;
       let liveTarget: HTMLElement | null = item.el;
       if (!liveTarget.isConnected) {
         const refreshed = collectModuleTabs().find((entry) => entry.label === item.label);
@@ -722,6 +956,9 @@ export function syncVintageDecks(
     lastPodThemeId = '';
     lastDeckStreamState = '';
     lastDeckPhaseText = '';
+    lastDeckBackState = '';
+    subviewEntered = false;
+    wasInHostSubview = false;
     return;
   }
 
