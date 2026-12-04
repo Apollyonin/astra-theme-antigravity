@@ -1,15 +1,9 @@
-/* ZONE 2: Vintage PC Modular Architecture (v3.3 Grounded in Real Electron sidebar-split Geometry) */
-/* Fig 5 & Fig 7 are safely parked off-screen without leaving React tree; Shadow DOM Decks proxy them at top. */
+/* ZONE 2: Codex-Ergonomic Left Archive Drive (Fig 6) + Safe Off-Screen Parking of Fig 5 & Fig 7 */
 
-/* Reverse Left/Right Columns: CRT Monitor (Left/Center) | Archive Drive (Right) */
+/* Natural Codex Left -> Center -> Right Flow (Sidebar stays Left, Main Center, Aux Pane Right) */
 html[data-astra-engine="on"] [data-astra-shell="workstation"] {
   display: flex !important;
-  flex-direction: row-reverse !important;
-}
-
-/* Push Breadcrumb Nav clear of native top-left controls ([app-icon][|][<-][->][search] x=8..174) */
-html[data-astra-engine="on"] [data-astra-module="breadcrumb-nav"] {
-  margin-left: 184px !important;
+  flex-direction: row !important;
 }
 
 /* Park empty spacer & hairline dividers cleanly inside nav */
@@ -32,7 +26,7 @@ html[data-astra-engine="on"] [data-astra-module="parked-native"] {
   overflow: hidden !important;
 }
 
-/* Right-Hand Archive Rail & Floppy/Tape Archive Drive (Fig 6) */
+/* Left-Hand Archive Rail & Floppy/Tape Archive Drive (Fig 6) */
 html[data-astra-engine="on"] [data-astra-module="archive-rail"] {
   background: transparent !important;
   border: none !important;
@@ -45,9 +39,9 @@ html[data-astra-engine="on"] [data-astra-module="archive-drive"] {
   border: 1.5px solid var(--astra-side-border) !important;
   border-radius: var(--astra-radius-lg) !important;
   box-shadow: var(--astra-chassis-shadow) !important;
-  margin: var(--astra-archive-top, 98px) 10px 34px 4px !important;
+  margin: var(--astra-archive-top, 98px) 6px 34px 10px !important;
   height: calc(100% - var(--astra-archive-top, 98px) - 34px) !important;
-  width: calc(100% - 14px) !important;
+  width: calc(100% - 16px) !important;
   padding: 8px 6px 10px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
@@ -65,7 +59,7 @@ html[data-astra-engine="on"] div[role="navigation"] .bg-sidebar {
   background-color: transparent !important;
 }
 
-/* Crisp Archive Section Headers & Folder Names (Bug 3 Fix) */
+/* Crisp Archive Section Headers & Folder Names */
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar .text-xs,
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar h2,
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar span.text-xs {
@@ -83,7 +77,7 @@ html[data-astra-engine="on"] div[role="navigation"] [class*="group/section-heade
   margin-top: 6px !important;
 }
 
-/* Magnetic Diskette Archive Cards (Sized to fit 42px virtualized rows cleanly + Transparent Child Fix) */
+/* Magnetic Diskette Archive Cards */
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
   position: relative !important;
   border-radius: var(--astra-radius-sm) !important;
@@ -96,7 +90,7 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
   font-size: 12.5px !important;
   font-weight: 600 !important;
   line-height: 1.3 !important;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] * {
@@ -109,6 +103,7 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:hover {
   border-color: var(--astra-accent) !important;
   color: var(--astra-ink) !important;
   box-shadow: inset 3px 0 0 var(--astra-teal) !important;
+  transform: translateX(2px);
 }
 
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"],
@@ -139,7 +134,6 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-side
   font-weight: 700 !important;
 }
 
-/* Native Quick Buttons Fallback (kept crisp when BYPASS/fallback views appear) */
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"] {
   border-radius: var(--astra-radius-xs) !important;
   background: var(--astra-chrome) !important;

@@ -12,7 +12,7 @@ html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
   border-radius: var(--astra-radius-lg) !important;
   background: var(--astra-bg) !important;
   box-shadow: var(--astra-chassis-shadow), inset 0 2px 6px rgba(0, 0, 0, 0.06) !important;
-  margin: var(--astra-monitor-top, 60px) 6px 34px 12px !important;
+  margin: var(--astra-monitor-top, 60px) 12px 34px 6px !important;
   padding-bottom: 12px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
@@ -96,7 +96,7 @@ html[data-astra-engine="on"] main:not([data-astra-module="crt-monitor"]) {
   color: var(--astra-ink-2);
 }
 
-/* 1. User Directive Strip (Replaces chat bubbles with full-width briefing plate) */
+/* 1. Req 2 Fix: Single Clean User Directive Strip (Eliminates nested multi-frame borders) */
 html[data-astra-engine="on"] [data-testid="user-message"],
 html[data-astra-engine="on"] .user-msg {
   align-self: stretch !important;
@@ -106,47 +106,76 @@ html[data-astra-engine="on"] .user-msg {
   border: 1px solid var(--astra-line) !important;
   border-left: 4px solid var(--astra-row-active-bg) !important;
   border-radius: var(--astra-radius-md) !important;
-  padding: var(--astra-msg-pad-y, 12px) var(--astra-msg-pad-x, 16px) !important;
+  padding: 12px 16px !important;
   color: var(--astra-ink) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
 }
 
-/* 2. Collapsible AI Thinking Telemetry Tray (Recessed surface + Rhine Teal left rail) */
+html[data-astra-engine="on"] [data-testid="user-message"] div[class*="border"]:not(pre),
+html[data-astra-engine="on"] [data-testid="user-message"] div[class*="shadow"]:not(pre):not(button),
+html[data-astra-engine="on"] [data-testid="user-message"] div[class*="bg-"]:not(pre):not(button),
+html[data-astra-engine="on"] [data-testid="user-message"] div[class*="rounded"]:not(pre):not(button) {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-astra-engine="on"] [data-testid="user-message"] pre {
+  background: var(--astra-bg-2) !important;
+  border: 1px solid var(--astra-line-soft) !important;
+  border-radius: var(--astra-radius-sm) !important;
+  padding: 10px 12px !important;
+}
+
+/* 2. Collapsible AI Thinking Telemetry & Step Pills (Rounded 10px Soft Capsules) */
 html[data-astra-engine="on"] [data-testid="thinking-block"],
 html[data-astra-engine="on"] .astra-thinking-card {
   background: var(--astra-bg-2) !important;
   border: 1px solid var(--astra-line) !important;
-  border-left: 4px solid var(--astra-teal) !important;
+  border-left: 3.5px solid var(--astra-teal) !important;
   border-radius: var(--astra-radius-sm) !important;
-  padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
+  padding: 8px 14px !important;
   color: var(--astra-ink-2) !important;
-  font-family: var(--astra-font-mono) !important;
+  font-family: var(--astra-font-ui) !important;
 }
 
-/* 3. Modular Tool Execution Instrument Bay (Elevated Spec Card + Solar Amber left rail) */
+/* 3. Modular Tool Execution Instrument Bay (Elevated Spec Capsule + Solar Amber rail) */
 html[data-astra-engine="on"] [data-testid="tool-call-card"],
 html[data-astra-engine="on"] .astra-tool-card {
   background: var(--astra-side-elev) !important;
   border: 1px solid var(--astra-line) !important;
-  border-left: 4px solid var(--astra-ochre) !important;
+  border-left: 3.5px solid var(--astra-ochre) !important;
   border-radius: var(--astra-radius-sm) !important;
-  padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
+  padding: 8px 14px !important;
   color: var(--astra-ink) !important;
 }
 
-/* 4. Dossier Response Container & Markdown Typography */
+/* 4. Req 3 Fix: Open Editorial Codex Manuscript (Zero Outer White Double-Box & Zero Text-Edge Beige Strips) */
 html[data-astra-engine="on"] [data-quotable="true"] {
-  background: var(--astra-side-elev) !important;
-  border: 1px solid var(--astra-line) !important;
-  border-radius: var(--astra-radius-md) !important;
-  padding: 16px 18px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 4px 2px !important;
+  box-shadow: none !important;
+}
+
+html[data-astra-engine="on"] [data-quotable="true"] p,
+html[data-astra-engine="on"] [data-quotable="true"] ul,
+html[data-astra-engine="on"] [data-quotable="true"] ol,
+html[data-astra-engine="on"] [data-quotable="true"] li,
+html[data-astra-engine="on"] [data-quotable="true"] div:not(pre):not([data-testid="thinking-block"]):not([data-testid="tool-call-card"]):not(.astra-thinking-card):not(.astra-tool-card):not([class*="badge"]):not([class*="pill"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: var(--astra-line-soft) !important;
 }
 
 html[data-astra-engine="on"] [data-quotable="true"] .markdown-body,
 html[data-astra-engine="on"] [data-testid="planner-response-text"] {
   font-family: var(--astra-font-ui) !important;
   color: var(--astra-ink) !important;
-  line-height: 1.65 !important;
+  line-height: 1.72 !important;
+  background: transparent !important;
 }
 
 html[data-astra-engine="on"] a[href^="http"] { color: var(--astra-accent) !important; }

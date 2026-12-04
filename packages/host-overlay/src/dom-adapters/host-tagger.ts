@@ -225,9 +225,6 @@ export function tagHostModules(enabled: boolean): void {
     'nav:not([data-testid="conversation-navigator"]):not(.agy-tl-rail)'
   );
   const breadcrumbEl = breadcrumb instanceof HTMLElement ? breadcrumb : null;
-  if (breadcrumbEl) {
-    breadcrumbEl.setAttribute(MODULE_ATTR, 'breadcrumb-nav');
-  }
 
   const crtMonitor = resolveCrtMonitor(mainCol, breadcrumbEl);
   crtMonitor.setAttribute(MODULE_ATTR, 'crt-monitor');

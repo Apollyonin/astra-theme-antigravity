@@ -1,8 +1,8 @@
-import type { PhasePreset } from '@ad-astra/design-tokens';
+import { RHINE_INFINITY_SVG, type PhasePreset } from '@ad-astra/design-tokens';
 import { playRelaySound } from './audio';
 import { isPrefersReducedMotion } from './canvas-fx';
 
-const BOOT_SESSION_KEY = 'adastra-engine:booted:v3';
+const BOOT_SESSION_KEY = 'adastra-engine:booted:v34';
 let bootTimers: number[] = [];
 let enterTimer = 0;
 
@@ -20,7 +20,7 @@ function triggerStaggeredReveal(motion: boolean): void {
   enterTimer = window.setTimeout(() => {
     document.documentElement.classList.remove('adastra-entering');
     enterTimer = 0;
-  }, 520);
+  }, 560);
 }
 
 export function hasBootedInSession(): boolean {
@@ -45,7 +45,7 @@ export function dismissBootSplash(immediate: boolean, motion: boolean): void {
   bootTimers.push(
     window.setTimeout(() => {
       root.remove();
-    }, 600)
+    }, 390)
   );
 }
 
@@ -61,38 +61,73 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
 
   playRelaySound(soundEnabled, 'boot');
 
+  const isDark = preset.polarity === 'dark';
+  const hexBlock =
+    'A4 7F 09 C2 E1 38 B0\n19 D4 88 4C 7A F0 2B\n6E 31 A9 05 C8 9D 44\nB2 80 1F 63 D7 5A 91';
+
   const root = document.createElement('div');
   root.id = 'adastra-splash-root';
-  root.className = 'notranslate';
+  root.className = `notranslate rhine-boot ${isDark ? 'polarity-dark' : 'polarity-light'}`;
+  root.setAttribute('data-beat', '1');
   root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', 'Ad Astra Lone Trail Boot Sequence');
+  root.setAttribute('aria-label', 'Ad Astra Rhine OS Boot Sequence');
+
   root.innerHTML =
-    '<div class="adastra-sp-bg"></div>' +
-    '<div class="adastra-sp-arc" aria-hidden="true"></div>' +
-    '<div class="adastra-sp-shutter top">' +
-      '<span>RHINE LAB // PIONEER PROJECT</span>' +
-      `<span>28.5729°N 80.6490°W // ${preset.code}</span>` +
+    '<div class="rh-bg"></div>' +
+    '<div class="rh-sheen"></div>' +
+    '<div class="rh-frames" aria-hidden="true">' +
+      '<div class="rh-col rh-col-left"></div>' +
+      '<div class="rh-col rh-col-r1"></div>' +
+      '<div class="rh-col rh-col-r2"></div>' +
+      `<pre class="rh-hex">${hexBlock}</pre>` +
     '</div>' +
-    '<div class="adastra-sp-shutter bot">' +
-      '<span>PER ASPERA AD ASTRA</span>' +
+    '<div class="rh-top-hud">' +
+      '<div class="rh-brand-corner">' +
+        '<div class="rh-b1">ANTIGRAVITY</div>' +
+        '<div class="rh-b2">SYNTHESIZE INTELLIGENCE</div>' +
+        '<div class="rh-b3">RHINE OS // AD ASTRA</div>' +
+        '<div class="rh-micro-ticks"><span></span><span></span><span></span></div>' +
+      '</div>' +
       '<button type="button" class="adastra-sp-skip">[ SKIP // ESC ]</button>' +
     '</div>' +
-    '<div class="adastra-sp-center">' +
-      '<svg class="adastra-sp-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">' +
-        '<circle class="adastra-sp-draw" cx="100" cy="100" r="88" stroke="currentColor" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="4 6"/>' +
-        '<circle class="adastra-sp-draw" cx="100" cy="100" r="68" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>' +
-        '<circle class="adastra-sp-draw" cx="100" cy="100" r="48" stroke="currentColor" stroke-opacity="0.28" stroke-width="0.9" stroke-dasharray="2 5"/>' +
-        '<ellipse class="adastra-sp-draw" cx="100" cy="100" rx="84" ry="30" transform="rotate(-24 100 100)" stroke="#b93a32" stroke-width="1.8"/>' +
-        '<ellipse class="adastra-sp-draw" cx="100" cy="100" rx="74" ry="24" transform="rotate(28 100 100)" stroke="#74b8ae" stroke-width="1.2"/>' +
-        '<path d="M75 108c-6.6 0-12-5.4-12-12s5.4-12 12-12c8.4 0 14.4 8.4 20 12 5.6 3.6 11.6 12 20 12 6.6 0 12-5.4 12-12s-5.4-12-12-12c-8.4 0-14.4 8.4-20 12-5.6 3.6-11.6 12-20 12z" stroke="#16181c" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<circle cx="171" cy="68" r="4" fill="#e59a38"/>' +
-      '</svg>' +
-      '<div class="adastra-sp-kicker">ARKNIGHTS // LONE TRAIL DESIGN SYSTEM</div>' +
-      '<div class="adastra-sp-title">Ad Astra</div>' +
-      '<div class="adastra-sp-sub">LONE TRAIL · 孤星</div>' +
-      '<div class="adastra-sp-stripe"></div>' +
-      `<div class="adastra-sp-epigraph">「${preset.epigraph}」</div>` +
-      '<div class="adastra-sp-countdown"><span>LAUNCH SEQUENCE</span><strong id="adastra-sp-t">T-03</strong></div>' +
+    '<div class="rh-stage">' +
+      /* Beat 1: Identity Verification */
+      '<div class="rh-beat rh-beat-1">' +
+        '<div class="rh-cn-title">身份资料确认</div>' +
+        '<div class="rh-hairline"></div>' +
+        '<div class="rh-en-sub">I D E N T I T Y &nbsp; V E R I F I C A T I O N</div>' +
+        `<div class="rh-epigraph">「${preset.epigraph}」</div>` +
+      '</div>' +
+      /* Beat 2: Orbital Reticle System Read */
+      '<div class="rh-beat rh-beat-2">' +
+        '<svg class="rh-reticle" viewBox="0 0 240 240" fill="none" aria-hidden="true">' +
+          '<circle class="ret-ring-outer" cx="120" cy="120" r="102" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="180 42 40 30"/>' +
+          '<circle class="ret-ring-mid" cx="120" cy="120" r="76" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="90 36"/>' +
+          '<circle class="ret-ring-inner" cx="120" cy="120" r="52" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="6 8"/>' +
+          '<circle cx="192" cy="84" r="3.5" fill="var(--rh-ochre)"/>' +
+          '<circle cx="52" cy="158" r="3" fill="var(--rh-teal)"/>' +
+        '</svg>' +
+        `<div class="rh-reticle-logo">${RHINE_INFINITY_SVG}</div>` +
+        '<div class="rh-read-label">读取 <span>// SYSTEM READ</span></div>' +
+      '</div>' +
+      /* Beat 3: Welcome To Inverted Plate */
+      '<div class="rh-beat rh-beat-3">' +
+        '<div class="rh-welcome-kicker">WELCOME TO</div>' +
+        '<div class="rh-invert-plate">ANTIGRAVITY</div>' +
+        `<div class="rh-emblem-center">${RHINE_INFINITY_SVG}</div>` +
+        '<div class="rh-edition-tag">反重力终端 // AD ASTRA · RHINE LAB EDITION</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rh-bot-hud">' +
+      '<div class="rh-bot-left">' +
+        '<div class="rh-eq"><i></i><i></i><i></i><i></i></div>' +
+        '<span id="adastra-sp-beat">[ 01 / 03 ] IDENTITY VERIFICATION</span>' +
+      '</div>' +
+      '<div class="rh-bot-right">' +
+        `<span>· ID CONFIRMED : ${preset.code}</span>` +
+        '<span class="rh-powered">POWERED BY GEMINI <i></i></span>' +
+      '</div>' +
+      '<div class="rh-progress-track"><div class="rh-progress-fill"></div></div>' +
     '</div>';
 
   root.addEventListener('click', () => dismissBootSplash(false, motion));
@@ -103,15 +138,26 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
 
   document.body.appendChild(root);
 
-  const tEl = root.querySelector('#adastra-sp-t');
-  if (isPrefersReducedMotion()) {
-    if (tEl) tEl.textContent = 'LIFTOFF';
-    bootTimers.push(window.setTimeout(() => dismissBootSplash(true, motion), 320));
+  const beatText = root.querySelector('#adastra-sp-beat');
+  if (isPrefersReducedMotion() || !motion) {
+    root.setAttribute('data-beat', '3');
+    if (beatText) beatText.textContent = '[ 03 / 03 ] SESSION AUTHORIZED';
+    bootTimers.push(window.setTimeout(() => dismissBootSplash(true, motion), 280));
     return;
   }
 
-  bootTimers.push(window.setTimeout(() => { if (tEl) tEl.textContent = 'T-02'; }, 520));
-  bootTimers.push(window.setTimeout(() => { if (tEl) tEl.textContent = 'T-01'; }, 1040));
-  bootTimers.push(window.setTimeout(() => { if (tEl) tEl.textContent = 'LIFTOFF'; }, 1560));
-  bootTimers.push(window.setTimeout(() => dismissBootSplash(false, motion), 2380));
+  // Strictly < 3s (2750ms total choreography)
+  bootTimers.push(
+    window.setTimeout(() => {
+      root.setAttribute('data-beat', '2');
+      if (beatText) beatText.textContent = '[ 02 / 03 ] READING WORKSPACE & TELEMETRY';
+    }, 760)
+  );
+  bootTimers.push(
+    window.setTimeout(() => {
+      root.setAttribute('data-beat', '3');
+      if (beatText) beatText.textContent = '[ 03 / 03 ] WELCOME · SESSION AUTHORIZED';
+    }, 1580)
+  );
+  bootTimers.push(window.setTimeout(() => dismissBootSplash(false, motion), 2360));
 }

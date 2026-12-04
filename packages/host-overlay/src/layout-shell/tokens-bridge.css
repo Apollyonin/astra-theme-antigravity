@@ -50,17 +50,10 @@ html[data-astra-engine="on"] [data-theme] {
   --color-brand-primary: var(--astra-accent) !important;
 }
 
-/* Override Tailwind utility layers cleanly on host surfaces */
-html[data-astra-engine="on"] [class*="bg-background"]:not([role="dialog"]),
-html[data-astra-engine="on"] [class*="bg-canvas"]:not([role="dialog"]) {
+/* Override only outermost canvas utility layers cleanly (never blanket bg-muted inside prose!) */
+html[data-astra-engine="on"] [class*="bg-background"]:not([role="dialog"]):not([role="menu"]),
+html[data-astra-engine="on"] [class*="bg-canvas"]:not([role="dialog"]):not([role="menu"]) {
   background-color: transparent !important;
-}
-html[data-astra-engine="on"] [class*="bg-card"]:not([role="dialog"]):not([role="menu"]) {
-  background-color: var(--astra-side-elev) !important;
-  color: var(--astra-ink) !important;
-}
-html[data-astra-engine="on"] [class*="bg-muted"]:not(pre):not(code) {
-  background-color: var(--astra-bg-2) !important;
 }
 html[data-astra-engine="on"] [class*="border-border"] {
   border-color: var(--astra-line) !important;

@@ -46,7 +46,7 @@
   right: 0;
   bottom: 0;
   height: 26px;
-  z-index: 260;
+  z-index: 15;
   pointer-events: none;
   display: flex;
   align-items: center;
@@ -116,14 +116,43 @@ html.adastra-paused .adastra-stage-ripples .adastra-spin-rev {
   animation: adastraBeamSweep 0.52s var(--astra-ease-out) forwards;
 }
 
-html.adastra-entering div[role="navigation"].bg-sidebar,
+/* Staggered UI Motion Language (Req 8) */
+html.adastra-entering #adastra-utility-pod-host {
+  animation: adastraSlideDown 0.36s var(--astra-ease-out) both;
+}
+html.adastra-entering #adastra-command-deck-host {
+  animation: adastraSlideDown 0.42s var(--astra-ease-out) 0.05s both;
+}
+html.adastra-entering [data-astra-module="archive-drive"] {
+  animation: adastraSlideRight 0.42s var(--astra-ease-out) 0.04s both;
+}
+html.adastra-entering [data-astra-module="crt-monitor"],
 html.adastra-entering main,
 html.adastra-entering .surface-composer {
-  animation: adastraUiReveal 0.48s var(--astra-ease-out) both;
+  animation: adastraUiReveal 0.46s var(--astra-ease-out) 0.08s both;
 }
 
-/* 5-Stage Ad Astra PV Boot Splash */
-#adastra-splash-root {
+/* Subtle interactive motion inside telemetry stream & modal reveals */
+html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="user-message"],
+html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="tool-call-card"],
+html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block"] {
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.16s var(--astra-ease-out);
+}
+
+/* ==========================================================================
+   <3s RHINE OS // AD ASTRA BOOT SEQUENCE (Modeled on BV1dH1Rz1Ejh)
+   ========================================================================== */
+#adastra-splash-root.rhine-boot {
+  --rh-bg: #f3f1e8;
+  --rh-ink: #181a1f;
+  --rh-muted: rgba(24, 26, 31, 0.56);
+  --rh-wire: rgba(24, 26, 31, 0.16);
+  --rh-inv-bg: #16181c;
+  --rh-inv-ink: #f4f2ea;
+  --rh-accent: #b93a32;
+  --rh-ochre: #e59a38;
+  --rh-teal: #74b8ae;
+
   position: fixed;
   inset: 0;
   z-index: 9999998;
@@ -133,171 +162,373 @@ html.adastra-entering .surface-composer {
   overflow: hidden;
   pointer-events: auto;
   user-select: none;
-  font-family: var(--astra-font-mono);
+  font-family: var(--astra-font-display);
+  color: var(--rh-ink);
 }
 
-#adastra-splash-root .adastra-sp-bg {
+#adastra-splash-root.rhine-boot.polarity-dark {
+  --rh-bg: #1d1f23;
+  --rh-ink: #f4f2ea;
+  --rh-muted: rgba(244, 242, 234, 0.58);
+  --rh-wire: rgba(244, 242, 234, 0.16);
+  --rh-inv-bg: #f4f2ea;
+  --rh-inv-ink: #16181c;
+  --rh-accent: #d6493f;
+  --rh-ochre: #ebb04c;
+  --rh-teal: #7ec5ba;
+}
+
+#adastra-splash-root .rh-bg {
   position: absolute;
   inset: 0;
-  background: #f4f2ea;
+  background: var(--rh-bg);
   background-image:
-    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.85) 0%, rgba(236, 232, 220, 0.92) 68%, rgba(219, 214, 200, 0.98) 100%),
-    linear-gradient(to right, rgba(22, 24, 28, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(22, 24, 28, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 72px 72px, 72px 72px;
-  transition: opacity 0.48s ease, transform 0.58s var(--astra-ease-cinema);
+    radial-gradient(circle at 52% 45%, rgba(116, 184, 174, 0.08) 0%, transparent 62%),
+    linear-gradient(to right, var(--rh-wire) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rh-wire) 1px, transparent 1px);
+  background-size: 100% 100%, 96px 96px, 96px 96px;
+  transition: opacity 0.36s ease, transform 0.38s var(--astra-ease-cinema);
 }
 
-#adastra-splash-root .adastra-sp-shutter {
+/* Soft diagonal volumetric sheen sweep (BV1dH1Rz1Ejh 00:17 feel) */
+#adastra-splash-root .rh-sheen {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 11vh;
-  min-height: 62px;
-  background: #16181c;
-  color: #f4f2ea;
+  top: -30%;
+  left: -40%;
+  width: 60%;
+  height: 160%;
+  background: linear-gradient(108deg, transparent 20%, rgba(255, 255, 255, 0.08) 48%, transparent 76%);
+  transform: rotate(12deg);
+  animation: rhSheenSweep 2.4s var(--astra-ease-out) forwards;
+  pointer-events: none;
+}
+
+/* Architectural Vertical Wireframe Columns (BV1dH1Rz1Ejh signature framing) */
+#adastra-splash-root .rh-frames {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#adastra-splash-root .rh-col {
+  position: absolute;
+  border: 1px solid var(--rh-wire);
+  transform-origin: top center;
+  animation: rhColGrow 0.42s var(--astra-ease-out) both;
+}
+#adastra-splash-root .rh-col-left {
+  left: 3.5%;
+  top: 4.5%;
+  width: 9.5%;
+  height: 46%;
+}
+#adastra-splash-root .rh-col-r1 {
+  right: 17.5%;
+  top: 4.5%;
+  width: 12.5%;
+  height: 91%;
+  animation-delay: 0.06s;
+}
+#adastra-splash-root .rh-col-r2 {
+  right: 4%;
+  top: 4.5%;
+  width: 12.5%;
+  height: 91%;
+  animation-delay: 0.12s;
+}
+
+#adastra-splash-root .rh-hex {
+  position: absolute;
+  right: 5.5%;
+  top: 38%;
+  margin: 0;
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  line-height: 1.55;
+  letter-spacing: 0.12em;
+  color: var(--rh-muted);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+#adastra-splash-root[data-beat="2"] .rh-hex {
+  opacity: 0.72;
+}
+
+/* Top & Bottom Corners HUD */
+#adastra-splash-root .rh-top-hud {
+  position: absolute;
+  top: 6%;
+  left: 4.8%;
+  right: 5.2%;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+#adastra-splash-root .rh-brand-corner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: adastraFadeUp 0.32s var(--astra-ease-out) both;
+}
+#adastra-splash-root .rh-b1 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+#adastra-splash-root .rh-b2 {
+  font-family: var(--astra-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--rh-muted);
+}
+#adastra-splash-root .rh-b3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+#adastra-splash-root .rh-micro-ticks {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+#adastra-splash-root .rh-micro-ticks span {
+  width: 18px;
+  height: 2px;
+  background: var(--rh-wire);
+}
+#adastra-splash-root .rh-micro-ticks span:nth-child(1) { background: var(--rh-accent); }
+#adastra-splash-root .rh-micro-ticks span:nth-child(2) { background: var(--rh-ochre); }
+#adastra-splash-root .rh-micro-ticks span:nth-child(3) { background: var(--rh-teal); }
+
+.adastra-sp-skip {
+  background: transparent;
+  border: 1px solid var(--rh-wire);
+  color: var(--rh-muted);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.adastra-sp-skip:hover {
+  border-color: var(--rh-ochre);
+  color: var(--rh-ochre);
+}
+
+/* Center Stage & 3 Beats */
+#adastra-splash-root .rh-stage {
+  position: relative;
+  z-index: 3;
+  width: min(680px, 84vw);
+  height: 280px;
+  display: grid;
+  place-items: center;
+}
+
+#adastra-splash-root .rh-beat {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition: opacity 0.28s var(--astra-ease-out), transform 0.34s var(--astra-ease-out);
+  pointer-events: none;
+}
+
+#adastra-splash-root[data-beat="1"] .rh-beat-1,
+#adastra-splash-root[data-beat="2"] .rh-beat-2,
+#adastra-splash-root[data-beat="3"] .rh-beat-3 {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+#adastra-splash-root .rh-cn-title {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+}
+#adastra-splash-root .rh-hairline {
+  width: min(360px, 68vw);
+  height: 1px;
+  margin: 12px 0 8px;
+  background: linear-gradient(90deg, transparent 0%, var(--rh-ink) 50%, transparent 100%);
+  opacity: 0.35;
+}
+#adastra-splash-root .rh-en-sub {
+  font-family: var(--astra-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.3em;
+  color: var(--rh-muted);
+}
+#adastra-splash-root .rh-epigraph {
+  margin-top: 22px;
+  font-family: var(--astra-font-serif);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: var(--rh-muted);
+}
+
+/* Beat 2 Orbital Reticle */
+#adastra-splash-root .rh-beat-2 {
+  position: relative;
+}
+#adastra-splash-root .rh-reticle {
+  width: 240px;
+  height: 240px;
+  color: var(--rh-ink);
+}
+#adastra-splash-root .ret-ring-outer {
+  transform-origin: 120px 120px;
+  animation: adastraSpin 12s linear infinite;
+}
+#adastra-splash-root .ret-ring-mid {
+  transform-origin: 120px 120px;
+  animation: adastraSpinRev 8s linear infinite;
+}
+#adastra-splash-root .rh-reticle-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -62%);
+  width: 54px;
+  height: 54px;
+  color: var(--rh-ink);
+}
+#adastra-splash-root .rh-read-label {
+  position: absolute;
+  bottom: 18px;
+  font-family: var(--astra-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+#adastra-splash-root .rh-read-label span {
+  font-size: 10px;
+  color: var(--rh-muted);
+}
+
+/* Beat 3 Inverted Emblem Plate */
+#adastra-splash-root .rh-welcome-kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  margin-bottom: 8px;
+}
+#adastra-splash-root .rh-invert-plate {
+  padding: 5px 18px;
+  background: var(--rh-inv-bg);
+  color: var(--rh-inv-ink);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+#adastra-splash-root .rh-emblem-center {
+  width: 56px;
+  height: 56px;
+  margin-top: 14px;
+  color: var(--rh-ink);
+}
+#adastra-splash-root .rh-edition-tag {
+  margin-top: 8px;
+  font-family: var(--astra-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--rh-muted);
+}
+
+/* Bottom HUD + Progress Hairline */
+#adastra-splash-root .rh-bot-hud {
+  position: absolute;
+  left: 4.8%;
+  right: 4.8%;
+  bottom: 4.2%;
   z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  transition: transform 0.56s var(--astra-ease-cinema);
-}
-#adastra-splash-root .adastra-sp-shutter.top { top: 0; border-bottom: 2px solid #b93a32; }
-#adastra-splash-root .adastra-sp-shutter.bot { bottom: 0; border-top: 2px solid #74b8ae; }
-
-#adastra-splash-root.adastra-exiting .adastra-sp-shutter.top { transform: translateY(-108%); }
-#adastra-splash-root.adastra-exiting .adastra-sp-shutter.bot { transform: translateY(108%); }
-#adastra-splash-root.adastra-exiting .adastra-sp-bg { opacity: 0; transform: scale(1.03); }
-#adastra-splash-root.adastra-exiting .adastra-sp-center { opacity: 0; transform: scale(1.04); transition: opacity 0.34s ease, transform 0.44s ease; }
-
-.adastra-sp-skip {
-  background: rgba(244, 242, 234, 0.08);
-  border: 1px solid rgba(244, 242, 234, 0.26);
-  color: #f4f2ea;
-  border-radius: 2px;
-  padding: 5px 12px;
-  font-family: inherit;
+  font-family: var(--astra-font-mono);
   font-size: 10px;
-  letter-spacing: 0.14em;
-  cursor: pointer;
+  letter-spacing: 0.12em;
+  color: var(--rh-muted);
+  padding-bottom: 12px;
 }
-.adastra-sp-skip:hover {
-  border-color: #e59a38;
-  color: #e59a38;
-}
-
-.adastra-sp-center {
-  position: relative;
-  z-index: 5;
-  width: min(700px, 88vw);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  color: #16181c;
-}
-
-.adastra-sp-arc {
-  position: absolute;
-  width: 780px;
-  height: 780px;
-  bottom: -610px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  border-top: 2px solid rgba(22, 24, 28, 0.24);
-  box-shadow: 0 -24px 70px rgba(116, 184, 174, 0.22);
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  animation: adastraArcRise 1.2s var(--astra-ease-out) 0.2s forwards;
-}
-
-.adastra-sp-svg {
-  width: 196px;
-  height: 196px;
-  overflow: visible;
-  color: #16181c;
-}
-
-.adastra-sp-draw {
-  stroke-dasharray: 620;
-  stroke-dashoffset: 620;
-  animation: adastraDraw 1.05s var(--astra-ease-out) 0.12s forwards;
-}
-
-.adastra-sp-kicker {
-  margin-top: 6px;
-  font-size: 11px;
-  letter-spacing: 0.28em;
-  color: #4b5059;
-  opacity: 0;
-  animation: adastraFadeUp 0.45s ease 0.32s forwards;
-}
-
-.adastra-sp-title {
-  margin-top: 6px;
-  font-family: var(--astra-font-display);
-  font-size: clamp(38px, 6vw, 60px);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #16181c;
-  line-height: 1;
-  opacity: 0;
-  animation: adastraFadeUp 0.55s var(--astra-ease-out) 0.44s forwards;
-}
-
-.adastra-sp-sub {
-  margin-top: 6px;
-  font-family: var(--astra-font-display);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.36em;
-  text-indent: 0.36em;
-  color: #16181c;
-  opacity: 0;
-  animation: adastraFadeUp 0.45s ease 0.58s forwards;
-}
-
-.adastra-sp-stripe {
-  margin-top: 14px;
-  width: min(380px, 76vw);
-  height: 6px;
-  background: linear-gradient(90deg, #b93a32 0 34%, #e59a38 34% 67%, #74b8ae 67% 100%);
-  transform-origin: center;
-  transform: scaleX(0);
-  animation: adastraStripeExpand 0.68s var(--astra-ease-out) 0.52s forwards;
-}
-
-.adastra-sp-epigraph {
-  margin-top: 14px;
-  font-family: var(--astra-font-serif);
-  font-size: 14px;
-  letter-spacing: 0.22em;
-  color: #31353d;
-  opacity: 0;
-  animation: adastraFadeUp 0.55s ease 0.88s forwards;
-}
-
-.adastra-sp-countdown {
-  margin-top: 18px;
+#adastra-splash-root .rh-bot-left,
+#adastra-splash-root .rh-bot-right {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 5px 14px;
-  border-radius: 2px;
-  background: #16181c;
-  color: #f4f2ea;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  opacity: 0;
-  animation: adastraFadeUp 0.36s ease 0.38s forwards;
+  gap: 10px;
 }
-.adastra-sp-countdown strong {
-  color: #e59a38;
+#adastra-splash-root .rh-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+#adastra-splash-root .rh-eq i {
+  width: 2px;
+  height: 5px;
+  background: var(--rh-ochre);
+  animation: rhEq 0.55s ease-in-out infinite alternate;
+}
+#adastra-splash-root .rh-eq i:nth-child(2) { animation-delay: 0.12s; background: var(--rh-accent); }
+#adastra-splash-root .rh-eq i:nth-child(3) { animation-delay: 0.24s; background: var(--rh-teal); }
+#adastra-splash-root .rh-eq i:nth-child(4) { animation-delay: 0.36s; }
+
+#adastra-splash-root .rh-powered {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--rh-ink);
+}
+#adastra-splash-root .rh-powered i {
+  display: inline-block;
+  width: 10px;
+  height: 6px;
+  background: var(--rh-ink);
+}
+
+#adastra-splash-root .rh-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--rh-wire);
+  overflow: hidden;
+}
+#adastra-splash-root .rh-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--rh-accent), var(--rh-ochre), var(--rh-teal));
+  animation: rhLoadBar 2.36s linear forwards;
+}
+
+/* Exit Transition (390ms) */
+#adastra-splash-root.adastra-exiting {
+  pointer-events: none;
+}
+#adastra-splash-root.adastra-exiting .rh-bg {
+  opacity: 0;
+  transform: scale(1.03);
+}
+#adastra-splash-root.adastra-exiting .rh-frames,
+#adastra-splash-root.adastra-exiting .rh-top-hud,
+#adastra-splash-root.adastra-exiting .rh-stage,
+#adastra-splash-root.adastra-exiting .rh-bot-hud {
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.32s ease, transform 0.36s var(--astra-ease-out);
 }
 
 @keyframes adastraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -305,11 +536,15 @@ html.adastra-entering .surface-composer {
 @keyframes adastraStripeFlow { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
 @keyframes adastraShockwave { 0% { transform: scale(0.4); opacity: 0.95; } 100% { transform: scale(36); opacity: 0; } }
 @keyframes adastraBeamSweep { 0% { top: -4px; opacity: 0; } 18% { opacity: 1; } 100% { top: 100vh; opacity: 0; } }
-@keyframes adastraUiReveal { from { opacity: 0.4; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes adastraDraw { to { stroke-dashoffset: 0; } }
+@keyframes adastraUiReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes adastraSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes adastraSlideRight { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes adastraModalIn { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 @keyframes adastraFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes adastraStripeExpand { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes adastraArcRise { from { opacity: 0; transform: translateX(-50%) translateY(42px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes rhColGrow { from { opacity: 0; transform: scaleY(0.72); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes rhSheenSweep { from { transform: translateX(-20%) rotate(12deg); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(180%) rotate(12deg); opacity: 0; } }
+@keyframes rhLoadBar { from { width: 0%; } to { width: 100%; } }
+@keyframes rhEq { from { height: 3px; } to { height: 12px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .adastra-stage-ripples .adastra-spin-slow,
@@ -321,12 +556,4 @@ html.adastra-entering .surface-composer {
     animation: none !important;
     transition: none !important;
   }
-  .adastra-sp-draw { stroke-dashoffset: 0 !important; }
-  .adastra-sp-stripe { transform: scaleX(1) !important; }
-  .adastra-sp-kicker,
-  .adastra-sp-title,
-  .adastra-sp-sub,
-  .adastra-sp-epigraph,
-  .adastra-sp-countdown,
-  .adastra-sp-arc { opacity: 1 !important; transform: none !important; }
 }
