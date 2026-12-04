@@ -1,4 +1,4 @@
-import { RHINE_INFINITY_SVG, type PhasePreset } from '@ad-astra/design-tokens';
+import type { PhasePreset } from '@ad-astra/design-tokens';
 import { getMainWorkspace, hasRenderedMessages } from '../dom-adapters/host-adapter';
 
 const START_TS = Date.now();
@@ -73,29 +73,10 @@ export function refreshStageClock(): void {
   if (ribClock) ribClock.textContent = formatMET(Date.now() - START_TS);
 }
 
-export function syncSidebarCrest(enabled: boolean): void {
-  // Remove legacy sidebar-crest node that overlapped native top-left controls
+export function syncSidebarCrest(_enabled: boolean): void {
+  // Brand nameplate & function keycaps now live inside Shadow DOM #adastra-command-deck-host
   document.getElementById('adastra-sidebar-crest')?.remove();
-
-  const hasDeck = Boolean(document.querySelector('[data-astra-module="function-deck"]'));
-  if (!enabled || !hasDeck || !document.body) {
-    document.getElementById('adastra-deck-brand')?.remove();
-    return;
-  }
-
-  if (!document.getElementById('adastra-deck-brand')) {
-    const brand = document.createElement('div');
-    brand.id = 'adastra-deck-brand';
-    brand.className = 'notranslate';
-    brand.setAttribute('aria-hidden', 'true');
-    brand.innerHTML =
-      `<div class="adastra-db-logo">${RHINE_INFINITY_SVG}</div>` +
-      '<div class="adastra-db-meta">' +
-        '<div class="adastra-db-title">AD ASTRA</div>' +
-        '<div class="adastra-db-sub">MK-IV TERMINAL</div>' +
-      '</div>';
-    document.body.appendChild(brand);
-  }
+  document.getElementById('adastra-deck-brand')?.remove();
 }
 
 export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: PhasePreset): void {
@@ -153,7 +134,9 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
   const ep = document.getElementById('adastra-eh-ephemeris') ? document.getElementById('adastra-eh-epigraph') : null;
   if (ep) ep.textContent = preset.epigraph;
 
-  const mainRect = main.getBoundingClientRect();
+  const monitor = document.querySelector('[data-astra-module="crt-monitor"]') as HTMLElement | null;
+  const targetBox = monitor || main;
+  const mainRect = targetBox.getBoundingClientRect();
   if (mainRect.width > 120) {
     hero.style.left = `${Math.round(mainRect.left + mainRect.width / 2)}px`;
   } else {

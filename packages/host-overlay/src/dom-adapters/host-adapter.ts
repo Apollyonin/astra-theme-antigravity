@@ -16,7 +16,32 @@ export function getSidebarNav(): HTMLElement | null {
 }
 
 export function getMainWorkspace(): HTMLElement | null {
-  return queryFirst(HOST_SELECTORS.mainWorkspace);
+  const directMain = document.querySelector('main');
+  if (directMain instanceof HTMLElement) return directMain;
+
+  const split = queryFirst(HOST_SELECTORS.sidebarSplit);
+  const nav = getSidebarNav();
+  if (split) {
+    let best: HTMLElement | null = null;
+    let bestWidth = 0;
+    for (let i = 0; i < split.children.length; i += 1) {
+      const child = split.children[i];
+      if (!(child instanceof HTMLElement)) continue;
+      if (nav && (child === nav || child.contains(nav))) continue;
+      const w = child.getBoundingClientRect().width;
+      if (w > 200 && w > bestWidth) {
+        best = child;
+        bestWidth = w;
+      }
+    }
+    if (best) return best;
+  }
+
+  const taggedMonitor = document.querySelector('[data-astra-module="crt-monitor"]');
+  if (taggedMonitor instanceof HTMLElement) return taggedMonitor;
+
+  const composer = queryFirst(HOST_SELECTORS.composerRoot);
+  return composer?.parentElement ?? null;
 }
 
 function isElementVisible(el: HTMLElement): boolean {

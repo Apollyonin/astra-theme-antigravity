@@ -1,5 +1,5 @@
 import { HOST_SELECTORS, queryFirst } from './selectors';
-import { getMainWorkspace, getSidebarNav } from './host-adapter';
+import { getSidebarNav } from './host-adapter';
 
 const SHELL_ATTR = 'data-astra-shell';
 const MODULE_ATTR = 'data-astra-module';
@@ -8,7 +8,9 @@ function clearAllTags(): void {
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
   document.documentElement.style.removeProperty('--astra-deck-top');
-  document.documentElement.style.removeProperty('--astra-workstation-top');
+  document.documentElement.style.removeProperty('--astra-archive-width');
+  document.documentElement.style.removeProperty('--astra-archive-top');
+  document.documentElement.style.removeProperty('--astra-monitor-top');
 }
 
 function findLowestCommonAncestor(a: HTMLElement, b: HTMLElement): HTMLElement | null {
@@ -35,150 +37,157 @@ function findDirectChildContaining(parent: HTMLElement, descendant: HTMLElement)
 }
 
 function isSettingsElement(el: Element): boolean {
+  if (el.getAttribute('data-testid') === 'settings-button') return true;
   const txt = (el.textContent || '').trim();
   const aria = (el.getAttribute('aria-label') || '').trim();
-  return (
-    txt === '设置' ||
-    txt === 'Settings' ||
-    aria.includes('Settings') ||
-    aria.includes('设置')
-  );
+  return txt === '设置' || txt === 'Settings' || aria.includes('Settings') || aria.includes('设置');
 }
 
-function findSettingsTrigger(nav: HTMLElement): HTMLElement | null {
-  const candidates = nav.querySelectorAll('button, a, [role="button"]');
-  for (let i = candidates.length - 1; i >= 0; i -= 1) {
-    const el = candidates[i];
-    if (!(el instanceof HTMLElement)) continue;
-    if (el.getAttribute('data-testid') === 'new-conversation-button') continue;
-    if (el.closest('div[data-testid="conversation-row-sidebar"]')) continue;
-    if (isSettingsElement(el)) return el;
-  }
-  return null;
-}
-
-function isNavHeaderControl(el: HTMLElement): boolean {
-  const aria = (el.getAttribute('aria-label') || '').toLowerCase();
-  const title = (el.getAttribute('title') || '').toLowerCase();
-  const hint = `${aria} ${title}`;
-  return (
-    hint.includes('sidebar') ||
-    hint.includes('back') ||
-    hint.includes('forward') ||
-    hint.includes('search') ||
-    hint.includes('侧边栏') ||
-    hint.includes('后退') ||
-    hint.includes('前进') ||
-    hint.includes('搜索')
-  );
-}
-
-function computeTopChromeClearance(nav: HTMLElement): number {
-  let maxBottom = 38;
-  const header = queryFirst(HOST_SELECTORS.titleBar);
-  if (header) {
-    const r = header.getBoundingClientRect();
-    if (r.height > 0 && r.bottom < 120) {
-      maxBottom = Math.max(maxBottom, r.bottom);
-    }
-  }
+function computeTopControlBottom(): number {
+  let maxBottom = 64;
   const topControls = document.querySelectorAll(
-    'header button, [data-testid="title-bar"] button, .titlebar button, div[role="navigation"] button'
+    '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], header button, .titlebar button'
   );
   for (let i = 0; i < topControls.length; i += 1) {
     const btn = topControls[i];
     if (!(btn instanceof HTMLElement)) continue;
     const rect = btn.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) continue;
-    if (rect.top < 84 && rect.bottom < 104 && isNavHeaderControl(btn)) {
+    if (rect.top >= 24 && rect.top < 84 && rect.bottom < 92) {
       maxBottom = Math.max(maxBottom, rect.bottom);
     }
   }
-  // If nav starts lower than header (for example custom top utility row), include safe inset only up to 84px
-  const navRect = nav.getBoundingClientRect();
-  if (navRect.top > maxBottom && navRect.top < 78) {
-    maxBottom = navRect.top;
-  }
-  return Math.round(Math.min(84, Math.max(40, maxBottom)) + 6);
+  return Math.max(66, Math.min(78, Math.round(maxBottom + 6)));
 }
 
-function tagFunctionDeck(nav: HTMLElement): boolean {
-  const newChatBtn = queryFirst(HOST_SELECTORS.newChatButton, nav);
-  if (!newChatBtn) return false;
-
-  // Walk up from newChatBtn to the highest container inside nav that holds Fig 5 buttons
-  // without swallowing the conversation archive list, settings trigger, or top-left header controls.
-  let deckEl: HTMLElement = newChatBtn;
-  while (deckEl.parentElement && deckEl.parentElement !== nav) {
-    const p = deckEl.parentElement;
-    if (
-      p.querySelector('div[data-testid="conversation-row-sidebar"]') ||
-      p.querySelector('[data-astra-module="settings-pod"]')
-    ) {
-      break;
+function resolveSplitAndColumns(nav: HTMLElement): {
+  split: HTMLElement | null;
+  navCol: HTMLElement | null;
+  mainCol: HTMLElement | null;
+} {
+  let split = queryFirst(HOST_SELECTORS.sidebarSplit);
+  if (!split) {
+    const anchor =
+      document.querySelector('main') ||
+      queryFirst(HOST_SELECTORS.composerRoot) ||
+      document.querySelector('[data-testid="conversation-navigator"]');
+    if (anchor instanceof HTMLElement) {
+      split = findLowestCommonAncestor(nav, anchor);
     }
-    const buttons = Array.from(p.querySelectorAll('button, a')).filter(
-      (b): b is HTMLElement => b instanceof HTMLElement
+  }
+  if (!split || split === document.body || split === document.documentElement) {
+    return { split: null, navCol: null, mainCol: null };
+  }
+
+  const navCol = findDirectChildContaining(split, nav) || nav;
+  let mainCol: HTMLElement | null = null;
+  let bestWidth = 0;
+  for (let i = 0; i < split.children.length; i += 1) {
+    const child = split.children[i];
+    if (!(child instanceof HTMLElement)) continue;
+    if (child === navCol || child.contains(nav)) continue;
+    const w = child.getBoundingClientRect().width;
+    if (w > 200 && w > bestWidth) {
+      mainCol = child;
+      bestWidth = w;
+    }
+  }
+
+  return { split, navCol, mainCol };
+}
+
+function resolveCrtMonitor(mainCol: HTMLElement, breadcrumb: HTMLElement | null): HTMLElement {
+  const directMain = mainCol.tagName === 'MAIN' ? mainCol : mainCol.querySelector('main');
+  if (directMain instanceof HTMLElement) return directMain;
+
+  const anchor =
+    mainCol.querySelector('.surface-composer') ||
+    mainCol.querySelector('[data-testid="conversation-navigator"]');
+
+  if (anchor instanceof HTMLElement) {
+    let cur: HTMLElement | null = anchor;
+    let candidate: HTMLElement = anchor;
+    while (cur && cur !== mainCol) {
+      if (breadcrumb && cur.contains(breadcrumb)) {
+        break;
+      }
+      const r = cur.getBoundingClientRect();
+      if (r.width > 200 && r.height > 260) {
+        candidate = cur;
+      }
+      cur = cur.parentElement;
+    }
+    if (candidate !== anchor) return candidate;
+  }
+
+  for (let i = 0; i < mainCol.children.length; i += 1) {
+    const child = mainCol.children[i];
+    if (!(child instanceof HTMLElement)) continue;
+    if (breadcrumb && (child === breadcrumb || child.contains(breadcrumb))) continue;
+    const r = child.getBoundingClientRect();
+    if (r.width > 200 && r.height > 260) return child;
+  }
+
+  return mainCol;
+}
+
+function tagNavChildren(nav: HTMLElement): void {
+  const children: HTMLElement[] = [];
+  for (let i = 0; i < nav.children.length; i += 1) {
+    const c = nav.children[i];
+    if (c instanceof HTMLElement) children.push(c);
+  }
+
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i];
+    const hasNewChat = Boolean(
+      child.querySelector('[data-testid="sidebar-navigation-items"], a[data-testid="new-conversation-button"]')
     );
-    if (buttons.some((b) => isNavHeaderControl(b) || isSettingsElement(b))) {
-      break;
+    const hasConvRow = Boolean(
+      child.querySelector('[data-testid="conversation-list-sidebar"], div[data-testid="conversation-row-sidebar"]')
+    );
+    const hasSettings =
+      Boolean(child.querySelector('[data-testid="settings-button"]')) ||
+      isSettingsElement(child) ||
+      Array.from(child.querySelectorAll('button, a, [role="button"]')).some(isSettingsElement);
+    const btnCount = child.querySelectorAll('button, a').length;
+    const h = child.getBoundingClientRect().height;
+
+    if (hasNewChat) {
+      child.setAttribute(MODULE_ATTR, 'parked-native');
+      const next = children[i + 1];
+      if (
+        next &&
+        !next.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
+        next.getBoundingClientRect().height <= 4
+      ) {
+        next.setAttribute(MODULE_ATTR, 'parked-spacer');
+      }
+      continue;
     }
-    deckEl = p;
-  }
 
-  // Fallback if newChatBtn was directly inside the shared nav root: use newChatBtn itself or its non-list parent
-  if (deckEl === newChatBtn && newChatBtn.parentElement && newChatBtn.parentElement !== nav) {
-    const maybeRow = newChatBtn.parentElement;
-    if (!maybeRow.querySelector('div[data-testid="conversation-row-sidebar"]')) {
-      deckEl = maybeRow;
+    if (hasSettings) {
+      child.setAttribute(MODULE_ATTR, 'parked-native');
+      const prev = children[i - 1];
+      if (
+        prev &&
+        !prev.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
+        prev.getBoundingClientRect().height <= 4
+      ) {
+        prev.setAttribute(MODULE_ATTR, 'parked-spacer');
+      }
+      continue;
+    }
+
+    if (hasConvRow) {
+      child.setAttribute(MODULE_ATTR, 'archive-list-body');
+      continue;
+    }
+
+    if (i === 0 && btnCount === 0 && h >= 20 && h <= 64) {
+      child.setAttribute(MODULE_ATTR, 'parked-spacer');
     }
   }
-
-  deckEl.setAttribute(MODULE_ATTR, 'function-deck');
-
-  // Flatten any vertical wrapper divs inside function-deck so F1-F6 flow horizontally
-  const allContainers = deckEl.querySelectorAll('div, nav, ul, section');
-  for (let i = 0; i < allContainers.length; i += 1) {
-    const c = allContainers[i];
-    if (!(c instanceof HTMLElement)) continue;
-    if (c.closest('a[data-testid="new-conversation-button"], button, a')) continue;
-    if (c.querySelector('a, button')) {
-      c.setAttribute(MODULE_ATTR, 'function-deck-flow');
-    }
-  }
-
-  const items = deckEl.querySelectorAll('a, button');
-  for (let i = 0; i < items.length; i += 1) {
-    const item = items[i];
-    if (item instanceof HTMLElement) {
-      item.setAttribute(MODULE_ATTR, 'function-deck-item');
-    }
-  }
-  return true;
-}
-
-function tagSettingsPod(nav: HTMLElement): boolean {
-  const trigger = findSettingsTrigger(nav);
-  if (!trigger) return false;
-
-  let pod: HTMLElement = trigger;
-  while (pod.parentElement && pod.parentElement !== nav) {
-    const p = pod.parentElement;
-    if (
-      p.querySelector('div[data-testid="conversation-row-sidebar"]') ||
-      p.querySelector('a[data-testid="new-conversation-button"]') ||
-      p.querySelector('[data-astra-module="function-deck"]')
-    ) {
-      break;
-    }
-    const buttons = p.querySelectorAll('button, a');
-    if (buttons.length > 2) break;
-    pod = p;
-  }
-
-  pod.setAttribute(MODULE_ATTR, 'settings-pod');
-  trigger.setAttribute(MODULE_ATTR, 'settings-trigger');
-  return true;
 }
 
 export function tagHostModules(enabled: boolean): void {
@@ -188,37 +197,55 @@ export function tagHostModules(enabled: boolean): void {
   }
 
   const nav = getSidebarNav();
-  const mainEl = getMainWorkspace();
-  if (!nav || !mainEl) return;
-
-  const navRect = nav.getBoundingClientRect();
-  if (navRect.width < 40 || navRect.height < 40) {
+  if (!nav) {
     clearAllTags();
     return;
   }
 
-  const lca = findLowestCommonAncestor(nav, mainEl);
-  if (lca && lca !== document.body && lca !== document.documentElement) {
-    const navCol = findDirectChildContaining(lca, nav);
-    const mainCol = findDirectChildContaining(lca, mainEl);
-    if (navCol && mainCol && navCol !== mainCol) {
-      lca.setAttribute(SHELL_ATTR, 'workstation');
-      if (navCol !== nav) navCol.setAttribute(MODULE_ATTR, 'archive-rail');
-      if (mainCol !== mainEl) mainCol.setAttribute(MODULE_ATTR, 'crt-bezel');
-    }
+  const navRect = nav.getBoundingClientRect();
+  if (navRect.width < 60 || navRect.height < 60) {
+    clearAllTags();
+    return;
   }
 
+  const { split, navCol, mainCol } = resolveSplitAndColumns(nav);
+  if (!split || !navCol || !mainCol) {
+    clearAllTags();
+    return;
+  }
+
+  split.setAttribute(SHELL_ATTR, 'workstation');
+  if (navCol !== nav) {
+    navCol.setAttribute(MODULE_ATTR, 'archive-rail');
+  }
   nav.setAttribute(MODULE_ATTR, 'archive-drive');
-  mainEl.setAttribute(MODULE_ATTR, 'crt-monitor');
+  mainCol.setAttribute(MODULE_ATTR, 'crt-bezel');
 
-  // Tag bottom Settings pod BEFORE Function Deck so Function Deck walk stops cleanly
-  tagSettingsPod(nav);
-  const hasDeck = tagFunctionDeck(nav);
+  const breadcrumb = mainCol.querySelector(
+    'nav:not([data-testid="conversation-navigator"]):not(.agy-tl-rail)'
+  );
+  const breadcrumbEl = breadcrumb instanceof HTMLElement ? breadcrumb : null;
+  if (breadcrumbEl) {
+    breadcrumbEl.setAttribute(MODULE_ATTR, 'breadcrumb-nav');
+  }
 
-  const deckTop = computeTopChromeClearance(nav);
+  const crtMonitor = resolveCrtMonitor(mainCol, breadcrumbEl);
+  crtMonitor.setAttribute(MODULE_ATTR, 'crt-monitor');
+
+  tagNavChildren(nav);
+
+  const deckTop = computeTopControlBottom();
+  const splitTop = split.getBoundingClientRect().top;
+  const archiveTopGap = Math.max(54, Math.min(120, Math.round(deckTop + 58 - splitTop)));
+  const monitorAnchorBottom =
+    crtMonitor !== mainCol && breadcrumbEl
+      ? breadcrumbEl.getBoundingClientRect().bottom + 4
+      : splitTop;
+  const monitorTopGap = Math.max(54, Math.min(120, Math.round(deckTop + 58 - monitorAnchorBottom)));
+
+  const archiveWidth = Math.max(220, Math.min(420, Math.round(navCol.getBoundingClientRect().width || navRect.width)));
+  document.documentElement.style.setProperty('--astra-archive-width', `${archiveWidth}px`);
   document.documentElement.style.setProperty('--astra-deck-top', `${deckTop}px`);
-
-  const lcaTop = lca ? lca.getBoundingClientRect().top : 38;
-  const workstationPad = hasDeck ? Math.max(54, Math.min(112, Math.round(deckTop + 54 - lcaTop))) : 8;
-  document.documentElement.style.setProperty('--astra-workstation-top', `${workstationPad}px`);
+  document.documentElement.style.setProperty('--astra-archive-top', `${archiveTopGap}px`);
+  document.documentElement.style.setProperty('--astra-monitor-top', `${monitorTopGap}px`);
 }

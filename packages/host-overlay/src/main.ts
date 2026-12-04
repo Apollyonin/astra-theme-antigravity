@@ -7,6 +7,7 @@ import {
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
 import { tagHostModules } from './dom-adapters/host-tagger';
+import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
 import { CanvasFxController } from './effects/canvas-fx';
@@ -17,6 +18,7 @@ import { ScheduleWatcher } from './theme-engine/schedule-watcher';
 import { AstraStateStore, type ActivityOverride } from './theme-engine/state';
 import { refreshStageClock, syncEmptyHero, syncSidebarCrest, syncStageLayer } from './widgets/stage-and-chrome';
 import { mountOrUpdateTopbarBadge } from './widgets/topbar-badge';
+import { syncVintageDecks } from './widgets/vintage-decks';
 
 function safeRun<T>(label: string, fn: () => T): T | undefined {
   try {
@@ -46,6 +48,7 @@ export interface AdAstraPublicApi {
   listPresets: () => PhasePreset[];
   getSweepReport: () => CssomSweepReport;
   getBootstrapMeta: () => DeployBootstrapMeta;
+  copyLayoutSnapshot: () => Promise<boolean>;
   applyExternalConfig: (next: Partial<AstraConfig>) => void;
   __applyExternalConfig: (next: Partial<AstraConfig>) => void;
 }
@@ -110,6 +113,7 @@ class AdAstraRuntime {
 
     safeRun('hostTagger', () => tagHostModules(cfg.enabled));
     safeRun('sidebarCrest', () => syncSidebarCrest(cfg.enabled));
+    safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
     safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
@@ -151,6 +155,25 @@ class AdAstraRuntime {
         this.store.patchLocal({ enabled: next });
         playRelaySound(this.store.getConfig().sound, next ? 'on' : 'off');
         this.sync(next);
+      },
+    });
+  }
+
+  private syncVintageDecksState(enabled: boolean, streaming: boolean, preset: PhasePreset): void {
+    syncVintageDecks(enabled, streaming, preset, {
+      onCyclePhase: () => {
+        this.store.cyclePreset();
+        playRelaySound(this.store.getConfig().sound, 'phase');
+        this.sync(true);
+      },
+      onToggleEnabled: () => {
+        const next = !this.store.getConfig().enabled;
+        this.store.patchLocal({ enabled: next });
+        playRelaySound(this.store.getConfig().sound, next ? 'on' : 'off');
+        this.sync(next);
+      },
+      onKeyClick: () => {
+        playRelaySound(this.store.getConfig().sound, 'phase');
       },
     });
   }
@@ -251,6 +274,7 @@ class AdAstraRuntime {
         skippedNonColorVars: [...this.lastSweep.skippedNonColorVars],
       }),
       getBootstrapMeta: () => this.bridge.getDeployMeta(),
+      copyLayoutSnapshot: () => copyLayoutSnapshotToClipboard(),
       applyExternalConfig: applyExternalBound,
       __applyExternalConfig: applyExternalBound,
     };
@@ -296,10 +320,29 @@ class AdAstraRuntime {
             this.store.cyclePreset();
             playRelaySound(this.store.getConfig().sound, 'phase');
             this.sync(true);
+          } else if (k === 'D') {
+            e.preventDefault();
+            void copyLayoutSnapshotToClipboard();
           }
         }
       },
       true
+    );
+
+    let resizeRaf = 0;
+    window.addEventListener(
+      'resize',
+      () => {
+        if (resizeRaf) return;
+        resizeRaf = window.requestAnimationFrame(() => {
+          resizeRaf = 0;
+          const cfg = this.store.getConfig();
+          const preset = this.store.getActivePreset();
+          safeRun('resizeTagger', () => tagHostModules(cfg.enabled));
+          safeRun('resizeHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
+        });
+      },
+      { passive: true }
     );
 
     document.addEventListener('visibilitychange', () => {
@@ -322,6 +365,7 @@ class AdAstraRuntime {
       safeRun('obsStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
       safeRun('obsTagger', () => tagHostModules(cfg.enabled));
       safeRun('obsSidebar', () => syncSidebarCrest(cfg.enabled));
+      safeRun('obsDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
       safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     });

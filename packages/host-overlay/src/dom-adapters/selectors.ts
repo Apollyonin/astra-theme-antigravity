@@ -2,13 +2,17 @@ export const HOST_SELECTORS = {
   titleBar: ['header', '[data-testid="title-bar"]', '.titlebar'],
   titleMenuBar: ['[data-testid="title-menu-bar"]'],
   auxTab: ['.agy-aux-tab'],
+  sidebarSplit: ['[data-testid="sidebar-split"]'],
   sidebarNav: [
     'div[role="navigation"].bg-sidebar',
     'div[role="navigation"][aria-label="Sidebar"]',
   ],
+  sidebarNavItems: ['[data-testid="sidebar-navigation-items"]'],
   newChatButton: ['a[data-testid="new-conversation-button"]'],
+  settingsButton: ['button[data-testid="settings-button"]', '[data-testid="settings-button"]'],
+  conversationList: ['[data-testid="conversation-list-sidebar"]'],
   conversationRow: ['div[data-testid="conversation-row-sidebar"]'],
-  mainWorkspace: ['main'],
+  mainWorkspace: ['main', '[data-testid="conversation-navigator"]'],
   messageContent: [
     '[data-quotable="true"]',
     '[data-testid="planner-response-text"]',

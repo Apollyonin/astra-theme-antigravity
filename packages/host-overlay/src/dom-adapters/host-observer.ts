@@ -1,6 +1,8 @@
 const AD_ASTRA_OWN_IDS = new Set([
   'adastra-stage-layer',
   'adastra-topbar-badge-host',
+  'adastra-command-deck-host',
+  'adastra-utility-pod-host',
   'adastra-sidebar-crest',
   'adastra-deck-brand',
   'adastra-cinema-ribbon',
@@ -8,6 +10,7 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-phase-wave',
   'adastra-splash-root',
   'adastra-host-override',
+  'adastra-snap-toast',
 ]);
 
 function isOwnNode(node: Node | null): boolean {

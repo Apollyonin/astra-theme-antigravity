@@ -72,11 +72,11 @@
       <div data-testid="title-menu-bar"></div>
     </header>
 
-    <div class="workspace-body">
+    <div class="workspace-body" data-testid="sidebar-split">
       <!-- ZONE 2: Mission Index Rail (Sidebar Deck -> Relocated into Vintage PC Modules) -->
       <div role="navigation" aria-label="Sidebar" class="bg-sidebar">
         <!-- Fig 5 Function Deck Wrapper -->
-        <div class="mock-function-deck">
+        <div class="mock-function-deck" data-testid="sidebar-navigation-items">
           <a data-testid="new-conversation-button" class="agy-button-custom" href="#new">
             <span aria-hidden="true">+</span>
             <span>新建对话</span>
@@ -91,41 +91,43 @@
         </div>
 
         <!-- Fig 6 Archive List -->
-        <div class="section-hdr group/section-header">
-          <span class="text-xs">项目列表</span>
-        </div>
-        <div data-testid="conversation-row-sidebar" data-selected="true" class="bg-sidebar-secondary">
-          <div class="inner-row-box">
-            <span>Refactor Prompt Phase 1 Exec...</span>
-            <span class="row-idx">4m</span>
+        <div class="archive-wrap" data-testid="conversation-list-sidebar">
+          <div class="section-hdr group/section-header">
+            <span class="text-xs">项目列表</span>
           </div>
-        </div>
-        <div data-testid="conversation-row-sidebar">
-          <div class="inner-row-box">
-            <span>Stitch Skills Installation And...</span>
-            <span class="row-idx">19m</span>
+          <div data-testid="conversation-row-sidebar" data-selected="true" class="bg-sidebar-secondary">
+            <div class="inner-row-box">
+              <span>Refactor Prompt Phase 1 Exec...</span>
+              <span class="row-idx">4m</span>
+            </div>
           </div>
-        </div>
+          <div data-testid="conversation-row-sidebar">
+            <div class="inner-row-box">
+              <span>Stitch Skills Installation And...</span>
+              <span class="row-idx">19m</span>
+            </div>
+          </div>
 
-        <div class="section-hdr group/section-header">
-          <span class="text-xs">DIALOGUE</span>
-        </div>
-        <div data-testid="conversation-row-sidebar">
-          <div class="inner-row-box">
-            <span>主题 Switcher Implementation</span>
-            <span class="row-idx">6h</span>
+          <div class="section-hdr group/section-header">
+            <span class="text-xs">DIALOGUE</span>
           </div>
-        </div>
-        <div data-testid="conversation-row-sidebar">
-          <div class="inner-row-box">
-            <span>AGY Market Plugin Installation...</span>
-            <span class="row-idx">7d</span>
+          <div data-testid="conversation-row-sidebar">
+            <div class="inner-row-box">
+              <span>主题 Switcher Implementation</span>
+              <span class="row-idx">6h</span>
+            </div>
+          </div>
+          <div data-testid="conversation-row-sidebar">
+            <div class="inner-row-box">
+              <span>AGY Market Plugin Installation...</span>
+              <span class="row-idx">7d</span>
+            </div>
           </div>
         </div>
 
         <!-- Fig 7 Bottom Settings Pod -->
         <div class="sidebar-footer-actions">
-          <button class="agy-button-custom" type="button" id="pg-open-modal-btn">⚙ 设置</button>
+          <button class="agy-button-custom" type="button" data-testid="settings-button" id="pg-open-modal-btn">⚙ 设置</button>
         </div>
       </div>
 
