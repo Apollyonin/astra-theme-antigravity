@@ -1,9 +1,10 @@
-/* Main Workspace, Empty Hero, Constellation SVG, Markdown Dossier, Thinking & Tool Cards */
+/* ZONE 3: Mission Telemetry Stream (Anti-Bubble Directive Strips, Telemetry Trays, Instrument Bays & Darkroom Code Terminals) */
 html[data-astra-engine="on"] main {
   position: relative;
   padding-bottom: 22px !important;
 }
 
+/* Empty-State Orbital Constellation */
 #adastra-empty-hero {
   position: fixed;
   top: 42%;
@@ -16,7 +17,7 @@ html[data-astra-engine="on"] main {
   align-items: center;
   text-align: center;
   gap: 8px;
-  opacity: 0.72;
+  opacity: 0.78;
   transition: opacity 0.35s ease, transform 0.35s ease;
   user-select: none;
 }
@@ -37,10 +38,7 @@ html[data-astra-engine="on"] main {
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
-
-.adastra-eh-node:hover {
-  opacity: 1;
-}
+.adastra-eh-node:hover { opacity: 1; }
 
 .adastra-eh-ephemeris {
   font-family: var(--astra-font-mono);
@@ -79,12 +77,57 @@ html[data-astra-engine="on"] main {
   color: var(--astra-ink-2);
 }
 
-/* Message Stream & Markdown Dossier Typography */
+/* 1. User Directive Strip (Replaces chat bubbles with full-width briefing plate) */
+html[data-astra-engine="on"] [data-testid="user-message"],
+html[data-astra-engine="on"] .user-msg {
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  background: var(--astra-side-elev) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-left: 4px solid var(--astra-row-active-bg) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  padding: var(--astra-msg-pad-y, 12px) var(--astra-msg-pad-x, 16px) !important;
+  color: var(--astra-ink) !important;
+  box-shadow: none !important;
+}
+
+/* 2. Collapsible AI Thinking Telemetry Tray (Recessed surface + Rhine Teal left rail) */
+html[data-astra-engine="on"] [data-testid="thinking-block"],
+html[data-astra-engine="on"] .astra-thinking-card {
+  background: var(--astra-bg-2) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-left: 3px solid var(--astra-teal) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
+  color: var(--astra-ink-2) !important;
+  font-family: var(--astra-font-mono) !important;
+}
+
+/* 3. Modular Tool Execution Instrument Bay (Elevated Spec Card + Solar Amber left rail) */
+html[data-astra-engine="on"] [data-testid="tool-call-card"],
+html[data-astra-engine="on"] .astra-tool-card {
+  background: var(--astra-side-elev) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-left: 3px solid var(--astra-ochre) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
+  color: var(--astra-ink) !important;
+}
+
+/* 4. Dossier Response Container & Markdown Typography */
+html[data-astra-engine="on"] [data-quotable="true"] {
+  background: var(--astra-side-elev) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  padding: 16px 18px !important;
+}
+
 html[data-astra-engine="on"] [data-quotable="true"] .markdown-body,
 html[data-astra-engine="on"] [data-testid="planner-response-text"] {
   font-family: var(--astra-font-ui) !important;
   color: var(--astra-ink) !important;
-  line-height: 1.68 !important;
+  line-height: 1.65 !important;
 }
 
 html[data-astra-engine="on"] a[href^="http"] { color: var(--astra-accent) !important; }
@@ -95,12 +138,12 @@ html[data-astra-engine="on"] .markdown-body h2 {
   position: relative !important;
   font-family: var(--astra-font-display) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.04em !important;
+  letter-spacing: -0.02em !important;
   color: var(--astra-ink) !important;
   border-left: 4px solid var(--astra-accent) !important;
   border-bottom: 1px solid var(--astra-line) !important;
-  padding: 4px 0 6px 12px !important;
-  background: linear-gradient(90deg, var(--astra-accent-soft) 0%, transparent 55%) !important;
+  padding: 2px 0 8px 12px !important;
+  background: transparent !important;
 }
 
 html[data-astra-engine="on"] .markdown-body h3 {
@@ -114,23 +157,25 @@ html[data-astra-engine="on"] .markdown-body blockquote {
   background: var(--astra-bg-2) !important;
   border: 1px solid var(--astra-line) !important;
   border-left: 4px solid var(--astra-ochre) !important;
-  border-radius: var(--astra-radius-sm) !important;
+  border-radius: var(--astra-radius-xs) !important;
   padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
   color: var(--astra-ink-2) !important;
 }
 
+/* Darkroom Code Terminal (Preserves syntax token colors inside!) */
 html[data-astra-engine="on"] .markdown-body pre {
   position: relative !important;
-  background: var(--astra-code-bg) !important;
+  background: var(--astra-terminal-bg) !important;
+  color: var(--astra-terminal-ink) !important;
   border: 1px solid var(--astra-line) !important;
   border-top: 3px solid var(--astra-chrome) !important;
-  border-radius: var(--astra-radius-sm) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  box-shadow: none !important;
 }
 
 html[data-astra-engine="on"] .markdown-body :not(pre) > code {
-  background: var(--astra-accent-soft) !important;
-  color: var(--astra-accent-strong) !important;
+  background: var(--astra-bg-2) !important;
+  color: var(--astra-ink) !important;
   border: 1px solid var(--astra-line) !important;
   border-radius: var(--astra-radius-xs) !important;
   padding: 1px 5px !important;
@@ -142,36 +187,15 @@ html[data-astra-engine="on"] .markdown-body table {
   border: 1px solid var(--astra-line) !important;
 }
 html[data-astra-engine="on"] .markdown-body th {
-  font-family: var(--astra-font-display) !important;
+  font-family: var(--astra-font-mono) !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
-  font-size: 11px !important;
-  background: var(--astra-chrome) !important;
-  color: #f4f2ea !important;
-  border: 1px solid var(--astra-line) !important;
+  letter-spacing: 0.1em !important;
+  font-size: 10px !important;
+  background: var(--astra-bg-2) !important;
+  color: var(--astra-ink-3) !important;
+  border-bottom: 1px solid var(--astra-line) !important;
 }
 html[data-astra-engine="on"] .markdown-body td {
-  border: 1px solid var(--astra-line) !important;
+  border-top: 1px solid var(--astra-line-soft) !important;
   font-variant-numeric: tabular-nums;
-}
-
-/* Thinking Block & Tool Execution Cards */
-html[data-astra-engine="on"] [data-testid="thinking-block"],
-html[data-astra-engine="on"] .astra-thinking-card {
-  background: var(--astra-bg-2) !important;
-  border: 1px solid var(--astra-line) !important;
-  border-left: 3px solid var(--astra-teal) !important;
-  border-radius: var(--astra-radius-sm) !important;
-  padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
-  color: var(--astra-ink-2) !important;
-}
-
-html[data-astra-engine="on"] [data-testid="tool-call-card"],
-html[data-astra-engine="on"] .astra-tool-card {
-  background: var(--astra-side-elev) !important;
-  border: 1px solid var(--astra-line) !important;
-  border-left: 3px solid var(--astra-ochre) !important;
-  border-radius: var(--astra-radius-sm) !important;
-  padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
-  color: var(--astra-ink) !important;
 }

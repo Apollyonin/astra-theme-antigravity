@@ -1,38 +1,5 @@
-/* Topbar, Aux Tabs & Lone Trail Sidebar Navigation Deck */
+/* ZONE 2: Mission Index Rail (Sidebar Deck, Brand Plaque, Medallion CTA & Film-Plates) */
 /* Safeguard: NEVER set transform, filter, or contain on div[role="navigation"].bg-sidebar */
-
-html[data-astra-engine="on"] header,
-html[data-astra-engine="on"] [data-testid="title-bar"],
-html[data-astra-engine="on"] .titlebar {
-  background: var(--astra-side) !important;
-  border-bottom: 1px solid var(--astra-line) !important;
-}
-
-html[data-astra-engine="on"] .agy-aux-tab {
-  border-radius: var(--astra-radius-xs) !important;
-  border: 1px solid var(--astra-line-soft) !important;
-  font-family: var(--astra-font-display) !important;
-  letter-spacing: 0.04em !important;
-}
-html[data-astra-engine="on"] .agy-aux-tab[aria-selected="true"],
-html[data-astra-engine="on"] .agy-aux-tab[data-active="true"] {
-  border-bottom: 2px solid var(--astra-accent) !important;
-  background: var(--astra-side-elev) !important;
-}
-
-html[data-astra-engine="on"] .agy-hover-actions,
-html[data-astra-engine="on"] .agy-aux-tab:hover .agy-hover-actions {
-  display: flex !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
-html[data-astra-engine="on"] .agy-aux-tab .agy-hover-actions button,
-html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="关闭"],
-html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="Close"] {
-  pointer-events: auto !important;
-  cursor: pointer !important;
-  z-index: 20 !important;
-}
 
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar,
 html[data-astra-engine="on"] div[role="navigation"][aria-label="Sidebar"] {
@@ -46,17 +13,18 @@ html[data-astra-engine="on"] div[role="navigation"] .bg-sidebar {
   background-color: var(--astra-side) !important;
 }
 
+/* Stitch Screen 1: Framed Brand Crest Plaque */
 #adastra-sidebar-crest {
   position: relative;
-  margin: 4px 6px 8px;
+  margin: 4px 6px 10px;
   padding: 10px 12px 11px;
-  background: var(--astra-chrome);
-  color: var(--astra-chrome-ink);
-  border-radius: var(--astra-radius-sm);
+  background: var(--astra-side-elev);
+  color: var(--astra-ink);
+  border: 1px solid var(--astra-line);
+  border-radius: var(--astra-radius-xs);
   overflow: hidden;
   user-select: none;
   flex-shrink: 0;
-  box-shadow: var(--astra-shadow-card);
 }
 
 #adastra-sidebar-crest::after {
@@ -65,104 +33,109 @@ html[data-astra-engine="on"] div[role="navigation"] .bg-sidebar {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 3px;
+  height: 2px;
   background: var(--astra-tri-stripe);
 }
 
 .adastra-sc-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.adastra-sc-kicker {
-  font-family: var(--astra-font-mono);
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  color: rgba(244, 242, 234, 0.64);
-}
-
-.adastra-sc-title {
-  margin-top: 2px;
-  font-family: var(--astra-font-display);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.1;
-  color: #f4f2ea;
-}
-
-.adastra-sc-sub {
-  margin-top: 2px;
-  font-family: var(--astra-font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  color: var(--astra-ochre);
+  gap: 10px;
 }
 
 .adastra-sc-logo {
   width: 34px;
   height: 34px;
   flex-shrink: 0;
+  border-radius: var(--astra-radius-xs);
+  background: var(--astra-chrome);
   color: #f4f2ea;
+  border: 1px solid var(--astra-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
 }
 
+.adastra-sc-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.adastra-sc-title {
+  font-family: var(--astra-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--astra-ink);
+}
+
+.adastra-sc-sub {
+  margin-top: 2px;
+  font-family: var(--astra-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--astra-ink-3);
+}
+
+/* Section Headers */
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar .text-xs,
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar h2,
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar span.text-xs {
-  font-family: var(--astra-font-display) !important;
+  font-family: var(--astra-font-mono) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.14em !important;
-  font-size: 10.5px !important;
+  font-size: 9.5px !important;
   font-weight: 700 !important;
   color: var(--astra-ink-3) !important;
 }
 
 html[data-astra-engine="on"] div[role="navigation"] [class*="group/section-header"] {
-  background: var(--astra-side) !important;
+  background: transparent !important;
   border-top: 1px solid var(--astra-side-sep) !important;
   padding-top: 10px !important;
   margin-top: 10px !important;
 }
 
+/* New Mission CTA — Matte Charcoal Bar with Right Dashed Orbital Medallion */
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"] {
   position: relative !important;
   overflow: hidden !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-start !important;
+  justify-content: space-between !important;
   gap: 10px !important;
-  padding: 0 12px 0 42px !important;
+  padding: 0 42px 0 12px !important;
   height: 40px !important;
-  margin: 2px 6px 6px !important;
-  border-radius: var(--astra-radius-sm) !important;
+  margin: 0 6px 8px !important;
+  border-radius: var(--astra-radius-xs) !important;
   background: var(--astra-chrome) !important;
-  border: 1px solid rgba(244, 242, 234, 0.14) !important;
+  border: 1px solid rgba(244, 242, 234, 0.16) !important;
   border-bottom: 2.5px solid var(--astra-accent) !important;
   color: #f4f2ea !important;
-  font-family: var(--astra-font-display) !important;
+  font-family: var(--astra-font-mono) !important;
   font-weight: 700 !important;
-  font-size: 12.5px !important;
-  letter-spacing: 0.08em !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.12em !important;
   text-transform: uppercase !important;
   box-shadow: var(--astra-shadow-card) !important;
-  transition: transform 0.18s var(--astra-ease-out), border-color 0.2s ease, box-shadow 0.2s ease !important;
+  transition: transform 0.16s var(--astra-ease-out), border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"]::before {
   content: "+" !important;
   position: absolute !important;
-  left: 9px !important;
+  right: 10px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
   width: 24px !important;
   height: 24px !important;
   border-radius: 50% !important;
-  border: 1.5px solid var(--astra-ochre) !important;
-  box-shadow: 0 0 0 2px rgba(244, 242, 234, 0.14), inset 0 0 0 2px rgba(185, 58, 50, 0.45) !important;
-  background: #23262d !important;
-  color: #f4f2ea !important;
+  border: 1.5px dashed var(--astra-accent) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--astra-ochre) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -170,15 +143,14 @@ html[data-astra-engine="on"] a[data-testid="new-conversation-button"]::before {
   font-size: 14px !important;
   font-weight: 700 !important;
   line-height: 1 !important;
-  padding: 0 !important;
-  transition: transform 0.38s var(--astra-ease-out), border-color 0.2s ease !important;
+  transition: transform 0.42s var(--astra-ease-out), border-color 0.2s ease !important;
 }
 
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"]::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
-  background: linear-gradient(108deg, transparent 22%, rgba(229, 154, 56, 0.18) 50%, transparent 78%) !important;
+  background: linear-gradient(108deg, transparent 22%, rgba(229, 154, 56, 0.16) 50%, transparent 78%) !important;
   transform: translateX(-115%) !important;
   transition: transform 0.55s var(--astra-ease-out) !important;
   pointer-events: none !important;
@@ -186,7 +158,6 @@ html[data-astra-engine="on"] a[data-testid="new-conversation-button"]::after {
 
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover {
   border-bottom-color: var(--astra-ochre) !important;
-  box-shadow: 0 6px 18px var(--astra-accent-soft) !important;
   transform: translateY(-1px);
 }
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover::before {
@@ -197,32 +168,38 @@ html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover::aft
   transform: translateX(115%) !important;
 }
 
+/* Quick Action Plates */
 html[data-astra-engine="on"] div[role="navigation"] button.agy-button-custom,
 html[data-astra-engine="on"] div[role="navigation"] a.agy-button-custom:not([data-testid="new-conversation-button"]) {
-  border-radius: var(--astra-radius-sm) !important;
-  border: 1px solid transparent !important;
+  border-radius: var(--astra-radius-xs) !important;
+  border: 1px solid var(--astra-line-soft) !important;
+  background: var(--astra-side-elev) !important;
   color: var(--astra-ink-2) !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
+  margin: 2px 6px !important;
+  width: calc(100% - 12px) !important;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
 html[data-astra-engine="on"] div[role="navigation"] button.agy-button-custom:hover,
 html[data-astra-engine="on"] div[role="navigation"] a.agy-button-custom:not([data-testid="new-conversation-button"]):hover {
-  background: var(--astra-side-elev) !important;
-  border-color: var(--astra-line) !important;
-  color: var(--astra-accent) !important;
+  border-color: var(--astra-accent) !important;
+  color: var(--astra-ink) !important;
 }
 
+/* Mission Film-Plates */
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
   position: relative !important;
-  border-radius: var(--astra-radius-sm) !important;
-  border: 1px solid transparent !important;
-  margin: 2px 6px !important;
+  border-radius: var(--astra-radius-xs) !important;
+  border: 1px solid var(--astra-line-soft) !important;
+  background: var(--astra-side-elev) !important;
+  margin: 3px 6px !important;
   padding: var(--astra-row-pad-y, 7px) 10px var(--astra-row-pad-y, 7px) 12px !important;
   color: var(--astra-ink-2) !important;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.18s var(--astra-ease-out) !important;
+  font-size: 12px !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
 }
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:hover {
-  background: var(--astra-side-elev) !important;
   border-color: var(--astra-line) !important;
   color: var(--astra-ink) !important;
   box-shadow: inset 3px 0 0 var(--astra-teal) !important;
@@ -232,7 +209,7 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-side
   background: var(--astra-row-active-bg) !important;
   border-color: var(--astra-row-active-bg) !important;
   color: var(--astra-row-active-ink) !important;
-  box-shadow: inset 4px 0 0 var(--astra-accent), 0 3px 10px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12) !important;
 }
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"]::before,
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary::before {

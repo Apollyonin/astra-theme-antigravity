@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ANTIGRAVITY // MISSION CONTROL</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "module-hairline-border": "#2A2F3A",
+          "surface-container-high": "#282a2e",
+          "secondary": "#f9bc57",
+          "tertiary-fixed-dim": "#8cd4c8",
+          "tertiary-fixed": "#a8f0e4",
+          "rail-hairline-border": "#252A34",
+          "secondary-container": "#996900",
+          "tertiary-container": "#569d93",
+          "secondary-fixed-dim": "#f9bc57",
+          "inverse-surface": "#e2e2e8",
+          "on-tertiary": "#003732",
+          "primary-fixed": "#ffdad6",
+          "on-tertiary-container": "#00302b",
+          "crescent-moon-white": "#F4F2EA",
+          "background": "#111317",
+          "surface-tint": "#ffb4ab",
+          "surface-dim": "#111317",
+          "primary": "#ffb4ab",
+          "tertiary": "#8cd4c8",
+          "outline-variant": "#59413e",
+          "on-background": "#e2e2e8",
+          "error": "#ffb4ab",
+          "muted-orbital-silver": "#A8AEB8",
+          "muted-telemetry-label": "#6E7581",
+          "secondary-fixed": "#ffdeae",
+          "primary-fixed-dim": "#ffb4ab",
+          "on-tertiary-fixed-variant": "#005049",
+          "obsidian-rail": "#0D0F13",
+          "on-error": "#690005",
+          "surface-container-low": "#1a1c20",
+          "on-secondary-fixed": "#281900",
+          "primary-container": "#f45f53",
+          "on-primary-container": "#5c0004",
+          "elevated-dark-slate": "#1B1F26",
+          "surface": "#111317",
+          "deep-space-charcoal": "#111317",
+          "inverse-on-surface": "#2f3035",
+          "rhine-teal": "#7EC5BA",
+          "surface-container-lowest": "#0c0e12",
+          "deep-slate-tray": "#171A20",
+          "on-surface-variant": "#e1bfba",
+          "outline": "#a88a86",
+          "on-secondary": "#432c00",
+          "on-surface": "#e2e2e8",
+          "on-tertiary-fixed": "#00201c",
+          "surface-container": "#1e2024",
+          "on-primary-fixed-variant": "#8e1312",
+          "on-primary-fixed": "#410002",
+          "surface-variant": "#333539",
+          "on-secondary-fixed-variant": "#604100",
+          "on-secondary-container": "#fff7f0",
+          "solar-amber": "#EBB04C",
+          "surface-container-highest": "#333539",
+          "on-error-container": "#ffdad6",
+          "signal-vermilion": "#D6493F",
+          "inverse-primary": "#b02d27",
+          "error-container": "#93000a",
+          "surface-bright": "#37393e",
+          "deep-slate-recessed": "#14171D",
+          "on-primary": "#690005"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "margin": "1.5rem",
+          "space-md": "1rem",
+          "space-xl": "2rem",
+          "gutter": "1rem",
+          "space-xs": "0.25rem",
+          "space-lg": "1.5rem",
+          "space-sm": "0.5rem"
+        },
+        "fontFamily": {
+          "body-sm": [
+            "IBM Plex Sans"
+          ],
+          "micro-label": [
+            "Space Grotesk"
+          ],
+          "headline-lg-mobile": [
+            "Space Grotesk"
+          ],
+          "display-lg": [
+            "Space Grotesk"
+          ],
+          "body-md": [
+            "IBM Plex Sans"
+          ],
+          "headline-md": [
+            "Space Grotesk"
+          ],
+          "headline-sm": [
+            "Space Grotesk"
+          ],
+          "telemetry-mono": [
+            "JetBrains Mono"
+          ]
+        },
+        "fontSize": {
+          "body-sm": [
+            "12px",
+            {
+              "lineHeight": "1.65",
+              "fontWeight": "400"
+            }
+          ],
+          "micro-label": [
+            "10px",
+            {
+              "lineHeight": "14px",
+              "letterSpacing": "0.12em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-lg-mobile": [
+            "26px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "display-lg": [
+            "32px",
+            {
+              "lineHeight": "40px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-md": [
+            "14px",
+            {
+              "lineHeight": "1.65",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-md": [
+            "24px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "18px",
+            {
+              "lineHeight": "24px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "600"
+            }
+          ],
+          "telemetry-mono": [
+            "12px",
+            {
+              "lineHeight": "16px",
+              "fontWeight": "500"
+            }
+          ]
+        }
+      },
+    },
+  }
+</script>
+<style>
+    .drafting-grid {
+      background-image:
+        linear-gradient(to right, rgba(126, 197, 186, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(126, 197, 186, 0.045) 1px, transparent 1px),
+        linear-gradient(to right, rgba(126, 197, 186, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(126, 197, 186, 0.09) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 144px 144px, 144px 144px;
+    }
+    .cassette-stripe {
+      background: linear-gradient(90deg, #D6493F 0%, #D6493F 33.33%, #EBB04C 33.33%, #EBB04C 66.66%, #7EC5BA 66.66%, #7EC5BA 100%);
+    }
+    .spine-3band {
+      background: linear-gradient(180deg, #D6493F 0%, #D6493F 33.33%, #EBB04C 33.33%, #EBB04C 66.66%, #7EC5BA 66.66%, #7EC5BA 100%);
+    }
+    .tactile-press:active {
+      transform: translateY(1px);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0D0F13;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2F3A;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6E7581;
+    }
+  </style>
+</head>
+<body class="bg-deep-space-charcoal text-crescent-moon-white font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- 1. AVIONICS TELEMETRY RAIL (TOP BAR, 40px) -->
+<header class="bg-obsidian-rail text-crescent-moon-white border-b border-rail-hairline-border h-10 w-full flex justify-between items-center px-4 shrink-0 z-30">
+<!-- Left Mission Designation Plaque -->
+<div class="flex items-center gap-3">
+<button aria-label="Toggle Mission Index" class="md:hidden p-1 text-crescent-moon-white hover:bg-elevated-dark-slate rounded-DEFAULT" id="mobile-nav-toggle">
+<span class="material-symbols-outlined text-[18px]">menu</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-signal-vermilion rounded-full inline-block"></span>
+<span class="font-micro-label text-micro-label uppercase tracking-widest text-crescent-moon-white font-bold">TRIMOUNT // ACTIVE MISSION</span>
+</div>
+</div>
+<!-- Segmented Auxiliary View Tab Bar -->
+<nav aria-label="Auxiliary View Tabs" class="hidden md:flex items-center bg-deep-slate-recessed border border-rail-hairline-border rounded-DEFAULT p-0.5 gap-0.5">
+<button class="nav-tab text-muted-orbital-silver font-micro-label text-micro-label px-3 py-1 hover:bg-elevated-dark-slate hover:text-crescent-moon-white transition-transform duration-100 tactile-press" data-tab="Files">Files</button>
+<button class="nav-tab bg-crescent-moon-white text-[#16181C] font-micro-label text-micro-label px-3 py-1 transition-transform duration-100 tactile-press" data-tab="Code Diff">Code Diff</button>
+<button class="nav-tab text-muted-orbital-silver font-micro-label text-micro-label px-3 py-1 hover:bg-elevated-dark-slate hover:text-crescent-moon-white transition-transform duration-100 tactile-press" data-tab="Browser">Browser</button>
+<button class="nav-tab text-muted-orbital-silver font-micro-label text-micro-label px-3 py-1 hover:bg-elevated-dark-slate hover:text-crescent-moon-white transition-transform duration-100 tactile-press" data-tab="Studio">Studio</button>
+</nav>
+<!-- Right-side Orbital Phase Indicator & Status Pill -->
+<div class="flex items-center gap-3">
+<div class="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT">
+<svg class="w-3.5 h-3.5 text-rhine-teal" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9" stroke-dasharray="3 2"></circle>
+<circle cx="12" cy="12" r="3"></circle>
+<line x1="12" x2="12" y1="1" y2="5"></line>
+<line x1="12" x2="12" y1="19" y2="23"></line>
+</svg>
+<span class="font-micro-label text-micro-label text-crescent-moon-white">Ad Astra · STARFIELD VOID</span>
+</div>
+<div class="hidden lg:flex items-center px-2 py-0.5 bg-deep-slate-recessed border border-rail-hairline-border text-rhine-teal font-telemetry-mono text-telemetry-mono rounded-DEFAULT">
+        [status: NOMINAL]
+      </div>
+<div class="flex items-center gap-1 border-l border-rail-hairline-border pl-2">
+<button class="p-1 text-muted-orbital-silver hover:text-crescent-moon-white hover:bg-elevated-dark-slate rounded-DEFAULT tactile-press" title="Terminal">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+</button>
+<button class="p-1 text-muted-orbital-silver hover:text-crescent-moon-white hover:bg-elevated-dark-slate rounded-DEFAULT tactile-press" title="Settings">
+<span class="material-symbols-outlined text-[16px]">settings</span>
+</button>
+<button class="p-1 text-crescent-moon-white bg-elevated-dark-slate hover:bg-surface-container-high rounded-DEFAULT tactile-press" id="toggle-right-bay" title="Toggle Auxiliary Instrument Bay">
+<span class="material-symbols-outlined text-[16px]">dock_to_right</span>
+</button>
+</div>
+</div>
+</header>
+<!-- MAIN 4-ZONE COCKPIT WORKSPACE -->
+<div class="flex-1 flex overflow-hidden relative">
+<!-- 2. MISSION INDEX RAIL (COLLAPSIBLE LEFT SIDEBAR, 272px) -->
+<aside class="bg-obsidian-rail text-crescent-moon-white border-r border-rail-hairline-border w-[272px] h-full flex flex-col justify-between p-space-md shrink-0 z-20 hidden md:flex" id="mission-sidebar">
+<div class="flex flex-col gap-4 overflow-y-auto pr-1">
+<!-- Brand Crest Plaque -->
+<div class="bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT p-3 flex items-center gap-3">
+<div class="w-9 h-9 bg-crescent-moon-white text-[#16181C] rounded-DEFAULT flex items-center justify-center shrink-0">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 32 32">
+<path d="M9.5 16C9.5 12.6863 12.1863 10 15.5 10C18.8137 10 21.5 12.6863 21.5 16C21.5 19.3137 18.8137 22 15.5 22C12.1863 22 9.5 19.3137 9.5 16Z" stroke-opacity="0.35"></path>
+<path d="M16 16C18.5 12 22.5 11 25 13.5C27.5 16 26.5 20 23 21C19.5 22 17 18.5 16 16ZM16 16C13.5 20 9.5 21 7 18.5C4.5 16 5.5 12 9 11C12.5 10 15 13.5 16 16Z" stroke="#16181C" stroke-width="1.75"></path>
+</svg>
+</div>
+<div class="min-w-0">
+<div class="font-headline-sm text-headline-sm font-bold text-crescent-moon-white leading-none tracking-tight">Ad Astra</div>
+<div class="font-micro-label text-micro-label text-muted-telemetry-label mt-1">LONE TRAIL</div>
+</div>
+</div>
+<!-- Primary Action Bar -->
+<button class="w-full bg-elevated-dark-slate text-crescent-moon-white border border-module-hairline-border rounded-DEFAULT px-3 py-2.5 flex items-center justify-between hover:bg-surface-container-high transition-transform duration-100 tactile-press group">
+<span class="font-micro-label text-micro-label tracking-widest">LAUNCH NEW MISSION</span>
+<span class="w-6 h-6 rounded-full border border-dashed border-crescent-moon-white/40 flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
+<span class="material-symbols-outlined text-[14px] text-signal-vermilion">add</span>
+</span>
+</button>
+<!-- Section Group: INVESTIGATION -->
+<div class="pt-2 border-t border-rail-hairline-border">
+<div class="font-micro-label text-micro-label text-muted-telemetry-label mb-2 px-1">INVESTIGATION</div>
+<div class="flex flex-col gap-1.5">
+<button class="mission-plate relative bg-crescent-moon-white text-[#16181C] rounded-DEFAULT px-3 py-2 flex items-center gap-2.5 text-left transition-transform duration-100 tactile-press overflow-hidden">
+<span class="absolute left-0 top-0 bottom-0 w-1 spine-3band"></span>
+<span class="font-telemetry-mono text-telemetry-mono text-signal-vermilion font-semibold pl-1">01</span>
+<span class="material-symbols-outlined text-[16px] shrink-0">rocket_launch</span>
+<span class="font-body-sm text-body-sm font-semibold truncate">Orbital Propulsion Refactor</span>
+</button>
+<button class="mission-plate bg-elevated-dark-slate text-crescent-moon-white border border-module-hairline-border rounded-DEFAULT px-3 py-2 flex items-center gap-2.5 text-left hover:bg-surface-container-high transition-transform duration-100 tactile-press">
+<span class="font-telemetry-mono text-telemetry-mono text-muted-telemetry-label">02</span>
+<span class="material-symbols-outlined text-[16px] text-muted-orbital-silver shrink-0">tune</span>
+<span class="font-body-sm text-body-sm text-muted-orbital-silver truncate">Telemetry Bus Calibration</span>
+</button>
+</div>
+</div>
+<!-- Section Group: ACTIVE TRAJECTORIES -->
+<div class="pt-2 border-t border-rail-hairline-border">
+<div class="font-micro-label text-micro-label text-muted-telemetry-label mb-2 px-1">ACTIVE TRAJECTORIES</div>
+<div class="flex flex-col gap-1.5">
+<button class="mission-plate bg-elevated-dark-slate text-crescent-moon-white border border-module-hairline-border rounded-DEFAULT px-3 py-2 flex items-center gap-2.5 text-left hover:bg-surface-container-high transition-transform duration-100 tactile-press">
+<span class="font-telemetry-mono text-telemetry-mono text-muted-telemetry-label">03</span>
+<span class="material-symbols-outlined text-[16px] text-muted-orbital-silver shrink-0">memory</span>
+<span class="font-body-sm text-body-sm text-muted-orbital-silver truncate">Nav-Core Latency Patch</span>
+</button>
+<button class="mission-plate bg-elevated-dark-slate text-crescent-moon-white border border-module-hairline-border rounded-DEFAULT px-3 py-2 flex items-center gap-2.5 text-left hover:bg-surface-container-high transition-transform duration-100 tactile-press">
+<span class="font-telemetry-mono text-telemetry-mono text-muted-telemetry-label">04</span>
+<span class="material-symbols-outlined text-[16px] text-muted-orbital-silver shrink-0">inventory_2</span>
+<span class="font-body-sm text-body-sm text-muted-orbital-silver truncate">Archive: Apollo-11 Sim</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Footer Navigation Links -->
+<div class="pt-3 border-t border-rail-hairline-border flex flex-col gap-1.5">
+<button class="bg-elevated-dark-slate text-muted-orbital-silver border border-module-hairline-border rounded-DEFAULT px-3 py-2 flex items-center gap-2.5 hover:bg-surface-container-high hover:text-crescent-moon-white transition-transform duration-100 tactile-press">
+<span class="material-symbols-outlined text-[16px] text-muted-telemetry-label">monitor_heart</span>
+<span class="font-body-sm text-body-sm">System Diagnostics</span>
+</button>
+<button class="bg-elevated-dark-slate text-muted-orbital-silver border border-module-hairline-border rounded-DEFAULT px-3 py-2 flex items-center gap-2.5 hover:bg-surface-container-high hover:text-crescent-moon-white transition-transform duration-100 tactile-press">
+<span class="material-symbols-outlined text-[16px] text-muted-telemetry-label">settings</span>
+<span class="font-body-sm text-body-sm">Preferences</span>
+</button>
+</div>
+</aside>
+<!-- 3. MISSION TELEMETRY STREAM (CENTER MAIN VIEWPORT) -->
+<main class="flex-1 h-full flex flex-col relative bg-deep-space-charcoal drafting-grid overflow-hidden">
+<!-- Subtle Concentric Orbital Ring Reticle SVG Watermark & Starfield Micro-Dots -->
+<div class="pointer-events-none absolute top-6 right-8 opacity-25 z-0">
+<svg fill="none" height="240" stroke="#7EC5BA" viewbox="0 0 240 240" width="240">
+<circle cx="120" cy="120" r="110" stroke-dasharray="4 4" stroke-width="0.75"></circle>
+<circle cx="120" cy="120" r="78" stroke-width="0.75"></circle>
+<circle cx="120" cy="120" r="42" stroke-dasharray="2 3" stroke-width="0.75"></circle>
+<line stroke-width="0.5" x1="120" x2="120" y1="0" y2="240"></line>
+<line stroke-width="0.5" x1="0" x2="240" y1="120" y2="120"></line>
+<circle cx="32" cy="24" fill="#F4F2EA" fill-opacity="0.55" r="1"></circle>
+<circle cx="198" cy="36" fill="#7EC5BA" fill-opacity="0.6" r="1"></circle>
+<circle cx="218" cy="162" fill="#F4F2EA" fill-opacity="0.45" r="0.85"></circle>
+<circle cx="48" cy="204" fill="#EBB04C" fill-opacity="0.5" r="0.85"></circle>
+<circle cx="164" cy="18" fill="#F4F2EA" fill-opacity="0.4" r="0.75"></circle>
+</svg>
+</div>
+<!-- Scrollable Dossier Column -->
+<div class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 z-10">
+<div class="max-w-[860px] mx-auto flex flex-col gap-5 pb-6">
+<!-- User Directive Strip -->
+<section class="bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT flex overflow-hidden">
+<div class="w-1.5 bg-crescent-moon-white shrink-0"></div>
+<div class="p-4 flex-1">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white bg-deep-slate-recessed px-2 py-0.5 border border-module-hairline-border rounded-DEFAULT">DIRECTIVE 01</span>
+<span class="font-telemetry-mono text-telemetry-mono text-muted-telemetry-label">T+00:12:04 UTC</span>
+</div>
+<p class="font-body-md text-body-md text-crescent-moon-white font-medium">
+                Refactor the orbital propulsion telemetry tokens in <code class="font-telemetry-mono text-telemetry-mono bg-deep-slate-recessed text-rhine-teal px-1.5 py-0.5 rounded-DEFAULT border border-module-hairline-border">src/theme/tokens.ts</code> to enforce strict hairline caliper contrast, then run the workspace build to validate type safety.
+              </p>
+</div>
+</section>
+<!-- Collapsible AI Thinking Telemetry Tray -->
+<section class="bg-deep-slate-recessed border border-module-hairline-border rounded-DEFAULT flex overflow-hidden">
+<div class="w-[3px] bg-rhine-teal shrink-0"></div>
+<div class="flex-1">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-elevated-dark-slate transition-colors" id="thinking-toggle">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-rhine-teal rounded-full"></span>
+<span class="font-micro-label text-micro-label text-crescent-moon-white" id="thinking-label">THOUGHT TELEMETRY // EXPANDED</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-muted-orbital-silver transition-transform duration-150" id="thinking-chevron">expand_less</span>
+</button>
+<div class="px-4 pb-3 pt-1 border-t border-module-hairline-border font-body-sm text-body-sm text-muted-orbital-silver space-y-1.5" id="thinking-body">
+<div class="flex items-start gap-2">
+<span class="font-telemetry-mono text-telemetry-mono text-rhine-teal">01.</span>
+<span>Audited <code class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white">src/theme/tokens.ts</code> against Ad Astra Starfield Void luminance targets.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-telemetry-mono text-telemetry-mono text-rhine-teal">02.</span>
+<span>Replaced legacy translucent border alpha values with solid <code class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white">#2A2F3A</code> Module Hairline Border.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-telemetry-mono text-telemetry-mono text-rhine-teal">03.</span>
+<span>Queued <code class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white">build_workspace</code> verification pass to confirm zero downstream token regressions.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Modular Tool Execution Instrument Bay -->
+<section class="bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT flex overflow-hidden">
+<div class="w-[3px] bg-solar-amber shrink-0"></div>
+<div class="p-3.5 flex-1 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[18px] text-solar-amber">precision_manufacturing</span>
+<div>
+<div class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white font-semibold">run_command :: build_workspace</div>
+<div class="font-telemetry-mono text-telemetry-mono text-muted-orbital-silver mt-0.5">[completed] · exit_code: 0 · 1.42s</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 bg-deep-slate-tray border border-module-hairline-border rounded-DEFAULT font-micro-label text-micro-label text-crescent-moon-white hover:bg-surface-container-high tactile-press">Inspect Output</button>
+<button class="px-2.5 py-1 bg-crescent-moon-white text-[#16181C] rounded-DEFAULT font-micro-label text-micro-label hover:bg-primary-fixed tactile-press">Approve</button>
+</div>
+</div>
+</section>
+<!-- Dossier Response & Darkroom Code Terminal -->
+<section class="bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT p-5 flex flex-col gap-4">
+<div class="border-l-2 border-signal-vermilion pl-3">
+<h2 class="font-headline-sm text-headline-sm text-crescent-moon-white">Propulsion Telemetry Token Refactor</h2>
+<p class="font-body-sm text-body-sm text-muted-orbital-silver mt-0.5">All avionics surface and border tokens have been calibrated to the Starfield Void specification.</p>
+</div>
+<!-- Tabular Matrix -->
+<div class="overflow-x-auto border border-module-hairline-border rounded-DEFAULT">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-deep-slate-tray border-b border-module-hairline-border font-micro-label text-micro-label text-muted-telemetry-label">
+<th class="py-2 px-3">TOKEN_ID</th>
+<th class="py-2 px-3">HEX_VALUE</th>
+<th class="py-2 px-3">ROLE</th>
+<th class="py-2 px-3">STATUS</th>
+</tr>
+</thead>
+<tbody class="font-telemetry-mono text-telemetry-mono divide-y divide-module-hairline-border">
+<tr class="bg-deep-slate-recessed">
+<td class="py-2 px-3 text-crescent-moon-white">caliperBorder</td>
+<td class="py-2 px-3 text-muted-orbital-silver">#2A2F3A</td>
+<td class="py-2 px-3 text-muted-orbital-silver">1px structural grid</td>
+<td class="py-2 px-3 text-rhine-teal">[VERIFIED]</td>
+</tr>
+<tr class="bg-deep-slate-recessed">
+<td class="py-2 px-3 text-crescent-moon-white">vermilionSignal</td>
+<td class="py-2 px-3 text-muted-orbital-silver">#D6493F</td>
+<td class="py-2 px-3 text-muted-orbital-silver">Primary detent rail</td>
+<td class="py-2 px-3 text-rhine-teal">[VERIFIED]</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Darkroom Code Terminal -->
+<div class="border border-module-hairline-border rounded-DEFAULT overflow-hidden bg-deep-slate-recessed text-crescent-moon-white">
+<div class="bg-deep-slate-tray px-3 py-2 border-b border-module-hairline-border flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-rhine-teal rounded-full"></span>
+<span class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white">tokens.ts</span>
+</div>
+<button class="px-2 py-0.5 bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT font-micro-label text-micro-label text-crescent-moon-white hover:bg-surface-container-high tactile-press" id="copy-code-btn">COPY</button>
+</div>
+<pre class="p-3.5 font-telemetry-mono text-telemetry-mono overflow-x-auto leading-relaxed"><code><span class="text-rhine-teal">export const</span> avionicsTokens = {
+  surfacePrimary: <span class="text-solar-amber">'#111317'</span>,
+  surfacePaper: <span class="text-solar-amber">'#1B1F26'</span>,
+  caliperBorder: <span class="text-solar-amber">'#2A2F3A'</span>,
+  vermilionSignal: <span class="text-solar-amber">'#D6493F'</span>,
+} <span class="text-rhine-teal">as const</span>;</code></pre>
+</div>
+</section>
+</div>
+</div>
+<!-- 4. CASSETTE COMMAND DECK (BOTTOM INPUT CONSOLE) -->
+<div class="px-4 sm:px-8 pb-4 pt-1 z-20 shrink-0">
+<div class="max-w-[860px] mx-auto bg-elevated-dark-slate border border-module-hairline-border rounded-lg overflow-hidden">
+<!-- 3px 3-band cassette stripe -->
+<div class="h-[3px] w-full cassette-stripe"></div>
+<!-- Prompt Composer Area -->
+<div class="p-3">
+<textarea class="w-full bg-transparent border-0 focus:ring-0 p-0 font-body-md text-body-md text-crescent-moon-white placeholder:text-muted-telemetry-label resize-none" placeholder="Enter engineering directive or /command..." rows="2"></textarea>
+</div>
+<!-- Integrated Instrument Control Strip -->
+<div class="px-3 py-2 bg-deep-slate-tray border-t border-module-hairline-border flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button class="px-2.5 py-1 bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT font-telemetry-mono text-telemetry-mono text-crescent-moon-white hover:bg-surface-container-high tactile-press">[model]</button>
+<button class="px-2.5 py-1 bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT font-micro-label text-micro-label text-crescent-moon-white hover:bg-surface-container-high tactile-press flex items-center gap-1">
+<span>Planning</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+<button class="p-1.5 bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT text-muted-orbital-silver hover:text-crescent-moon-white hover:bg-surface-container-high tactile-press" title="Attach Artifact">
+<span class="material-symbols-outlined text-[16px]">attach_file</span>
+</button>
+<button class="px-2 py-1 bg-elevated-dark-slate border border-module-hairline-border rounded-DEFAULT font-telemetry-mono text-telemetry-mono text-muted-orbital-silver hover:text-crescent-moon-white hover:bg-surface-container-high tactile-press">/</button>
+</div>
+<!-- Circular Orbital Medallion Transmit Button -->
+<button class="w-9 h-9 rounded-full bg-crescent-moon-white text-[#16181C] border-b-2 border-signal-vermilion flex items-center justify-center hover:bg-primary-fixed transition-transform duration-100 tactile-press group" title="Transmit Directive">
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- 5. AUXILIARY INSTRUMENT BAY (RIGHT DOCKABLE PANEL) -->
+<aside class="hidden xl:flex flex-col w-[360px] h-full bg-elevated-dark-slate border-l border-module-hairline-border shrink-0 z-20" id="right-instrument-bay">
+<!-- File Path Header & Compact View Switcher -->
+<div class="px-3 py-2.5 bg-deep-slate-tray border-b border-module-hairline-border flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-muted-orbital-silver">difference</span>
+<span class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white truncate">src/theme/tokens.ts</span>
+</div>
+<div class="flex items-center bg-deep-slate-recessed border border-module-hairline-border rounded-DEFAULT p-0.5">
+<button class="px-2 py-0.5 bg-crescent-moon-white text-[#16181C] font-micro-label text-micro-label rounded-DEFAULT">DIFF</button>
+<button class="px-2 py-0.5 text-muted-orbital-silver font-micro-label text-micro-label hover:text-crescent-moon-white">RAW</button>
+</div>
+</div>
+<!-- Line-Numbered Code Diff Viewport -->
+<div class="flex-1 overflow-y-auto font-telemetry-mono text-telemetry-mono bg-deep-slate-recessed divide-y divide-module-hairline-border/40">
+<div class="flex px-3 py-1 text-muted-orbital-silver">
+<span class="w-8 shrink-0 select-none text-muted-telemetry-label">14</span>
+<span class="whitespace-pre">export const avionicsTokens = {</span>
+</div>
+<div class="flex px-3 py-1 bg-signal-vermilion/15 text-primary">
+<span class="w-8 shrink-0 select-none opacity-70">15</span>
+<span class="whitespace-pre">-  caliperBorder: 'rgba(0,0,0,0.12)',</span>
+</div>
+<div class="flex px-3 py-1 bg-rhine-teal/15 text-crescent-moon-white">
+<span class="w-8 shrink-0 select-none opacity-70">15</span>
+<span class="whitespace-pre">+  caliperBorder: '#2A2F3A',</span>
+</div>
+<div class="flex px-3 py-1 bg-signal-vermilion/15 text-primary">
+<span class="w-8 shrink-0 select-none opacity-70">16</span>
+<span class="whitespace-pre">-  vermilionSignal: '#FF3B30',</span>
+</div>
+<div class="flex px-3 py-1 bg-rhine-teal/15 text-crescent-moon-white">
+<span class="w-8 shrink-0 select-none opacity-70">16</span>
+<span class="whitespace-pre">+  vermilionSignal: '#D6493F',</span>
+</div>
+<div class="flex px-3 py-1 text-muted-orbital-silver">
+<span class="w-8 shrink-0 select-none text-muted-telemetry-label">17</span>
+<span class="whitespace-pre">} as const;</span>
+</div>
+</div>
+<!-- Bottom Artifact Summary Strip -->
+<div class="px-3 py-2 bg-deep-slate-tray border-t border-module-hairline-border flex items-center justify-between font-telemetry-mono text-telemetry-mono text-muted-orbital-silver">
+<span>+2 / -2 lines</span>
+<span class="text-rhine-teal">UTF-8 // TS</span>
+</div>
+</aside>
+</div>
+<!-- 6. CINEMA STATUS RIBBON (BOTTOM EDGE, 24px) -->
+<footer class="bg-obsidian-rail text-crescent-moon-white border-t border-rail-hairline-border h-6 w-full flex justify-between items-center px-4 shrink-0 z-30">
+<div class="flex items-center gap-3 font-telemetry-mono text-telemetry-mono">
+<span class="text-rhine-teal">RHINE LAB PIONEER PROJECT</span>
+<span class="text-muted-telemetry-label hidden sm:inline">//</span>
+<span class="text-solar-amber font-bold hidden sm:inline">STARFIELD VOID</span>
+</div>
+<div class="flex items-center gap-4 font-telemetry-mono text-telemetry-mono">
+<span class="text-crescent-moon-white">T+00:14:28</span>
+<div class="hidden md:flex items-center gap-3 text-muted-telemetry-label">
+<a class="hover:text-crescent-moon-white" href="#">DOCS</a>
+<a class="hover:text-crescent-moon-white" href="#">LOGS</a>
+<a class="hover:text-crescent-moon-white" href="#">STATUS</a>
+</div>
+</div>
+</footer>
+<script>
+    // Toggle AI Thinking Telemetry Tray
+    const thinkingToggle = document.getElementById('thinking-toggle');
+    const thinkingBody = document.getElementById('thinking-body');
+    const thinkingLabel = document.getElementById('thinking-label');
+    const thinkingChevron = document.getElementById('thinking-chevron');
+
+    thinkingToggle?.addEventListener('click', () => {
+      const isHidden = thinkingBody.classList.toggle('hidden');
+      thinkingLabel.textContent = isHidden ? 'THOUGHT TELEMETRY // COLLAPSED' : 'THOUGHT TELEMETRY // EXPANDED';
+      thinkingChevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+
+    // TopNavBar Tab Switching
+    const navTabs = document.querySelectorAll('.nav-tab');
+    navTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        navTabs.forEach(t => {
+          t.classList.remove('bg-crescent-moon-white', 'text-[#16181C]');
+          t.classList.add('text-muted-orbital-silver');
+        });
+        tab.classList.add('bg-crescent-moon-white', 'text-[#16181C]');
+        tab.classList.remove('text-muted-orbital-silver');
+      });
+    });
+
+    // Toggle Right Auxiliary Instrument Bay
+    const toggleRightBay = document.getElementById('toggle-right-bay');
+    const rightBay = document.getElementById('right-instrument-bay');
+    toggleRightBay?.addEventListener('click', () => {
+      rightBay.classList.toggle('xl:flex');
+      rightBay.classList.toggle('hidden');
+    });
+
+    // Mobile Sidebar Toggle
+    const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+    const missionSidebar = document.getElementById('mission-sidebar');
+    mobileNavToggle?.addEventListener('click', () => {
+      missionSidebar.classList.toggle('hidden');
+      missionSidebar.classList.toggle('fixed');
+      missionSidebar.classList.toggle('inset-y-10');
+      missionSidebar.classList.toggle('left-0');
+    });
+
+    // Copy Code Button Feedback
+    const copyBtn = document.getElementById('copy-code-btn');
+    copyBtn?.addEventListener('click', () => {
+      copyBtn.textContent = 'COPIED';
+      setTimeout(() => {
+        copyBtn.textContent = 'COPY';
+      }, 1500);
+    });
+  </script>
+</body></html>

@@ -28,6 +28,9 @@ export interface PhasePalette {
   ochre: string;
   teal: string;
   codeBg: string;
+  terminalBg: string;
+  terminalHead: string;
+  terminalInk: string;
   rowActiveBg: string;
   rowActiveInk: string;
   rowActiveSub: string;

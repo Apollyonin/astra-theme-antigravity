@@ -1,0 +1,14 @@
+{
+  "name": "@ad-astra/playground",
+  "version": "3.1.0",
+  "type": "module",
+  "dependencies": {
+    "@ad-astra/design-tokens": "*",
+    "@ad-astra/host-overlay": "*"
+  },
+  "scripts": {
+    "dev": "vite --port 4173",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  }
+}

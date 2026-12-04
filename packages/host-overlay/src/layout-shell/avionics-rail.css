@@ -1,0 +1,65 @@
+/* ZONE 1: Avionics Telemetry Rail (Top Bar & Segmented Aux Tabs) */
+html[data-astra-engine="on"] header,
+html[data-astra-engine="on"] [data-testid="title-bar"],
+html[data-astra-engine="on"] .titlebar {
+  background: var(--astra-side) !important;
+  border-bottom: 1px solid var(--astra-line) !important;
+  min-height: 40px !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] [data-testid="title-bar"] *,
+html[data-astra-engine="on"] .titlebar .titlebar-left {
+  font-family: var(--astra-font-display) !important;
+}
+
+/* Segmented Aux Tab Strip (Files | Code Diff | Browser | Studio) */
+html[data-astra-engine="on"] .agy-aux-tabs,
+html[data-astra-engine="on"] .aux-tabs {
+  background: var(--astra-bg-2) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  padding: 2px !important;
+  gap: 2px !important;
+}
+
+html[data-astra-engine="on"] .agy-aux-tab {
+  border-radius: var(--astra-radius-xs) !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--astra-ink-2) !important;
+  font-family: var(--astra-font-display) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  padding: 3px 10px !important;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+
+html[data-astra-engine="on"] .agy-aux-tab:hover {
+  background: var(--astra-side-elev) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] .agy-aux-tab[aria-selected="true"],
+html[data-astra-engine="on"] .agy-aux-tab[data-active="true"] {
+  background: var(--astra-row-active-bg) !important;
+  color: var(--astra-row-active-ink) !important;
+  border-color: var(--astra-row-active-bg) !important;
+  border-bottom: 2px solid var(--astra-accent) !important;
+}
+
+/* Safeguard: Close buttons on Aux Tabs always clickable */
+html[data-astra-engine="on"] .agy-hover-actions,
+html[data-astra-engine="on"] .agy-aux-tab:hover .agy-hover-actions {
+  display: flex !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+html[data-astra-engine="on"] .agy-aux-tab .agy-hover-actions button,
+html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="关闭"],
+html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="Close"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 20 !important;
+}

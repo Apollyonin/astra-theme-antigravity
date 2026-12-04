@@ -1,14 +1,16 @@
 {
   "name": "@ad-astra/host-overlay",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "type": "module",
+  "main": "./src/main.ts",
+  "exports": {
+    ".": "./src/main.ts"
+  },
   "dependencies": {
     "@ad-astra/design-tokens": "*"
   },
   "scripts": {
-    "dev": "vite --port 4173",
-    "build:playground": "vite build",
-    "build:overlay": "vite build --mode overlay",
+    "build:overlay": "vite build",
     "typecheck": "tsc --noEmit"
   }
 }

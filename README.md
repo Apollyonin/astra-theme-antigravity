@@ -1,27 +1,33 @@
-# Ad Astra // LONE TRAIL (孤星) v3.0
+# Ad Astra // LONE TRAIL (孤星) v3.1 — Stitch-Driven Avionics Workbench
 
-基于《明日方舟：孤星》的 **NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **Dieter Rams 磁带盒未来主义** 美学，为 Google Antigravity 桌面客户端打造的**双轨解耦 UI 重构工程**。
+基于《明日方舟：孤星》的 **NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **Dieter Rams 磁带盒未来主义** 美学，先经 **Google Stitch MCP** 确立设计规范（`.stitch/DESIGN.md`）并生成三张桌面航电工作台蓝本，再以**路线一双轨解耦架构**彻底重构 Google Antigravity 桌面客户端。
 
-## 架构总览（Dual-Track Monorepo）
+## 架构总览（Stitch-Driven Dual-Track Monorepo）
 
 ```text
 Ad Astra/
+├── .stitch/
+│   ├── DESIGN.md        # Stitch 项目级 Design System（assetId: 8cce7f9004144e1d88567963abe62e3e）
+│   ├── metadata.json    # Stitch 项目与屏幕索引
+│   └── exports/         # Stitch 导出的 3 张新式工作台高保真截图与 HTML 资产
 ├── packages/
-│   ├── design-tokens/   # SSOT：4 套孤星阶段色板、三色条纹、排版/密度/动效 Token (CSS + TS)
-│   ├── host-overlay/    # Track A：轻量宿主视觉层、受保护 CSSOM 扫描器、Shadow DOM 徽章与 Playground
-│   ├── mcp-studio/      # Track B：官方 MCP App 飞控工作台（阶段 4）
-│   └── deployer/        # 无守护进程 ASAR 基线归档、注入与 --restore 工具链（阶段 3–4）
+│   ├── design-tokens/   # SSOT：对齐 Stitch 规范的 4 套孤星阶段色板、暗房终端、排版与密度 Tokens
+│   ├── host-overlay/    # Track A：激进结构级视觉重塑层（layout-shell + dom-adapters + theme-engine + effects + Shadow DOM 挂件）
+│   ├── playground/      # 独立工作台沙盒（1:1 复刻 Stitch 四区工作台，含 Git Diff 与 CSSOM 保护实时校验）
+│   ├── mcp-studio/      # Track B：按 stitch::react-components 构建的官方 MCP App 飞控中心
+│   └── deployer/        # 无守护进程 ASAR 注入/还原链（patch_asar.py）与官方插件部署（sync_plugin.py）
 ├── docs/
-│   └── DESIGN_SYSTEM.md # 完整设计规范与契约文档
-└── legacy_reference/    # v2.0 只读参考资产
+│   ├── DESIGN_SYSTEM.md
+│   └── ACCEPTANCE_CHECKLIST.md
+└── legacy_reference/    # v2.0 历史只读参考资产
 ```
 
 ## 重构推进阶段
 
-- **阶段 1（已完成）**：设计提取与架构蓝图（`docs/DESIGN_SYSTEM.md`）
-- **阶段 2（已完成）**：Monorepo 骨架、`@ad-astra/design-tokens` 与升级版浏览器 Playground
-- **阶段 3（已完成）**：`host-overlay` 宿主适配层（`HostDomObserver` / `ScheduleWatcher` / `ConfigBridge`）与 `deployer` 无损 ASAR 注入/还原链
-- **阶段 4（已完成）**：官方 MCP App `@ad-astra/mcp-studio`（`aux_pane` + `global` 双入口）与 `sync_plugin.py` 插件部署，验收清单见 [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)
+- **阶段 1（已完成）**：基于 `taste-design` / `design-md` 编写 `.stitch/DESIGN.md` 并注册 Stitch 项目级 Design System
+- **阶段 2（已完成）**：通过 Stitch 生成「Lunar White 主航电工作台」「Flight Control Studio」「Starfield Void 暗色变体」3 张高保真界面并导出至 `.stitch/exports/`
+- **阶段 3（已完成）**：重构 `design-tokens`、`host-overlay/layout-shell`（去气泡指令条/遥测托盘/仪器舱/暗房终端/磁带盒指令台）、独立 `packages/playground` 与 `deployer` 无损注入链
+- **阶段 4（已完成）**：按 `stitch::react-components` 重构 `@ad-astra/mcp-studio` 对齐 Screen 2 并部署至 `~/.gemini/config/plugins/ad-astra-studio/`，验收清单见 [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)
 
 ## 快速启动与部署命令
 

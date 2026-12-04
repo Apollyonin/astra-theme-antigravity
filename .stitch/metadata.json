@@ -1,0 +1,36 @@
+{
+  "projectId": "16835369187298815101",
+  "title": "Ad Astra Workbench",
+  "screens": [
+    {
+      "screenId": "a272a4a0bb2046a9ae03fff70bc104b7",
+      "title": "Antigravity // Ad Astra Mission Control Workbench",
+      "deviceType": "DESKTOP",
+      "htmlPath": ".stitch/exports/01-mission-control-lunar.html",
+      "screenshotPath": ".stitch/exports/01-mission-control-lunar.png"
+    },
+    {
+      "screenId": "d758780c29ac4c458780355c6ee83e17",
+      "title": "Ad Astra // Flight Control Studio",
+      "deviceType": "DESKTOP",
+      "htmlPath": ".stitch/exports/02-flight-control-studio.html",
+      "screenshotPath": ".stitch/exports/02-flight-control-studio.png"
+    },
+    {
+      "screenId": "184ef52fb417470791b806bd764f980d",
+      "title": "Antigravity // Ad Astra Mission Control Workbench (Starfield Void)",
+      "deviceType": "DESKTOP",
+      "htmlPath": ".stitch/exports/03-mission-control-starfield.html",
+      "screenshotPath": ".stitch/exports/03-mission-control-starfield.png"
+    }
+  ],
+  "designSystem": {
+    "status": "active",
+    "assetId": "8cce7f9004144e1d88567963abe62e3e",
+    "designMdPath": ".stitch/DESIGN.md",
+    "primaryColor": "#B93A32",
+    "secondaryColor": "#16181C",
+    "backgroundColor": "#F3F1E8",
+    "fontFamily": "Space Grotesk + IBM Plex Sans + JetBrains Mono"
+  }
+}

@@ -1,4 +1,4 @@
-import './styles/index.css';
+import './layout-shell/index.css';
 import type { AstraConfig, DensityId, PhaseId, PhasePreset } from '@ad-astra/design-tokens';
 import {
   detectHostStreaming,

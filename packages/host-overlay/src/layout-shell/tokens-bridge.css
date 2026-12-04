@@ -1,6 +1,6 @@
 @import '@ad-astra/design-tokens/tokens.css';
 
-/* Multi-Scope Host Theme Variable Override */
+/* Multi-Scope Host Theme Variable Override (Preserving Monaco / Syntax / Git Diff) */
 html[data-astra-engine="on"],
 html[data-astra-engine="on"] body,
 html[data-astra-engine="on"] #root,
@@ -63,4 +63,55 @@ html[data-astra-engine="on"] [class*="bg-muted"]:not(pre):not(code) {
 }
 html[data-astra-engine="on"] [class*="border-border"] {
   border-color: var(--astra-line) !important;
+}
+
+/* Base Canvas, 24px/144px Caliper Drafting Grid, Typography & Scrollbar */
+html[data-astra-engine="on"] {
+  background-color: var(--astra-bg) !important;
+  color: var(--astra-ink) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-astra-engine="on"],
+html[data-astra-engine="on"] body {
+  font-family: var(--astra-font-ui) !important;
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+
+html[data-astra-engine="on"] body {
+  background-color: var(--astra-bg) !important;
+  background-image: var(--astra-ambient) !important;
+  background-size: 100% 100%, 100% 100%, 144px 144px, 144px 144px, 24px 24px, 24px 24px !important;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+  color: var(--astra-ink) !important;
+  transition: background-color 0.36s ease, color 0.28s ease;
+}
+
+html[data-astra-engine="on"] ::selection {
+  background: var(--astra-accent-soft) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] code,
+html[data-astra-engine="on"] pre,
+html[data-astra-engine="on"] kbd,
+html[data-astra-engine="on"] samp,
+html[data-astra-engine="on"] .font-mono {
+  font-family: var(--astra-font-mono) !important;
+}
+
+html[data-astra-engine="on"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html[data-astra-engine="on"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-astra-engine="on"] ::-webkit-scrollbar-thumb {
+  background: var(--astra-line);
+  border-radius: 1px;
+}
+html[data-astra-engine="on"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--astra-accent);
 }

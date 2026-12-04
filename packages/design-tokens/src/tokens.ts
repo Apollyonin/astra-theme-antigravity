@@ -1,11 +1,11 @@
 import type { DensityId } from './types.js';
 
 export const TYPOGRAPHY_TOKENS = {
-  display: "'Bahnschrift', 'DIN Alternate', 'Agency FB', 'Noto Sans SC', 'MiSans', sans-serif",
-  ui: "'Bahnschrift', 'MiSans', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif",
-  mono: "'Cascadia Mono', 'Cascadia Code', Consolas, monospace",
-  stamp: "'OCR A Extended', 'Unispace', 'Cascadia Mono', monospace",
-  serif: "'Source Han Serif SC Heavy', 'Source Han Serif SC', Georgia, serif",
+  display: "'Space Grotesk', 'Bahnschrift', 'DIN Alternate', 'Noto Sans SC', sans-serif",
+  ui: "'IBM Plex Sans', 'Bahnschrift', 'MiSans', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif",
+  mono: "'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, monospace",
+  stamp: "'JetBrains Mono', 'OCR A Extended', 'Cascadia Mono', monospace",
+  serif: "'Source Han Serif SC', Georgia, serif",
 } as const;
 
 export const RADIUS_TOKENS = {

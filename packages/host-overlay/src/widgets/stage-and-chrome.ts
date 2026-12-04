@@ -46,12 +46,9 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
           '<circle class="adastra-ripple-hi" cx="508" cy="238" r="5" fill="currentColor"/>' +
         '</g>' +
       '</svg>' +
-      '<div class="adastra-stage-diamond tl">:: TRIMOUNT // SECTOR 359</div>' +
-      '<div class="adastra-stage-diamond tr">ORBITAL HORIZON ::</div>' +
       '<div class="adastra-cinema-ribbon">' +
-        '<span>:: RHINE LAB PIONEER PROJECT // AD ASTRA ::</span>' +
-        '<span class="adastra-rib-mid"><span class="adastra-rib-dots">❖</span><span id="adastra-rib-phase">LUNAR WHITE</span></span>' +
-        '<span id="adastra-rib-clock">T+00:00:00</span>' +
+        '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">LUNAR WHITE</span></span>' +
+        '<span class="adastra-rib-mid"><span id="adastra-rib-clock">T+00:00:00</span><span>DOCS · LOGS · STATUS</span></span>' +
       '</div>';
     document.body.appendChild(stage);
   }
@@ -79,12 +76,11 @@ export function syncSidebarCrest(enabled: boolean): void {
   crest.className = 'notranslate';
   crest.innerHTML =
     '<div class="adastra-sc-top">' +
-      '<div>' +
-        '<div class="adastra-sc-kicker">RHINE LAB // PIONEER</div>' +
-        '<div class="adastra-sc-title">Ad Astra</div>' +
-        '<div class="adastra-sc-sub">LONE TRAIL · 孤星</div>' +
-      '</div>' +
       `<div class="adastra-sc-logo">${RHINE_INFINITY_SVG}</div>` +
+      '<div class="adastra-sc-meta">' +
+        '<div class="adastra-sc-title">Ad Astra</div>' +
+        '<div class="adastra-sc-sub">LONE TRAIL</div>' +
+      '</div>' +
     '</div>';
   nav.insertBefore(crest, nav.firstChild);
 }
@@ -141,7 +137,7 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
   if (constellationEl) {
     constellationEl.style.display = constellation ? '' : 'none';
   }
-  const ep = document.getElementById('adastra-eh-epigraph');
+  const ep = document.getElementById('adastra-eh-ephemeris') ? document.getElementById('adastra-eh-epigraph') : null;
   if (ep) ep.textContent = preset.epigraph;
   hero.classList.toggle('hidden', hasMessages);
 }

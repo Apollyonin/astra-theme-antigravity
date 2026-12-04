@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ad Astra // LONE TRAIL v3.1 — Stitch Mission Control Playground</title>
+  <!-- Mock Antigravity Native Host Variables + Decoy Non-Color Variables -->
+  <style id="mock-antigravity-host">
+    :root, .light {
+      --background: #ffffff;
+      --bg-canvas: #ffffff;
+      --surface-primary: #f7f7f8;
+      --surface-secondary: #ececf1;
+      --color-brand-primary: #1a73e8;
+      --bg-sidebar: #f4f4f5;
+      --foreground: #18181b;
+      --muted-foreground: #71717a;
+      --border: #e4e4e7;
+      --border-radius: 8px;
+      --line-height: 1.65;
+    }
+    .dark, [data-theme="dark"] {
+      --background: #0f111a;
+      --bg-canvas: #0f111a;
+      --surface-primary: #161926;
+      --surface-secondary: #1e2233;
+      --color-brand-primary: #6366f1;
+      --bg-sidebar: #0b0d14;
+      --foreground: #f4f4f5;
+      --muted-foreground: #a1a1aa;
+      --border: #27272a;
+      --border-radius: 8px;
+      --line-height: 1.65;
+    }
+    /* Simulated Monaco Syntax & Git Diff Colors (Protected against CSSOM sweeper) */
+    .token.keyword { color: #c792ea; }
+    .token.string { color: #c3e88d; }
+    .token.function { color: #82aaff; }
+    .token.comment { color: #697098; font-style: italic; }
+    .diff-del { background: rgba(185, 58, 50, 0.14); color: #b93a32; }
+    .diff-add { background: rgba(116, 184, 174, 0.18); color: #2f7a6f; }
+    html[data-astra-dark="1"] .diff-del { background: rgba(214, 73, 63, 0.18); color: #ff9c94; }
+    html[data-astra-dark="1"] .diff-add { background: rgba(126, 197, 186, 0.16); color: #8fd4c9; }
+  </style>
+  <link rel="stylesheet" href="./src/playground.css" />
+</head>
+<body class="theme-dark">
+  <div class="app-shell">
+    <!-- ZONE 1: Avionics Telemetry Rail (40px) -->
+    <header class="titlebar" data-testid="title-bar">
+      <div class="titlebar-left">
+        <span class="titlebar-dot"></span>
+        <span>TRIMOUNT // ACTIVE MISSION</span>
+      </div>
+
+      <nav class="agy-aux-tabs aux-tabs" aria-label="Auxiliary View Tabs">
+        <button class="agy-aux-tab" type="button" aria-selected="false">Files</button>
+        <button class="agy-aux-tab" type="button" aria-selected="true" data-active="true">
+          <span>Code Diff</span>
+          <span class="agy-hover-actions"><button type="button" aria-label="Close">×</button></span>
+        </button>
+        <button class="agy-aux-tab" type="button" aria-selected="false">Browser</button>
+        <button class="agy-aux-tab" type="button" aria-selected="false">Studio</button>
+      </nav>
+
+      <div data-testid="title-menu-bar"></div>
+    </header>
+
+    <div class="workspace-body">
+      <!-- ZONE 2: Mission Index Rail (272px) -->
+      <div role="navigation" aria-label="Sidebar" class="bg-sidebar">
+        <a data-testid="new-conversation-button" href="#new">LAUNCH NEW MISSION</a>
+
+        <div class="section-hdr group/section-header">
+          <span class="text-xs">INVESTIGATION</span>
+        </div>
+        <div data-testid="conversation-row-sidebar" data-selected="true" class="bg-sidebar-secondary">
+          <span>01 · Orbital Propulsion Refactor</span>
+          <span class="row-idx">01</span>
+        </div>
+        <div data-testid="conversation-row-sidebar">
+          <span>02 · Telemetry Bus Calibration</span>
+          <span class="row-idx">02</span>
+        </div>
+
+        <div class="section-hdr group/section-header">
+          <span class="text-xs">ACTIVE TRAJECTORIES</span>
+        </div>
+        <div data-testid="conversation-row-sidebar">
+          <span>03 · Nav-Core Latency Patch</span>
+          <span class="row-idx">03</span>
+        </div>
+        <div data-testid="conversation-row-sidebar">
+          <span>04 · Archive: Apollo-11 Sim</span>
+          <span class="row-idx">04</span>
+        </div>
+
+        <div class="sidebar-footer-actions">
+          <button class="agy-button-custom" type="button">◈ System Diagnostics</button>
+          <button class="agy-button-custom" type="button" id="pg-open-modal-btn">◇ Preferences</button>
+        </div>
+      </div>
+
+      <!-- ZONE 3: Mission Telemetry Stream + Cassette Command Deck -->
+      <main>
+        <div class="chat-scroll">
+          <div class="chat-col" id="preview-chat-col">
+            <div data-testid="user-message" class="user-msg">
+              <div class="directive-head">
+                <span>DIRECTIVE 01</span>
+                <span>T+00:12:04 UTC</span>
+              </div>
+              <div class="directive-body">
+                Refactor the orbital propulsion telemetry tokens in <code>src/theme/tokens.ts</code> to enforce strict hairline caliper contrast, then run the workspace build to validate type safety.
+              </div>
+            </div>
+
+            <details data-testid="thinking-block" class="astra-thinking-card" open>
+              <summary style="cursor:pointer;font-weight:700;font-size:11px;letter-spacing:0.1em;">
+                THOUGHT TELEMETRY // EXPANDED
+              </summary>
+              <ol class="thought-steps">
+                <li>Audited <code>src/theme/tokens.ts</code> against Ad Astra Lunar White luminance targets.</li>
+                <li>Replaced legacy translucent border alpha values with solid <code>#D1CDC0</code> Hairline Caliper Border.</li>
+                <li>Queued <code>build_workspace</code> verification pass to confirm zero downstream token regressions.</li>
+              </ol>
+            </details>
+
+            <div data-testid="tool-call-card" class="astra-tool-card">
+              <div class="tool-row">
+                <div>
+                  <div class="tool-sig">run_command :: build_workspace</div>
+                  <div class="tool-meta">[completed] · exit_code: 0 · 1.42s</div>
+                </div>
+                <div class="tool-actions">
+                  <button type="button" class="tool-btn">Inspect Output</button>
+                  <button type="button" class="tool-btn primary">Approve</button>
+                </div>
+              </div>
+            </div>
+
+            <div data-quotable="true">
+              <div data-testid="planner-response-text" class="markdown-body">
+                <h2>Propulsion Telemetry Token Refactor</h2>
+                <p>
+                  All avionics surface and border tokens have been calibrated to the Stitch specification, verifying that non-color variables (<code>--border-radius: 8px</code> / <code>--line-height: 1.65</code>), syntax tokens, and Git Diff colors remain untouched.
+                </p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>TOKEN_ID</th>
+                      <th>HEX_VALUE</th>
+                      <th>ROLE</th>
+                      <th>STATUS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>caliperBorder</td><td>#D1CDC0</td><td>1px structural grid</td><td>[VERIFIED]</td></tr>
+                    <tr><td>vermilionSignal</td><td>#B93A32</td><td>Primary detent rail</td><td>[VERIFIED]</td></tr>
+                  </tbody>
+                </table>
+                <div class="darkroom-term-head">
+                  <span>tokens.ts</span>
+                  <span>COPY</span>
+                </div>
+                <pre style="margin-top:0;border-top:none;"><code><span class="token keyword">export const</span> avionicsTokens = {
+  surfacePrimary: <span class="token string">'#F3F1E8'</span>,
+  surfacePaper: <span class="token string">'#EAE7DC'</span>,
+  caliperBorder: <span class="token string">'#D1CDC0'</span>,
+  vermilionSignal: <span class="token string">'#B93A32'</span>,
+} <span class="token keyword">as const</span>;</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="surface-composer">
+            <div class="surface-composer-card">
+              <textarea class="composer-input" placeholder="Enter engineering directive or /command..."></textarea>
+              <div class="composer-bar">
+                <div class="composer-meta">
+                  <span class="deck-pill">[model]</span>
+                  <span class="deck-pill">Planning ▾</span>
+                  <span data-testid="voice-live-pill" style="padding:2px 8px;">RHINE LAB</span>
+                  <span class="deck-pill">/</span>
+                </div>
+                <button data-testid="input-send-button" type="button">↑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ZONE 4: Auxiliary Instrument Bay (Code Diff Verification) -->
+      <aside class="agy-aux-pane" data-testid="aux-pane">
+        <div class="aux-head">
+          <span>src/theme/tokens.ts</span>
+          <div class="aux-switch">
+            <span class="active">DIFF</span>
+            <span>RAW</span>
+          </div>
+        </div>
+        <div class="aux-diff-body">
+          <div class="diff-line"><span class="ln">14</span><span>export const avionicsTokens = {</span></div>
+          <div class="diff-line diff-del"><span class="ln">15</span><span>-  caliperBorder: 'rgba(0,0,0,0.12)',</span></div>
+          <div class="diff-line diff-add"><span class="ln">15</span><span>+  caliperBorder: '#D1CDC0',</span></div>
+          <div class="diff-line diff-del"><span class="ln">16</span><span>-  vermilionSignal: '#FF3B30',</span></div>
+          <div class="diff-line diff-add"><span class="ln">16</span><span>+  vermilionSignal: '#B93A32',</span></div>
+          <div class="diff-line"><span class="ln">17</span><span>} as const;</span></div>
+        </div>
+        <div class="aux-foot">
+          <span>+2 / -2 lines</span>
+          <span>UTF-8 // TS</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="preview-settings-modal">
+    <div role="dialog" class="settings-modal-container">
+      <div class="modal-head">
+        <span>AD ASTRA // SETTINGS SURFACE CHECK</span>
+        <button id="btn-close-modal" type="button">ESC</button>
+      </div>
+      <p style="font-size:13px;line-height:1.6;margin:0;">
+        验证 <code>[role="dialog"]</code> 100% 不透明与无模糊保护，确保所有弹窗与右键菜单在 4 套孤星阶段下清晰可读。
+      </p>
+    </div>
+  </div>
+
+  <!-- Local Dev Sandbox Dock -->
+  <div id="playground-dock" class="notranslate">
+    <div class="pg-row">
+      <span class="pg-label">STITCH SANDBOX // PHASE</span>
+      <button type="button" data-pg-preset="lunar">Lunar</button>
+      <button type="button" data-pg-preset="starfield">Starfield</button>
+      <button type="button" data-pg-preset="rhine">Rhine</button>
+      <button type="button" data-pg-preset="stasis">Stasis</button>
+      <button type="button" id="pg-toggle-power">ONLINE / BYPASS</button>
+    </div>
+    <div class="pg-row">
+      <span class="pg-label">DENSITY & FX</span>
+      <button type="button" data-pg-density="compact">紧凑</button>
+      <button type="button" data-pg-density="standard">标准</button>
+      <button type="button" data-pg-density="spacious">宽松</button>
+      <button type="button" id="pg-empty">✦ 空会话</button>
+      <button type="button" id="pg-tx">◉ 流式态</button>
+      <button type="button" id="pg-modal">⚙ 弹窗</button>
+      <button type="button" id="pg-boot">▶ 重播序幕</button>
+    </div>
+    <div class="pg-health" id="pg-health">CSSOM SWEEPER // READY</div>
+  </div>
+
+  <script type="module" src="./src/playground.ts"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Stage Layer: Canvas, Concentric Orbital Ripples, Cinema Ribbon, Shockwave & 5-Stage Boot Splash */
+/* Stage Layer: Canvas, Concentric Orbital Ripples, Cinema Ribbon, Shockwave, 5-Stage Boot Splash & Reduced Motion */
 #adastra-stage-layer {
   position: fixed;
   inset: 0;
@@ -40,24 +40,13 @@
   color: var(--astra-ripple-accent);
 }
 
-.adastra-stage-diamond {
-  position: absolute;
-  font-family: var(--astra-font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--astra-ink-3);
-  opacity: 0.72;
-}
-.adastra-stage-diamond.tl { top: 44px; left: 16px; }
-.adastra-stage-diamond.tr { top: 44px; right: 16px; text-align: right; }
-
 .adastra-cinema-ribbon {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   height: 20px;
-  z-index: 3;
+  z-index: 30;
   pointer-events: none;
   display: flex;
   align-items: center;
@@ -69,7 +58,6 @@
   font-size: 9.5px;
   letter-spacing: 0.14em;
   border-top: 1px solid rgba(244, 242, 234, 0.08);
-  opacity: 0.92;
 }
 
 .adastra-cinema-ribbon::before {
@@ -86,12 +74,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  opacity: 0.8;
 }
 
-.adastra-cinema-ribbon .adastra-rib-dots {
+.adastra-cinema-ribbon .adastra-rib-phase {
   color: var(--astra-ochre);
-  letter-spacing: 0.06em;
 }
 
 html.adastra-paused .adastra-stage-ripples .adastra-spin-slow,
@@ -324,3 +310,23 @@ html.adastra-entering .surface-composer {
 @keyframes adastraFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes adastraStripeExpand { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes adastraArcRise { from { opacity: 0; transform: translateX(-50%) translateY(42px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .adastra-stage-ripples .adastra-spin-slow,
+  .adastra-stage-ripples .adastra-spin-rev,
+  html[data-astra-streaming="1"] .surface-composer::before,
+  #adastra-phase-wave *,
+  #adastra-splash-root *,
+  html.adastra-entering * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .adastra-sp-draw { stroke-dashoffset: 0 !important; }
+  .adastra-sp-stripe { transform: scaleX(1) !important; }
+  .adastra-sp-kicker,
+  .adastra-sp-title,
+  .adastra-sp-sub,
+  .adastra-sp-epigraph,
+  .adastra-sp-countdown,
+  .adastra-sp-arc { opacity: 1 !important; transform: none !important; }
+}

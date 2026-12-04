@@ -1,0 +1,77 @@
+export interface FaceplateHeaderProps {
+  readonly enabled: boolean;
+  readonly revision: number;
+  readonly met: string;
+  readonly saving: boolean;
+  readonly onToggleEnabled: () => void;
+}
+
+export function FaceplateHeader({
+  enabled,
+  revision,
+  met,
+  saving,
+  onToggleEnabled,
+}: Readonly<FaceplateHeaderProps>) {
+  return (
+    <header className="faceplate-header">
+      <div className="faceplate-orbit-bg" aria-hidden="true">
+        <svg viewBox="0 0 400 400" fill="none">
+          <circle cx="200" cy="200" r="70" stroke="#F3F1E8" strokeDasharray="3 5" strokeWidth="0.75" />
+          <circle cx="200" cy="200" r="115" stroke="#F3F1E8" strokeWidth="0.75" />
+          <circle cx="200" cy="200" r="165" stroke="#F3F1E8" strokeDasharray="6 4" strokeWidth="0.75" />
+          <line x1="0" y1="200" x2="400" y2="200" stroke="#F3F1E8" strokeWidth="0.5" />
+          <line x1="200" y1="0" x2="200" y2="400" stroke="#F3F1E8" strokeWidth="0.5" />
+        </svg>
+      </div>
+
+      <div className="faceplate-inner">
+        <div className="faceplate-brand">
+          <div className="faceplate-emblem" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path
+                d="M9.5 21C6.46243 21 4 18.5376 4 15.5C4 12.4624 6.46243 10 9.5 10C13.5 10 18.5 21 22.5 21C25.5376 21 28 18.5376 28 15.5C28 12.4624 25.5376 10 22.5 10C18.5 10 13.5 21 9.5 21Z"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="2"
+              />
+              <circle cx="9.5" cy="15.5" fill="#B93A32" r="1.6" />
+              <circle cx="22.5" cy="15.5" fill="#74B8AE" r="1.6" />
+            </svg>
+          </div>
+          <div>
+            <div className="faceplate-title-row">
+              <h1 className="faceplate-title">Ad Astra</h1>
+              <span className="faceplate-tag">MCP // STANDALONE</span>
+            </div>
+            <p className="faceplate-sub">FLIGHT CONTROL STUDIO</p>
+          </div>
+        </div>
+
+        <div className="faceplate-controls">
+          <div className="telemetry-pill">
+            <span className="telemetry-dot" />
+            <span>REV #{revision} · {met}</span>
+          </div>
+          <button
+            type="button"
+            aria-pressed={enabled}
+            className={`rams-switch ${enabled ? 'on' : ''}`}
+            disabled={saving}
+            onClick={onToggleEnabled}
+          >
+            <span className="rams-prefix">PWR</span>
+            <span className="rams-state">{enabled ? 'ONLINE' : 'BYPASS'}</span>
+            <span className="rams-led" />
+          </button>
+        </div>
+      </div>
+
+      <div className="cassette-bar-3">
+        <span className="seg-1" />
+        <span className="seg-2" />
+        <span className="seg-3" />
+      </div>
+    </header>
+  );
+}

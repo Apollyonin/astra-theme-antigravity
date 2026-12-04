@@ -32,34 +32,34 @@ export function mountOrUpdateTopbarBadge(
         :host {
           display: inline-flex;
           align-items: center;
+          gap: 6px;
           flex-shrink: 0;
           -webkit-app-region: no-drag;
         }
-        button {
+        .capsule {
           -webkit-app-region: no-drag;
           position: relative;
           display: inline-flex;
           align-items: center;
-          gap: 7px;
+          gap: 6px;
           height: 24px;
-          margin-left: 6px;
-          padding: 0 10px 0 7px;
-          border-radius: 3px;
-          border: 1px solid rgba(244, 242, 234, 0.16);
-          background: #16181c;
-          color: #f4f2ea;
-          font-family: 'Bahnschrift', 'MiSans', 'Noto Sans SC', sans-serif;
-          font-size: 11.5px;
+          padding: 0 9px;
+          border-radius: 2px;
+          border: 1px solid var(--badge-line, #d1cdc0);
+          background: var(--badge-elev, #faf9f3);
+          color: var(--badge-ink, #181a1f);
+          font-family: 'Space Grotesk', 'Bahnschrift', 'Noto Sans SC', sans-serif;
+          font-size: 10.5px;
           font-weight: 700;
-          letter-spacing: 0.05em;
+          letter-spacing: 0.08em;
           line-height: 1;
           white-space: nowrap;
           user-select: none;
           cursor: pointer;
           overflow: hidden;
-          transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+          transition: border-color 0.16s ease, transform 0.12s ease;
         }
-        button::after {
+        .capsule::after {
           content: "";
           position: absolute;
           left: 0;
@@ -68,28 +68,33 @@ export function mountOrUpdateTopbarBadge(
           height: 2px;
           background: linear-gradient(90deg, var(--badge-accent, #b93a32) 0 34%, var(--badge-ochre, #e59a38) 34% 67%, var(--badge-teal, #74b8ae) 67% 100%);
         }
-        button:hover {
-          border-color: var(--badge-ochre, #e59a38);
-          box-shadow: 0 2px 10px rgba(185, 58, 50, 0.25);
+        .capsule:hover {
+          border-color: var(--badge-accent, #b93a32);
         }
-        button[data-enabled="off"] {
+        .capsule:active {
+          transform: translateY(1px);
+        }
+        .capsule[data-enabled="off"] {
           background: rgba(128, 128, 128, 0.16);
-          color: #a1a1aa;
-          border-color: rgba(128, 128, 128, 0.28);
+          color: #71717a;
+          border-color: rgba(128, 128, 128, 0.3);
         }
-        button[data-enabled="off"]::after {
+        .capsule[data-enabled="off"]::after {
           opacity: 0.25;
         }
-        .orbit {
-          width: 15px;
-          height: 15px;
+        .reticle {
+          width: 14px;
+          height: 14px;
           flex-shrink: 0;
-          color: var(--badge-ochre, #e59a38);
+          color: var(--badge-ink, #181a1f);
+        }
+        .capsule[data-enabled="off"] .reticle {
+          color: #71717a;
         }
         .ring {
           transform-origin: 12px 12px;
         }
-        button[data-streaming="1"] .ring {
+        .capsule[data-streaming="1"] .ring {
           animation: adastraBadgeSpin 2.4s linear infinite;
         }
         @keyframes adastraBadgeSpin {
@@ -97,53 +102,67 @@ export function mountOrUpdateTopbarBadge(
           to { transform: rotate(360deg); }
         }
         @media (prefers-reduced-motion: reduce) {
-          button[data-streaming="1"] .ring {
-            animation: none;
-          }
+          .capsule[data-streaming="1"] .ring { animation: none; }
         }
-        .brand {
-          font-weight: 700;
-          letter-spacing: 0.06em;
+        .status-pill {
+          display: inline-flex;
+          align-items: center;
+          height: 24px;
+          padding: 0 8px;
+          border-radius: 2px;
+          background: var(--badge-chrome, #16181c);
+          color: var(--badge-teal, #74b8ae);
+          border: 1px solid rgba(244, 242, 234, 0.14);
+          font-family: 'JetBrains Mono', 'Cascadia Mono', monospace;
+          font-size: 10.5px;
+          font-weight: 500;
+          letter-spacing: 0.04em;
+          white-space: nowrap;
+          user-select: none;
+          cursor: pointer;
         }
-        .phase {
-          font-family: 'Cascadia Mono', Consolas, monospace;
-          font-size: 10px;
-          font-weight: 600;
-          opacity: 0.78;
-          padding-left: 5px;
-          border-left: 1px solid rgba(244, 242, 234, 0.18);
+        .status-pill[data-streaming="1"] {
+          color: var(--badge-ochre, #e59a38);
         }
-        .dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: #b93a32;
-          flex-shrink: 0;
+        .status-pill[data-enabled="off"] {
+          background: rgba(128, 128, 128, 0.16);
+          color: #71717a;
         }
       </style>
-      <button type="button" part="button">
-        <svg class="orbit" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle class="ring" cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
-          <circle class="core" cx="12" cy="12" r="3" fill="#b93a32"/>
+      <button type="button" class="capsule">
+        <svg class="reticle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle class="ring" cx="12" cy="12" r="9" stroke-dasharray="3 2"/>
+          <circle class="core" cx="12" cy="12" r="3"/>
+          <line x1="12" y1="1" x2="12" y2="5"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
         </svg>
-        <span class="brand">Ad Astra</span>
-        <span class="phase">月牙白</span>
-        <span class="dot"></span>
+        <span class="label">Ad Astra · LUNAR WHITE</span>
       </button>
+      <button type="button" class="status-pill">[status: NOMINAL]</button>
     `;
 
-    const btn = shadow.querySelector('button');
-    if (btn) {
-      btn.addEventListener('click', (e) => {
+    const capsule = shadow.querySelector('.capsule');
+    const statusPill = shadow.querySelector('.status-pill');
+
+    if (capsule) {
+      capsule.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (e.altKey) {
+        if ((e as MouseEvent).altKey) {
           callbacks.onToggleEnabled();
         } else {
           callbacks.onCyclePhase();
         }
       });
-      btn.addEventListener('contextmenu', (e) => {
+      capsule.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        callbacks.onToggleEnabled();
+      });
+    }
+
+    if (statusPill) {
+      statusPill.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         callbacks.onToggleEnabled();
@@ -157,23 +176,35 @@ export function mountOrUpdateTopbarBadge(
 
   const shadow = host.shadowRoot;
   if (!shadow) return;
-  const btn = shadow.querySelector('button');
-  if (!btn) return;
+  const capsule = shadow.querySelector('.capsule') as HTMLElement | null;
+  const statusPill = shadow.querySelector('.status-pill') as HTMLElement | null;
+  const labelEl = shadow.querySelector('.label');
+  if (!capsule || !statusPill || !labelEl) return;
 
-  btn.setAttribute('data-enabled', enabled ? 'on' : 'off');
-  btn.setAttribute('data-streaming', streaming && enabled ? '1' : '0');
-  btn.title =
+  const isDark = preset.polarity === 'dark';
+  capsule.setAttribute('data-enabled', enabled ? 'on' : 'off');
+  capsule.setAttribute('data-streaming', streaming && enabled ? '1' : '0');
+  capsule.title =
     '左键：切换孤星阶段 (Alt+Shift+P)｜右键 / Alt+左键：开启或旁路 (Alt+Shift+A)｜完整控制请从右侧 + 或左侧栏打开 Ad Astra Studio';
 
-  btn.style.setProperty('--badge-accent', preset.palette.accent);
-  btn.style.setProperty('--badge-ochre', preset.palette.ochre);
-  btn.style.setProperty('--badge-teal', preset.palette.teal);
+  capsule.style.setProperty('--badge-elev', isDark ? preset.palette.elev : preset.palette.elev);
+  capsule.style.setProperty('--badge-line', preset.palette.line);
+  capsule.style.setProperty('--badge-ink', preset.palette.ink);
+  capsule.style.setProperty('--badge-accent', preset.palette.accent);
+  capsule.style.setProperty('--badge-ochre', preset.palette.ochre);
+  capsule.style.setProperty('--badge-teal', preset.palette.teal);
 
-  const phaseEl = shadow.querySelector('.phase');
-  const dotEl = shadow.querySelector('.dot') as HTMLElement | null;
-  const coreEl = shadow.querySelector('.core');
+  labelEl.textContent = enabled ? `Ad Astra · ${preset.english}` : 'Ad Astra · BYPASS';
 
-  if (phaseEl) phaseEl.textContent = enabled ? preset.short : 'BYPASS';
-  if (dotEl) dotEl.style.background = enabled ? preset.dot : '#71717a';
-  if (coreEl) coreEl.setAttribute('fill', enabled ? preset.palette.accent : '#71717a');
+  statusPill.setAttribute('data-enabled', enabled ? 'on' : 'off');
+  statusPill.setAttribute('data-streaming', streaming && enabled ? '1' : '0');
+  statusPill.style.setProperty('--badge-chrome', preset.palette.chrome);
+  statusPill.style.setProperty('--badge-teal', preset.palette.teal);
+  statusPill.style.setProperty('--badge-ochre', preset.palette.ochre);
+  statusPill.title = '点击切换 ONLINE / BYPASS (Alt+Shift+A)';
+  statusPill.textContent = !enabled
+    ? '[status: BYPASS]'
+    : streaming
+      ? '[status: STREAMING]'
+      : '[status: NOMINAL]';
 }

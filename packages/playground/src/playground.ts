@@ -1,5 +1,5 @@
 import type { DensityId, PhaseId } from '@ad-astra/design-tokens';
-import '../src/main';
+import '@ad-astra/host-overlay';
 
 try {
   sessionStorage.removeItem('adastra-engine:booted:v3');
@@ -57,6 +57,9 @@ document.getElementById('pg-tx')?.addEventListener('click', () => {
 
 const modal = document.getElementById('preview-settings-modal');
 document.getElementById('pg-modal')?.addEventListener('click', () => {
+  modal?.classList.toggle('open');
+});
+document.getElementById('pg-open-modal-btn')?.addEventListener('click', () => {
   modal?.classList.toggle('open');
 });
 document.getElementById('btn-close-modal')?.addEventListener('click', () => {

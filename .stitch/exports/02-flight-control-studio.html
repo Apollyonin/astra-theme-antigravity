@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ad Astra // Flight Control Studio</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#c6c6cb",
+            "on-tertiary": "#ffffff",
+            "elevated-spec-card": "#FAF9F3",
+            "secondary": "#ad312a",
+            "crescent-moon-white": "#F3F1E8",
+            "secondary-fixed-dim": "#ffb4ab",
+            "on-primary-container": "#828489",
+            "surface-container": "#f0eee5",
+            "on-error-container": "#93000a",
+            "surface-container-high": "#eae8df",
+            "on-primary-fixed": "#1a1c20",
+            "surface": "#fcf9f0",
+            "surface-bright": "#fcf9f0",
+            "secondary-container": "#fe6c60",
+            "on-error": "#ffffff",
+            "inverse-primary": "#c6c6cc",
+            "on-tertiary-container": "#b87510",
+            "surface-container-lowest": "#ffffff",
+            "muted-slate-ink": "#4B5059",
+            "outline": "#76777b",
+            "rhine-teal": "#74B8AE",
+            "error-container": "#ffdad6",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#410002",
+            "surface-container-low": "#f6f4eb",
+            "matte-film-charcoal": "#16181C",
+            "secondary-fixed": "#ffdad6",
+            "opaque-popover-linen": "#F8F6EE",
+            "retro-vermilion-signal": "#B93A32",
+            "tertiary": "#000000",
+            "primary-fixed": "#e2e2e8",
+            "on-tertiary-fixed": "#2b1700",
+            "on-secondary-fixed-variant": "#8b1816",
+            "hairline-caliper-border": "#D1CDC0",
+            "inverse-on-surface": "#f3f1e8",
+            "deep-graphite-ink": "#181A1F",
+            "background": "#fcf9f0",
+            "inverse-surface": "#30312b",
+            "tertiary-fixed": "#ffddba",
+            "primary-container": "#1a1c20",
+            "on-surface": "#1b1c17",
+            "primary-fixed-dim": "#c6c6cc",
+            "solar-amber": "#E59A38",
+            "surface-dim": "#dcdad1",
+            "surface-variant": "#e4e3da",
+            "surface-tint": "#5d5e63",
+            "on-primary": "#ffffff",
+            "on-surface-variant": "#45474b",
+            "on-tertiary-fixed-variant": "#663e00",
+            "on-secondary-container": "#6d0005",
+            "on-background": "#1b1c17",
+            "surface-container-highest": "#e4e3da",
+            "warm-archival-paper": "#EAE7DC",
+            "primary": "#000000",
+            "tertiary-container": "#2b1700",
+            "on-primary-fixed-variant": "#45474b",
+            "error": "#ba1a1a",
+            "trimount-deck-putty": "#E6E3D8",
+            "tertiary-fixed-dim": "#ffb964"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xxl": "3rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "telemetry-mono": ["JetBrains Mono"],
+            "headline-md": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "headline-sm": ["Space Grotesk"],
+            "body-sm": ["IBM Plex Sans"],
+            "body-md": ["IBM Plex Sans"],
+            "micro-label": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "telemetry-mono": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "1.65", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "1.65", "fontWeight": "400" }],
+            "micro-label": ["10px", { "lineHeight": "14px", "letterSpacing": "0.12em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .caliper-grid {
+      background-image:
+        linear-gradient(to right, rgba(209, 205, 192, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(209, 205, 192, 0.35) 1px, transparent 1px),
+        linear-gradient(to right, rgba(209, 205, 192, 0.7) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(209, 205, 192, 0.7) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 144px 144px, 144px 144px;
+    }
+
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .orbital-ring {
+      transition: transform 0.3s ease;
+    }
+
+    .medallion-btn:hover .orbital-ring,
+    .medallion-btn[data-active="true"] .orbital-ring {
+      animation: spin-slow 14s linear infinite;
+    }
+
+    @keyframes shockwave-flash {
+      0% { outline: 2px solid #B93A32; outline-offset: 0px; }
+      100% { outline: 2px solid transparent; outline-offset: 10px; }
+    }
+
+    .shockwave-active {
+      animation: shockwave-flash 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-crescent-moon-white text-on-surface font-body-md text-body-md min-h-screen flex flex-col caliper-grid antialiased selection:bg-matte-film-charcoal selection:text-crescent-moon-white">
+<header class="relative w-full bg-matte-film-charcoal text-crescent-moon-white overflow-hidden border-b border-hairline-caliper-border">
+<div class="pointer-events-none absolute inset-0 opacity-15 flex items-center justify-center">
+<svg class="w-[720px] h-[720px]" fill="none" viewbox="0 0 400 400">
+<circle cx="200" cy="200" r="70" stroke="#F3F1E8" stroke-dasharray="3 5" stroke-width="0.75"></circle>
+<circle cx="200" cy="200" r="115" stroke="#F3F1E8" stroke-width="0.75"></circle>
+<circle cx="200" cy="200" r="165" stroke="#F3F1E8" stroke-dasharray="6 4" stroke-width="0.75"></circle>
+<line stroke="#F3F1E8" stroke-width="0.5" x1="0" x2="400" y1="200" y2="200"></line>
+<line stroke="#F3F1E8" stroke-width="0.5" x1="200" x2="200" y1="0" y2="400"></line>
+</svg>
+</div>
+<div class="relative max-w-[1040px] mx-auto px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div class="flex items-center gap-4">
+<div class="w-11 h-11 rounded-DEFAULT border border-outline bg-deep-graphite-ink flex items-center justify-center shrink-0">
+<svg class="w-7 h-7 text-crescent-moon-white" fill="none" viewbox="0 0 32 32">
+<path d="M9.5 21C6.46243 21 4 18.5376 4 15.5C4 12.4624 6.46243 10 9.5 10C13.5 10 18.5 21 22.5 21C25.5376 21 28 18.5376 28 15.5C28 12.4624 25.5376 10 22.5 10C18.5 10 13.5 21 9.5 21Z" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<circle cx="9.5" cy="15.5" fill="#B93A32" r="1.5"></circle>
+<circle cx="22.5" cy="15.5" fill="#74B8AE" r="1.5"></circle>
+</svg>
+</div>
+<div>
+<div class="flex items-baseline gap-3">
+<h1 class="font-display-lg text-display-lg text-crescent-moon-white tracking-tight">Ad Astra</h1>
+<span class="font-micro-label text-micro-label uppercase text-rhine-teal">MCP // STANDALONE</span>
+</div>
+<p class="font-micro-label text-micro-label uppercase text-outline-variant">FLIGHT CONTROL STUDIO</p>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-4 md:gap-6">
+<div class="px-3 py-1.5 bg-deep-graphite-ink border border-outline rounded-DEFAULT flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-solar-amber"></span>
+<span class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white">REV #12 · T+00:14:28</span>
+</div>
+<button aria-pressed="true" class="group flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-deep-graphite-ink border border-outline text-crescent-moon-white active:translate-y-px transition-transform duration-100" id="master-power-btn" type="button">
+<span class="font-micro-label text-micro-label uppercase tracking-widest text-outline-variant">PWR</span>
+<span class="font-telemetry-mono text-telemetry-mono text-crescent-moon-white w-14 text-left" id="master-power-label">ONLINE</span>
+<span class="w-2.5 h-2.5 rounded-full bg-rhine-teal border border-crescent-moon-white" id="master-power-dot"></span>
+</button>
+</div>
+</div>
+<div class="w-full grid grid-cols-3 h-1.5">
+<div class="bg-retro-vermilion-signal"></div>
+<div class="bg-solar-amber"></div>
+<div class="bg-rhine-teal"></div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1040px] mx-auto px-6 py-8 space-y-8" id="studio-canvas">
+<section aria-labelledby="phase-selector-heading" class="space-y-4">
+<div class="flex items-center justify-between border-b border-hairline-caliper-border pb-2">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 bg-retro-vermilion-signal"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="phase-selector-heading">Orbital Phase Visual Selector</h2>
+</div>
+<span class="font-telemetry-mono text-telemetry-mono text-muted-slate-ink" id="active-phase-readout">ACTIVE: RL-01 TRIMOUNT</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+<button class="phase-card md:col-span-7 text-left bg-elevated-spec-card border-2 border-matte-film-charcoal rounded-DEFAULT p-4 flex flex-col justify-between gap-4 active:translate-y-px transition-transform duration-100" data-active="true" data-phase="RL-01" type="button">
+<div class="flex items-start justify-between gap-3 w-full">
+<div>
+<span class="font-micro-label text-micro-label uppercase text-muted-slate-ink">PHASE 01 // PRIMARY</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">RL-01 TRIMOUNT · Lunar White</h3>
+</div>
+<span class="px-2 py-0.5 bg-matte-film-charcoal text-crescent-moon-white font-micro-label text-micro-label uppercase rounded-DEFAULT">LIGHT</span>
+</div>
+<div class="w-full h-20 bg-crescent-moon-white border border-hairline-caliper-border rounded-DEFAULT p-2 flex flex-col justify-between">
+<div class="w-full h-1 grid grid-cols-3">
+<div class="bg-retro-vermilion-signal"></div>
+<div class="bg-solar-amber"></div>
+<div class="bg-rhine-teal"></div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex gap-1.5">
+<span class="w-8 h-2 bg-warm-archival-paper border border-hairline-caliper-border"></span>
+<span class="w-12 h-2 bg-matte-film-charcoal"></span>
+</div>
+<span class="font-telemetry-mono text-telemetry-mono text-muted-slate-ink">24px // CALIPER</span>
+</div>
+</div>
+</button>
+<button class="phase-card md:col-span-5 text-left bg-elevated-spec-card border border-hairline-caliper-border hover:border-matte-film-charcoal rounded-DEFAULT p-4 flex flex-col justify-between gap-4 active:translate-y-px transition-transform duration-100" data-active="false" data-phase="RL-02" type="button">
+<div class="flex items-start justify-between gap-3 w-full">
+<div>
+<span class="font-micro-label text-micro-label uppercase text-muted-slate-ink">PHASE 02 // NOCTURNAL</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">RL-02 AD ASTRA · Starfield Void</h3>
+</div>
+<span class="px-2 py-0.5 bg-warm-archival-paper border border-hairline-caliper-border text-on-surface font-micro-label text-micro-label uppercase rounded-DEFAULT">DARK</span>
+</div>
+<div class="w-full h-20 bg-matte-film-charcoal border border-outline rounded-DEFAULT p-2 flex flex-col justify-between">
+<div class="w-full h-1 grid grid-cols-3">
+<div class="bg-retro-vermilion-signal"></div>
+<div class="bg-solar-amber"></div>
+<div class="bg-rhine-teal"></div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex gap-1.5">
+<span class="w-8 h-2 bg-deep-graphite-ink border border-outline"></span>
+<span class="w-12 h-2 bg-crescent-moon-white"></span>
+</div>
+<span class="font-telemetry-mono text-telemetry-mono text-outline-variant">VOID // 0.08</span>
+</div>
+</div>
+</button>
+<button class="phase-card md:col-span-5 text-left bg-elevated-spec-card border border-hairline-caliper-border hover:border-matte-film-charcoal rounded-DEFAULT p-4 flex flex-col justify-between gap-4 active:translate-y-px transition-transform duration-100" data-active="false" data-phase="RL-03" type="button">
+<div class="flex items-start justify-between gap-3 w-full">
+<div>
+<span class="font-micro-label text-micro-label uppercase text-muted-slate-ink">PHASE 03 // ARCHIVAL</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">RL-03 GI-DB · Rhine Archive</h3>
+</div>
+<span class="px-2 py-0.5 bg-warm-archival-paper border border-hairline-caliper-border text-on-surface font-micro-label text-micro-label uppercase rounded-DEFAULT">LIGHT</span>
+</div>
+<div class="w-full h-20 bg-warm-archival-paper border border-hairline-caliper-border rounded-DEFAULT p-2 flex flex-col justify-between">
+<div class="w-full h-1 grid grid-cols-3">
+<div class="bg-retro-vermilion-signal"></div>
+<div class="bg-solar-amber"></div>
+<div class="bg-rhine-teal"></div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex gap-1.5">
+<span class="w-8 h-2 bg-rhine-teal"></span>
+<span class="w-12 h-2 bg-matte-film-charcoal"></span>
+</div>
+<span class="font-telemetry-mono text-telemetry-mono text-muted-slate-ink">TEAL // ARCHIVE</span>
+</div>
+</div>
+</button>
+<button class="phase-card md:col-span-7 text-left bg-elevated-spec-card border border-hairline-caliper-border hover:border-matte-film-charcoal rounded-DEFAULT p-4 flex flex-col justify-between gap-4 active:translate-y-px transition-transform duration-100" data-active="false" data-phase="RL-04" type="button">
+<div class="flex items-start justify-between gap-3 w-full">
+<div>
+<span class="font-micro-label text-micro-label uppercase text-muted-slate-ink">PHASE 04 // TELEMETRY</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">RL-04 ARC-01 · Hall of Stasis</h3>
+</div>
+<span class="px-2 py-0.5 bg-warm-archival-paper border border-hairline-caliper-border text-on-surface font-micro-label text-micro-label uppercase rounded-DEFAULT">DARK</span>
+</div>
+<div class="w-full h-20 bg-deep-graphite-ink border border-outline rounded-DEFAULT p-2 flex flex-col justify-between">
+<div class="w-full h-1 grid grid-cols-3">
+<div class="bg-retro-vermilion-signal"></div>
+<div class="bg-solar-amber"></div>
+<div class="bg-rhine-teal"></div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex gap-1.5">
+<span class="w-8 h-2 bg-solar-amber"></span>
+<span class="w-12 h-2 bg-crescent-moon-white"></span>
+</div>
+<span class="font-telemetry-mono text-telemetry-mono text-outline-variant">STASIS // LOCK</span>
+</div>
+</div>
+</button>
+</div>
+</section>
+<section aria-labelledby="medallion-heading" class="bg-warm-archival-paper border border-hairline-caliper-border rounded-DEFAULT p-5 space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 bg-solar-amber"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="medallion-heading">Medallion Subsystems Row</h2>
+</div>
+<span class="font-micro-label text-micro-label uppercase text-muted-slate-ink">4-CHANNEL RELAY</span>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<button class="medallion-btn bg-elevated-spec-card border border-matte-film-charcoal rounded-DEFAULT p-4 flex flex-col items-center gap-3 active:translate-y-px transition-transform duration-100" data-active="true" data-medallion="starfield" type="button">
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="orbital-ring w-16 h-16 text-matte-film-charcoal" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" r="29" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.25"></circle>
+</svg>
+<div class="absolute inset-2 rounded-full bg-matte-film-charcoal text-crescent-moon-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">flare</span>
+</div>
+</div>
+<div class="text-center">
+<div class="font-body-sm text-body-sm font-medium text-on-surface">Starfield Motion</div>
+<div class="medallion-state font-micro-label text-micro-label uppercase text-rhine-teal">ENGAGED</div>
+</div>
+</button>
+<button class="medallion-btn bg-elevated-spec-card border border-matte-film-charcoal rounded-DEFAULT p-4 flex flex-col items-center gap-3 active:translate-y-px transition-transform duration-100" data-active="true" data-medallion="boot" type="button">
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="orbital-ring w-16 h-16 text-matte-film-charcoal" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" r="29" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.25"></circle>
+</svg>
+<div class="absolute inset-2 rounded-full bg-matte-film-charcoal text-crescent-moon-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">power_settings_new</span>
+</div>
+</div>
+<div class="text-center">
+<div class="font-body-sm text-body-sm font-medium text-on-surface">Boot Sequence</div>
+<div class="medallion-state font-micro-label text-micro-label uppercase text-rhine-teal">ENGAGED</div>
+</div>
+</button>
+<button class="medallion-btn bg-elevated-spec-card border border-hairline-caliper-border rounded-DEFAULT p-4 flex flex-col items-center gap-3 active:translate-y-px transition-transform duration-100" data-active="false" data-medallion="audio" type="button">
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="orbital-ring w-16 h-16 text-muted-slate-ink" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" r="29" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.25"></circle>
+</svg>
+<div class="absolute inset-2 rounded-full bg-warm-archival-paper border border-hairline-caliper-border text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">graphic_eq</span>
+</div>
+</div>
+<div class="text-center">
+<div class="font-body-sm text-body-sm font-medium text-on-surface">Relay Audio</div>
+<div class="medallion-state font-micro-label text-micro-label uppercase text-muted-slate-ink">STANDBY</div>
+</div>
+</button>
+<button class="medallion-btn bg-elevated-spec-card border border-hairline-caliper-border rounded-DEFAULT p-4 flex flex-col items-center gap-3 active:translate-y-px transition-transform duration-100" data-active="false" data-medallion="liftoff" type="button">
+<div class="relative w-16 h-16 flex items-center justify-center">
+<svg class="orbital-ring w-16 h-16 text-muted-slate-ink" fill="none" viewbox="0 0 64 64">
+<circle cx="32" cy="32" r="29" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.25"></circle>
+</svg>
+<div class="absolute inset-2 rounded-full bg-warm-archival-paper border border-hairline-caliper-border text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+</div>
+</div>
+<div class="text-center">
+<div class="font-body-sm text-body-sm font-medium text-on-surface">Replay Liftoff</div>
+<div class="medallion-state font-micro-label text-micro-label uppercase text-muted-slate-ink">READY</div>
+</div>
+</button>
+</div>
+</section>
+<section class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<div class="md:col-span-7 bg-elevated-spec-card border border-hairline-caliper-border rounded-DEFAULT p-5 flex flex-col justify-between gap-5">
+<div class="flex items-start justify-between gap-4 border-b border-hairline-caliper-border pb-3">
+<div>
+<span class="font-micro-label text-micro-label uppercase text-muted-slate-ink">MODULE A // TEMPORAL</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Circadian Auto-Schedule</h2>
+</div>
+<span class="px-2.5 py-1 bg-warm-archival-paper border border-hairline-caliper-border font-telemetry-mono text-telemetry-mono text-on-surface rounded-DEFAULT" id="schedule-mode-badge">[schedule: MANUAL]</span>
+</div>
+<div class="flex items-center justify-between bg-warm-archival-paper border border-hairline-caliper-border rounded-DEFAULT px-4 py-3">
+<div>
+<div class="font-body-md text-body-md font-medium text-on-surface">Local-Time Phase Scheduling</div>
+<div class="font-body-sm text-body-sm text-muted-slate-ink">Automatically transition between Day and Night phases</div>
+</div>
+<button aria-pressed="false" class="w-12 h-6 rounded-full bg-crescent-moon-white border border-hairline-caliper-border p-0.5 flex items-center transition-colors" id="circadian-toggle" type="button">
+<span class="w-4 h-4 rounded-full bg-muted-slate-ink transition-transform" id="circadian-knob"></span>
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="space-y-2">
+<label class="block font-micro-label text-micro-label uppercase text-muted-slate-ink" for="day-phase-select">Day Phase</label>
+<select class="w-full bg-crescent-moon-white border border-hairline-caliper-border rounded-DEFAULT font-body-sm text-body-sm text-on-surface focus:border-matte-film-charcoal focus:ring-0" id="day-phase-select">
+<option value="RL-01">RL-01 TRIMOUNT · Lunar White</option>
+<option value="RL-03">RL-03 GI-DB · Rhine Archive</option>
+</select>
+<input class="w-full bg-crescent-moon-white border border-hairline-caliper-border rounded-DEFAULT font-telemetry-mono text-telemetry-mono text-on-surface focus:border-matte-film-charcoal focus:ring-0" id="day-hour-input" type="time" value="07:00"/>
+</div>
+<div class="space-y-2">
+<label class="block font-micro-label text-micro-label uppercase text-muted-slate-ink" for="night-phase-select">Night Phase</label>
+<select class="w-full bg-crescent-moon-white border border-hairline-caliper-border rounded-DEFAULT font-body-sm text-body-sm text-on-surface focus:border-matte-film-charcoal focus:ring-0" id="night-phase-select">
+<option value="RL-02">RL-02 AD ASTRA · Starfield Void</option>
+<option value="RL-04">RL-04 ARC-01 · Hall of Stasis</option>
+</select>
+<input class="w-full bg-crescent-moon-white border border-hairline-caliper-border rounded-DEFAULT font-telemetry-mono text-telemetry-mono text-on-surface focus:border-matte-film-charcoal focus:ring-0" id="night-hour-input" type="time" value="19:00"/>
+</div>
+</div>
+</div>
+<div class="md:col-span-5 bg-elevated-spec-card border border-hairline-caliper-border rounded-DEFAULT p-5 flex flex-col justify-between gap-5">
+<div class="border-b border-hairline-caliper-border pb-3">
+<span class="font-micro-label text-micro-label uppercase text-muted-slate-ink">MODULE B // GEOMETRY</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Spatial Density &amp; Constellation</h2>
+</div>
+<div class="space-y-2">
+<span class="block font-micro-label text-micro-label uppercase text-muted-slate-ink">Workspace Grid Density</span>
+<div class="grid grid-cols-3 bg-warm-archival-paper border border-hairline-caliper-border rounded-DEFAULT p-1 gap-1">
+<button class="density-btn py-1.5 rounded-DEFAULT font-micro-label text-micro-label uppercase text-muted-slate-ink hover:text-on-surface" data-density="Compact" type="button">Compact</button>
+<button class="density-btn py-1.5 rounded-DEFAULT font-micro-label text-micro-label uppercase bg-matte-film-charcoal text-crescent-moon-white" data-active="true" data-density="Standard" type="button">Standard</button>
+<button class="density-btn py-1.5 rounded-DEFAULT font-micro-label text-micro-label uppercase text-muted-slate-ink hover:text-on-surface" data-density="Spacious" type="button">Spacious</button>
+</div>
+</div>
+<div class="flex items-center justify-between bg-warm-archival-paper border border-hairline-caliper-border rounded-DEFAULT px-4 py-3">
+<div>
+<div class="font-body-sm text-body-sm font-medium text-on-surface">Empty-State Orbital Constellation</div>
+<div class="font-telemetry-mono text-telemetry-mono text-muted-slate-ink">RETICLE OVERLAY</div>
+</div>
+<button aria-pressed="true" class="w-12 h-6 rounded-full bg-matte-film-charcoal border border-matte-film-charcoal p-0.5 flex items-center justify-end transition-colors" id="constellation-toggle" type="button">
+<span class="w-4 h-4 rounded-full bg-rhine-teal transition-transform" id="constellation-knob"></span>
+</button>
+</div>
+<button class="w-full py-2.5 px-4 bg-matte-film-charcoal text-crescent-moon-white border-b-2 border-retro-vermilion-signal rounded-DEFAULT font-micro-label text-micro-label uppercase tracking-widest flex items-center justify-center gap-2 active:translate-y-px transition-transform duration-100" id="shockwave-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">radar</span>
+<span>Trigger Shockwave Check</span>
+</button>
+</div>
+</section>
+<section aria-labelledby="epigraph-heading" class="bg-elevated-spec-card border border-hairline-caliper-border rounded-DEFAULT p-5 space-y-4">
+<div class="flex items-center justify-between border-b border-hairline-caliper-border pb-3">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 bg-rhine-teal"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="epigraph-heading">Custom Epigraph Workshop</h2>
+</div>
+<span class="font-telemetry-mono text-telemetry-mono text-muted-slate-ink" id="epigraph-phase-tag">TARGET: RL-01 TRIMOUNT</span>
+</div>
+<div class="space-y-3">
+<label class="block font-micro-label text-micro-label uppercase text-muted-slate-ink" for="epigraph-input">Startup Epigraph Sentence</label>
+<input class="w-full bg-crescent-moon-white border border-hairline-caliper-border rounded-DEFAULT px-3.5 py-2.5 font-body-md text-body-md text-on-surface focus:border-matte-film-charcoal focus:ring-0" id="epigraph-input" type="text" value="Per aspera ad astra — precision is the quietest form of velocity."/>
+</div>
+<div class="flex flex-wrap items-center justify-end gap-3">
+<button class="px-4 py-2 bg-warm-archival-paper border border-hairline-caliper-border rounded-DEFAULT font-micro-label text-micro-label uppercase text-on-surface hover:border-matte-film-charcoal active:translate-y-px transition-transform duration-100" id="restore-epigraph-btn" type="button">
+          Restore Phase Default
+        </button>
+<button class="px-4 py-2 bg-matte-film-charcoal text-crescent-moon-white border-b-2 border-retro-vermilion-signal rounded-DEFAULT font-micro-label text-micro-label uppercase active:translate-y-px transition-transform duration-100" id="save-epigraph-btn" type="button">
+          Save to Active Phase
+        </button>
+</div>
+</section>
+</main>
+<footer class="w-full bg-matte-film-charcoal text-crescent-moon-white border-t border-hairline-caliper-border mt-auto">
+<div class="max-w-[1040px] mx-auto px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+<div class="flex flex-wrap items-center gap-x-5 gap-y-1 font-telemetry-mono text-telemetry-mono">
+<span class="text-outline-variant">Antigravity Version: <strong class="text-crescent-moon-white font-medium">[version]</strong></span>
+<span class="text-rhine-teal">Overlay Assets: SYNCED</span>
+<span class="text-outline-variant">Config Path: <span class="text-crescent-moon-white">~/.gemini/antigravity/ad-astra/config.json</span></span>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<button class="px-3 py-1 bg-deep-graphite-ink border border-outline rounded-DEFAULT font-micro-label text-micro-label uppercase text-crescent-moon-white hover:border-crescent-moon-white active:translate-y-px transition-transform duration-100" id="reload-config-btn" type="button">
+          Reload Config
+        </button>
+<button class="px-3 py-1 bg-deep-graphite-ink border border-outline rounded-DEFAULT font-micro-label text-micro-label uppercase text-outline-variant hover:text-crescent-moon-white hover:border-crescent-moon-white active:translate-y-px transition-transform duration-100" id="reset-defaults-btn" type="button">
+          Reset Defaults
+        </button>
+<button class="px-3 py-1 bg-retro-vermilion-signal text-crescent-moon-white rounded-DEFAULT font-micro-label text-micro-label uppercase active:translate-y-px transition-transform duration-100" id="send-telemetry-btn" type="button">
+          Send Telemetry Summary
+        </button>
+</div>
+</div>
+</footer>
+<script>
+    const phaseDefaults = {
+      "RL-01": "Per aspera ad astra — precision is the quietest form of velocity.",
+      "RL-02": "In the starfield void, every instrument speaks in calibrated light.",
+      "RL-03": "Archival discipline preserves the signal long after the burn.",
+      "RL-04": "Stasis is not stillness; it is equilibrium under load."
+    };
+
+    const phaseLabels = {
+      "RL-01": "RL-01 TRIMOUNT",
+      "RL-02": "RL-02 AD ASTRA",
+      "RL-03": "RL-03 GI-DB",
+      "RL-04": "RL-04 ARC-01"
+    };
+
+    let activePhase = "RL-01";
+    const savedEpigraphs = { ...phaseDefaults };
+
+    const masterPowerBtn = document.getElementById("master-power-btn");
+    const masterPowerLabel = document.getElementById("master-power-label");
+    const masterPowerDot = document.getElementById("master-power-dot");
+
+    masterPowerBtn.addEventListener("click", () => {
+      const isOnline = masterPowerBtn.getAttribute("aria-pressed") === "true";
+      masterPowerBtn.setAttribute("aria-pressed", String(!isOnline));
+      masterPowerLabel.textContent = isOnline ? "BYPASS" : "ONLINE";
+      masterPowerDot.classList.toggle("bg-rhine-teal", !isOnline);
+      masterPowerDot.classList.toggle("bg-retro-vermilion-signal", isOnline);
+    });
+
+    const phaseCards = document.querySelectorAll(".phase-card");
+    const activePhaseReadout = document.getElementById("active-phase-readout");
+    const epigraphPhaseTag = document.getElementById("epigraph-phase-tag");
+    const epigraphInput = document.getElementById("epigraph-input");
+
+    phaseCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        activePhase = card.dataset.phase;
+        phaseCards.forEach((c) => {
+          const isMatch = c === card;
+          c.dataset.active = String(isMatch);
+          c.classList.toggle("border-2", isMatch);
+          c.classList.toggle("border-matte-film-charcoal", isMatch);
+          c.classList.toggle("border", !isMatch);
+          c.classList.toggle("border-hairline-caliper-border", !isMatch);
+        });
+        activePhaseReadout.textContent = "ACTIVE: " + phaseLabels[activePhase];
+        epigraphPhaseTag.textContent = "TARGET: " + phaseLabels[activePhase];
+        epigraphInput.value = savedEpigraphs[activePhase];
+      });
+    });
+
+    document.querySelectorAll(".medallion-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isActive = btn.dataset.active === "true";
+        btn.dataset.active = String(!isActive);
+        btn.classList.toggle("border-matte-film-charcoal", !isActive);
+        btn.classList.toggle("border-hairline-caliper-border", isActive);
+        const stateEl = btn.querySelector(".medallion-state");
+        stateEl.textContent = !isActive ? "ENGAGED" : "STANDBY";
+        stateEl.classList.toggle("text-rhine-teal", !isActive);
+        stateEl.classList.toggle("text-muted-slate-ink", isActive);
+      });
+    });
+
+    const circadianToggle = document.getElementById("circadian-toggle");
+    const circadianKnob = document.getElementById("circadian-knob");
+    const scheduleBadge = document.getElementById("schedule-mode-badge");
+
+    circadianToggle.addEventListener("click", () => {
+      const isAuto = circadianToggle.getAttribute("aria-pressed") === "true";
+      circadianToggle.setAttribute("aria-pressed", String(!isAuto));
+      circadianToggle.classList.toggle("bg-matte-film-charcoal", !isAuto);
+      circadianToggle.classList.toggle("justify-end", !isAuto);
+      circadianKnob.classList.toggle("bg-rhine-teal", !isAuto);
+      circadianKnob.classList.toggle("bg-muted-slate-ink", isAuto);
+      scheduleBadge.textContent = !isAuto ? "[schedule: AUTO]" : "[schedule: MANUAL]";
+    });
+
+    document.querySelectorAll(".density-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".density-btn").forEach((b) => {
+          const isMatch = b === btn;
+          b.classList.toggle("bg-matte-film-charcoal", isMatch);
+          b.classList.toggle("text-crescent-moon-white", isMatch);
+          b.classList.toggle("text-muted-slate-ink", !isMatch);
+        });
+      });
+    });
+
+    const constellationToggle = document.getElementById("constellation-toggle");
+    const constellationKnob = document.getElementById("constellation-knob");
+
+    constellationToggle.addEventListener("click", () => {
+      const isOn = constellationToggle.getAttribute("aria-pressed") === "true";
+      constellationToggle.setAttribute("aria-pressed", String(!isOn));
+      constellationToggle.classList.toggle("bg-matte-film-charcoal", !isOn);
+      constellationToggle.classList.toggle("bg-crescent-moon-white", isOn);
+      constellationToggle.classList.toggle("justify-end", !isOn);
+      constellationKnob.classList.toggle("bg-rhine-teal", !isOn);
+      constellationKnob.classList.toggle("bg-muted-slate-ink", isOn);
+    });
+
+    const shockwaveBtn = document.getElementById("shockwave-btn");
+    const studioCanvas = document.getElementById("studio-canvas");
+    shockwaveBtn.addEventListener("click", () => {
+      studioCanvas.classList.remove("shockwave-active");
+      void studioCanvas.offsetWidth;
+      studioCanvas.classList.add("shockwave-active");
+    });
+
+    document.getElementById("save-epigraph-btn").addEventListener("click", () => {
+      savedEpigraphs[activePhase] = epigraphInput.value;
+    });
+
+    document.getElementById("restore-epigraph-btn").addEventListener("click", () => {
+      savedEpigraphs[activePhase] = phaseDefaults[activePhase];
+      epigraphInput.value = phaseDefaults[activePhase];
+    });
+  </script>
+</body></html>
