@@ -173,6 +173,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           background: linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%);
         }
         .logo-well {
+          position: relative;
           width: 32px;
           height: 32px;
           border-radius: 9px;
@@ -185,8 +186,32 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           box-sizing: border-box;
           flex-shrink: 0;
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
         }
-        .logo-well svg { width: 100%; height: 100%; }
+        .logo-well::after {
+          content: "";
+          position: absolute;
+          top: 3px;
+          right: 3px;
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background: var(--deck-teal, #74b8ae);
+          box-shadow: 0 0 5px var(--deck-teal, #74b8ae);
+          animation: podLed 2.4s ease-in-out infinite alternate;
+        }
+        .logo-well svg {
+          width: 100%;
+          height: 100%;
+          transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .pod:hover .logo-well svg {
+          transform: scale(1.08);
+        }
+        @keyframes podLed {
+          from { opacity: 0.45; }
+          to { opacity: 1; }
+        }
         .launch-btn {
           -webkit-app-region: no-drag;
           position: relative;
@@ -348,6 +373,17 @@ function mountCommandDeck(
           border-radius: 0;
           background: linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%);
         }
+        .deck::after {
+          content: "";
+          position: absolute;
+          left: 10px;
+          right: 10px;
+          bottom: 2px;
+          height: 1px;
+          background: linear-gradient(90deg, transparent 0%, var(--deck-line, #c6c1b3) 20%, transparent 50%, var(--deck-line, #c6c1b3) 80%, transparent 100%);
+          opacity: 0.42;
+          pointer-events: none;
+        }
         .keycap-rail {
           flex: 1;
           min-width: 0;
@@ -379,13 +415,26 @@ function mountCommandDeck(
           white-space: nowrap;
           flex-shrink: 0;
           cursor: pointer;
+          overflow: hidden;
           box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
           transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .keycap::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(108deg, transparent 20%, rgba(229, 154, 56, 0.16) 50%, transparent 80%);
+          transform: translateX(-120%);
+          transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+          pointer-events: none;
         }
         .keycap:hover {
           transform: translateY(-1px);
           border-color: var(--deck-accent);
           border-bottom-color: var(--deck-accent);
+        }
+        .keycap:hover::after {
+          transform: translateX(120%);
         }
         .keycap:active {
           transform: translateY(1px);
@@ -463,6 +512,7 @@ function mountCommandDeck(
           font-size: 10px;
         }
         .stream-led {
+          position: relative;
           width: 7px;
           height: 7px;
           border-radius: 50%;
@@ -470,14 +520,31 @@ function mountCommandDeck(
           box-shadow: 0 0 6px var(--deck-teal, #74b8ae);
           flex-shrink: 0;
         }
+        .stream-led::after {
+          content: "";
+          position: absolute;
+          inset: -4px;
+          border-radius: 50%;
+          border: 1px solid var(--deck-teal, #74b8ae);
+          opacity: 0.4;
+          animation: deckHalo 2.6s ease-out infinite;
+        }
         .stream-led.busy {
           background: var(--deck-ochre, #e59a38);
           box-shadow: 0 0 8px var(--deck-ochre, #e59a38);
           animation: deckPulse 0.85s ease-in-out infinite alternate;
         }
+        .stream-led.busy::after {
+          border-color: var(--deck-ochre, #e59a38);
+          animation-duration: 1.05s;
+        }
         @keyframes deckPulse {
           from { opacity: 0.45; transform: scale(0.9); }
           to { opacity: 1; transform: scale(1.2); }
+        }
+        @keyframes deckHalo {
+          0% { transform: scale(0.75); opacity: 0.72; }
+          100% { transform: scale(1.85); opacity: 0; }
         }
       </style>
       <div class="deck">

@@ -59,6 +59,7 @@ html[data-astra-engine="on"] main:not([data-astra-module="crt-monitor"]) {
   width: 158px;
   height: 158px;
   color: var(--astra-ink);
+  animation: adastraSpin 96s linear infinite;
 }
 
 .adastra-eh-node {
@@ -95,6 +96,8 @@ html[data-astra-engine="on"] main:not([data-astra-module="crt-monitor"]) {
   width: 180px;
   height: 4px;
   background: var(--astra-tri-stripe);
+  background-size: 200% 100%;
+  animation: adastraStripeFlow 6s linear infinite;
 }
 
 .adastra-eh-sub {
@@ -117,6 +120,14 @@ html[data-astra-engine="on"] .user-msg {
   padding: 12px 16px !important;
   color: var(--astra-ink) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease !important;
+}
+
+html[data-astra-engine="on"] [data-testid="user-message"]:hover,
+html[data-astra-engine="on"] .user-msg:hover {
+  border-color: var(--astra-side-border) !important;
+  border-left-color: var(--astra-accent) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06) !important;
 }
 
 /* Flatten immediate wrapper borders/fills inside user-message without slow [class*="..."] scans */
@@ -145,6 +156,13 @@ html[data-astra-engine="on"] .astra-thinking-card {
   padding: 8px 14px !important;
   color: var(--astra-ink-2) !important;
   font-family: var(--astra-font-ui) !important;
+  transition: border-color 0.16s ease, box-shadow 0.18s ease !important;
+}
+
+html[data-astra-engine="on"] [data-testid="thinking-block"]:hover,
+html[data-astra-engine="on"] .astra-thinking-card:hover {
+  border-color: var(--astra-side-border) !important;
+  box-shadow: inset 2px 0 0 var(--astra-teal), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
 }
 
 /* 3. Modular Tool Execution Instrument Bay (Elevated Spec Capsule + Solar Amber rail) */
@@ -156,6 +174,13 @@ html[data-astra-engine="on"] .astra-tool-card {
   border-radius: var(--astra-radius-sm) !important;
   padding: 8px 14px !important;
   color: var(--astra-ink) !important;
+  transition: border-color 0.16s ease, box-shadow 0.18s ease !important;
+}
+
+html[data-astra-engine="on"] [data-testid="tool-call-card"]:hover,
+html[data-astra-engine="on"] .astra-tool-card:hover {
+  border-color: var(--astra-side-border) !important;
+  box-shadow: inset 2px 0 0 var(--astra-ochre), 0 3px 10px rgba(0, 0, 0, 0.05) !important;
 }
 
 /* 4. Req 3 Fix: Open Editorial Codex Manuscript (Zero Outer White Double-Box & Zero Text-Edge Beige Strips) */

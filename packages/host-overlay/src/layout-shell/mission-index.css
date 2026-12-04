@@ -124,6 +124,8 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-side
   width: 5px !important;
   border-radius: var(--astra-radius-sm) 0 0 var(--astra-radius-sm) !important;
   background: var(--astra-tri-vert) !important;
+  background-size: 100% 180% !important;
+  animation: adastraVertFlow 5s linear infinite !important;
   display: block !important;
 }
 

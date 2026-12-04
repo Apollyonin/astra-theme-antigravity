@@ -20,6 +20,38 @@ interface Meteor {
   colorKind: 'primary' | 'secondary';
 }
 
+interface TelemetryMarker {
+  xRatio: number;
+  yRatio: number;
+  kind: 'cross' | 'diamond';
+  phase: number;
+  speed: number;
+  depth: number;
+  size: number;
+}
+
+function createTelemetryMarkers(): TelemetryMarker[] {
+  const specs: Array<[number, number, 'cross' | 'diamond', number]> = [
+    [0.14, 0.19, 'cross', 4.5],
+    [0.28, 0.72, 'diamond', 3.5],
+    [0.44, 0.16, 'diamond', 3.2],
+    [0.58, 0.84, 'cross', 4.2],
+    [0.69, 0.42, 'cross', 4.8],
+    [0.86, 0.68, 'diamond', 3.8],
+    [0.22, 0.48, 'cross', 3.8],
+    [0.91, 0.18, 'diamond', 4.0],
+  ];
+  return specs.map(([xRatio, yRatio, kind, size], idx) => ({
+    xRatio,
+    yRatio,
+    kind,
+    phase: idx * 0.9,
+    speed: 0.018 + (idx % 3) * 0.006,
+    depth: 0.45 + (idx % 4) * 0.22,
+    size,
+  }));
+}
+
 export function isPrefersReducedMotion(): boolean {
   try {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -38,6 +70,7 @@ export class CanvasFxController {
   private mouseY = 0;
   private sweepAngle = -Math.PI * 0.35;
   private streamFactor = 1;
+  private markers: TelemetryMarker[] = createTelemetryMarkers();
   private posX: number[] = [];
   private posY: number[] = [];
 
@@ -132,6 +165,9 @@ export class CanvasFxController {
 
       // Horizon arc + off-center architectural orbital radar sweep with delicate degree ticks
       this.drawOrbitalRadar(ctx, w, h, dark, speedScale, glowBoost);
+
+      // Floating architectural telemetry crosshairs & hollow diamond reticles
+      this.drawTelemetryMarkers(ctx, w, h, dark, speedScale, glowBoost);
 
       // Advance particles & store screen coordinates for constellation tether pass
       for (let i = 0; i < this.particles.length; i += 1) {
@@ -293,6 +329,55 @@ export class CanvasFxController {
     ctx.strokeStyle = dark ? 'rgba(235, 176, 76, 0.16)' : 'rgba(22, 24, 28, 0.11)';
     ctx.lineWidth = 0.8;
     ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawTelemetryMarkers(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    dark: boolean,
+    speedScale: number,
+    glowBoost: number
+  ): void {
+    ctx.save();
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < this.markers.length; i += 1) {
+      const m = this.markers[i];
+      m.phase += m.speed * speedScale;
+      const mx = m.xRatio * w + Math.cos(m.phase * 0.5) * 6 + this.mouseX * 12 * m.depth;
+      const my = m.yRatio * h + Math.sin(m.phase * 0.65) * 6 + this.mouseY * 10 * m.depth;
+      const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(m.phase));
+      const baseAlpha = Math.min(dark ? 0.24 : 0.17, (dark ? 0.14 : 0.105) * pulse * glowBoost);
+
+      if (dark) {
+        ctx.strokeStyle =
+          m.kind === 'diamond'
+            ? `rgba(235, 176, 76, ${baseAlpha.toFixed(3)})`
+            : `rgba(126, 197, 186, ${baseAlpha.toFixed(3)})`;
+      } else {
+        ctx.strokeStyle =
+          m.kind === 'diamond'
+            ? `rgba(185, 58, 50, ${baseAlpha.toFixed(3)})`
+            : `rgba(22, 24, 28, ${baseAlpha.toFixed(3)})`;
+      }
+
+      const s = m.size;
+      ctx.beginPath();
+      if (m.kind === 'cross') {
+        ctx.moveTo(mx - s, my);
+        ctx.lineTo(mx + s, my);
+        ctx.moveTo(mx, my - s);
+        ctx.lineTo(mx, my + s);
+      } else {
+        ctx.moveTo(mx, my - s);
+        ctx.lineTo(mx + s, my);
+        ctx.lineTo(mx, my + s);
+        ctx.lineTo(mx - s, my);
+        ctx.closePath();
+      }
+      ctx.stroke();
+    }
     ctx.restore();
   }
 

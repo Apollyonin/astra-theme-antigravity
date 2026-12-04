@@ -40,6 +40,40 @@
   color: var(--astra-ripple-accent);
 }
 
+.adastra-stage-compass {
+  position: absolute;
+  bottom: -140px;
+  left: -130px;
+  width: 420px;
+  height: 420px;
+  color: var(--astra-ripple-ink);
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.adastra-stage-compass .adastra-compass-outer {
+  transform-origin: 210px 210px;
+  animation: adastraSpin 165s linear infinite;
+}
+
+.adastra-stage-compass .adastra-compass-inner {
+  transform-origin: 210px 210px;
+  animation: adastraSpinRev 115s linear infinite;
+}
+
+.adastra-stage-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--astra-teal) 24%, var(--astra-ochre) 50%, var(--astra-accent) 76%, transparent 100%);
+  opacity: 0.08;
+  pointer-events: none;
+  will-change: transform;
+  animation: adastraStageScan 14s linear infinite;
+}
+
 #adastra-cinema-ribbon,
 .adastra-cinema-ribbon {
   position: fixed;
@@ -71,10 +105,51 @@
   background: var(--astra-tri-stripe);
 }
 
+.adastra-cinema-ribbon .adastra-rib-left,
 .adastra-cinema-ribbon .adastra-rib-mid {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.adastra-rib-beacon {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--astra-teal);
+  box-shadow: 0 0 6px var(--astra-teal);
+  animation: adastraBeaconPulse 2.4s ease-in-out infinite alternate;
+}
+
+html[data-astra-engine="on"][data-astra-streaming="1"] .adastra-rib-beacon {
+  background: var(--astra-ochre);
+  box-shadow: 0 0 8px var(--astra-ochre);
+  animation-duration: 0.65s;
+}
+
+.adastra-rib-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.adastra-rib-eq i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  background: var(--astra-teal);
+  animation: adastraRibEq 1.2s ease-in-out infinite alternate;
+}
+
+.adastra-rib-eq i:nth-child(2) {
+  background: var(--astra-ochre);
+  animation-delay: 0.2s;
+}
+
+.adastra-rib-eq i:nth-child(3) {
+  background: var(--astra-accent);
+  animation-delay: 0.4s;
 }
 
 .adastra-cinema-ribbon .adastra-rib-phase {
@@ -82,7 +157,13 @@
 }
 
 html.adastra-paused .adastra-stage-ripples .adastra-spin-slow,
-html.adastra-paused .adastra-stage-ripples .adastra-spin-rev {
+html.adastra-paused .adastra-stage-ripples .adastra-spin-rev,
+html.adastra-paused .adastra-stage-compass .adastra-compass-outer,
+html.adastra-paused .adastra-stage-compass .adastra-compass-inner,
+html.adastra-paused .adastra-stage-scanline,
+html.adastra-paused .adastra-cm-accent,
+html.adastra-paused .adastra-rib-beacon,
+html.adastra-paused .adastra-rib-eq i {
   animation-play-state: paused !important;
 }
 
@@ -216,6 +297,25 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   transform-origin: top center;
   animation: rhColGrow 0.42s var(--astra-ease-out) both;
 }
+#adastra-splash-root .rh-col-left::after,
+#adastra-splash-root .rh-col-r1::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 0;
+  height: 16px;
+  border-top: 1.5px solid var(--rh-ochre);
+  opacity: 0;
+  pointer-events: none;
+}
+#adastra-splash-root[data-beat="1"] .rh-col-left::after {
+  animation: rhColScan 1.55s ease-in-out 0.12s forwards;
+}
+#adastra-splash-root[data-beat="1"] .rh-col-r1::after {
+  border-top-color: var(--rh-teal);
+  animation: rhColScan 1.55s ease-in-out 0.28s forwards;
+}
 #adastra-splash-root .rh-col-left {
   left: 3.5%;
   top: 4.5%;
@@ -326,18 +426,160 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   transform: translateY(0) scale(1);
 }
 
+#adastra-splash-root .rh-beat-1 {
+  position: relative;
+}
+#adastra-splash-root .rh-beat1-reticle {
+  position: absolute;
+  left: 2.5%;
+  right: 2.5%;
+  top: -12px;
+  bottom: 24px;
+  border: 1px dashed var(--rh-wire);
+  opacity: 0;
+  pointer-events: none;
+}
+#adastra-splash-root .rh-beat1-scan {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  height: 2px;
+  background: var(--astra-tri-stripe);
+  box-shadow: 0 0 14px var(--rh-teal);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
 #adastra-splash-root .rh-identity-svg {
   width: min(560px, 84vw);
   height: auto;
   display: block;
   color: var(--rh-ink);
 }
+#adastra-splash-root .rh-beat1-telemetry {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--rh-muted);
+  opacity: 0;
+}
+#adastra-splash-root .rh-id-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+#adastra-splash-root .rh-id-bars i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  background: var(--rh-teal);
+}
+#adastra-splash-root .rh-id-bars i:nth-child(2n) { background: var(--rh-ochre); }
+#adastra-splash-root .rh-id-bars i:nth-child(3n) { background: var(--rh-accent); }
+#adastra-splash-root .rh-id-bar {
+  display: inline-block;
+  width: 66px;
+  height: 3px;
+  background: var(--rh-wire);
+  overflow: hidden;
+  border-radius: 1px;
+}
+#adastra-splash-root .rh-id-bar-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--rh-accent), var(--rh-ochre), var(--rh-teal));
+}
 #adastra-splash-root .rh-epigraph {
-  margin-top: 16px;
+  margin-top: 14px;
   font-family: var(--astra-font-serif);
   font-size: 13px;
   letter-spacing: 0.16em;
   color: var(--rh-muted);
+  opacity: 0;
+}
+
+/* Beat 1 Choreographed Vector & Telemetry Timeline (0ms -> 1850ms) */
+#adastra-splash-root[data-beat="1"] .rh-beat1-reticle {
+  animation: rhIdReticleLock 0.72s var(--astra-ease-out) 0.06s forwards;
+}
+#adastra-splash-root[data-beat="1"] .rh-beat1-scan {
+  animation: rhIdScanSweep 1.28s var(--astra-ease-out) 0.16s forwards;
+}
+#adastra-splash-root[data-beat="1"] .id-corner-tl {
+  animation: rhIdCornerTL 0.52s var(--astra-ease-out) 0.04s both;
+}
+#adastra-splash-root[data-beat="1"] .id-corner-tr {
+  animation: rhIdCornerTR 0.52s var(--astra-ease-out) 0.04s both;
+}
+#adastra-splash-root[data-beat="1"] .id-corner-bl {
+  animation: rhIdCornerBL 0.52s var(--astra-ease-out) 0.04s both;
+}
+#adastra-splash-root[data-beat="1"] .id-corner-br {
+  animation: rhIdCornerBR 0.52s var(--astra-ease-out) 0.04s both;
+}
+#adastra-splash-root[data-beat="1"] .id-cross-l {
+  transform-origin: 28px 66px;
+  animation: rhIdCrossSpin 0.8s var(--astra-ease-out) 0.18s both;
+}
+#adastra-splash-root[data-beat="1"] .id-cross-r {
+  transform-origin: 532px 66px;
+  animation: rhIdCrossSpinRev 0.8s var(--astra-ease-out) 0.18s both;
+}
+#adastra-splash-root[data-beat="1"] .id-tri-1 {
+  animation: rhIdTriPop 0.28s var(--astra-ease-out) 0.12s both;
+}
+#adastra-splash-root[data-beat="1"] .id-tri-2 {
+  animation: rhIdTriPop 0.28s var(--astra-ease-out) 0.22s both;
+}
+#adastra-splash-root[data-beat="1"] .id-tri-3 {
+  animation: rhIdTriPop 0.28s var(--astra-ease-out) 0.32s both;
+}
+#adastra-splash-root[data-beat="1"] .id-kicker {
+  animation: adastraFadeUp 0.42s var(--astra-ease-out) 0.08s both;
+}
+#adastra-splash-root[data-beat="1"] .id-title-cn {
+  animation: rhIdTitleReveal 0.58s var(--astra-ease-out) 0.12s both;
+}
+#adastra-splash-root[data-beat="1"] .id-rule {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: rhIdRuleDraw 0.55s var(--astra-ease-out) 0.30s forwards;
+}
+#adastra-splash-root[data-beat="1"] .id-ticks {
+  animation: adastraFadeUp 0.36s ease 0.45s both;
+}
+#adastra-splash-root[data-beat="1"] .id-diamond-wrap {
+  transform-origin: 280px 84px;
+  animation: rhIdDiamondLock 0.48s var(--astra-ease-out) 0.26s both;
+}
+#adastra-splash-root[data-beat="1"] .id-sub-en {
+  animation: rhIdSubSettle 0.52s var(--astra-ease-out) 0.40s both;
+}
+#adastra-splash-root[data-beat="1"] .rh-beat1-telemetry {
+  animation: adastraFadeUp 0.42s var(--astra-ease-out) 0.36s forwards;
+}
+#adastra-splash-root[data-beat="1"] .rh-id-bar-fill {
+  animation: rhIdBarFill 1.35s var(--astra-ease-out) 0.20s forwards;
+}
+#adastra-splash-root[data-beat="1"] .rh-id-bars i {
+  animation: rhIdWave 0.48s ease-in-out infinite alternate;
+}
+#adastra-splash-root[data-beat="1"] .rh-id-bars i:nth-child(2) { animation-delay: 0.08s; }
+#adastra-splash-root[data-beat="1"] .rh-id-bars i:nth-child(3) { animation-delay: 0.16s; }
+#adastra-splash-root[data-beat="1"] .rh-id-bars i:nth-child(4) { animation-delay: 0.24s; }
+#adastra-splash-root[data-beat="1"] .rh-id-bars i:nth-child(5) { animation-delay: 0.12s; }
+#adastra-splash-root[data-beat="1"] .rh-id-bars i:nth-child(6) { animation-delay: 0.20s; }
+#adastra-splash-root[data-beat="1"] .rh-id-bars i:nth-child(7) { animation-delay: 0.28s; }
+#adastra-splash-root[data-beat="1"] .rh-epigraph {
+  animation: adastraFadeUp 0.52s var(--astra-ease-out) 0.56s forwards;
 }
 
 /* Beat 2 Orbital Reticle */
@@ -483,6 +725,83 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 @keyframes adastraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes adastraSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 @keyframes adastraStripeFlow { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+@keyframes adastraVertFlow { 0% { background-position: 0% 0%; } 100% { background-position: 0% 180%; } }
+@keyframes adastraBeaconPulse { from { opacity: 0.42; transform: scale(0.88); } to { opacity: 1; transform: scale(1.12); } }
+@keyframes adastraRibEq { from { height: 2px; opacity: 0.55; } to { height: 10px; opacity: 1; } }
+@keyframes adastraStageScan {
+  0% { transform: translateY(0vh); opacity: 0; }
+  8% { opacity: 0.09; }
+  92% { opacity: 0.09; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+@keyframes rhColScan {
+  0% { top: 0%; opacity: 0; }
+  18% { opacity: 0.72; }
+  82% { opacity: 0.65; }
+  100% { top: 94%; opacity: 0; }
+}
+@keyframes rhIdCornerTL {
+  from { opacity: 0; transform: translate(-14px, -10px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes rhIdCornerTR {
+  from { opacity: 0; transform: translate(14px, -10px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes rhIdCornerBL {
+  from { opacity: 0; transform: translate(-14px, 10px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes rhIdCornerBR {
+  from { opacity: 0; transform: translate(14px, 10px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes rhIdCrossSpin {
+  from { opacity: 0; transform: rotate(-45deg) scale(0.7); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes rhIdCrossSpinRev {
+  from { opacity: 0; transform: rotate(45deg) scale(0.7); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes rhIdTriPop {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes rhIdTitleReveal {
+  from { opacity: 0; clip-path: inset(0 50% 0 50%); transform: translateY(4px); }
+  to { opacity: 1; clip-path: inset(0 0% 0 0%); transform: translateY(0); }
+}
+@keyframes rhIdRuleDraw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes rhIdDiamondLock {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes rhIdSubSettle {
+  from { opacity: 0; letter-spacing: 9px; }
+  to { opacity: 1; letter-spacing: 5.2px; }
+}
+@keyframes rhIdReticleLock {
+  from { opacity: 0; transform: scale(1.08); }
+  to { opacity: 0.72; transform: scale(1); }
+}
+@keyframes rhIdScanSweep {
+  0% { top: 4%; opacity: 0; }
+  16% { opacity: 0.9; }
+  84% { opacity: 0.85; }
+  100% { top: 82%; opacity: 0; }
+}
+@keyframes rhIdBarFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+@keyframes rhIdWave {
+  from { height: 2px; opacity: 0.45; }
+  to { height: 11px; opacity: 1; }
+}
 @keyframes adastraShockwave { 0% { transform: scale(0.4); opacity: 0.95; } 100% { transform: scale(36); opacity: 0; } }
 @keyframes adastraBeamSweep { 0% { top: -4px; opacity: 0; } 18% { opacity: 1; } 100% { top: 100vh; opacity: 0; } }
 @keyframes adastraUiReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -505,6 +824,15 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 @media (prefers-reduced-motion: reduce) {
   .adastra-stage-ripples .adastra-spin-slow,
   .adastra-stage-ripples .adastra-spin-rev,
+  .adastra-stage-compass .adastra-compass-outer,
+  .adastra-stage-compass .adastra-compass-inner,
+  .adastra-stage-scanline,
+  .adastra-cm-accent,
+  .adastra-rib-beacon,
+  .adastra-rib-eq i,
+  .adastra-eh-rings,
+  .adastra-eh-stripe,
+  html[data-astra-streaming="1"] .surface-composer-card::before,
   html[data-astra-streaming="1"] .surface-composer::before,
   #adastra-phase-wave *,
   #adastra-splash-root *,

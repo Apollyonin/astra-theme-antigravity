@@ -20,25 +20,41 @@ export const RHINE_CORNER_WORDMARK_SVG =
   '<line x1="120" y1="51" x2="120" y2="57" stroke="var(--rh-wire)" stroke-width="1"/>' +
   '<line x1="180" y1="51" x2="180" y2="57" stroke="var(--rh-wire)" stroke-width="1"/>' +
   '<line x1="240" y1="51" x2="240" y2="57" stroke="var(--rh-wire)" stroke-width="1"/>' +
-  '<text x="272" y="57" fill="var(--rh-muted)" font-family="var(--astra-font-mono)" font-size="8" letter-spacing="1.4">OS.3.5</text>' +
+  '<text x="272" y="57" fill="var(--rh-muted)" font-family="var(--astra-font-mono)" font-size="8" letter-spacing="1.4">OS.3.6</text>' +
   '</svg>';
 
 export const IDENTITY_HEADER_SVG =
   '<svg class="rh-identity-svg" viewBox="0 0 560 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<path d="M18 28 V10 H44 M542 28 V10 H516 M18 104 V122 H44 M542 104 V122 H516" stroke="var(--rh-wire)" stroke-width="1.3"/>' +
-  '<path d="M28 54 V78 M22 66 H34 M532 54 V78 M526 66 H538" stroke="var(--rh-muted)" stroke-width="1" stroke-opacity="0.55"/>' +
-  '<rect x="52" y="12" width="6" height="6" fill="var(--rh-accent)"/>' +
-  '<rect x="62" y="12" width="6" height="6" fill="var(--rh-ochre)"/>' +
-  '<rect x="72" y="12" width="6" height="6" fill="var(--rh-teal)"/>' +
-  '<text x="280" y="18" text-anchor="middle" fill="var(--rh-muted)" font-family="var(--astra-font-mono)" font-size="8.5" letter-spacing="2.4">SYS.01 // BIOMETRIC &amp; TERMINAL HANDSHAKE</text>' +
-  '<text x="280" y="63" text-anchor="middle" fill="currentColor" font-family="var(--astra-font-display)" font-size="30" font-weight="700" letter-spacing="10">身份资料确认</text>' +
-  '<line x1="74" y1="84" x2="262" y2="84" stroke="var(--rh-wire)" stroke-width="1.1"/>' +
-  '<line x1="298" y1="84" x2="486" y2="84" stroke="var(--rh-wire)" stroke-width="1.1"/>' +
-  '<line x1="120" y1="80" x2="120" y2="88" stroke="var(--rh-wire)" stroke-width="1"/>' +
-  '<line x1="440" y1="80" x2="440" y2="88" stroke="var(--rh-wire)" stroke-width="1"/>' +
-  '<path d="M280 77 L287 84 L280 91 L273 84 Z" stroke="var(--rh-ochre)" stroke-width="1.3"/>' +
-  '<circle cx="280" cy="84" r="2" fill="var(--rh-accent)"/>' +
-  '<text x="280" y="110" text-anchor="middle" fill="var(--rh-muted)" font-family="var(--astra-font-mono)" font-size="10.5" font-weight="600" letter-spacing="5.2">IDENTITY VERIFICATION</text>' +
+  '<path class="id-corner id-corner-tl" d="M18 28 V10 H44" stroke="var(--rh-wire)" stroke-width="1.4"/>' +
+  '<path class="id-corner id-corner-tr" d="M542 28 V10 H516" stroke="var(--rh-wire)" stroke-width="1.4"/>' +
+  '<path class="id-corner id-corner-bl" d="M18 104 V122 H44" stroke="var(--rh-wire)" stroke-width="1.4"/>' +
+  '<path class="id-corner id-corner-br" d="M542 104 V122 H516" stroke="var(--rh-wire)" stroke-width="1.4"/>' +
+  '<g class="id-cross-l" stroke="var(--rh-muted)" stroke-width="1" stroke-opacity="0.62">' +
+    '<path d="M28 54 V78 M22 66 H34"/>' +
+    '<circle cx="28" cy="66" r="8.5" stroke="var(--rh-wire)" stroke-dasharray="3 3"/>' +
+  '</g>' +
+  '<g class="id-cross-r" stroke="var(--rh-muted)" stroke-width="1" stroke-opacity="0.62">' +
+    '<path d="M532 54 V78 M526 66 H538"/>' +
+    '<circle cx="532" cy="66" r="8.5" stroke="var(--rh-wire)" stroke-dasharray="3 3"/>' +
+  '</g>' +
+  '<rect class="id-tri id-tri-1" x="52" y="12" width="6" height="6" fill="var(--rh-accent)"/>' +
+  '<rect class="id-tri id-tri-2" x="62" y="12" width="6" height="6" fill="var(--rh-ochre)"/>' +
+  '<rect class="id-tri id-tri-3" x="72" y="12" width="6" height="6" fill="var(--rh-teal)"/>' +
+  '<text class="id-kicker" x="280" y="18" text-anchor="middle" fill="var(--rh-muted)" font-family="var(--astra-font-mono)" font-size="8.5" letter-spacing="2.4">SYS.01 // BIOMETRIC &amp; TERMINAL HANDSHAKE</text>' +
+  '<text class="id-title-cn" x="280" y="63" text-anchor="middle" fill="currentColor" font-family="var(--astra-font-display)" font-size="30" font-weight="700" letter-spacing="10">身份资料确认</text>' +
+  '<line class="id-rule id-rule-l" pathLength="100" x1="262" y1="84" x2="74" y2="84" stroke="var(--rh-wire)" stroke-width="1.2"/>' +
+  '<line class="id-rule id-rule-r" pathLength="100" x1="298" y1="84" x2="486" y2="84" stroke="var(--rh-wire)" stroke-width="1.2"/>' +
+  '<g class="id-ticks">' +
+    '<line x1="120" y1="80" x2="120" y2="88" stroke="var(--rh-wire)" stroke-width="1"/>' +
+    '<line x1="180" y1="81" x2="180" y2="87" stroke="var(--rh-wire)" stroke-width="0.9"/>' +
+    '<line x1="380" y1="81" x2="380" y2="87" stroke="var(--rh-wire)" stroke-width="0.9"/>' +
+    '<line x1="440" y1="80" x2="440" y2="88" stroke="var(--rh-wire)" stroke-width="1"/>' +
+  '</g>' +
+  '<g class="id-diamond-wrap">' +
+    '<path class="id-diamond" d="M280 77 L287 84 L280 91 L273 84 Z" stroke="var(--rh-ochre)" stroke-width="1.3"/>' +
+    '<circle class="id-core-dot" cx="280" cy="84" r="2.2" fill="var(--rh-accent)"/>' +
+  '</g>' +
+  '<text class="id-sub-en" x="280" y="110" text-anchor="middle" fill="var(--rh-muted)" font-family="var(--astra-font-mono)" font-size="10.5" font-weight="600" letter-spacing="5.2">IDENTITY VERIFICATION</text>' +
   '</svg>';
 
 export const SYSTEM_READ_RETICLE_SVG =

@@ -7,7 +7,7 @@ const CRT_MODE_ATTR = 'data-astra-crt-mode';
 const SEND_BTN_ATTR = 'data-astra-send-btn';
 
 const COMPOSER_SEND_SELECTOR =
-  'button[data-testid="input-send-button"], button[type="submit"], button[aria-label*="Send"], button[aria-label*="发送"], button[aria-label*="Submit"], button[aria-label*="提交"]';
+  'button[data-testid="input-send-button"]:not([aria-haspopup]), button[type="submit"]:not([aria-haspopup]), button[aria-label*="Send"]:not([aria-haspopup]), button[aria-label*="发送"]:not([aria-haspopup]), button[aria-label*="Submit"]:not([aria-haspopup]), button[aria-label*="提交"]:not([aria-haspopup])';
 
 const lastRootVars: Record<string, string> = {};
 
@@ -55,29 +55,88 @@ function clearAllTags(): void {
   document.querySelectorAll(`[${SEND_BTN_ATTR}]`).forEach((el) => el.removeAttribute(SEND_BTN_ATTR));
 }
 
+const COMPOSER_EXPLICIT_SEND_TEXT = /^(send|submit|发送|提交)$/i;
+
+function getNormalizedControlText(btn: HTMLElement): string {
+  return (btn.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
 function isExcludedComposerControl(btn: HTMLElement): boolean {
+  const role = (btn.getAttribute('role') || '').toLowerCase();
+  if (
+    btn.hasAttribute('aria-haspopup') ||
+    btn.hasAttribute('aria-expanded') ||
+    role === 'combobox' ||
+    role === 'switch' ||
+    role === 'tab'
+  ) {
+    return true;
+  }
+
   const testId = (btn.getAttribute('data-testid') || '').toLowerCase();
   const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
   const title = (btn.getAttribute('title') || '').toLowerCase();
-  const combined = `${testId} ${aria} ${title}`;
-  return (
-    combined.includes('stop') ||
-    combined.includes('停止') ||
-    combined.includes('mic') ||
-    combined.includes('voice') ||
-    combined.includes('audio') ||
-    combined.includes('record') ||
-    combined.includes('语音') ||
-    combined.includes('麦克风') ||
-    combined.includes('attach') ||
-    combined.includes('upload') ||
-    combined.includes('file') ||
-    combined.includes('image') ||
-    combined.includes('附件') ||
-    combined.includes('上传') ||
-    combined.includes('cancel') ||
-    combined.includes('取消')
-  );
+  const text = getNormalizedControlText(btn).toLowerCase();
+  const combined = `${testId} ${aria} ${title} ${text}`;
+
+  const excludedKeywords = [
+    'stop',
+    '停止',
+    'mic',
+    'voice',
+    'audio',
+    'record',
+    '语音',
+    '麦克风',
+    'attach',
+    'upload',
+    'file',
+    'image',
+    '附件',
+    '上传',
+    'cancel',
+    '取消',
+    '极速',
+    '审计',
+    '规划',
+    '快速',
+    '思考',
+    '深度',
+    '模型',
+    '模式',
+    'fast',
+    'audit',
+    'plan',
+    'planning',
+    'mode',
+    'model',
+    'agent',
+    'think',
+    'effort',
+    'auto',
+    'dropdown',
+    'select',
+    'menu',
+    'options',
+    'settings',
+    '设置',
+    '更多',
+    'more',
+    'mention',
+    'slash',
+    'workflow',
+    'add',
+    'plus',
+    '添加',
+    '新建',
+  ];
+
+  for (let i = 0; i < excludedKeywords.length; i += 1) {
+    if (combined.includes(excludedKeywords[i])) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function collectComposerSendButtons(): Map<HTMLElement, string> {
@@ -115,9 +174,13 @@ function collectComposerSendButtons(): Map<HTMLElement, string> {
       if (!btn.querySelector('svg')) continue;
       if (isExcludedComposerControl(btn)) continue;
 
+      const text = getNormalizedControlText(btn);
+      if (text.length > 0 && !COMPOSER_EXPLICIT_SEND_TEXT.test(text)) continue;
+
       const rect = btn.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
-      if (rect.right < composerRect.right - 96) continue;
+      if (rect.width > 52 || rect.height > 52) continue;
+      if (rect.right < composerRect.right - 72) continue;
 
       if (rect.right >= bestRight) {
         bestRight = rect.right;

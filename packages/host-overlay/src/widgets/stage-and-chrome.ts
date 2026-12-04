@@ -25,20 +25,22 @@ export function formatMET(ms: number): string {
 
 function buildCornerRegistrationMarks(): string {
   const corners = [
-    { cls: 'adastra-cm-tl', rot: '0' },
-    { cls: 'adastra-cm-tr', rot: '90' },
-    { cls: 'adastra-cm-br', rot: '180' },
-    { cls: 'adastra-cm-bl', rot: '270' },
+    { cls: 'adastra-cm-tl', rot: '0', tag: 'TRM-01 // 359°N', tx: '8', ty: '52', anchor: 'start' },
+    { cls: 'adastra-cm-tr', rot: '90', tag: 'CRT-01 // SYNC', tx: '50', ty: '52', anchor: 'end' },
+    { cls: 'adastra-cm-br', rot: '180', tag: 'RHINE // OS.3.6', tx: '50', ty: '10', anchor: 'end' },
+    { cls: 'adastra-cm-bl', rot: '270', tag: 'ARC-01 // LOCK', tx: '8', ty: '10', anchor: 'start' },
   ];
   return corners
     .map(
       (c) =>
-        `<svg class="adastra-corner-mark ${c.cls}" viewBox="0 0 56 56" fill="none">` +
+        `<svg class="adastra-corner-mark ${c.cls}" viewBox="0 0 64 58" fill="none">` +
           `<g transform="rotate(${c.rot} 28 28)">` +
             '<path d="M4 20V4H20" stroke="currentColor" stroke-width="1"/>' +
             '<path class="adastra-cm-accent" d="M10 14H18M14 10V18" stroke="currentColor" stroke-width="1"/>' +
+            '<circle class="adastra-cm-accent" cx="14" cy="14" r="2.1" fill="currentColor" fill-opacity="0.35"/>' +
             '<path d="M26 4V8M34 4V7M42 4V9M4 26H8M4 34H7M4 42H9" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.7"/>' +
           '</g>' +
+          `<text x="${c.tx}" y="${c.ty}" text-anchor="${c.anchor}" fill="currentColor" fill-opacity="0.46" font-family="monospace" font-size="5.5" letter-spacing="0.8">${c.tag}</text>` +
         '</svg>'
     )
     .join('');
@@ -72,6 +74,7 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
     stage.setAttribute('aria-hidden', 'true');
     stage.innerHTML =
       '<canvas id="adastra-fx-canvas"></canvas>' +
+      '<div class="adastra-stage-scanline" aria-hidden="true"></div>' +
       buildCornerRegistrationMarks() +
       '<svg class="adastra-stage-ripples" viewBox="0 0 640 640" fill="none">' +
         '<g class="adastra-spin-slow">' +
@@ -88,6 +91,18 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
           '<ellipse cx="320" cy="320" rx="196" ry="84" transform="rotate(24 320 320)" stroke="currentColor" stroke-width="1"/>' +
           '<circle class="adastra-ripple-hi" cx="508" cy="238" r="5" fill="currentColor"/>' +
         '</g>' +
+      '</svg>' +
+      '<svg class="adastra-stage-compass" viewBox="0 0 420 420" fill="none">' +
+        '<g class="adastra-compass-outer">' +
+          '<circle cx="210" cy="210" r="192" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9"/>' +
+          '<circle cx="210" cy="210" r="158" stroke="currentColor" stroke-width="0.8" stroke-dasharray="32 14 8 14"/>' +
+          '<path d="M210 10V24M210 396V410M10 210H24M396 210H410" stroke="currentColor" stroke-width="1.1"/>' +
+        '</g>' +
+        '<g class="adastra-compass-inner">' +
+          '<circle cx="210" cy="210" r="118" stroke="currentColor" stroke-width="0.9" stroke-dasharray="18 10"/>' +
+          '<path d="M98 210 L114 206 L114 214 Z" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.72"/>' +
+          '<circle cx="328" cy="210" r="3.6" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.78"/>' +
+        '</g>' +
       '</svg>';
     document.body.appendChild(stage);
   }
@@ -101,8 +116,15 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
     ribbon.className = 'adastra-cinema-ribbon notranslate';
     ribbon.setAttribute('aria-hidden', 'true');
     ribbon.innerHTML =
-      '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">LUNAR WHITE</span></span>' +
-      '<span class="adastra-rib-mid"><span id="adastra-rib-clock">T+00:00:00</span><span>CRT-01 · F1-F6 DECK · ARCHIVE DRIVE</span></span>';
+      '<span class="adastra-rib-left">' +
+        '<span class="adastra-rib-beacon"></span>' +
+        '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">LUNAR WHITE</span></span>' +
+      '</span>' +
+      '<span class="adastra-rib-mid">' +
+        '<span class="adastra-rib-eq"><i></i><i></i><i></i></span>' +
+        '<span id="adastra-rib-clock">T+00:00:00</span>' +
+        '<span>CRT-01 · F1-F6 DECK · ARCHIVE DRIVE</span>' +
+      '</span>';
     document.body.appendChild(ribbon);
   }
 

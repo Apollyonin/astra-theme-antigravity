@@ -96,6 +96,8 @@ html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) nav {
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) aside button,
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) nav button,
 html[data-astra-engine="on"] .settings-modal-container aside button {
+  -webkit-appearance: none !important;
+  appearance: none !important;
   border-radius: var(--astra-radius-sm) !important;
   font-family: var(--astra-font-ui) !important;
   font-weight: 600 !important;
@@ -152,6 +154,8 @@ html[data-astra-engine="on"] .settings-modal-container [role="separator"] {
 
 html[data-astra-engine="on"] button[role="switch"][data-state="checked"],
 html[data-astra-engine="on"] button[role="switch"][aria-checked="true"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
   background-color: var(--astra-accent) !important;
 }
 

@@ -8,7 +8,7 @@ import {
 import { playRelaySound } from './audio';
 import { isPrefersReducedMotion } from './canvas-fx';
 
-const BOOT_SESSION_KEY = 'adastra-engine:booted:v35';
+const BOOT_SESSION_KEY = 'adastra-engine:booted:v36';
 let bootTimers: number[] = [];
 let enterTimer = 0;
 
@@ -94,7 +94,15 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
     '<div class="rh-stage">' +
       /* Beat 1: Identity Verification (0ms -> 1850ms) */
       '<div class="rh-beat rh-beat-1">' +
+        '<div class="rh-beat1-reticle" aria-hidden="true"></div>' +
+        '<div class="rh-beat1-scan" aria-hidden="true"></div>' +
         IDENTITY_HEADER_SVG +
+        '<div class="rh-beat1-telemetry">' +
+          '<span class="rh-id-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+          '<span class="rh-id-status" id="adastra-sp-id-status">AUTH HANDSHAKE // VERIFYING</span>' +
+          '<span class="rh-id-bar" aria-hidden="true"><i class="rh-id-bar-fill"></i></span>' +
+          `<span>${preset.code}</span>` +
+        '</div>' +
         `<div class="rh-epigraph">「${preset.epigraph}」</div>` +
       '</div>' +
       /* Beat 2: Orbital Reticle System Read (1850ms -> 3850ms) */
@@ -142,12 +150,21 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
   // 6.0s (6000ms total choreography: 1850ms + 2000ms + 1700ms + 450ms exit)
   bootTimers.push(
     window.setTimeout(() => {
+      if (!root.isConnected) return;
+      const statusEl = root.querySelector('#adastra-sp-id-status');
+      if (statusEl) statusEl.textContent = 'BIOMETRIC LOCK // CONFIRMED';
+    }, 1150)
+  );
+  bootTimers.push(
+    window.setTimeout(() => {
+      if (!root.isConnected) return;
       root.setAttribute('data-beat', '2');
       if (beatText) beatText.textContent = '[ 02 / 03 ] READING WORKSPACE & TELEMETRY';
     }, 1850)
   );
   bootTimers.push(
     window.setTimeout(() => {
+      if (!root.isConnected) return;
       root.setAttribute('data-beat', '3');
       if (beatText) beatText.textContent = '[ 03 / 03 ] WELCOME · SESSION AUTHORIZED';
     }, 3850)
