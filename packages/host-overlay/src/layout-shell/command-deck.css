@@ -18,6 +18,14 @@ html[data-astra-engine="on"] .surface-composer:focus-within {
     var(--astra-shadow-composer) !important;
 }
 
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer:focus-within {
+  border-color: var(--astra-accent) !important;
+  box-shadow:
+    0 0 0 2px var(--astra-accent-soft),
+    inset 0 1px 0 rgba(244, 242, 234, 0.08),
+    var(--astra-shadow-composer) !important;
+}
+
 /* Req 3 Fix: Full-width 3-color Cassette Stripe clipped cleanly inside .surface-composer-card curvature */
 html[data-astra-engine="on"] .surface-composer-card {
   position: relative !important;
@@ -169,6 +177,60 @@ html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:not(
 html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):active,
 html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):active {
   transform: translateY(1px) scale(0.95) !important;
+}
+
+/* Dark Polarity Send Key: High-contrast Lunar Ivory keycap on Obsidian Chrome (disabled -> recessed dark key) */
+html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-send-btn="1"],
+html[data-astra-engine="on"][data-astra-dark="1"] button[data-testid="input-send-button"],
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[type="submit"]:not([aria-haspopup]),
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Send"]:not([aria-haspopup]),
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="发送"]:not([aria-haspopup]),
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Submit"]:not([aria-haspopup]),
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="提交"]:not([aria-haspopup]) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: var(--astra-row-active-bg, #f4f2ea) !important;
+  background-color: var(--astra-row-active-bg, #f4f2ea) !important;
+  color: var(--astra-row-active-ink, #16181c) !important;
+  border: 1.5px solid var(--astra-accent) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.42) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-send-btn="1"]:disabled,
+html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-send-btn="1"][aria-disabled="true"],
+html[data-astra-engine="on"][data-astra-dark="1"] button[data-testid="input-send-button"]:disabled,
+html[data-astra-engine="on"][data-astra-dark="1"] button[data-testid="input-send-button"][aria-disabled="true"],
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[type="submit"]:not([aria-haspopup]):disabled,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[type="submit"]:not([aria-haspopup])[aria-disabled="true"],
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Send"]:not([aria-haspopup]):disabled,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Send"]:not([aria-haspopup])[aria-disabled="true"],
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="发送"]:not([aria-haspopup]):disabled,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="发送"]:not([aria-haspopup])[aria-disabled="true"],
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Submit"]:not([aria-haspopup]):disabled,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Submit"]:not([aria-haspopup])[aria-disabled="true"],
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="提交"]:not([aria-haspopup]):disabled,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="提交"]:not([aria-haspopup])[aria-disabled="true"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: var(--astra-bg-2) !important;
+  background-color: var(--astra-bg-2) !important;
+  color: var(--astra-ink-3) !important;
+  border-color: var(--astra-line) !important;
+  box-shadow: none !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-send-btn="1"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"][data-astra-dark="1"] button[data-testid="input-send-button"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[type="submit"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Send"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="发送"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="Submit"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer button[aria-label*="提交"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--astra-accent) !important;
+  background-color: var(--astra-accent) !important;
+  color: var(--astra-accent-ink, #f4f2ea) !important;
+  border-color: var(--astra-ochre) !important;
+  box-shadow: 0 0 0 3px var(--astra-accent-soft) !important;
 }
 
 html[data-astra-engine="on"] span[data-testid="voice-live-pill"] {

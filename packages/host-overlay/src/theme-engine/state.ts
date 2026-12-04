@@ -141,6 +141,19 @@ export class AstraStateStore {
     return next;
   }
 
+  public togglePolarity(): PhaseId {
+    const current = this.getActivePreset().id;
+    const pairMap: Record<PhaseId, PhaseId> = {
+      lunar: 'starfield',
+      starfield: 'lunar',
+      rhine: 'stasis',
+      stasis: 'rhine',
+    };
+    const next = pairMap[current] || 'starfield';
+    this.patchLocal({ preset: next, enabled: true });
+    return next;
+  }
+
   public applyRootAttributes(): void {
     const root = document.documentElement;
     if (!root) return;

@@ -49,6 +49,7 @@ export interface AdAstraPublicApi {
   disable: () => boolean;
   toggle: () => boolean;
   setPreset: (presetId: PhaseId) => PhaseId;
+  togglePolarity: () => PhaseId;
   setMotion: (on: boolean) => boolean;
   setSound: (on: boolean) => boolean;
   setBootOnStart: (on: boolean) => boolean;
@@ -119,7 +120,11 @@ class AdAstraRuntime {
       safeRun('postHydrationSweep', () => {
         const current = this.store.getConfig();
         const preset = this.store.getActivePreset();
-        this.lastSweep = scanAndOverrideHostVars(current.enabled, preset.palette);
+        this.lastSweep = scanAndOverrideHostVars(
+          current.enabled,
+          preset.palette,
+          preset.polarity === 'dark'
+        );
         resetTitleBarCache();
         syncNativeTitleBarOverlay(current.enabled, preset);
       });
@@ -134,7 +139,9 @@ class AdAstraRuntime {
     safeRun('rootAttrs', () => this.store.applyRootAttributes());
     safeRun('syncStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
 
-    const report = safeRun('cssomSweep', () => scanAndOverrideHostVars(cfg.enabled, preset.palette));
+    const report = safeRun('cssomSweep', () =>
+      scanAndOverrideHostVars(cfg.enabled, preset.palette, preset.polarity === 'dark')
+    );
     if (report) this.lastSweep = report;
 
     safeRun('stageLayer', () => syncStageLayer(cfg.enabled, preset));
@@ -201,6 +208,11 @@ class AdAstraRuntime {
         playRelaySound(this.store.getConfig().sound, 'phase');
         this.sync(true);
       },
+      onTogglePolarity: () => {
+        this.store.togglePolarity();
+        playRelaySound(this.store.getConfig().sound, 'phase');
+        this.sync(true);
+      },
       onToggleEnabled: () => {
         const next = !this.store.getConfig().enabled;
         this.store.patchLocal({ enabled: next });
@@ -264,6 +276,12 @@ class AdAstraRuntime {
         this.store.patchLocal({ preset: presetId, enabled: true });
         this.sync(true);
         return this.store.getConfig().preset;
+      },
+      togglePolarity: () => {
+        const next = this.store.togglePolarity();
+        playRelaySound(this.store.getConfig().sound, 'phase');
+        this.sync(true);
+        return next;
       },
       setMotion: (on: boolean) => {
         this.store.patchLocal({ motion: !!on });
@@ -355,6 +373,11 @@ class AdAstraRuntime {
           } else if (k === 'P') {
             e.preventDefault();
             this.store.cyclePreset();
+            playRelaySound(this.store.getConfig().sound, 'phase');
+            this.sync(true);
+          } else if (k === 'T') {
+            e.preventDefault();
+            this.store.togglePolarity();
             playRelaySound(this.store.getConfig().sound, 'phase');
             this.sync(true);
           } else if (k === 'D') {

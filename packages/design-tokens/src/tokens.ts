@@ -64,6 +64,17 @@ export const SHADOW_TOKENS = {
   chassisShadow: '0 10px 30px rgba(14, 16, 20, 0.12), 0 2px 6px rgba(14, 16, 20, 0.08)',
 } as const;
 
+export const DARK_SHADOW_TOKENS = {
+  card: '0 6px 18px rgba(0, 0, 0, 0.38)',
+  composer: '0 6px 20px rgba(0, 0, 0, 0.34), 0 16px 40px rgba(0, 0, 0, 0.42)',
+  popover: '0 14px 38px rgba(0, 0, 0, 0.52), 0 36px 90px rgba(0, 0, 0, 0.62)',
+  bevelRaised:
+    'inset 0 1px 0 rgba(244, 242, 234, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.34)',
+  bevelInset:
+    'inset 0 2px 6px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(244, 242, 234, 0.06)',
+  chassisShadow: '0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.36)',
+} as const;
+
 export const MOTION_TOKENS = {
   easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)',
   easeCinema: 'cubic-bezier(0.76, 0, 0.24, 1)',

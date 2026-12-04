@@ -6,6 +6,7 @@ const UTILITY_POD_HOST_ID = 'adastra-utility-pod-host';
 
 export interface VintageDecksCallbacks {
   onCyclePhase: () => void;
+  onTogglePolarity?: () => void;
   onToggleEnabled: () => void;
   onKeyClick: () => void;
 }
@@ -27,6 +28,8 @@ let lastDeckPhaseText = '';
 
 function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   const p = preset.palette;
+  const isDark = preset.polarity === 'dark';
+  host.setAttribute('data-polarity', preset.polarity);
   host.style.setProperty('--deck-bg', p.side);
   host.style.setProperty('--deck-elev', p.elev);
   host.style.setProperty('--deck-ink', p.ink);
@@ -38,6 +41,19 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   host.style.setProperty('--deck-accent', p.accent);
   host.style.setProperty('--deck-ochre', p.ochre);
   host.style.setProperty('--deck-teal', p.teal);
+  host.style.setProperty('--deck-led-idle', preset.id === 'stasis' ? p.accent : p.teal);
+  host.style.setProperty('--deck-specular', isDark ? 'rgba(244, 242, 234, 0.08)' : 'rgba(255, 255, 255, 0.55)');
+  host.style.setProperty('--deck-inset-bot', isDark ? 'rgba(0, 0, 0, 0.48)' : 'rgba(22, 24, 28, 0.14)');
+  host.style.setProperty(
+    '--deck-shadow',
+    isDark ? '0 10px 26px rgba(0, 0, 0, 0.52)' : '0 6px 18px rgba(14, 16, 20, 0.09)'
+  );
+  host.style.setProperty('--deck-keycap-rim', isDark ? 'rgba(244, 242, 234, 0.08)' : 'rgba(255, 255, 255, 0.5)');
+  host.style.setProperty('--deck-launch-bg', isDark ? p.elev : p.chrome);
+  host.style.setProperty('--deck-launch-border', isDark ? p.line : 'rgba(244, 242, 234, 0.2)');
+  host.style.setProperty('--deck-bypass-bg', isDark ? p.elev : p.chrome);
+  host.style.setProperty('--deck-bypass-border', isDark ? p.line : 'rgba(244, 242, 234, 0.2)');
+  host.style.setProperty('--deck-active-bg', isDark ? p.accentSoft : p.elev);
 }
 
 function cleanShortcutLabel(raw: string): string {
@@ -156,9 +172,9 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           background: var(--deck-bg, #e6e3d8);
           color: var(--deck-ink, #181a1f);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.55),
-            inset 0 -1px 0 rgba(22, 24, 28, 0.14),
-            0 6px 16px rgba(14, 16, 20, 0.09);
+            inset 0 1px 0 var(--deck-specular, rgba(255, 255, 255, 0.55)),
+            inset 0 -1px 0 var(--deck-inset-bot, rgba(22, 24, 28, 0.14)),
+            var(--deck-shadow, 0 6px 16px rgba(14, 16, 20, 0.09));
           overflow: hidden;
         }
         /* Req 3 Fix: Full-width top 3-color Lone Trail stripe clipped cleanly by .pod overflow */
@@ -177,15 +193,16 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           width: 32px;
           height: 32px;
           border-radius: 9px;
-          background: var(--deck-chrome, #16181c);
+          background: var(--deck-launch-bg, var(--deck-chrome, #16181c));
           color: var(--deck-chrome-ink, #f4f2ea);
+          border: 1px solid var(--deck-launch-border, rgba(244, 242, 234, 0.12));
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 4px;
           box-sizing: border-box;
           flex-shrink: 0;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+          box-shadow: inset 0 1px 0 var(--deck-keycap-rim, rgba(255, 255, 255, 0.16));
           transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
         }
         .logo-well::after {
@@ -196,8 +213,8 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           width: 4px;
           height: 4px;
           border-radius: 50%;
-          background: var(--deck-teal, #74b8ae);
-          box-shadow: 0 0 5px var(--deck-teal, #74b8ae);
+          background: var(--deck-led-idle, var(--deck-teal, #74b8ae));
+          box-shadow: 0 0 5px var(--deck-led-idle, var(--deck-teal, #74b8ae));
           animation: podLed 2.4s ease-in-out infinite alternate;
         }
         .logo-well svg {
@@ -220,9 +237,9 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           height: 34px;
           padding: 0 10px;
           border-radius: 9px;
-          border: 1px solid rgba(244, 242, 234, 0.2);
+          border: 1px solid var(--deck-launch-border, rgba(244, 242, 234, 0.2));
           border-bottom: 3px solid var(--deck-accent, #b93a32);
-          background: var(--deck-chrome, #16181c);
+          background: var(--deck-launch-bg, var(--deck-chrome, #16181c));
           color: var(--deck-chrome-ink, #f4f2ea);
           font-family: 'Archivo', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif;
           font-size: 12px;
@@ -357,9 +374,9 @@ function mountCommandDeck(
           background: var(--deck-bg, #e6e3d8);
           color: var(--deck-ink, #181a1f);
           box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.55),
-            inset 0 -1px 0 rgba(22, 24, 28, 0.14),
-            0 6px 18px rgba(14, 16, 20, 0.09);
+            inset 0 1px 0 var(--deck-specular, rgba(255, 255, 255, 0.55)),
+            inset 0 -1px 0 var(--deck-inset-bot, rgba(22, 24, 28, 0.14)),
+            var(--deck-shadow, 0 6px 18px rgba(14, 16, 20, 0.09));
           overflow: hidden;
         }
         /* Req 3 Fix: Full-width top 3-color Lone Trail stripe clipped cleanly by .deck overflow */
@@ -416,7 +433,7 @@ function mountCommandDeck(
           flex-shrink: 0;
           cursor: pointer;
           overflow: hidden;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+          box-shadow: inset 0 1px 0 var(--deck-keycap-rim, rgba(255, 255, 255, 0.5));
           transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .keycap::after {
@@ -441,9 +458,10 @@ function mountCommandDeck(
           border-bottom-width: 1px;
         }
         .keycap.active {
-          border-color: var(--deck-teal, #74b8ae);
-          border-bottom-color: var(--deck-teal, #74b8ae);
-          box-shadow: 0 0 0 2px rgba(116, 184, 174, 0.22);
+          background: var(--deck-active-bg, var(--deck-elev, #faf9f3));
+          border-color: var(--deck-led-idle, var(--deck-teal, #74b8ae));
+          border-bottom-color: var(--deck-led-idle, var(--deck-teal, #74b8ae));
+          box-shadow: 0 0 0 2px rgba(116, 184, 174, 0.24);
         }
         .fn-code {
           font-family: 'Share Tech Mono', 'IBM Plex Mono', monospace;
@@ -500,13 +518,18 @@ function mountCommandDeck(
         .util-btn.phase {
           border-bottom-color: var(--deck-ochre, #e59a38);
         }
+        .util-btn.polarity {
+          border-bottom-color: var(--deck-accent, #b93a32);
+          font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+          font-size: 11px;
+        }
         .util-btn.settings {
           border-bottom-color: var(--deck-teal, #74b8ae);
         }
         .util-btn.bypass {
-          background: var(--deck-chrome, #16181c);
+          background: var(--deck-bypass-bg, var(--deck-chrome, #16181c));
           color: var(--deck-chrome-ink, #f4f2ea);
-          border-color: rgba(244, 242, 234, 0.2);
+          border-color: var(--deck-bypass-border, rgba(244, 242, 234, 0.2));
           border-bottom-color: var(--deck-accent);
           font-family: 'Share Tech Mono', 'IBM Plex Mono', monospace;
           font-size: 10px;
@@ -516,8 +539,8 @@ function mountCommandDeck(
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: var(--deck-teal, #74b8ae);
-          box-shadow: 0 0 6px var(--deck-teal, #74b8ae);
+          background: var(--deck-led-idle, var(--deck-teal, #74b8ae));
+          box-shadow: 0 0 6px var(--deck-led-idle, var(--deck-teal, #74b8ae));
           flex-shrink: 0;
         }
         .stream-led::after {
@@ -525,7 +548,7 @@ function mountCommandDeck(
           position: absolute;
           inset: -4px;
           border-radius: 50%;
-          border: 1px solid var(--deck-teal, #74b8ae);
+          border: 1px solid var(--deck-led-idle, var(--deck-teal, #74b8ae));
           opacity: 0.4;
           animation: deckHalo 2.6s ease-out infinite;
         }
@@ -554,6 +577,9 @@ function mountCommandDeck(
           <button type="button" class="util-btn phase" id="deck-phase-btn" title="切换孤星阶段 (Alt+Shift+P)">
             <span id="deck-phase-label">月牙白</span>
           </button>
+          <button type="button" class="util-btn polarity" id="deck-polarity-btn" title="一键切换深浅模式 (Alt+Shift+T)">
+            <span id="deck-polarity-label">☾ 深色</span>
+          </button>
           <button type="button" class="util-btn settings" id="deck-settings-btn" title="打开 Antigravity 设置">
             <span>⚙ 设置</span>
           </button>
@@ -568,6 +594,15 @@ function mountCommandDeck(
       e.preventDefault();
       e.stopPropagation();
       callbacks.onCyclePhase();
+    });
+    shadow.getElementById('deck-polarity-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (callbacks.onTogglePolarity) {
+        callbacks.onTogglePolarity();
+      } else {
+        callbacks.onCyclePhase();
+      }
     });
     shadow.getElementById('deck-settings-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
@@ -607,6 +642,10 @@ function mountCommandDeck(
     lastDeckPhaseText = nextPhaseText;
     const phaseLabel = shadow.getElementById('deck-phase-label');
     if (phaseLabel) phaseLabel.textContent = nextPhaseText;
+    const polarityLabel = shadow.getElementById('deck-polarity-label');
+    if (polarityLabel) {
+      polarityLabel.textContent = preset.polarity === 'dark' ? '☀ 浅色' : '☾ 深色';
+    }
   }
 
   const items = collectModuleTabs();

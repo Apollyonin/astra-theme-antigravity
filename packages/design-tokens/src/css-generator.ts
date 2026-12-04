@@ -1,13 +1,21 @@
 import { buildTriStripe, PRESETS } from './palettes.js';
-import { DENSITY_TOKENS, MOTION_TOKENS, RADIUS_TOKENS, SHADOW_TOKENS, TYPOGRAPHY_TOKENS } from './tokens.js';
+import {
+  DARK_SHADOW_TOKENS,
+  DENSITY_TOKENS,
+  MOTION_TOKENS,
+  RADIUS_TOKENS,
+  SHADOW_TOKENS,
+  TYPOGRAPHY_TOKENS,
+} from './tokens.js';
 import type { DensityId, PhasePreset } from './types.js';
 
 function renderPresetVars(preset: PhasePreset): string {
   const p = preset.palette;
   const triH = buildTriStripe(p.accent, p.ochre, p.teal, '90deg');
   const triV = buildTriStripe(p.accent, p.ochre, p.teal, '180deg');
+  const accentInk = preset.id === 'stasis' ? '#0e1217' : '#f4f2ea';
 
-  return [
+  const lines = [
     `  color-scheme: ${preset.polarity} !important;`,
     `  --astra-bg: ${p.bg};`,
     `  --astra-bg-2: ${p.bg2};`,
@@ -29,6 +37,7 @@ function renderPresetVars(preset: PhasePreset): string {
     `  --astra-accent-strong: ${p.accentStrong};`,
     `  --astra-accent-soft: ${p.accentSoft};`,
     `  --astra-accent-ring: ${p.accentRing};`,
+    `  --astra-accent-ink: ${accentInk};`,
     `  --astra-ochre: ${p.ochre};`,
     `  --astra-teal: ${p.teal};`,
     `  --astra-code-bg: ${p.codeBg};`,
@@ -46,7 +55,20 @@ function renderPresetVars(preset: PhasePreset): string {
     `  --astra-ripple-accent: ${p.rippleAccent};`,
     `  --astra-tri-stripe: ${triH};`,
     `  --astra-tri-vert: ${triV};`,
-  ].join('\n');
+  ];
+
+  if (preset.polarity === 'dark') {
+    lines.push(
+      `  --astra-shadow-card: ${DARK_SHADOW_TOKENS.card};`,
+      `  --astra-shadow-composer: ${DARK_SHADOW_TOKENS.composer};`,
+      `  --astra-shadow-popover: ${DARK_SHADOW_TOKENS.popover};`,
+      `  --astra-bevel-raised: ${DARK_SHADOW_TOKENS.bevelRaised};`,
+      `  --astra-bevel-inset: ${DARK_SHADOW_TOKENS.bevelInset};`,
+      `  --astra-chassis-shadow: ${DARK_SHADOW_TOKENS.chassisShadow};`
+    );
+  }
+
+  return lines.join('\n');
 }
 
 function renderSharedFoundationVars(): string {

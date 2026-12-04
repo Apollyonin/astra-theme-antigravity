@@ -75,6 +75,7 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
   root.id = 'adastra-splash-root';
   root.className = `notranslate rhine-boot ${isDark ? 'polarity-dark' : 'polarity-light'}`;
   root.setAttribute('data-beat', '1');
+  root.setAttribute('data-preset', preset.id);
   root.setAttribute('role', 'presentation');
   root.setAttribute('aria-label', 'Ad Astra Rhine OS Boot Sequence');
 

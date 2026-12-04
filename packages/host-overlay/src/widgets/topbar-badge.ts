@@ -163,7 +163,7 @@ export function mountOrUpdateTopbarBadge(
           padding: 0 8px;
           border-radius: 6px;
           background: var(--badge-chrome, #16181c);
-          color: var(--badge-teal, #74b8ae);
+          color: var(--badge-nominal, var(--badge-teal, #74b8ae));
           border: 1px solid rgba(244, 242, 234, 0.14);
           font-family: 'IBM Plex Mono', 'Cascadia Mono', monospace;
           font-size: 10.5px;
@@ -172,6 +172,9 @@ export function mountOrUpdateTopbarBadge(
           white-space: nowrap;
           user-select: none;
           cursor: pointer;
+        }
+        .status-pill[data-polarity="dark"] {
+          border-color: var(--badge-line, #2a2f3a);
         }
         .status-pill[data-streaming="1"] {
           color: var(--badge-ochre, #e59a38);
@@ -249,8 +252,9 @@ export function mountOrUpdateTopbarBadge(
 
   capsule.setAttribute('data-enabled', enabled ? 'on' : 'off');
   capsule.setAttribute('data-streaming', streaming && enabled ? '1' : '0');
+  capsule.setAttribute('data-polarity', preset.polarity);
   capsule.title =
-    '左键：切换孤星阶段 (Alt+Shift+P)｜右键 / Alt+左键：开启或旁路 (Alt+Shift+A)｜完整控制请打开 Ad Astra Studio';
+    '左键：切换孤星阶段 (Alt+Shift+P)｜右键 / Alt+左键：开启或旁路 (Alt+Shift+A)｜Alt+Shift+T：深浅切换';
 
   capsule.style.setProperty('--badge-elev', preset.palette.elev);
   capsule.style.setProperty('--badge-line', preset.palette.line);
@@ -263,7 +267,13 @@ export function mountOrUpdateTopbarBadge(
 
   statusPill.setAttribute('data-enabled', enabled ? 'on' : 'off');
   statusPill.setAttribute('data-streaming', streaming && enabled ? '1' : '0');
+  statusPill.setAttribute('data-polarity', preset.polarity);
   statusPill.style.setProperty('--badge-chrome', preset.palette.chrome);
+  statusPill.style.setProperty('--badge-line', preset.palette.line);
+  statusPill.style.setProperty(
+    '--badge-nominal',
+    preset.id === 'stasis' ? preset.palette.accent : preset.palette.teal
+  );
   statusPill.style.setProperty('--badge-teal', preset.palette.teal);
   statusPill.style.setProperty('--badge-ochre', preset.palette.ochre);
   statusPill.title = '点击切换 ONLINE / BYPASS (Alt+Shift+A)';

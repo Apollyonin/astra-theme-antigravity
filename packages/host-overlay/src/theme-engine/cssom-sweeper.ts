@@ -30,18 +30,21 @@ function isColorLikeValue(rawValue: string): boolean {
   return true;
 }
 
-export function mapHostVarToPalette(name: string, pal: PhasePalette): string | null {
+export function mapHostVarToPalette(name: string, pal: PhasePalette, isDark = false): string | null {
   const k = name.toLowerCase();
+  const accentInk = pal.accent.toLowerCase() === '#74b8ae' ? '#0e1217' : '#f4f2ea';
   if (/ring|focus/.test(k)) return `${pal.accent}55`;
-  if (/hover/.test(k)) return `${pal.accent}1a`;
-  if (/selected|active/.test(k) && !/foreground|text|ink/.test(k)) return `${pal.accent}24`;
+  if (/hover/.test(k)) return isDark ? `${pal.accent}24` : `${pal.accent}1a`;
+  if (/selected|active/.test(k) && !/foreground|text|ink/.test(k)) {
+    return isDark ? `${pal.accent}33` : `${pal.accent}24`;
+  }
   if (/sidebar/.test(k) && /foreground|text|ink/.test(k)) return pal.ink;
   if (/sidebar/.test(k) && /border/.test(k)) return pal.line;
   if (/sidebar/.test(k) && /primary|accent/.test(k)) return pal.accent;
   if (/sidebar/.test(k)) return pal.side;
   if (/popover|dialog|modal|tooltip|menu/.test(k) && !/foreground|text|border/.test(k)) return pal.pop;
   if (/card|elevated|elev/.test(k) && !/foreground|text|border/.test(k)) return pal.elev;
-  if (/primary|brand|accent/.test(k) && /foreground|text|on-/.test(k)) return '#f4f2ea';
+  if (/primary|brand|accent/.test(k) && /foreground|text|on-/.test(k)) return accentInk;
   if (/primary|brand|accent/.test(k)) return pal.accent;
   if (/secondary|muted/.test(k) && /foreground|text|ink/.test(k)) return pal.ink2;
   if (/secondary|muted/.test(k)) return pal.bg2;
@@ -51,7 +54,11 @@ export function mapHostVarToPalette(name: string, pal: PhasePalette): string | n
   return null;
 }
 
-export function scanAndOverrideHostVars(enabled: boolean, palette: PhasePalette): CssomSweepReport {
+export function scanAndOverrideHostVars(
+  enabled: boolean,
+  palette: PhasePalette,
+  isDark = false
+): CssomSweepReport {
   const existing = document.getElementById(OVERRIDE_STYLE_ID);
   if (!enabled) {
     existing?.remove();
@@ -107,7 +114,7 @@ export function scanAndOverrideHostVars(enabled: boolean, palette: PhasePalette)
   const overriddenVars: string[] = [];
 
   discovered.forEach((prop) => {
-    const val = mapHostVarToPalette(prop, palette);
+    const val = mapHostVarToPalette(prop, palette, isDark);
     if (val) {
       decls.push(`  ${prop}: ${val} !important;`);
       overriddenVars.push(prop);

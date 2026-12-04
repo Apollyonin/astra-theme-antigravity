@@ -157,6 +157,26 @@ html[data-astra-engine="on"] button[role="switch"][aria-checked="true"] {
   -webkit-appearance: none !important;
   appearance: none !important;
   background-color: var(--astra-accent) !important;
+  color: var(--astra-accent-ink, #f4f2ea) !important;
+}
+
+/* Dark Polarity Modal & Switch Calibration (Safe: no dialog opacity/position/z-index overrides) */
+html[data-astra-engine="on"][data-astra-dark="1"] button[role="switch"][data-state="unchecked"],
+html[data-astra-engine="on"][data-astra-dark="1"] button[role="switch"][aria-checked="false"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-color: var(--astra-line) !important;
+  border: 1px solid var(--astra-side-border) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] [role="dialog"]:not(#adastra-splash-root) input:not([type="checkbox"]):not([type="radio"]):focus,
+html[data-astra-engine="on"][data-astra-dark="1"] [role="dialog"]:not(#adastra-splash-root) textarea:focus,
+html[data-astra-engine="on"][data-astra-dark="1"] [role="dialog"]:not(#adastra-splash-root) select:focus,
+html[data-astra-engine="on"][data-astra-dark="1"] .settings-modal-container input:not([type="checkbox"]):not([type="radio"]):focus,
+html[data-astra-engine="on"][data-astra-dark="1"] .settings-modal-container textarea:focus,
+html[data-astra-engine="on"][data-astra-dark="1"] .settings-modal-container select:focus {
+  border-color: var(--astra-accent) !important;
+  box-shadow: 0 0 0 2px var(--astra-accent-soft) !important;
 }
 
 html[data-astra-engine="on"] *:focus-visible {

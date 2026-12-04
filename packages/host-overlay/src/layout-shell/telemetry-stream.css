@@ -280,3 +280,40 @@ html[data-astra-engine="on"] .markdown-body td {
   border-top: 1px solid var(--astra-line-soft) !important;
   font-variant-numeric: tabular-nums;
 }
+
+/* Dark Polarity Stream & Telemetry Calibration (Preserving syntax & Git Diff colors) */
+html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-module="crt-monitor"] {
+  box-shadow: var(--astra-chassis-shadow), inset 0 1px 0 rgba(244, 242, 234, 0.06), inset 0 2px 12px rgba(0, 0, 0, 0.38) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] #adastra-empty-hero {
+  opacity: 0.28;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] [data-testid="user-message"],
+html[data-astra-engine="on"][data-astra-dark="1"] .user-msg,
+html[data-astra-engine="on"][data-astra-dark="1"] [data-testid="tool-call-card"],
+html[data-astra-engine="on"][data-astra-dark="1"] .astra-tool-card {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(244, 242, 234, 0.05) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] [data-testid="thinking-block"],
+html[data-astra-engine="on"][data-astra-dark="1"] .astra-thinking-card {
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(244, 242, 234, 0.04) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] .markdown-body pre {
+  border-color: var(--astra-line) !important;
+  border-top: 2.5px solid var(--astra-accent) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 242, 234, 0.05), 0 4px 16px rgba(0, 0, 0, 0.34) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] .markdown-body :not(pre) > code {
+  background: var(--astra-code-bg) !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] .markdown-body th {
+  color: var(--astra-ink-2) !important;
+}
