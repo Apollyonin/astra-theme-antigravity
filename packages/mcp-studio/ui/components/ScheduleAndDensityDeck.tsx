@@ -1,11 +1,20 @@
-import type { AstraConfig, DensityId, PhaseId, PhasePreset } from '@ad-astra/design-tokens';
+import type {
+  AstraConfig,
+  DensityId,
+  PhaseId,
+  PhasePreset,
+  StudioLocale,
+} from '@ad-astra/design-tokens';
 import { DENSITY_OPTIONS } from '../data/studioData';
+import type { StudioStrings } from '../i18n/translations';
 
 export interface ScheduleAndDensityDeckProps {
   readonly config: AstraConfig;
   readonly presets: readonly PhasePreset[];
   readonly scheduleHighlighted: boolean;
   readonly saving: boolean;
+  readonly locale: StudioLocale;
+  readonly t: StudioStrings;
   readonly onUpdateSchedule: (next: AstraConfig['schedule'], label: string) => void;
   readonly onUpdateDensity: (density: DensityId) => void;
   readonly onToggleConstellation: () => void;
@@ -17,6 +26,8 @@ export function ScheduleAndDensityDeck({
   presets,
   scheduleHighlighted,
   saving,
+  locale,
+  t,
   onUpdateSchedule,
   onUpdateDensity,
   onToggleConstellation,
@@ -27,18 +38,18 @@ export function ScheduleAndDensityDeck({
       <section className={`deck-card ${scheduleHighlighted ? 'highlighted' : ''}`}>
         <div className="deck-head">
           <div>
-            <div className="deck-kicker">MODULE A // TEMPORAL</div>
-            <h3 className="deck-title">Circadian Auto-Schedule</h3>
+            <div className="deck-kicker">{t.scheduleKicker}</div>
+            <h3 className="deck-title">{t.scheduleTitle}</h3>
           </div>
           <span className="deck-badge">
-            [schedule: {config.schedule.enabled ? 'AUTO' : 'MANUAL'}]
+            [{config.schedule.enabled ? t.scheduleAuto : t.scheduleManual}]
           </span>
         </div>
 
         <div className="toggle-well">
           <div>
-            <div className="well-title">Local-Time Phase Scheduling</div>
-            <div className="well-sub">Automatically transition between Day and Night phases</div>
+            <div className="well-title">{t.scheduleSwitchTitle}</div>
+            <div className="well-sub">{t.scheduleSwitchSub}</div>
           </div>
           <button
             type="button"
@@ -48,7 +59,7 @@ export function ScheduleAndDensityDeck({
             onClick={() =>
               onUpdateSchedule(
                 { ...config.schedule, enabled: !config.schedule.enabled },
-                '日程总开关'
+                t.noticeScheduleToggleLabel
               )
             }
           >
@@ -58,7 +69,7 @@ export function ScheduleAndDensityDeck({
 
         <div className="schedule-inputs">
           <div className="field-col">
-            <label className="field-label">DAY PHASE</label>
+            <label className="field-label">{t.dayPhaseLabel}</label>
             <select
               className="astra-field"
               value={config.schedule.dayPreset}
@@ -66,13 +77,13 @@ export function ScheduleAndDensityDeck({
               onChange={(e) =>
                 onUpdateSchedule(
                   { ...config.schedule, dayPreset: e.target.value as PhaseId },
-                  '日间阶段'
+                  t.noticeDayPresetLabel
                 )
               }
             >
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.code.split(' // ')[0]} · {p.short}
+                  {p.code.split(' // ')[0]} · {locale === 'zh' ? p.short : p.english}
                 </option>
               ))}
             </select>
@@ -85,13 +96,13 @@ export function ScheduleAndDensityDeck({
               disabled={saving}
               onChange={(e) => {
                 const hr = Math.max(0, Math.min(23, Number(e.target.value) || 0));
-                onUpdateSchedule({ ...config.schedule, dayStartHour: hr }, '日间整点');
+                onUpdateSchedule({ ...config.schedule, dayStartHour: hr }, t.noticeDayHourLabel);
               }}
             />
           </div>
 
           <div className="field-col">
-            <label className="field-label">NIGHT PHASE</label>
+            <label className="field-label">{t.nightPhaseLabel}</label>
             <select
               className="astra-field"
               value={config.schedule.nightPreset}
@@ -99,13 +110,13 @@ export function ScheduleAndDensityDeck({
               onChange={(e) =>
                 onUpdateSchedule(
                   { ...config.schedule, nightPreset: e.target.value as PhaseId },
-                  '夜间阶段'
+                  t.noticeNightPresetLabel
                 )
               }
             >
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.code.split(' // ')[0]} · {p.short}
+                  {p.code.split(' // ')[0]} · {locale === 'zh' ? p.short : p.english}
                 </option>
               ))}
             </select>
@@ -118,7 +129,7 @@ export function ScheduleAndDensityDeck({
               disabled={saving}
               onChange={(e) => {
                 const hr = Math.max(0, Math.min(23, Number(e.target.value) || 0));
-                onUpdateSchedule({ ...config.schedule, nightStartHour: hr }, '夜间整点');
+                onUpdateSchedule({ ...config.schedule, nightStartHour: hr }, t.noticeNightHourLabel);
               }}
             />
           </div>
@@ -128,13 +139,13 @@ export function ScheduleAndDensityDeck({
       <section className="deck-card">
         <div className="deck-head">
           <div>
-            <div className="deck-kicker">MODULE B // GEOMETRY</div>
-            <h3 className="deck-title">Spatial Density &amp; Constellation</h3>
+            <div className="deck-kicker">{t.geometryKicker}</div>
+            <h3 className="deck-title">{t.geometryTitle}</h3>
           </div>
         </div>
 
         <div>
-          <div className="field-label">WORKSPACE GRID DENSITY</div>
+          <div className="field-label">{t.densityFieldLabel}</div>
           <div className="density-seg">
             {DENSITY_OPTIONS.map((opt) => (
               <button
@@ -144,7 +155,7 @@ export function ScheduleAndDensityDeck({
                 className={`density-btn ${config.density === opt.id ? 'active' : ''}`}
                 onClick={() => onUpdateDensity(opt.id)}
               >
-                {opt.label}
+                {t.densityLabels[opt.id]}
               </button>
             ))}
           </div>
@@ -152,8 +163,8 @@ export function ScheduleAndDensityDeck({
 
         <div className="toggle-well">
           <div>
-            <div className="well-title">Empty-State Orbital Constellation</div>
-            <div className="well-sub">RETICLE OVERLAY</div>
+            <div className="well-title">{t.constellationTitle}</div>
+            <div className="well-sub">{t.constellationSub}</div>
           </div>
           <button
             type="button"
@@ -172,7 +183,7 @@ export function ScheduleAndDensityDeck({
           disabled={saving}
           onClick={onTriggerShockwave}
         >
-          ◎ TRIGGER SHOCKWAVE CHECK
+          {t.shockwaveCta}
         </button>
       </section>
     </div>

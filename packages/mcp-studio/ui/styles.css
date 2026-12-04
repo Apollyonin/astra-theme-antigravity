@@ -122,7 +122,42 @@ body,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+}
+
+.lang-seg {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(244, 242, 234, 0.22);
+  border-radius: var(--astra-radius-xs, 6px);
+  background: #1b1e24;
+  overflow: hidden;
+}
+
+.lang-btn {
+  padding: 5px 9px;
+  border: none;
+  background: transparent;
+  color: rgba(244, 242, 234, 0.68);
+  font-family: var(--astra-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.lang-btn + .lang-btn {
+  border-left: 1px solid rgba(244, 242, 234, 0.16);
+}
+
+.lang-btn:hover {
+  color: #f4f2ea;
+}
+
+.lang-btn.active {
+  background: var(--astra-teal, #74b8ae);
+  color: #12151a;
 }
 
 .telemetry-pill {
@@ -750,4 +785,70 @@ body,
 .foot-btn.vermilion {
   background: var(--astra-accent, #b93a32);
   border-color: var(--astra-accent, #b93a32);
+}
+.foot-btn.teal {
+  background: rgba(116, 184, 174, 0.16);
+  border-color: var(--astra-teal, #74b8ae);
+  color: #e6f5f2;
+}
+.foot-btn.teal:hover {
+  background: rgba(116, 184, 174, 0.28);
+}
+
+.update-bar {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+}
+.update-ver {
+  color: rgba(244, 242, 234, 0.88);
+  font-weight: 700;
+}
+.update-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 242, 234, 0.24);
+  background: rgba(244, 242, 234, 0.08);
+  color: rgba(244, 242, 234, 0.8);
+  font-size: 10px;
+  font-weight: 700;
+}
+.update-pill.ok {
+  border-color: rgba(116, 184, 174, 0.55);
+  background: rgba(116, 184, 174, 0.16);
+  color: #8fd6cb;
+}
+.update-pill.avail {
+  border-color: rgba(229, 154, 56, 0.65);
+  background: rgba(229, 154, 56, 0.18);
+  color: #f6bf6c;
+}
+.update-pill.err {
+  border-color: rgba(198, 86, 78, 0.6);
+  background: rgba(198, 86, 78, 0.18);
+  color: #f0958e;
+}
+.update-commit {
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(244, 242, 234, 0.62);
+}
+.update-copy-link {
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(244, 242, 234, 0.2);
+  background: transparent;
+  color: rgba(244, 242, 234, 0.78);
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+.update-copy-link:hover {
+  border-color: var(--astra-teal, #74b8ae);
+  color: #f4f2ea;
 }

@@ -6,11 +6,14 @@ import {
   PRESETS,
   type AstraConfig,
   type PhasePreset,
+  type StudioLocale,
 } from '@ad-astra/design-tokens';
 import { z } from 'zod';
+import { STUDIO_VERSION } from './update-checker.js';
 
 export const PhaseIdSchema = z.enum(['lunar', 'starfield', 'rhine', 'stasis']);
 export const DensityIdSchema = z.enum(['compact', 'standard', 'spacious']);
+export const LocaleSchema = z.enum(['zh', 'en']);
 
 export const SchedulePatchSchema = z
   .object({
@@ -32,6 +35,7 @@ export const ConfigPatchSchema = z
     sound: z.boolean().optional(),
     density: DensityIdSchema.optional(),
     constellation: z.boolean().optional(),
+    locale: LocaleSchema.optional(),
     customEpigraphs: z.record(PhaseIdSchema, z.string().max(240)).optional(),
   })
   .strict();
@@ -48,6 +52,7 @@ export interface RuntimeStatus {
   overlayDistDir: string;
   asarPatched: boolean;
   antigravityVersion: string;
+  studioVersion: string;
   updatedAt: string;
 }
 
@@ -142,6 +147,9 @@ export function readConfig(): AstraConfig {
       typeof raw.constellation === 'boolean'
         ? raw.constellation
         : DEFAULT_ASTRA_CONFIG.constellation,
+    locale: LocaleSchema.safeParse(raw.locale).success
+      ? (raw.locale as StudioLocale)
+      : 'zh',
     customEpigraphs: { ...parsedEpigraphs },
     pendingCommand:
       raw.pendingCommand && typeof raw.pendingCommand === 'object'
@@ -164,6 +172,7 @@ export function readRuntimeStatus(): RuntimeStatus {
     asarPatched: Boolean(state && typeof state.patched_sha256 === 'string'),
     antigravityVersion:
       state && typeof state.version === 'string' ? state.version : 'unknown',
+    studioVersion: STUDIO_VERSION,
     updatedAt:
       (state && typeof state.updated_at === 'string' && state.updated_at) ||
       (deploy && typeof deploy.updatedAt === 'string' && deploy.updatedAt) ||

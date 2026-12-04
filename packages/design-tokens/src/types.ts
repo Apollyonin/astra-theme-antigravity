@@ -4,6 +4,8 @@ export type Polarity = 'light' | 'dark';
 
 export type DensityId = 'compact' | 'standard' | 'spacious';
 
+export type StudioLocale = 'zh' | 'en';
+
 export interface PhasePalette {
   bg: string;
   bg2: string;
@@ -81,6 +83,7 @@ export interface AstraConfig {
   sound: boolean;
   density: DensityId;
   constellation: boolean;
+  locale?: StudioLocale;
   customEpigraphs: Partial<Record<PhaseId, string>>;
   pendingCommand?: PendingCommand | null;
 }
@@ -103,6 +106,7 @@ export const DEFAULT_ASTRA_CONFIG: AstraConfig = {
   sound: false,
   density: 'standard',
   constellation: true,
+  locale: 'zh',
   customEpigraphs: {},
   pendingCommand: null,
 };

@@ -9,19 +9,27 @@ import { useFlightControl } from './hooks/useFlightControl';
 export function App() {
   const {
     config,
+    locale,
+    t,
     presets,
     activePreset,
     status,
     focusSection,
     canMessage,
     saving,
+    checkingUpdate,
+    updateResult,
+    copiedRepo,
     notice,
     met,
     epigraphDraft,
     setEpigraphDraft,
+    setLocale,
     updatePatch,
     runAction,
     refreshConfig,
+    checkUpdates,
+    copyRepoUrl,
     sendSummaryToChat,
   } = useFlightControl();
 
@@ -32,8 +40,14 @@ export function App() {
         revision={config.revision}
         met={met}
         saving={saving}
+        locale={locale}
+        t={t}
+        onSelectLocale={(next) => void setLocale(next)}
         onToggleEnabled={() =>
-          void updatePatch({ enabled: !config.enabled }, config.enabled ? 'BYPASS' : 'ONLINE')
+          void updatePatch(
+            { enabled: !config.enabled },
+            config.enabled ? t.stateBypass : t.stateOnline
+          )
         }
       />
 
@@ -46,15 +60,20 @@ export function App() {
           activeCode={activePreset.code}
           highlighted={focusSection === 'phases'}
           saving={saving}
-          onSelectPhase={(p) => void updatePatch({ preset: p.id, enabled: true }, p.english)}
+          locale={locale}
+          t={t}
+          onSelectPhase={(p) =>
+            void updatePatch({ preset: p.id, enabled: true }, locale === 'zh' ? p.name : p.english)
+          }
         />
 
         <MedallionRow
           config={config}
           highlighted={focusSection === 'medallions'}
           saving={saving}
-          onToggleChannel={(key) => void updatePatch({ [key]: !config[key] }, key)}
-          onReplayBoot={() => void runAction('replay_boot', '重播 5 阶段序幕')}
+          t={t}
+          onToggleChannel={(key) => void updatePatch({ [key]: !config[key] }, t.medallionLabels[key])}
+          onReplayBoot={() => void runAction('replay_boot', t.noticeReplayBootLabel)}
         />
 
         <ScheduleAndDensityDeck
@@ -62,14 +81,18 @@ export function App() {
           presets={presets}
           scheduleHighlighted={focusSection === 'schedule'}
           saving={saving}
+          locale={locale}
+          t={t}
           onUpdateSchedule={(nextSchedule, label) =>
             void updatePatch({ schedule: nextSchedule }, label)
           }
-          onUpdateDensity={(d) => void updatePatch({ density: d }, `密度:${d}`)}
-          onToggleConstellation={() =>
-            void updatePatch({ constellation: !config.constellation }, '轨道星座拓扑')
+          onUpdateDensity={(d) =>
+            void updatePatch({ density: d }, `${t.noticeDensityPrefix}: ${t.densityLabels[d]}`)
           }
-          onTriggerShockwave={() => void runAction('test_shockwave', '触发冲击波')}
+          onToggleConstellation={() =>
+            void updatePatch({ constellation: !config.constellation }, t.noticeConstellationLabel)
+          }
+          onTriggerShockwave={() => void runAction('test_shockwave', t.noticeShockwaveLabel)}
         />
 
         <EpigraphWorkshop
@@ -77,16 +100,20 @@ export function App() {
           epigraphDraft={epigraphDraft}
           highlighted={focusSection === 'epigraph'}
           saving={saving}
+          t={t}
           onChangeDraft={setEpigraphDraft}
           onSave={() =>
             void updatePatch(
               { customEpigraphs: { [activePreset.id]: epigraphDraft } },
-              '保存自定义启动词'
+              t.noticeSaveEpigraphLabel
             )
           }
           onRestoreDefault={() => {
             setEpigraphDraft(activePreset.epigraph);
-            void updatePatch({ customEpigraphs: { [activePreset.id]: '' } }, '恢复默认启动词');
+            void updatePatch(
+              { customEpigraphs: { [activePreset.id]: '' } },
+              t.noticeRestoreEpigraphLabel
+            );
           }}
         />
       </main>
@@ -96,8 +123,14 @@ export function App() {
         highlighted={focusSection === 'status'}
         canMessage={canMessage}
         saving={saving}
+        checkingUpdate={checkingUpdate}
+        updateResult={updateResult}
+        copiedRepo={copiedRepo}
+        t={t}
+        onCheckUpdates={() => void checkUpdates()}
+        onCopyRepoUrl={() => void copyRepoUrl()}
         onRefresh={() => void refreshConfig()}
-        onResetDefaults={() => void runAction('reset_defaults', '恢复默认设置')}
+        onResetDefaults={() => void runAction('reset_defaults', t.noticeResetDefaultsLabel)}
         onSendSummary={() => void sendSummaryToChat()}
       />
     </div>

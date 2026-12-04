@@ -1,10 +1,17 @@
-import type { RuntimeStatus } from '../hooks/useFlightControl';
+import type { RuntimeStatus, UpdateCheckResult } from '../hooks/useFlightControl';
+import type { StudioStrings } from '../i18n/translations';
 
 export interface TelemetryFooterProps {
   readonly status: RuntimeStatus;
   readonly highlighted: boolean;
   readonly canMessage: boolean;
   readonly saving: boolean;
+  readonly checkingUpdate: boolean;
+  readonly updateResult: UpdateCheckResult | null;
+  readonly copiedRepo: boolean;
+  readonly t: StudioStrings;
+  readonly onCheckUpdates: () => void;
+  readonly onCopyRepoUrl: () => void;
   readonly onRefresh: () => void;
   readonly onResetDefaults: () => void;
   readonly onSendSummary: () => void;
@@ -15,32 +22,88 @@ export function TelemetryFooter({
   highlighted,
   canMessage,
   saving,
+  checkingUpdate,
+  updateResult,
+  copiedRepo,
+  t,
+  onCheckUpdates,
+  onCopyRepoUrl,
   onRefresh,
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
+  const studioVer = status.studioVersion || '4.2.0';
+  let pillClass = 'update-pill';
+  let pillText = t.updateIdle;
+  if (checkingUpdate) {
+    pillText = t.updateChecking;
+  } else if (updateResult) {
+    if (updateResult.status === 'up_to_date') {
+      pillClass = 'update-pill ok';
+      pillText = `${t.updateUpToDate} (v${updateResult.latestVersion})`;
+    } else if (updateResult.status === 'update_available') {
+      pillClass = 'update-pill avail';
+      pillText = `${t.updateAvailable}: v${updateResult.latestVersion}`;
+    } else {
+      pillClass = 'update-pill err';
+      pillText = `${t.updateError}${updateResult.errorCode ? ` [${updateResult.errorCode}]` : ''}`;
+    }
+  }
+
   return (
     <footer className={`telemetry-footer ${highlighted ? 'highlighted' : ''}`}>
       <div className="telemetry-footer-inner">
         <div className="telemetry-meta-lines">
           <div className="telemetry-line">
-            <span>Antigravity Version: {status.antigravityVersion || '[version]'}</span>
+            <span>{t.antigravityVerLabel}: {status.antigravityVersion || '[version]'}</span>
             <span className="telemetry-ok">
-              Overlay Assets: {status.deploySynced ? 'SYNCED' : 'PENDING'}
+              {t.overlayAssetsLabel}: {status.deploySynced ? t.assetsSynced : t.assetsPending}
             </span>
             <span className="telemetry-asar">
-              ASAR: {status.asarPatched ? 'PATCHED' : 'UNPATCHED'}
+              {t.asarLabel}: {status.asarPatched ? t.asarPatched : t.asarUnpatched}
             </span>
           </div>
-          <div className="telemetry-path">Config Path: {status.configPath}</div>
+          <div className="telemetry-path">
+            {t.configPathLabel}: {status.configPath}
+          </div>
+          <div className="update-bar">
+            <span className="update-ver">
+              {t.studioVersionLabel}: v{studioVer}
+            </span>
+            <span className={pillClass}>{pillText}</span>
+            {updateResult && (updateResult.latestCommitSha || updateResult.latestCommitMessage) && (
+              <span className="update-commit" title={updateResult.latestCommitMessage}>
+                {updateResult.latestCommitSha ? `${updateResult.latestCommitSha} ` : ''}
+                {updateResult.latestCommitMessage}
+              </span>
+            )}
+            {updateResult && updateResult.status === 'error' && updateResult.errorMessage && (
+              <span className="update-commit">{updateResult.errorMessage}</span>
+            )}
+            <button
+              type="button"
+              className="update-copy-link"
+              onClick={onCopyRepoUrl}
+            >
+              {copiedRepo ? t.updateCopiedRepoBtn : t.updateCopyRepoBtn}
+            </button>
+          </div>
         </div>
 
         <div className="telemetry-actions">
+          <button
+            type="button"
+            className="foot-btn teal"
+            disabled={saving || checkingUpdate}
+            onClick={onCheckUpdates}
+          >
+            {checkingUpdate ? t.updateChecking : t.updateCheckBtn}
+          </button>
           <button type="button" className="foot-btn" disabled={saving} onClick={onRefresh}>
-            RELOAD CONFIG
+            {t.reloadConfigBtn}
           </button>
           <button type="button" className="foot-btn" disabled={saving} onClick={onResetDefaults}>
-            RESET DEFAULTS
+            {t.resetDefaultsBtn}
           </button>
           {canMessage && (
             <button
@@ -49,7 +112,7 @@ export function TelemetryFooter({
               disabled={saving}
               onClick={onSendSummary}
             >
-              SEND TELEMETRY SUMMARY
+              {t.sendSummaryBtn}
             </button>
           )}
         </div>

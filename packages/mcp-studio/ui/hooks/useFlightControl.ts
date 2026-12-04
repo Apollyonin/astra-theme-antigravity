@@ -3,6 +3,7 @@ import {
   PRESETS,
   type AstraConfig,
   type PhasePreset,
+  type StudioLocale,
 } from '@ad-astra/design-tokens';
 import {
   App as McpApp,
@@ -10,6 +11,7 @@ import {
   applyHostStyleVariables,
 } from '@modelcontextprotocol/ext-apps';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { STUDIO_STRINGS, type StudioStrings } from '../i18n/translations';
 
 export interface RuntimeStatus {
   homeDir: string;
@@ -18,6 +20,7 @@ export interface RuntimeStatus {
   overlayDistDir: string;
   asarPatched: boolean;
   antigravityVersion: string;
+  studioVersion: string;
   updatedAt: string;
 }
 
@@ -28,6 +31,20 @@ export interface StudioSnapshot {
   focusSection?: string;
 }
 
+export interface UpdateCheckResult {
+  status: 'up_to_date' | 'update_available' | 'error';
+  currentVersion: string;
+  latestVersion: string;
+  latestCommitSha: string;
+  latestCommitMessage: string;
+  publishedAt: string;
+  releaseUrl: string;
+  repoUrl: string;
+  checkedAt: string;
+  errorCode?: 'NETWORK_ERROR' | 'RATE_LIMITED' | 'TIMEOUT';
+  errorMessage?: string;
+}
+
 const DEFAULT_STATUS: RuntimeStatus = {
   homeDir: '~/.gemini/antigravity/ad-astra',
   configPath: '~/.gemini/antigravity/ad-astra/config.json',
@@ -35,8 +52,11 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
+  studioVersion: '4.2.0',
   updatedAt: '',
 };
+
+const REPO_FALLBACK_URL = 'https://github.com/Apollyonin/astra-theme-antigravity';
 
 function formatMet(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -48,7 +68,9 @@ function formatMet(ms: number): string {
 
 export function useFlightControl() {
   const appRef = useRef<McpApp | null>(null);
+  const connectedRef = useRef(false);
   const startTsRef = useRef<number>(Date.now());
+  const copyTimerRef = useRef<number | null>(null);
 
   const [config, setConfig] = useState<AstraConfig>(DEFAULT_ASTRA_CONFIG);
   const [presets, setPresets] = useState<PhasePreset[]>([...PRESETS]);
@@ -56,9 +78,17 @@ export function useFlightControl() {
   const [focusSection, setFocusSection] = useState<string>('');
   const [canMessage, setCanMessage] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState('MCP STUDIO // INITIALIZING');
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [copiedRepo, setCopiedRepo] = useState(false);
+  const [notice, setNotice] = useState<string>(STUDIO_STRINGS.zh.noticeInitializing);
   const [met, setMet] = useState('T+00:00:00');
   const [epigraphDraft, setEpigraphDraft] = useState('');
+
+  const locale: StudioLocale = config.locale === 'en' ? 'en' : 'zh';
+  const t: StudioStrings = STUDIO_STRINGS[locale];
+  const stringsRef = useRef<StudioStrings>(t);
+  stringsRef.current = t;
 
   const activePreset = useMemo(() => {
     return presets.find((p) => p.id === config.preset) || presets[0];
@@ -73,7 +103,10 @@ export function useFlightControl() {
     const timer = window.setInterval(() => {
       setMet(formatMet(Date.now() - startTsRef.current));
     }, 1000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
   const applySnapshot = useCallback((data: unknown) => {
@@ -86,18 +119,18 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '3.1.0' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.2.0' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
       const argObj = args as { focusSection?: string } | undefined;
       if (argObj?.focusSection) setFocusSection(argObj.focusSection);
-      setNotice('SYNCING FLIGHT CONTROL DATA...');
+      setNotice(stringsRef.current.noticeSyncing);
     };
 
     app.ontoolresult = (result) => {
       applySnapshot(result.structuredContent);
-      setNotice('STUDIO READY // SYNCED');
+      setNotice(stringsRef.current.noticeReadySynced);
     };
 
     app.onhostcontextchanged = (ctx) => {
@@ -108,6 +141,7 @@ export function useFlightControl() {
     void (async () => {
       try {
         await app.connect();
+        connectedRef.current = true;
         const ctx = app.getHostContext();
         if (ctx?.theme) applyDocumentTheme(ctx.theme);
         if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
@@ -120,11 +154,15 @@ export function useFlightControl() {
           arguments: {},
         });
         applySnapshot(res.structuredContent);
-        setNotice('LINK ESTABLISHED // READY');
+        const nextLocale: StudioLocale =
+          (res.structuredContent as Partial<StudioSnapshot> | undefined)?.config?.locale === 'en'
+            ? 'en'
+            : 'zh';
+        setNotice(STUDIO_STRINGS[nextLocale].noticeLinkEstablished);
       } catch (err) {
-        setNotice(
-          `BRIDGE NOTICE: ${err instanceof Error ? err.message : 'Standalone preview mode'}`
-        );
+        connectedRef.current = false;
+        const msg = err instanceof Error ? err.message : 'Standalone';
+        setNotice(`${stringsRef.current.noticePreviewMode}: ${msg}`);
       }
     })();
   }, [applySnapshot]);
@@ -132,16 +170,22 @@ export function useFlightControl() {
   const updatePatch = useCallback(
     async (patch: Record<string, unknown>, label: string) => {
       const app = appRef.current;
-      if (!app) return;
+      if (!app || !connectedRef.current) return;
       setSaving(true);
-      setNotice(`WRITING: ${label}...`);
+      setNotice(`${stringsRef.current.noticeWriting}: ${label}...`);
       try {
         const res = await app.callServerTool({
           name: 'ad_astra_update_config',
           arguments: patch,
         });
         applySnapshot(res.structuredContent);
-        setNotice(`APPLIED // ${label}`);
+        const nextLocale: StudioLocale =
+          patch.locale === 'en' || patch.locale === 'zh'
+            ? patch.locale
+            : ((res.structuredContent as Partial<StudioSnapshot> | undefined)?.config?.locale === 'en'
+                ? 'en'
+                : 'zh');
+        setNotice(`${STUDIO_STRINGS[nextLocale].noticeApplied} // ${label}`);
       } catch (err) {
         setNotice(`ERROR: ${err instanceof Error ? err.message : String(err)}`);
       } finally {
@@ -151,19 +195,31 @@ export function useFlightControl() {
     [applySnapshot]
   );
 
+  const setLocale = useCallback(
+    async (nextLocale: StudioLocale) => {
+      setConfig((prev) => ({ ...prev, locale: nextLocale }));
+      const label = nextLocale === 'zh' ? '切换语言：中文' : 'Language: EN';
+      setNotice(`${STUDIO_STRINGS[nextLocale].noticeApplied} // ${label}`);
+      if (connectedRef.current) {
+        await updatePatch({ locale: nextLocale }, label);
+      }
+    },
+    [updatePatch]
+  );
+
   const runAction = useCallback(
     async (action: 'replay_boot' | 'test_shockwave' | 'reset_defaults', label: string) => {
       const app = appRef.current;
-      if (!app) return;
+      if (!app || !connectedRef.current) return;
       setSaving(true);
-      setNotice(`EXECUTING: ${label}...`);
+      setNotice(`${stringsRef.current.noticeExecuting}: ${label}...`);
       try {
         const res = await app.callServerTool({
           name: 'ad_astra_trigger_action',
           arguments: { action },
         });
         applySnapshot(res.structuredContent);
-        setNotice(`DISPATCHED // ${label}`);
+        setNotice(`${stringsRef.current.noticeDispatched} // ${label}`);
       } catch (err) {
         setNotice(`ERROR: ${err instanceof Error ? err.message : String(err)}`);
       } finally {
@@ -175,7 +231,7 @@ export function useFlightControl() {
 
   const refreshConfig = useCallback(async () => {
     const app = appRef.current;
-    if (!app) return;
+    if (!app || !connectedRef.current) return;
     setSaving(true);
     try {
       const res = await app.callServerTool({
@@ -183,7 +239,7 @@ export function useFlightControl() {
         arguments: {},
       });
       applySnapshot(res.structuredContent);
-      setNotice('RELOADED CONFIG.JSON');
+      setNotice(stringsRef.current.noticeReloaded);
     } catch (err) {
       setNotice(`ERROR: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
@@ -191,38 +247,125 @@ export function useFlightControl() {
     }
   }, [applySnapshot]);
 
+  const checkUpdates = useCallback(async () => {
+    const app = appRef.current;
+    if (!app || !connectedRef.current) {
+      setUpdateResult({
+        status: 'error',
+        currentVersion: status.studioVersion || '4.2.0',
+        latestVersion: status.studioVersion || '4.2.0',
+        latestCommitSha: '',
+        latestCommitMessage: '',
+        publishedAt: '',
+        releaseUrl: REPO_FALLBACK_URL,
+        repoUrl: REPO_FALLBACK_URL,
+        checkedAt: new Date().toISOString(),
+        errorCode: 'NETWORK_ERROR',
+        errorMessage: stringsRef.current.noticeLocalOnlyUpdate,
+      });
+      setNotice(stringsRef.current.noticeLocalOnlyUpdate);
+      return;
+    }
+
+    setCheckingUpdate(true);
+    setNotice(stringsRef.current.noticeCheckingUpdates);
+    try {
+      const res = await app.callServerTool({
+        name: 'ad_astra_check_updates',
+        arguments: {},
+      });
+      const parsed = res.structuredContent as UpdateCheckResult | undefined;
+      if (parsed && typeof parsed === 'object') {
+        setUpdateResult(parsed);
+        if (parsed.status === 'up_to_date') {
+          setNotice(`${stringsRef.current.noticeUpToDate} (v${parsed.latestVersion})`);
+        } else if (parsed.status === 'update_available') {
+          setNotice(
+            `${stringsRef.current.noticeUpdateAvailable}: v${parsed.latestVersion}${parsed.latestCommitSha ? ` (${parsed.latestCommitSha})` : ''}`
+          );
+        } else {
+          setNotice(
+            `${stringsRef.current.noticeUpdateFailed}: ${parsed.errorMessage || parsed.errorCode || 'UNKNOWN'}`
+          );
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setUpdateResult({
+        status: 'error',
+        currentVersion: status.studioVersion || '4.2.0',
+        latestVersion: status.studioVersion || '4.2.0',
+        latestCommitSha: '',
+        latestCommitMessage: '',
+        publishedAt: '',
+        releaseUrl: REPO_FALLBACK_URL,
+        repoUrl: REPO_FALLBACK_URL,
+        checkedAt: new Date().toISOString(),
+        errorCode: 'NETWORK_ERROR',
+        errorMessage: msg,
+      });
+      setNotice(`${stringsRef.current.noticeUpdateFailed}: ${msg}`);
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }, [status.studioVersion]);
+
+  const copyRepoUrl = useCallback(async () => {
+    const url = updateResult?.releaseUrl || updateResult?.repoUrl || REPO_FALLBACK_URL;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch {
+      // Ignore clipboard failures in restricted webviews
+    }
+    setCopiedRepo(true);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedRepo(false);
+    }, 1800);
+  }, [updateResult]);
+
   const sendSummaryToChat = useCallback(async () => {
     const app = appRef.current;
     if (!app || !canMessage) return;
     const text = [
-      `[Ad Astra Studio Telemetry | rev #${config.revision}]`,
-      `Engine: ${config.enabled ? 'ONLINE' : 'BYPASS'} | Phase: ${activePreset.name} (${activePreset.code})`,
+      `[${stringsRef.current.summaryHeader} | rev #${config.revision}]`,
+      `Engine: ${config.enabled ? 'ONLINE' : 'BYPASS'} | Phase: ${activePreset.name} (${activePreset.code}) | Locale: ${locale.toUpperCase()}`,
       `Schedule: ${config.schedule.enabled ? `${config.schedule.dayStartHour}:00 ${config.schedule.dayPreset} / ${config.schedule.nightStartHour}:00 ${config.schedule.nightPreset}` : 'MANUAL'} | Density: ${config.density}`,
-      `Track A ASAR: ${status.asarPatched ? 'Patched' : 'Not Patched'} (${status.antigravityVersion})`,
+      `Track A ASAR: ${status.asarPatched ? 'Patched' : 'Not Patched'} (${status.antigravityVersion}) | Studio: v${status.studioVersion}`,
     ].join('\n');
 
     await app.sendMessage({
       role: 'user',
       content: [{ type: 'text', text }],
     });
-    setNotice('TELEMETRY SENT TO CONVERSATION');
-  }, [activePreset, canMessage, config, status]);
+    setNotice(stringsRef.current.noticeSummarySent);
+  }, [activePreset, canMessage, config, locale, status]);
 
   return {
     config,
+    locale,
+    t,
     presets,
     activePreset,
     status,
     focusSection,
     canMessage,
     saving,
+    checkingUpdate,
+    updateResult,
+    copiedRepo,
     notice,
     met,
     epigraphDraft,
     setEpigraphDraft,
+    setLocale,
     updatePatch,
     runAction,
     refreshConfig,
+    checkUpdates,
+    copyRepoUrl,
     sendSummaryToChat,
   };
 }

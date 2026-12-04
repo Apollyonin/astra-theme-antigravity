@@ -1,8 +1,14 @@
+import type { StudioLocale } from '@ad-astra/design-tokens';
+import type { StudioStrings } from '../i18n/translations';
+
 export interface FaceplateHeaderProps {
   readonly enabled: boolean;
   readonly revision: number;
   readonly met: string;
   readonly saving: boolean;
+  readonly locale: StudioLocale;
+  readonly t: StudioStrings;
+  readonly onSelectLocale: (locale: StudioLocale) => void;
   readonly onToggleEnabled: () => void;
 }
 
@@ -11,6 +17,9 @@ export function FaceplateHeader({
   revision,
   met,
   saving,
+  locale,
+  t,
+  onSelectLocale,
   onToggleEnabled,
 }: Readonly<FaceplateHeaderProps>) {
   return (
@@ -42,13 +51,34 @@ export function FaceplateHeader({
           <div>
             <div className="faceplate-title-row">
               <h1 className="faceplate-title">Ad Astra</h1>
-              <span className="faceplate-tag">MCP // STANDALONE</span>
+              <span className="faceplate-tag">{t.mcpBadge}</span>
             </div>
-            <p className="faceplate-sub">FLIGHT CONTROL STUDIO</p>
+            <p className="faceplate-sub">{t.subtitle}</p>
           </div>
         </div>
 
         <div className="faceplate-controls">
+          <div className="lang-seg" role="group" aria-label={t.langAriaLabel}>
+            <button
+              type="button"
+              className={`lang-btn ${locale === 'zh' ? 'active' : ''}`}
+              aria-pressed={locale === 'zh'}
+              disabled={saving}
+              onClick={() => onSelectLocale('zh')}
+            >
+              中文
+            </button>
+            <button
+              type="button"
+              className={`lang-btn ${locale === 'en' ? 'active' : ''}`}
+              aria-pressed={locale === 'en'}
+              disabled={saving}
+              onClick={() => onSelectLocale('en')}
+            >
+              EN
+            </button>
+          </div>
+
           <div className="telemetry-pill">
             <span className="telemetry-dot" />
             <span>REV #{revision} · {met}</span>
@@ -60,8 +90,8 @@ export function FaceplateHeader({
             disabled={saving}
             onClick={onToggleEnabled}
           >
-            <span className="rams-prefix">PWR</span>
-            <span className="rams-state">{enabled ? 'ONLINE' : 'BYPASS'}</span>
+            <span className="rams-prefix">{t.pwrPrefix}</span>
+            <span className="rams-state">{enabled ? t.stateOnline : t.stateBypass}</span>
             <span className="rams-led" />
           </button>
         </div>

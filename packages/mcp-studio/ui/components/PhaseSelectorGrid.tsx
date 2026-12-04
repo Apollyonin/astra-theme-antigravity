@@ -1,5 +1,11 @@
-import { buildTriStripe, type PhaseId, type PhasePreset } from '@ad-astra/design-tokens';
+import {
+  buildTriStripe,
+  type PhaseId,
+  type PhasePreset,
+  type StudioLocale,
+} from '@ad-astra/design-tokens';
 import { PHASE_META_CARDS } from '../data/studioData';
+import type { StudioStrings } from '../i18n/translations';
 
 export interface PhaseSelectorGridProps {
   readonly presets: readonly PhasePreset[];
@@ -7,6 +13,8 @@ export interface PhaseSelectorGridProps {
   readonly activeCode: string;
   readonly highlighted: boolean;
   readonly saving: boolean;
+  readonly locale: StudioLocale;
+  readonly t: StudioStrings;
   readonly onSelectPhase: (preset: PhasePreset) => void;
 }
 
@@ -16,6 +24,8 @@ export function PhaseSelectorGrid({
   activeCode,
   highlighted,
   saving,
+  locale,
+  t,
   onSelectPhase,
 }: Readonly<PhaseSelectorGridProps>) {
   return (
@@ -23,9 +33,9 @@ export function PhaseSelectorGrid({
       <div className="block-head">
         <div className="block-title-wrap">
           <span className="block-marker vermilion" />
-          <h2 className="block-title">Orbital Phase Visual Selector</h2>
+          <h2 className="block-title">{t.phaseSectionTitle}</h2>
         </div>
-        <span className="block-readout">ACTIVE: {activeCode}</span>
+        <span className="block-readout">{t.phaseActivePrefix}: {activeCode}</span>
       </div>
 
       <div className="phase-grid-12">
@@ -38,6 +48,8 @@ export function PhaseSelectorGrid({
             preset.palette.teal,
             '90deg'
           );
+          const phaseLabel = locale === 'zh' ? preset.name : preset.english;
+          const polarityText = meta.polarityTag === 'LIGHT' ? t.polarityLight : t.polarityDark;
 
           return (
             <button
@@ -50,13 +62,13 @@ export function PhaseSelectorGrid({
             >
               <div className="phase-tile-head">
                 <div>
-                  <div className="phase-tier">{meta.tierLabel}</div>
+                  <div className="phase-tier">{t.phaseTiers[meta.id]}</div>
                   <div className="phase-label">
-                    {preset.code.split(' // ')[0]} · {preset.name}
+                    {preset.code.split(' // ')[0]} · {phaseLabel}
                   </div>
                 </div>
                 <span className={`polarity-pill ${isActive ? 'active' : ''}`}>
-                  {meta.polarityTag}
+                  {polarityText}
                 </span>
               </div>
 
@@ -80,7 +92,7 @@ export function PhaseSelectorGrid({
                     <span className="bar-solid" style={{ background: preset.palette.ink }} />
                   </div>
                   <span className="phase-swatch-tag" style={{ color: preset.palette.ink2 }}>
-                    {meta.swatchTag}
+                    {t.phaseSwatchTags[meta.id]}
                   </span>
                 </div>
               </div>

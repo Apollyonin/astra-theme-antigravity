@@ -1,10 +1,12 @@
 import type { AstraConfig } from '@ad-astra/design-tokens';
 import { MEDALLION_CHANNELS } from '../data/studioData';
+import type { StudioStrings } from '../i18n/translations';
 
 export interface MedallionRowProps {
   readonly config: AstraConfig;
   readonly highlighted: boolean;
   readonly saving: boolean;
+  readonly t: StudioStrings;
   readonly onToggleChannel: (key: 'motion' | 'bootOnStart' | 'sound') => void;
   readonly onReplayBoot: () => void;
 }
@@ -13,6 +15,7 @@ export function MedallionRow({
   config,
   highlighted,
   saving,
+  t,
   onToggleChannel,
   onReplayBoot,
 }: Readonly<MedallionRowProps>) {
@@ -21,16 +24,20 @@ export function MedallionRow({
       <div className="block-head">
         <div className="block-title-wrap">
           <span className="block-marker amber" />
-          <h2 className="block-title">Medallion Subsystems Row</h2>
+          <h2 className="block-title">{t.medallionSectionTitle}</h2>
         </div>
-        <span className="block-readout">4-CHANNEL RELAY</span>
+        <span className="block-readout">{t.medallionSectionReadout}</span>
       </div>
 
       <div className="medallion-strip">
         {MEDALLION_CHANNELS.map((ch) => {
           const isReplay = ch.key === 'replay';
           const isActive = isReplay ? false : Boolean(config[ch.key]);
-          const stateLabel = isActive ? ch.activeStateText : ch.idleStateText;
+          const stateLabel = isReplay
+            ? t.medallionStateReady
+            : isActive
+              ? t.medallionStateEngaged
+              : t.medallionStateStandby;
 
           return (
             <button
@@ -48,7 +55,7 @@ export function MedallionRow({
                 <span className="medallion-orbit" aria-hidden="true" />
                 <span className="medallion-sym">{ch.symbol}</span>
               </span>
-              <span className="medallion-name">{ch.label}</span>
+              <span className="medallion-name">{t.medallionLabels[ch.key]}</span>
               <span className={`medallion-state ${isActive ? 'active' : ''}`}>{stateLabel}</span>
             </button>
           );

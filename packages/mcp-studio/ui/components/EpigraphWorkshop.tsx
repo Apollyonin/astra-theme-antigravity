@@ -1,10 +1,12 @@
 import type { PhasePreset } from '@ad-astra/design-tokens';
+import type { StudioStrings } from '../i18n/translations';
 
 export interface EpigraphWorkshopProps {
   readonly activePreset: PhasePreset;
   readonly epigraphDraft: string;
   readonly highlighted: boolean;
   readonly saving: boolean;
+  readonly t: StudioStrings;
   readonly onChangeDraft: (val: string) => void;
   readonly onSave: () => void;
   readonly onRestoreDefault: () => void;
@@ -15,6 +17,7 @@ export function EpigraphWorkshop({
   epigraphDraft,
   highlighted,
   saving,
+  t,
   onChangeDraft,
   onSave,
   onRestoreDefault,
@@ -24,13 +27,13 @@ export function EpigraphWorkshop({
       <div className="block-head" style={{ marginBottom: 10 }}>
         <div className="block-title-wrap">
           <span className="block-marker teal" />
-          <h2 className="block-title">Custom Epigraph Workshop</h2>
+          <h2 className="block-title">{t.epigraphTitle}</h2>
         </div>
-        <span className="block-readout">TARGET: {activePreset.code}</span>
+        <span className="block-readout">{t.epigraphTargetPrefix}: {activePreset.code}</span>
       </div>
 
       <label className="field-label" htmlFor="epigraph-input">
-        STARTUP EPIGRAPH SENTENCE
+        {t.epigraphFieldLabel}
       </label>
       <textarea
         id="epigraph-input"
@@ -42,10 +45,10 @@ export function EpigraphWorkshop({
 
       <div className="epigraph-actions">
         <button type="button" className="btn-outline" disabled={saving} onClick={onRestoreDefault}>
-          RESTORE PHASE DEFAULT
+          {t.epigraphRestore}
         </button>
         <button type="button" className="btn-charcoal" disabled={saving} onClick={onSave}>
-          SAVE TO ACTIVE PHASE
+          {t.epigraphSave}
         </button>
       </div>
     </section>

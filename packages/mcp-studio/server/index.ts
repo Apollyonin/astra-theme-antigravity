@@ -15,12 +15,14 @@ import {
   ActionSchema,
   ConfigPatchSchema,
   getSnapshot,
+  readRuntimeStatus,
   triggerAction,
   updateConfig,
 } from './config-store.js';
+import { checkForUpdates, STUDIO_VERSION } from './update-checker.js';
 
 const APP_URI = 'ui://ad-astra/studio.html';
-const SERVER_INFO = { name: 'ad-astra-studio', version: '3.0.0' };
+const SERVER_INFO = { name: 'ad-astra-studio', version: STUDIO_VERSION };
 
 const META_PANE = {
   ui: { resourceUri: APP_URI },
@@ -91,6 +93,7 @@ const TOOLS = [
         sound: { type: 'boolean' },
         density: { type: 'string', enum: ['compact', 'standard', 'spacious'] },
         constellation: { type: 'boolean' },
+        locale: { type: 'string', enum: ['zh', 'en'] },
         schedule: {
           type: 'object',
           properties: {
@@ -120,6 +123,17 @@ const TOOLS = [
         action: { type: 'string', enum: ['replay_boot', 'test_shockwave', 'reset_defaults'] },
       },
       required: ['action'],
+      additionalProperties: false,
+    },
+    _meta: META_APP_ONLY,
+  },
+  {
+    name: 'ad_astra_check_updates',
+    title: 'Check Ad Astra Updates (App Only)',
+    description: 'App-only tool that checks GitHub releases/main commit for newer Ad Astra versions.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
       additionalProperties: false,
     },
     _meta: META_APP_ONLY,
@@ -241,6 +255,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     return {
       content: [{ type: 'text', text: `Triggered ${parsed.data} (rev #${snapshot.config.revision}).` }],
       structuredContent: snapshot,
+    };
+  }
+
+  if (name === 'ad_astra_check_updates') {
+    const result = await checkForUpdates(readRuntimeStatus().updatedAt);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(result),
+        },
+      ],
+      structuredContent: result,
     };
   }
 

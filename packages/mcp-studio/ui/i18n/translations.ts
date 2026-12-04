@@ -1,0 +1,323 @@
+import type { DensityId, PhaseId, StudioLocale } from '@ad-astra/design-tokens';
+
+export interface StudioStrings {
+  // Header
+  subtitle: string;
+  mcpBadge: string;
+  pwrPrefix: string;
+  stateOnline: string;
+  stateBypass: string;
+  langAriaLabel: string;
+  // Notices
+  noticeInitializing: string;
+  noticeSyncing: string;
+  noticeReadySynced: string;
+  noticeLinkEstablished: string;
+  noticePreviewMode: string;
+  noticeWriting: string;
+  noticeApplied: string;
+  noticeExecuting: string;
+  noticeDispatched: string;
+  noticeReloaded: string;
+  noticeSummarySent: string;
+  noticeCheckingUpdates: string;
+  noticeUpToDate: string;
+  noticeUpdateAvailable: string;
+  noticeUpdateFailed: string;
+  noticeLocalOnlyUpdate: string;
+  noticeReplayBootLabel: string;
+  noticeShockwaveLabel: string;
+  noticeResetDefaultsLabel: string;
+  noticeSaveEpigraphLabel: string;
+  noticeRestoreEpigraphLabel: string;
+  noticeConstellationLabel: string;
+  noticeScheduleToggleLabel: string;
+  noticeDayPresetLabel: string;
+  noticeDayHourLabel: string;
+  noticeNightPresetLabel: string;
+  noticeNightHourLabel: string;
+  noticeDensityPrefix: string;
+  // Phase Selector
+  phaseSectionTitle: string;
+  phaseActivePrefix: string;
+  phaseTiers: Record<PhaseId, string>;
+  phaseSwatchTags: Record<PhaseId, string>;
+  polarityLight: string;
+  polarityDark: string;
+  // Medallions
+  medallionSectionTitle: string;
+  medallionSectionReadout: string;
+  medallionLabels: {
+    motion: string;
+    bootOnStart: string;
+    sound: string;
+    replay: string;
+  };
+  medallionStateEngaged: string;
+  medallionStateStandby: string;
+  medallionStateReady: string;
+  // Schedule & Density
+  scheduleKicker: string;
+  scheduleTitle: string;
+  scheduleAuto: string;
+  scheduleManual: string;
+  scheduleSwitchTitle: string;
+  scheduleSwitchSub: string;
+  dayPhaseLabel: string;
+  nightPhaseLabel: string;
+  geometryKicker: string;
+  geometryTitle: string;
+  densityFieldLabel: string;
+  densityLabels: Record<DensityId, string>;
+  constellationTitle: string;
+  constellationSub: string;
+  shockwaveCta: string;
+  // Epigraph
+  epigraphTitle: string;
+  epigraphTargetPrefix: string;
+  epigraphFieldLabel: string;
+  epigraphRestore: string;
+  epigraphSave: string;
+  // Telemetry & Update Checker
+  antigravityVerLabel: string;
+  overlayAssetsLabel: string;
+  assetsSynced: string;
+  assetsPending: string;
+  asarLabel: string;
+  asarPatched: string;
+  asarUnpatched: string;
+  configPathLabel: string;
+  studioVersionLabel: string;
+  updateIdle: string;
+  updateChecking: string;
+  updateUpToDate: string;
+  updateAvailable: string;
+  updateError: string;
+  updateCheckBtn: string;
+  updateCopyRepoBtn: string;
+  updateCopiedRepoBtn: string;
+  reloadConfigBtn: string;
+  resetDefaultsBtn: string;
+  sendSummaryBtn: string;
+  // Chat telemetry summary
+  summaryHeader: string;
+}
+
+export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
+  zh: {
+    subtitle: '飞行控制工作台',
+    mcpBadge: 'MCP // 独立面板',
+    pwrPrefix: '电源',
+    stateOnline: '在线',
+    stateBypass: '旁路',
+    langAriaLabel: '界面语言切换',
+    noticeInitializing: 'MCP 工作台 // 正在初始化',
+    noticeSyncing: '正在同步飞控配置数据...',
+    noticeReadySynced: '控制台已就绪 // 已同步',
+    noticeLinkEstablished: '连接已建立 // 就绪',
+    noticePreviewMode: '桥接提示（独立预览模式）',
+    noticeWriting: '正在写入',
+    noticeApplied: '已应用',
+    noticeExecuting: '正在执行',
+    noticeDispatched: '已派发',
+    noticeReloaded: '已重载 CONFIG.JSON',
+    noticeSummarySent: '状态摘要已发送至对话',
+    noticeCheckingUpdates: '正在连接 GitHub 检查最新版本...',
+    noticeUpToDate: '版本检查完成 // 已是最新版本',
+    noticeUpdateAvailable: '发现可用更新',
+    noticeUpdateFailed: '检查更新失败',
+    noticeLocalOnlyUpdate: '当前为独立预览模式，请在 Antigravity 中检查更新',
+    noticeReplayBootLabel: '重播 5 阶段序幕',
+    noticeShockwaveLabel: '触发冲击波自检',
+    noticeResetDefaultsLabel: '恢复默认设置',
+    noticeSaveEpigraphLabel: '保存自定义启动词',
+    noticeRestoreEpigraphLabel: '恢复默认启动词',
+    noticeConstellationLabel: '轨道星座拓扑',
+    noticeScheduleToggleLabel: '昼夜日程总开关',
+    noticeDayPresetLabel: '日间阶段',
+    noticeDayHourLabel: '日间整点',
+    noticeNightPresetLabel: '夜间阶段',
+    noticeNightHourLabel: '夜间整点',
+    noticeDensityPrefix: '网格密度',
+    phaseSectionTitle: '轨道阶段视觉选择器',
+    phaseActivePrefix: '当前阶段',
+    phaseTiers: {
+      lunar: '阶段 01 // 主力昼间',
+      starfield: '阶段 02 // 孤星深空',
+      rhine: '阶段 03 // 档案检索',
+      stasis: '阶段 04 // 静止遥测',
+    },
+    phaseSwatchTags: {
+      lunar: '24px // 游标网格',
+      starfield: '深空 // 0.08',
+      rhine: '青瓷 // 档案库',
+      stasis: '静滞 // 锁定',
+    },
+    polarityLight: '浅色',
+    polarityDark: '深色',
+    medallionSectionTitle: '圆章子系统通道',
+    medallionSectionReadout: '4 通道继电器',
+    medallionLabels: {
+      motion: '星野动效',
+      bootOnStart: '启动序幕',
+      sound: '继电器音效',
+      replay: '重播升空',
+    },
+    medallionStateEngaged: '已启用',
+    medallionStateStandby: '待机',
+    medallionStateReady: '就绪',
+    scheduleKicker: '模块 A // 时序',
+    scheduleTitle: '昼夜自动日程',
+    scheduleAuto: '自动',
+    scheduleManual: '手动',
+    scheduleSwitchTitle: '按本地时间自动切换阶段',
+    scheduleSwitchSub: '在设定整点自动完成日间与夜间视觉相变',
+    dayPhaseLabel: '日间阶段 / 起始整点',
+    nightPhaseLabel: '夜间阶段 / 起始整点',
+    geometryKicker: '模块 B // 几何',
+    geometryTitle: '空间密度与星图',
+    densityFieldLabel: '工作区网格密度',
+    densityLabels: {
+      compact: '紧凑',
+      standard: '标准',
+      spacious: '宽松',
+    },
+    constellationTitle: '空态轨道星座',
+    constellationSub: '标尺十字浮层',
+    shockwaveCta: '◎ 触发相位冲击波自检',
+    epigraphTitle: '自定义启动词工坊',
+    epigraphTargetPrefix: '目标阶段',
+    epigraphFieldLabel: '启动序幕题铭语句',
+    epigraphRestore: '恢复阶段默认',
+    epigraphSave: '保存至当前阶段',
+    antigravityVerLabel: 'Antigravity 版本',
+    overlayAssetsLabel: '主题资源',
+    assetsSynced: '已同步',
+    assetsPending: '待同步',
+    asarLabel: 'ASAR 补丁',
+    asarPatched: '已注入',
+    asarUnpatched: '未注入',
+    configPathLabel: '配置路径',
+    studioVersionLabel: 'Studio 版本',
+    updateIdle: '尚未检查',
+    updateChecking: '正在检查...',
+    updateUpToDate: '已是最新版本',
+    updateAvailable: '发现新版本',
+    updateError: '检查失败',
+    updateCheckBtn: '检查更新',
+    updateCopyRepoBtn: '复制仓库链接',
+    updateCopiedRepoBtn: '已复制链接',
+    reloadConfigBtn: '重载配置',
+    resetDefaultsBtn: '恢复默认',
+    sendSummaryBtn: '发送状态至对话',
+    summaryHeader: 'Ad Astra Studio 遥测状态',
+  },
+  en: {
+    subtitle: 'FLIGHT CONTROL STUDIO',
+    mcpBadge: 'MCP // STANDALONE',
+    pwrPrefix: 'PWR',
+    stateOnline: 'ONLINE',
+    stateBypass: 'BYPASS',
+    langAriaLabel: 'Language Switcher',
+    noticeInitializing: 'MCP STUDIO // INITIALIZING',
+    noticeSyncing: 'SYNCING FLIGHT CONTROL DATA...',
+    noticeReadySynced: 'STUDIO READY // SYNCED',
+    noticeLinkEstablished: 'LINK ESTABLISHED // READY',
+    noticePreviewMode: 'BRIDGE NOTICE (Standalone preview mode)',
+    noticeWriting: 'WRITING',
+    noticeApplied: 'APPLIED',
+    noticeExecuting: 'EXECUTING',
+    noticeDispatched: 'DISPATCHED',
+    noticeReloaded: 'RELOADED CONFIG.JSON',
+    noticeSummarySent: 'TELEMETRY SENT TO CONVERSATION',
+    noticeCheckingUpdates: 'CHECKING GITHUB FOR UPDATES...',
+    noticeUpToDate: 'UP TO DATE // LATEST RELEASE',
+    noticeUpdateAvailable: 'UPDATE AVAILABLE',
+    noticeUpdateFailed: 'UPDATE CHECK FAILED',
+    noticeLocalOnlyUpdate: 'Standalone preview mode — check updates inside Antigravity',
+    noticeReplayBootLabel: 'Replay 5-Stage Liftoff',
+    noticeShockwaveLabel: 'Trigger Shockwave',
+    noticeResetDefaultsLabel: 'Reset Defaults',
+    noticeSaveEpigraphLabel: 'Save Custom Epigraph',
+    noticeRestoreEpigraphLabel: 'Restore Default Epigraph',
+    noticeConstellationLabel: 'Orbital Constellation',
+    noticeScheduleToggleLabel: 'Auto-Schedule Switch',
+    noticeDayPresetLabel: 'Day Phase',
+    noticeDayHourLabel: 'Day Start Hour',
+    noticeNightPresetLabel: 'Night Phase',
+    noticeNightHourLabel: 'Night Start Hour',
+    noticeDensityPrefix: 'Density',
+    phaseSectionTitle: 'Orbital Phase Visual Selector',
+    phaseActivePrefix: 'ACTIVE',
+    phaseTiers: {
+      lunar: 'PHASE 01 // PRIMARY',
+      starfield: 'PHASE 02 // NOCTURNAL',
+      rhine: 'PHASE 03 // ARCHIVAL',
+      stasis: 'PHASE 04 // TELEMETRY',
+    },
+    phaseSwatchTags: {
+      lunar: '24px // CALIPER',
+      starfield: 'VOID // 0.08',
+      rhine: 'TEAL // ARCHIVE',
+      stasis: 'STASIS // LOCK',
+    },
+    polarityLight: 'LIGHT',
+    polarityDark: 'DARK',
+    medallionSectionTitle: 'Medallion Subsystems Row',
+    medallionSectionReadout: '4-CHANNEL RELAY',
+    medallionLabels: {
+      motion: 'Starfield Motion',
+      bootOnStart: 'Boot Sequence',
+      sound: 'Relay Audio',
+      replay: 'Replay Liftoff',
+    },
+    medallionStateEngaged: 'ENGAGED',
+    medallionStateStandby: 'STANDBY',
+    medallionStateReady: 'READY',
+    scheduleKicker: 'MODULE A // TEMPORAL',
+    scheduleTitle: 'Circadian Auto-Schedule',
+    scheduleAuto: 'AUTO',
+    scheduleManual: 'MANUAL',
+    scheduleSwitchTitle: 'Local-Time Phase Scheduling',
+    scheduleSwitchSub: 'Automatically transition between Day and Night phases',
+    dayPhaseLabel: 'DAY PHASE / HOUR',
+    nightPhaseLabel: 'NIGHT PHASE / HOUR',
+    geometryKicker: 'MODULE B // GEOMETRY',
+    geometryTitle: 'Spatial Density & Constellation',
+    densityFieldLabel: 'WORKSPACE GRID DENSITY',
+    densityLabels: {
+      compact: 'COMPACT',
+      standard: 'STANDARD',
+      spacious: 'SPACIOUS',
+    },
+    constellationTitle: 'Empty-State Orbital Constellation',
+    constellationSub: 'RETICLE OVERLAY',
+    shockwaveCta: '◎ TRIGGER SHOCKWAVE CHECK',
+    epigraphTitle: 'Custom Epigraph Workshop',
+    epigraphTargetPrefix: 'TARGET',
+    epigraphFieldLabel: 'STARTUP EPIGRAPH SENTENCE',
+    epigraphRestore: 'RESTORE PHASE DEFAULT',
+    epigraphSave: 'SAVE TO ACTIVE PHASE',
+    antigravityVerLabel: 'Antigravity Version',
+    overlayAssetsLabel: 'Overlay Assets',
+    assetsSynced: 'SYNCED',
+    assetsPending: 'PENDING',
+    asarLabel: 'ASAR',
+    asarPatched: 'PATCHED',
+    asarUnpatched: 'UNPATCHED',
+    configPathLabel: 'Config Path',
+    studioVersionLabel: 'Studio Version',
+    updateIdle: 'NOT CHECKED',
+    updateChecking: 'CHECKING...',
+    updateUpToDate: 'UP TO DATE',
+    updateAvailable: 'UPDATE AVAILABLE',
+    updateError: 'CHECK FAILED',
+    updateCheckBtn: 'Check Updates',
+    updateCopyRepoBtn: 'COPY REPO URL',
+    updateCopiedRepoBtn: 'COPIED',
+    reloadConfigBtn: 'RELOAD CONFIG',
+    resetDefaultsBtn: 'RESET DEFAULTS',
+    sendSummaryBtn: 'SEND TELEMETRY SUMMARY',
+    summaryHeader: 'Ad Astra Studio Telemetry',
+  },
+};
