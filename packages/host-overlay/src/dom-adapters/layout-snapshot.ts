@@ -152,12 +152,24 @@ export function captureLayoutSnapshot(): string {
     }
   });
 
+  const rootEl = document.getElementById('root');
+  const crtMonitors = document.querySelectorAll('[data-astra-module="crt-monitor"]').length;
+  const dialogs: ElementSummary[] = [];
+  document.querySelectorAll('[role="dialog"], [data-radix-popper-content-wrapper]').forEach((el) => {
+    if (dialogs.length >= 6) return;
+    const info = summarizeEl(el);
+    if (info && (info.rect[2] > 0 || info.rect[3] > 0)) dialogs.push(info);
+  });
+
   return JSON.stringify(
     {
       schema: 'ad-astra-layout-snapshot-v1',
       viewport: [window.innerWidth, window.innerHeight],
       astraEngine: document.documentElement.getAttribute('data-astra-engine'),
       hasMain: Boolean(mainEl),
+      rootChildCount: rootEl ? rootEl.children.length : -1,
+      crtMonitorCount: crtMonitors,
+      dialogs,
       landmarks,
       navDirectChildren,
       convRowChildren,

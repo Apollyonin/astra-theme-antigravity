@@ -4,6 +4,7 @@ import { resolveEffectivePresetId, type AstraStateStore } from './state';
 export class ScheduleWatcher {
   private timerId = 0;
   private lastEffectivePreset: PhaseId | null = null;
+  private onVisibilityChange: (() => void) | null = null;
 
   public start(store: AstraStateStore, onPhaseChanged: (nextPreset: PhaseId) => void): void {
     this.stop();
@@ -25,9 +26,10 @@ export class ScheduleWatcher {
     };
 
     this.timerId = window.setInterval(evaluate, 30_000);
-    document.addEventListener('visibilitychange', () => {
+    this.onVisibilityChange = () => {
       if (!document.hidden) evaluate();
-    });
+    };
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
   public syncBaseline(store: AstraStateStore): void {
@@ -38,6 +40,10 @@ export class ScheduleWatcher {
     if (this.timerId) {
       window.clearInterval(this.timerId);
       this.timerId = 0;
+    }
+    if (this.onVisibilityChange) {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+      this.onVisibilityChange = null;
     }
   }
 }

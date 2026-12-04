@@ -8,23 +8,58 @@ export interface TopbarBadgeCallbacks {
   onToggleEnabled: () => void;
 }
 
+let lastRenderKey = '';
+let lastPositionKey = '';
+
+function positionBadgeHost(host: HTMLElement, bar: HTMLElement | null): void {
+  let left = 264;
+  let top = 3;
+
+  if (bar) {
+    const r = bar.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && r.top < 48) {
+      left = Math.max(12, Math.min(window.innerWidth - 260, Math.round(r.right + 8)));
+      top = Math.max(2, Math.round(r.top + Math.max(0, (r.height - 24) / 2)));
+    }
+  }
+
+  const posKey = `${left}:${top}`;
+  if (posKey === lastPositionKey) return;
+  lastPositionKey = posKey;
+
+  host.style.left = `${left}px`;
+  host.style.top = `${top}px`;
+}
+
+export function resetTopbarBadgeCache(): void {
+  lastRenderKey = '';
+  lastPositionKey = '';
+}
+
 export function mountOrUpdateTopbarBadge(
   enabled: boolean,
   streaming: boolean,
   preset: PhasePreset,
   callbacks: TopbarBadgeCallbacks
 ): void {
+  if (!document.body) return;
   const bar = getTitleMenuBar();
-  if (!bar) return;
 
   let host = document.getElementById(BADGE_HOST_ID);
   if (!host) {
     host = document.createElement('div');
     host.id = BADGE_HOST_ID;
     host.className = 'notranslate';
-    host.style.display = 'inline-flex';
-    host.style.alignItems = 'center';
-    host.style.flexShrink = '0';
+    host.style.cssText = [
+      'position:fixed',
+      'top:3px',
+      'left:264px',
+      'z-index:25',
+      'display:inline-flex',
+      'align-items:center',
+      'flex-shrink:0',
+      '-webkit-app-region:no-drag',
+    ].join(';');
 
     const shadow = host.attachShadow({ mode: 'open' });
     shadow.innerHTML = `
@@ -44,7 +79,7 @@ export function mountOrUpdateTopbarBadge(
           gap: 6px;
           height: 24px;
           padding: 0 9px;
-          border-radius: 2px;
+          border-radius: 6px;
           border: 1px solid var(--badge-line, #d1cdc0);
           background: var(--badge-elev, #faf9f3);
           color: var(--badge-ink, #181a1f);
@@ -105,15 +140,16 @@ export function mountOrUpdateTopbarBadge(
           .capsule[data-streaming="1"] .ring { animation: none; }
         }
         .status-pill {
+          -webkit-app-region: no-drag;
           display: inline-flex;
           align-items: center;
           height: 24px;
           padding: 0 8px;
-          border-radius: 2px;
+          border-radius: 6px;
           background: var(--badge-chrome, #16181c);
           color: var(--badge-teal, #74b8ae);
           border: 1px solid rgba(244, 242, 234, 0.14);
-          font-family: 'JetBrains Mono', 'Cascadia Mono', monospace;
+          font-family: 'IBM Plex Mono', 'Cascadia Mono', monospace;
           font-size: 10.5px;
           font-weight: 500;
           letter-spacing: 0.04em;
@@ -168,11 +204,25 @@ export function mountOrUpdateTopbarBadge(
         callbacks.onToggleEnabled();
       });
     }
+
+    // Always mount strictly on document.body (NEVER inside React's #root / title-menu-bar)
+    document.body.appendChild(host);
+    lastRenderKey = '';
+    lastPositionKey = '';
+  } else if (host.parentElement !== document.body) {
+    document.body.appendChild(host);
   }
 
-  if (host.parentElement !== bar) {
-    bar.appendChild(host);
-  }
+  // Only show when a title menu bar exists in the window
+  const shouldShow = Boolean(bar);
+  host.style.display = shouldShow ? 'inline-flex' : 'none';
+  if (!shouldShow) return;
+
+  positionBadgeHost(host, bar);
+
+  const renderKey = `${enabled ? '1' : '0'}:${streaming ? '1' : '0'}:${preset.id}`;
+  if (renderKey === lastRenderKey) return;
+  lastRenderKey = renderKey;
 
   const shadow = host.shadowRoot;
   if (!shadow) return;
@@ -181,13 +231,12 @@ export function mountOrUpdateTopbarBadge(
   const labelEl = shadow.querySelector('.label');
   if (!capsule || !statusPill || !labelEl) return;
 
-  const isDark = preset.polarity === 'dark';
   capsule.setAttribute('data-enabled', enabled ? 'on' : 'off');
   capsule.setAttribute('data-streaming', streaming && enabled ? '1' : '0');
   capsule.title =
-    '左键：切换孤星阶段 (Alt+Shift+P)｜右键 / Alt+左键：开启或旁路 (Alt+Shift+A)｜完整控制请从右侧 + 或左侧栏打开 Ad Astra Studio';
+    '左键：切换孤星阶段 (Alt+Shift+P)｜右键 / Alt+左键：开启或旁路 (Alt+Shift+A)｜完整控制请打开 Ad Astra Studio';
 
-  capsule.style.setProperty('--badge-elev', isDark ? preset.palette.elev : preset.palette.elev);
+  capsule.style.setProperty('--badge-elev', preset.palette.elev);
   capsule.style.setProperty('--badge-line', preset.palette.line);
   capsule.style.setProperty('--badge-ink', preset.palette.ink);
   capsule.style.setProperty('--badge-accent', preset.palette.accent);

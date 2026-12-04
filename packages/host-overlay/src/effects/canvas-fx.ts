@@ -62,7 +62,7 @@ export class CanvasFxController {
     if (!ctx) return;
 
     const resize = (): { w: number; h: number } => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = window.innerWidth;
       const h = window.innerHeight;
       if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
@@ -99,7 +99,7 @@ export class CanvasFxController {
     }
 
     const frame = (ts: number): void => {
-      if (document.hidden || isPrefersReducedMotion()) {
+      if (document.hidden || isPrefersReducedMotion() || !canvas.isConnected) {
         this.rafId = 0;
         return;
       }

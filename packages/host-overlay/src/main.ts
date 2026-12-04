@@ -17,14 +17,27 @@ import { scanAndOverrideHostVars, type CssomSweepReport } from './theme-engine/c
 import { ScheduleWatcher } from './theme-engine/schedule-watcher';
 import { AstraStateStore, type ActivityOverride } from './theme-engine/state';
 import { refreshStageClock, syncEmptyHero, syncSidebarCrest, syncStageLayer } from './widgets/stage-and-chrome';
-import { mountOrUpdateTopbarBadge } from './widgets/topbar-badge';
+import { mountOrUpdateTopbarBadge, resetTopbarBadgeCache } from './widgets/topbar-badge';
 import { syncVintageDecks } from './widgets/vintage-decks';
+
+function recordAstraError(label: string, err: unknown): void {
+  try {
+    const win = window as unknown as { __AD_ASTRA_ERRORS__?: string[] };
+    const list = (win.__AD_ASTRA_ERRORS__ = win.__AD_ASTRA_ERRORS__ || []);
+    const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+    list.push(`${label}: ${msg}`);
+    if (list.length > 10) list.shift();
+  } catch {
+    // Ignore diagnostics failure
+  }
+}
 
 function safeRun<T>(label: string, fn: () => T): T | undefined {
   try {
     return fn();
   } catch (err) {
     console.warn(`[ad-astra] silent degradation in ${label}:`, err);
+    recordAstraError(label, err);
     return undefined;
   }
 }
@@ -65,13 +78,34 @@ class AdAstraRuntime {
     skippedNonColorVars: [],
   };
   private clockTimer = 0;
+  private hydrationTimer = 0;
   private eventsBound = false;
+  private eventAbort: AbortController | null = null;
+
+  public dispose(): void {
+    this.domObserver.stop();
+    this.canvasFx.stop();
+    this.scheduleWatcher.stop();
+    if (this.clockTimer) {
+      window.clearInterval(this.clockTimer);
+      this.clockTimer = 0;
+    }
+    if (this.hydrationTimer) {
+      window.clearTimeout(this.hydrationTimer);
+      this.hydrationTimer = 0;
+    }
+    if (this.eventAbort) {
+      this.eventAbort.abort();
+      this.eventAbort = null;
+    }
+    this.eventsBound = false;
+  }
 
   public start(): void {
     safeRun('hydrateBootstrap', () => this.bridge.hydrateFromBootstrap(this.store));
-    this.bindEvents();
-    this.sync(false);
-    this.startWatchers();
+    safeRun('bindEvents', () => this.bindEvents());
+    safeRun('initialSync', () => this.sync(false));
+    safeRun('startWatchers', () => this.startWatchers());
 
     const cfg = this.store.getConfig();
     if (cfg.enabled && cfg.bootOnStart && !hasBootedInSession()) {
@@ -80,7 +114,8 @@ class AdAstraRuntime {
       });
     }
 
-    window.setTimeout(() => {
+    this.hydrationTimer = window.setTimeout(() => {
+      this.hydrationTimer = 0;
       safeRun('postHydrationSweep', () => {
         const current = this.store.getConfig();
         const preset = this.store.getActivePreset();
@@ -94,7 +129,7 @@ class AdAstraRuntime {
   public sync(withWave: boolean): void {
     const cfg = this.store.getConfig();
     const preset = this.store.getActivePreset();
-    const streaming = this.resolveStreamingState();
+    const streaming = Boolean(safeRun('resolveStreaming', () => this.resolveStreamingState()));
 
     safeRun('rootAttrs', () => this.store.applyRootAttributes());
     safeRun('syncStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
@@ -283,6 +318,8 @@ class AdAstraRuntime {
   private bindEvents(): void {
     if (this.eventsBound) return;
     this.eventsBound = true;
+    this.eventAbort = new AbortController();
+    const { signal } = this.eventAbort;
 
     window.addEventListener(
       'mousemove',
@@ -293,7 +330,7 @@ class AdAstraRuntime {
         const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
         this.canvasFx.setMouseOffset(nx, ny);
       },
-      { passive: true }
+      { passive: true, signal }
     );
 
     document.addEventListener(
@@ -326,7 +363,7 @@ class AdAstraRuntime {
           }
         }
       },
-      true
+      { capture: true, signal }
     );
 
     let resizeRaf = 0;
@@ -338,22 +375,29 @@ class AdAstraRuntime {
           resizeRaf = 0;
           const cfg = this.store.getConfig();
           const preset = this.store.getActivePreset();
+          const streaming = this.resolveStreamingState();
+          resetTopbarBadgeCache();
           safeRun('resizeTagger', () => tagHostModules(cfg.enabled));
+          safeRun('resizeBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
           safeRun('resizeHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
         });
       },
-      { passive: true }
+      { passive: true, signal }
     );
 
-    document.addEventListener('visibilitychange', () => {
-      document.documentElement.classList.toggle('adastra-paused', document.hidden);
-      const cfg = this.store.getConfig();
-      if (document.hidden) {
-        this.canvasFx.stop();
-      } else {
-        this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
-      }
-    });
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        document.documentElement.classList.toggle('adastra-paused', document.hidden);
+        const cfg = this.store.getConfig();
+        if (document.hidden) {
+          this.canvasFx.stop();
+        } else {
+          this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
+        }
+      },
+      { signal }
+    );
   }
 
   private startWatchers(): void {
@@ -383,18 +427,34 @@ class AdAstraRuntime {
   }
 }
 
-const runtime = new AdAstraRuntime();
-const api = runtime.getApi();
+try {
+  const win = window as unknown as {
+    __AD_ASTRA__?: AdAstraPublicApi;
+    __ASTRA_ENGINE__?: AdAstraPublicApi;
+    __AD_ASTRA_DISPOSE__?: () => void;
+  };
 
-const win = window as unknown as {
-  __AD_ASTRA__?: AdAstraPublicApi;
-  __ASTRA_ENGINE__?: AdAstraPublicApi;
-};
-win.__AD_ASTRA__ = api;
-win.__ASTRA_ENGINE__ = api;
+  if (typeof win.__AD_ASTRA_DISPOSE__ === 'function') {
+    safeRun('disposePreviousRuntime', () => win.__AD_ASTRA_DISPOSE__?.());
+  }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => runtime.start(), { once: true });
-} else {
-  runtime.start();
+  const runtime = new AdAstraRuntime();
+  const api = runtime.getApi();
+
+  win.__AD_ASTRA__ = api;
+  win.__ASTRA_ENGINE__ = api;
+  win.__AD_ASTRA_DISPOSE__ = () => runtime.dispose();
+
+  const boot = (): void => {
+    safeRun('runtimeStart', () => runtime.start());
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+} catch (err) {
+  console.error('[ad-astra] fatal bootstrap error:', err);
+  recordAstraError('fatalBootstrap', err);
 }

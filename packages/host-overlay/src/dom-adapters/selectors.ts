@@ -14,6 +14,7 @@ export const HOST_SELECTORS = {
   conversationRow: ['div[data-testid="conversation-row-sidebar"]'],
   mainWorkspace: ['main', '[data-testid="conversation-navigator"]'],
   messageContent: [
+    '[data-testid="user-message"]',
     '[data-quotable="true"]',
     '[data-testid="planner-response-text"]',
     '.markdown-body',

@@ -20,6 +20,10 @@ interface NativeNavItem {
 
 let lastDeckSignature = '';
 let lastPodSignature = '';
+let lastDeckThemeId = '';
+let lastPodThemeId = '';
+let lastDeckStreamState = '';
+let lastDeckPhaseText = '';
 
 function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   const p = preset.palette;
@@ -269,9 +273,13 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
 
     document.body.appendChild(host);
     lastPodSignature = '';
+    lastPodThemeId = '';
   }
 
-  applyDeckThemeVars(host, preset);
+  if (lastPodThemeId !== preset.id) {
+    lastPodThemeId = preset.id;
+    applyDeckThemeVars(host, preset);
+  }
   const sig = preset.id;
   if (sig === lastPodSignature) return;
   lastPodSignature = sig;
@@ -508,17 +516,31 @@ function mountCommandDeck(
 
     document.body.appendChild(host);
     lastDeckSignature = '';
+    lastDeckThemeId = '';
+    lastDeckStreamState = '';
+    lastDeckPhaseText = '';
   } else {
     shadow = host.shadowRoot!;
   }
 
-  applyDeckThemeVars(host, preset);
+  if (lastDeckThemeId !== preset.id) {
+    lastDeckThemeId = preset.id;
+    applyDeckThemeVars(host, preset);
+  }
 
-  const ledEl = shadow.getElementById('stream-led');
-  if (ledEl) ledEl.className = streaming ? 'stream-led busy' : 'stream-led';
+  const nextStreamClass = streaming ? 'stream-led busy' : 'stream-led';
+  if (nextStreamClass !== lastDeckStreamState) {
+    lastDeckStreamState = nextStreamClass;
+    const ledEl = shadow.getElementById('stream-led');
+    if (ledEl) ledEl.className = nextStreamClass;
+  }
 
-  const phaseLabel = shadow.getElementById('deck-phase-label');
-  if (phaseLabel) phaseLabel.textContent = `${preset.code.split(' ')[0]} · ${preset.short}`;
+  const nextPhaseText = `${preset.code.split(' ')[0]} · ${preset.short}`;
+  if (nextPhaseText !== lastDeckPhaseText) {
+    lastDeckPhaseText = nextPhaseText;
+    const phaseLabel = shadow.getElementById('deck-phase-label');
+    if (phaseLabel) phaseLabel.textContent = nextPhaseText;
+  }
 
   const items = collectModuleTabs();
   const sig = `${preset.id}:${items.map((x) => `${x.isActive ? '1' : '0'}:${x.label}`).join('|')}`;
@@ -562,7 +584,12 @@ function mountCommandDeck(
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      proxyNativeClick(item.el, callbacks.onKeyClick);
+      let liveTarget: HTMLElement | null = item.el;
+      if (!liveTarget.isConnected) {
+        const refreshed = collectModuleTabs().find((entry) => entry.label === item.label);
+        liveTarget = refreshed ? refreshed.el : null;
+      }
+      proxyNativeClick(liveTarget, callbacks.onKeyClick);
     });
 
     rail.appendChild(btn);
@@ -581,6 +608,10 @@ export function syncVintageDecks(
     document.getElementById(UTILITY_POD_HOST_ID)?.remove();
     lastDeckSignature = '';
     lastPodSignature = '';
+    lastDeckThemeId = '';
+    lastPodThemeId = '';
+    lastDeckStreamState = '';
+    lastDeckPhaseText = '';
     return;
   }
 

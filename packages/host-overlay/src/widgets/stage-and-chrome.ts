@@ -2,6 +2,10 @@ import type { PhasePreset } from '@ad-astra/design-tokens';
 import { getMainWorkspace, hasRenderedMessages } from '../dom-adapters/host-adapter';
 
 const START_TS = Date.now();
+let lastHeroHidden: boolean | null = null;
+let lastHeroLeft = '';
+let lastHeroEpigraph = '';
+let lastHeroConstellation: boolean | null = null;
 
 const CONSTELLATION_NODES = [
   { id: 'TRM-01', x: 34, y: 42, label: 'TRIMOUNT // 359°N' },
@@ -84,11 +88,19 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
   const main = getMainWorkspace();
   if (!enabled || !main || !document.body) {
     hero?.remove();
+    lastHeroHidden = null;
+    lastHeroLeft = '';
+    lastHeroEpigraph = '';
+    lastHeroConstellation = null;
     return;
   }
 
   const hasMessages = hasRenderedMessages();
   if (!hero) {
+    if (hasMessages) {
+      // Skip mounting empty hero altogether while already viewing a conversation
+      return;
+    }
     hero = document.createElement('div');
     hero.id = 'adastra-empty-hero';
     hero.className = 'notranslate';
@@ -125,22 +137,39 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
     });
 
     document.body.appendChild(hero);
+    lastHeroHidden = null;
+    lastHeroLeft = '';
+    lastHeroEpigraph = '';
+    lastHeroConstellation = null;
   }
 
-  const constellationEl = hero.querySelector('#adastra-eh-constellation') as SVGGElement | null;
-  if (constellationEl) {
-    constellationEl.style.display = constellation ? '' : 'none';
+  if (lastHeroHidden !== hasMessages) {
+    lastHeroHidden = hasMessages;
+    hero.classList.toggle('hidden', hasMessages);
   }
-  const ep = document.getElementById('adastra-eh-ephemeris') ? document.getElementById('adastra-eh-epigraph') : null;
-  if (ep) ep.textContent = preset.epigraph;
+
+  // Zero layout reads or DOM writes while hero is hidden inside an active conversation
+  if (hasMessages) return;
+
+  if (lastHeroConstellation !== constellation) {
+    lastHeroConstellation = constellation;
+    const constellationEl = hero.querySelector('#adastra-eh-constellation') as SVGGElement | null;
+    if (constellationEl) {
+      constellationEl.style.display = constellation ? '' : 'none';
+    }
+  }
+  if (lastHeroEpigraph !== preset.epigraph) {
+    lastHeroEpigraph = preset.epigraph;
+    const ep = document.getElementById('adastra-eh-epigraph');
+    if (ep) ep.textContent = preset.epigraph;
+  }
 
   const monitor = document.querySelector('[data-astra-module="crt-monitor"]') as HTMLElement | null;
   const targetBox = monitor || main;
   const mainRect = targetBox.getBoundingClientRect();
-  if (mainRect.width > 120) {
-    hero.style.left = `${Math.round(mainRect.left + mainRect.width / 2)}px`;
-  } else {
-    hero.style.left = '42%';
+  const nextLeft = mainRect.width > 120 ? `${Math.round(mainRect.left + mainRect.width / 2)}px` : '42%';
+  if (nextLeft !== lastHeroLeft) {
+    lastHeroLeft = nextLeft;
+    hero.style.left = nextLeft;
   }
-  hero.classList.toggle('hidden', hasMessages);
 }

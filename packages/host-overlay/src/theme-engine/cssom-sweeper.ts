@@ -10,7 +10,7 @@ const IGNORE_VAR_RX =
   /^--(astra|adastra|diff|git|syntax|token|hljs|shiki|monaco|editor|ansi|terminal|tw)-/i;
 
 const NON_COLOR_PROP_RX =
-  /(radius|width|height|size|spacing|gap|padding|margin|weight|family|duration|delay|z-index|opacity|scale|blur|shadow|font|leading|tracking|line-height|aspect|columns|rows)/i;
+  /(radius|width|height|size|spacing|gap|padding|margin|weight|family|duration|delay|z-index|index|opacity|scale|blur|shadow|font|leading|tracking|line-height|aspect|columns|rows|offset|top|left|right|bottom|inset|transform|transition|timing|ease|clamp|order|flex|grid|scroll|min-|max-|ratio|count|step|depth|position|clip|overflow|cursor|display|speed|rate|percent)/i;
 
 const DISCOVER_VAR_RX =
   /(bg|background|surface|canvas|sidebar|card|popover|modal|dialog|panel|border|divider|line|text|foreground|ink|muted|primary|accent|brand|ring|hover|selected|active|secondary|input)/i;
@@ -23,7 +23,11 @@ const OVERRIDE_STYLE_ID = 'adastra-host-override';
 function isColorLikeValue(rawValue: string): boolean {
   const trimmed = rawValue.trim();
   if (!trimmed) return false;
-  return COLOR_VALUE_RX.test(trimmed);
+  if (!COLOR_VALUE_RX.test(trimmed)) return false;
+  if (/^var\(--/i.test(trimmed) && NON_COLOR_PROP_RX.test(trimmed)) {
+    return false;
+  }
+  return true;
 }
 
 export function mapHostVarToPalette(name: string, pal: PhasePalette): string | null {

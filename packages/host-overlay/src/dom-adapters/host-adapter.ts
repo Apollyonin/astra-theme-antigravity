@@ -19,6 +19,9 @@ export function getMainWorkspace(): HTMLElement | null {
   const directMain = document.querySelector('main');
   if (directMain instanceof HTMLElement) return directMain;
 
+  const taggedBezel = document.querySelector('[data-astra-module="crt-bezel"]');
+  if (taggedBezel instanceof HTMLElement) return taggedBezel;
+
   const split = queryFirst(HOST_SELECTORS.sidebarSplit);
   const nav = getSidebarNav();
   if (split) {
@@ -44,28 +47,16 @@ export function getMainWorkspace(): HTMLElement | null {
   return composer?.parentElement ?? null;
 }
 
-function isElementVisible(el: HTMLElement): boolean {
-  if (el.offsetParent === null) {
-    const style = window.getComputedStyle(el);
-    if (style.position !== 'fixed' || style.display === 'none') {
-      return false;
-    }
-  }
-  const style = window.getComputedStyle(el);
-  return style.display !== 'none' && style.visibility !== 'hidden';
-}
-
+/**
+ * O(1) message presence check with ZERO forced layout/style reflow (no offsetParent or getComputedStyle).
+ */
 export function hasRenderedMessages(): boolean {
   const main = getMainWorkspace();
   if (!main) return false;
   for (const sel of HOST_SELECTORS.messageContent) {
     try {
-      const nodes = main.querySelectorAll(sel);
-      for (let i = 0; i < nodes.length; i += 1) {
-        const node = nodes[i];
-        if (node instanceof HTMLElement && isElementVisible(node)) {
-          return true;
-        }
+      if (main.querySelector(sel) !== null) {
+        return true;
       }
     } catch {
       // Ignore invalid selector

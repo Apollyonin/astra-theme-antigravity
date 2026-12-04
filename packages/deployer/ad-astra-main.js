@@ -75,6 +75,7 @@ exports.attach = function attach(wc) {
 
   let generation = 0;
   let lastPushedHash = '';
+  let insertedCssKey = null;
   let watcher = null;
   let debounceTimer = null;
 
@@ -161,7 +162,15 @@ exports.attach = function attach(wc) {
 
     try {
       if (gen !== generation || (wc.isDestroyed && wc.isDestroyed())) return;
-      await wc.insertCSS(css, { cssOrigin: 'user' });
+      if (insertedCssKey && typeof wc.removeInsertedCSS === 'function') {
+        try {
+          await wc.removeInsertedCSS(insertedCssKey);
+        } catch {
+          // Ignore stale CSS key on page navigation
+        }
+        insertedCssKey = null;
+      }
+      insertedCssKey = await wc.insertCSS(css, { cssOrigin: 'user' });
       if (gen !== generation || (wc.isDestroyed && wc.isDestroyed())) return;
       await wc.executeJavaScript(
         `(() => { window.__AD_ASTRA_BOOTSTRAP__ = ${bootstrapPayload}; })();\n${js}`,

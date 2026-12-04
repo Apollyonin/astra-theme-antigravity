@@ -3,14 +3,47 @@ import { getSidebarNav } from './host-adapter';
 
 const SHELL_ATTR = 'data-astra-shell';
 const MODULE_ATTR = 'data-astra-module';
+const CRT_MODE_ATTR = 'data-astra-crt-mode';
+
+const lastRootVars: Record<string, string> = {};
+
+function setRootVarIfChanged(name: string, value: string): void {
+  if (lastRootVars[name] === value) return;
+  lastRootVars[name] = value;
+  document.documentElement.style.setProperty(name, value);
+}
+
+function removeRootVar(name: string): void {
+  if (name in lastRootVars) {
+    delete lastRootVars[name];
+  }
+  document.documentElement.style.removeProperty(name);
+}
+
+function reconcileAttribute(attr: string, desired: Map<HTMLElement, string>): void {
+  const existing = document.querySelectorAll(`[${attr}]`);
+  for (let i = 0; i < existing.length; i += 1) {
+    const el = existing[i];
+    if (!(el instanceof HTMLElement)) continue;
+    if (!desired.has(el)) {
+      el.removeAttribute(attr);
+    }
+  }
+  desired.forEach((val, el) => {
+    if (el.getAttribute(attr) !== val) {
+      el.setAttribute(attr, val);
+    }
+  });
+}
 
 function clearAllTags(): void {
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
-  document.documentElement.style.removeProperty('--astra-deck-top');
-  document.documentElement.style.removeProperty('--astra-archive-width');
-  document.documentElement.style.removeProperty('--astra-archive-top');
-  document.documentElement.style.removeProperty('--astra-monitor-top');
+  document.querySelectorAll(`[${CRT_MODE_ATTR}]`).forEach((el) => el.removeAttribute(CRT_MODE_ATTR));
+  removeRootVar('--astra-deck-top');
+  removeRootVar('--astra-archive-width');
+  removeRootVar('--astra-archive-top');
+  removeRootVar('--astra-monitor-top');
 }
 
 function findLowestCommonAncestor(a: HTMLElement, b: HTMLElement): HTMLElement | null {
@@ -40,7 +73,7 @@ function isSettingsElement(el: Element): boolean {
   if (el.getAttribute('data-testid') === 'settings-button') return true;
   const txt = (el.textContent || '').trim();
   const aria = (el.getAttribute('aria-label') || '').trim();
-  return txt === '设置' || txt === 'Settings' || aria.includes('Settings') || aria.includes('设置');
+  return txt === '设置' || txt === 'Settings' || aria === 'Settings' || aria === '设置';
 }
 
 function computeTopControlBottom(): number {
@@ -96,28 +129,46 @@ function resolveSplitAndColumns(nav: HTMLElement): {
   return { split, navCol, mainCol };
 }
 
+function isSafeCrtCandidate(el: HTMLElement): boolean {
+  const style = window.getComputedStyle(el);
+  if (style.display === 'contents' || style.display === 'none') return false;
+  if (style.position === 'absolute' || style.position === 'fixed') return false;
+  return true;
+}
+
+function resolveCrtMode(crtMonitor: HTMLElement): 'flex-col' | 'box' {
+  const parent = crtMonitor.parentElement;
+  if (parent) {
+    const ps = window.getComputedStyle(parent);
+    if (ps.display.includes('flex') && ps.flexDirection === 'column') {
+      return 'flex-col';
+    }
+  }
+  return 'box';
+}
+
 function resolveCrtMonitor(mainCol: HTMLElement, breadcrumb: HTMLElement | null): HTMLElement {
   const directMain = mainCol.tagName === 'MAIN' ? mainCol : mainCol.querySelector('main');
-  if (directMain instanceof HTMLElement) return directMain;
+  if (directMain instanceof HTMLElement && isSafeCrtCandidate(directMain)) return directMain;
 
   const anchor =
     mainCol.querySelector('.surface-composer') ||
     mainCol.querySelector('[data-testid="conversation-navigator"]');
 
   if (anchor instanceof HTMLElement) {
-    let cur: HTMLElement | null = anchor;
-    let candidate: HTMLElement = anchor;
+    let cur: HTMLElement | null = anchor.parentElement;
+    let candidate: HTMLElement | null = null;
     while (cur && cur !== mainCol) {
       if (breadcrumb && cur.contains(breadcrumb)) {
         break;
       }
       const r = cur.getBoundingClientRect();
-      if (r.width > 200 && r.height > 260) {
+      if (r.width > 200 && r.height > 260 && isSafeCrtCandidate(cur)) {
         candidate = cur;
       }
       cur = cur.parentElement;
     }
-    if (candidate !== anchor) return candidate;
+    if (candidate) return candidate;
   }
 
   for (let i = 0; i < mainCol.children.length; i += 1) {
@@ -125,13 +176,13 @@ function resolveCrtMonitor(mainCol: HTMLElement, breadcrumb: HTMLElement | null)
     if (!(child instanceof HTMLElement)) continue;
     if (breadcrumb && (child === breadcrumb || child.contains(breadcrumb))) continue;
     const r = child.getBoundingClientRect();
-    if (r.width > 200 && r.height > 260) return child;
+    if (r.width > 200 && r.height > 260 && isSafeCrtCandidate(child)) return child;
   }
 
   return mainCol;
 }
 
-function tagNavChildren(nav: HTMLElement): void {
+function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, string>): void {
   const children: HTMLElement[] = [];
   for (let i = 0; i < nav.children.length; i += 1) {
     const c = nav.children[i];
@@ -140,52 +191,65 @@ function tagNavChildren(nav: HTMLElement): void {
 
   for (let i = 0; i < children.length; i += 1) {
     const child = children[i];
-    const hasNewChat = Boolean(
-      child.querySelector('[data-testid="sidebar-navigation-items"], a[data-testid="new-conversation-button"]')
-    );
+
+    // Check conversation list FIRST so a chat titled "设置"/"Settings" can NEVER be parked off-screen!
     const hasConvRow = Boolean(
       child.querySelector('[data-testid="conversation-list-sidebar"], div[data-testid="conversation-row-sidebar"]')
     );
-    const hasSettings =
-      Boolean(child.querySelector('[data-testid="settings-button"]')) ||
-      isSettingsElement(child) ||
-      Array.from(child.querySelectorAll('button, a, [role="button"]')).some(isSettingsElement);
-    const btnCount = child.querySelectorAll('button, a').length;
-    const h = child.getBoundingClientRect().height;
+    if (hasConvRow) {
+      desiredModules.set(child, 'archive-list-body');
+      continue;
+    }
 
+    const hasNewChat = Boolean(
+      child.querySelector('[data-testid="sidebar-navigation-items"], a[data-testid="new-conversation-button"]')
+    );
     if (hasNewChat) {
-      child.setAttribute(MODULE_ATTR, 'parked-native');
+      desiredModules.set(child, 'parked-native');
       const next = children[i + 1];
       if (
         next &&
         !next.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
         next.getBoundingClientRect().height <= 4
       ) {
-        next.setAttribute(MODULE_ATTR, 'parked-spacer');
+        desiredModules.set(next, 'parked-spacer');
       }
       continue;
     }
 
+    // Check settings button safely (only scan small containers, never huge subtrees)
+    const hasExplicitSettings = Boolean(child.querySelector('[data-testid="settings-button"]'));
+    let hasSettings = hasExplicitSettings || isSettingsElement(child);
+    if (!hasSettings && child.children.length <= 4) {
+      const btns = child.querySelectorAll('button, a, [role="button"]');
+      if (btns.length <= 4) {
+        for (let b = 0; b < btns.length; b += 1) {
+          if (isSettingsElement(btns[b])) {
+            hasSettings = true;
+            break;
+          }
+        }
+      }
+    }
+
     if (hasSettings) {
-      child.setAttribute(MODULE_ATTR, 'parked-native');
+      desiredModules.set(child, 'parked-native');
       const prev = children[i - 1];
       if (
         prev &&
         !prev.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
         prev.getBoundingClientRect().height <= 4
       ) {
-        prev.setAttribute(MODULE_ATTR, 'parked-spacer');
+        desiredModules.set(prev, 'parked-spacer');
       }
       continue;
     }
 
-    if (hasConvRow) {
-      child.setAttribute(MODULE_ATTR, 'archive-list-body');
-      continue;
-    }
-
-    if (i === 0 && btnCount === 0 && h >= 20 && h <= 64) {
-      child.setAttribute(MODULE_ATTR, 'parked-spacer');
+    if (i === 0 && !child.querySelector('button, a')) {
+      const h = child.getBoundingClientRect().height;
+      if (h >= 20 && h <= 64) {
+        desiredModules.set(child, 'parked-spacer');
+      }
     }
   }
 }
@@ -214,12 +278,16 @@ export function tagHostModules(enabled: boolean): void {
     return;
   }
 
-  split.setAttribute(SHELL_ATTR, 'workstation');
+  const desiredShells = new Map<HTMLElement, string>();
+  const desiredModules = new Map<HTMLElement, string>();
+  const desiredCrtModes = new Map<HTMLElement, string>();
+
+  desiredShells.set(split, 'workstation');
   if (navCol !== nav) {
-    navCol.setAttribute(MODULE_ATTR, 'archive-rail');
+    desiredModules.set(navCol, 'archive-rail');
   }
-  nav.setAttribute(MODULE_ATTR, 'archive-drive');
-  mainCol.setAttribute(MODULE_ATTR, 'crt-bezel');
+  desiredModules.set(nav, 'archive-drive');
+  desiredModules.set(mainCol, 'crt-bezel');
 
   const breadcrumb = mainCol.querySelector(
     'nav:not([data-testid="conversation-navigator"]):not(.agy-tl-rail)'
@@ -227,9 +295,15 @@ export function tagHostModules(enabled: boolean): void {
   const breadcrumbEl = breadcrumb instanceof HTMLElement ? breadcrumb : null;
 
   const crtMonitor = resolveCrtMonitor(mainCol, breadcrumbEl);
-  crtMonitor.setAttribute(MODULE_ATTR, 'crt-monitor');
+  desiredModules.set(crtMonitor, 'crt-monitor');
+  desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
-  tagNavChildren(nav);
+  collectNavChildTags(nav, desiredModules);
+
+  // Reconcile tags cleanly: removes stale tags from unmounted/swapped containers automatically
+  reconcileAttribute(SHELL_ATTR, desiredShells);
+  reconcileAttribute(MODULE_ATTR, desiredModules);
+  reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
 
   const deckTop = computeTopControlBottom();
   const splitTop = split.getBoundingClientRect().top;
@@ -241,8 +315,10 @@ export function tagHostModules(enabled: boolean): void {
   const monitorTopGap = Math.max(54, Math.min(120, Math.round(deckTop + 58 - monitorAnchorBottom)));
 
   const archiveWidth = Math.max(220, Math.min(420, Math.round(navCol.getBoundingClientRect().width || navRect.width)));
-  document.documentElement.style.setProperty('--astra-archive-width', `${archiveWidth}px`);
-  document.documentElement.style.setProperty('--astra-deck-top', `${deckTop}px`);
-  document.documentElement.style.setProperty('--astra-archive-top', `${archiveTopGap}px`);
-  document.documentElement.style.setProperty('--astra-monitor-top', `${monitorTopGap}px`);
+
+  // Memoized writes: ZERO root style invalidation when geometry hasn't changed!
+  setRootVarIfChanged('--astra-archive-width', `${archiveWidth}px`);
+  setRootVarIfChanged('--astra-deck-top', `${deckTop}px`);
+  setRootVarIfChanged('--astra-archive-top', `${archiveTopGap}px`);
+  setRootVarIfChanged('--astra-monitor-top', `${monitorTopGap}px`);
 }
