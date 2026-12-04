@@ -98,6 +98,39 @@ div[role="navigation"].bg-sidebar {
   gap: 4px;
 }
 
+.nav-top-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+}
+.nav-top-strip button {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: inherit;
+  padding: 2px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mock-function-deck,
+.mock-deck-subbuttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inner-row-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: var(--surface-primary);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
 a[data-testid="new-conversation-button"] {
   display: flex;
   align-items: center;

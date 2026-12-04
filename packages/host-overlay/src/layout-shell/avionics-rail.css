@@ -18,9 +18,10 @@ html[data-astra-engine="on"] .agy-aux-tabs,
 html[data-astra-engine="on"] .aux-tabs {
   background: var(--astra-bg-2) !important;
   border: 1px solid var(--astra-line) !important;
-  border-radius: var(--astra-radius-xs) !important;
-  padding: 2px !important;
-  gap: 2px !important;
+  border-radius: var(--astra-radius-sm) !important;
+  box-shadow: var(--astra-bevel-inset) !important;
+  padding: 3px !important;
+  gap: 3px !important;
 }
 
 html[data-astra-engine="on"] .agy-aux-tab {
@@ -32,7 +33,7 @@ html[data-astra-engine="on"] .agy-aux-tab {
   font-size: 10.5px !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
-  padding: 3px 10px !important;
+  padding: 4px 12px !important;
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
 }
 

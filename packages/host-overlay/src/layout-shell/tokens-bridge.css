@@ -1,3 +1,4 @@
+@import '@ad-astra/design-tokens/fonts.css';
 @import '@ad-astra/design-tokens/tokens.css';
 
 /* Multi-Scope Host Theme Variable Override (Preserving Monaco / Syntax / Git Diff) */
@@ -69,7 +70,7 @@ html[data-astra-engine="on"] [class*="border-border"] {
 html[data-astra-engine="on"] {
   background-color: var(--astra-bg) !important;
   color: var(--astra-ink) !important;
-  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 html[data-astra-engine="on"],

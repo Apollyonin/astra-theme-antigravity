@@ -1,17 +1,18 @@
 import type { DensityId } from './types.js';
 
 export const TYPOGRAPHY_TOKENS = {
-  display: "'Space Grotesk', 'Bahnschrift', 'DIN Alternate', 'Noto Sans SC', sans-serif",
-  ui: "'IBM Plex Sans', 'Bahnschrift', 'MiSans', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif",
-  mono: "'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, monospace",
-  stamp: "'JetBrains Mono', 'OCR A Extended', 'Cascadia Mono', monospace",
+  display: "'Space Grotesk', 'Archivo', 'Bahnschrift', 'DIN Alternate', 'Noto Sans SC', sans-serif",
+  ui: "'Archivo', 'Noto Sans SC', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif",
+  mono: "'IBM Plex Mono', 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace",
+  stamp: "'Share Tech Mono', 'IBM Plex Mono', 'OCR A Extended', monospace",
   serif: "'Source Han Serif SC', Georgia, serif",
 } as const;
 
 export const RADIUS_TOKENS = {
-  xs: '2px',
-  sm: '3px',
-  md: '4px',
+  xs: '6px',
+  sm: '10px',
+  md: '14px',
+  lg: '18px',
   pill: '999px',
 } as const;
 
@@ -56,6 +57,11 @@ export const SHADOW_TOKENS = {
   card: '0 4px 12px rgba(0, 0, 0, 0.14)',
   composer: '0 4px 14px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(0, 0, 0, 0.10)',
   popover: '0 12px 34px rgba(0, 0, 0, 0.18), 0 36px 88px rgba(0, 0, 0, 0.24)',
+  bevelRaised:
+    'inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(22, 24, 28, 0.16), 0 3px 10px rgba(0, 0, 0, 0.08)',
+  bevelInset:
+    'inset 0 2px 5px rgba(0, 0, 0, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.35)',
+  chassisShadow: '0 10px 30px rgba(14, 16, 20, 0.12), 0 2px 6px rgba(14, 16, 20, 0.08)',
 } as const;
 
 export const MOTION_TOKENS = {

@@ -6,6 +6,7 @@ export default defineConfig({
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true,
     cssCodeSplit: false,
+    assetsInlineLimit: 500_000,
     lib: {
       entry: resolve(__dirname, 'src/main.ts'),
       name: 'AdAstraOverlay',

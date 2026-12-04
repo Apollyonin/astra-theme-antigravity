@@ -1,5 +1,5 @@
 import { RHINE_INFINITY_SVG, type PhasePreset } from '@ad-astra/design-tokens';
-import { getMainWorkspace, getSidebarNav, hasRenderedMessages } from '../dom-adapters/host-adapter';
+import { getMainWorkspace, hasRenderedMessages } from '../dom-adapters/host-adapter';
 
 const START_TS = Date.now();
 
@@ -22,6 +22,8 @@ export function formatMET(ms: number): string {
 export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
   if (!enabled || !document.body) {
     document.getElementById('adastra-stage-layer')?.remove();
+    document.getElementById('adastra-cinema-ribbon')?.remove();
+    document.getElementById('adastra-deck-brand')?.remove();
     return;
   }
 
@@ -45,12 +47,20 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
           '<ellipse cx="320" cy="320" rx="196" ry="84" transform="rotate(24 320 320)" stroke="currentColor" stroke-width="1"/>' +
           '<circle class="adastra-ripple-hi" cx="508" cy="238" r="5" fill="currentColor"/>' +
         '</g>' +
-      '</svg>' +
-      '<div class="adastra-cinema-ribbon">' +
-        '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">LUNAR WHITE</span></span>' +
-        '<span class="adastra-rib-mid"><span id="adastra-rib-clock">T+00:00:00</span><span>DOCS · LOGS · STATUS</span></span>' +
-      '</div>';
+      '</svg>';
     document.body.appendChild(stage);
+  }
+
+  // Mount Cinema Ribbon directly on body with high z-index so sidebar never covers bottom-left
+  if (!document.getElementById('adastra-cinema-ribbon')) {
+    const ribbon = document.createElement('div');
+    ribbon.id = 'adastra-cinema-ribbon';
+    ribbon.className = 'adastra-cinema-ribbon notranslate';
+    ribbon.setAttribute('aria-hidden', 'true');
+    ribbon.innerHTML =
+      '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">LUNAR WHITE</span></span>' +
+      '<span class="adastra-rib-mid"><span id="adastra-rib-clock">T+00:00:00</span><span>CRT-01 · F1-F6 DECK · ARCHIVE DRIVE</span></span>';
+    document.body.appendChild(ribbon);
   }
 
   const phEl = document.getElementById('adastra-rib-phase');
@@ -64,25 +74,28 @@ export function refreshStageClock(): void {
 }
 
 export function syncSidebarCrest(enabled: boolean): void {
-  const nav = getSidebarNav();
-  if (!enabled || !nav) {
-    document.getElementById('adastra-sidebar-crest')?.remove();
+  // Remove legacy sidebar-crest node that overlapped native top-left controls
+  document.getElementById('adastra-sidebar-crest')?.remove();
+
+  const hasDeck = Boolean(document.querySelector('[data-astra-module="function-deck"]'));
+  if (!enabled || !hasDeck || !document.body) {
+    document.getElementById('adastra-deck-brand')?.remove();
     return;
   }
-  if (document.getElementById('adastra-sidebar-crest')) return;
 
-  const crest = document.createElement('div');
-  crest.id = 'adastra-sidebar-crest';
-  crest.className = 'notranslate';
-  crest.innerHTML =
-    '<div class="adastra-sc-top">' +
-      `<div class="adastra-sc-logo">${RHINE_INFINITY_SVG}</div>` +
-      '<div class="adastra-sc-meta">' +
-        '<div class="adastra-sc-title">Ad Astra</div>' +
-        '<div class="adastra-sc-sub">LONE TRAIL</div>' +
-      '</div>' +
-    '</div>';
-  nav.insertBefore(crest, nav.firstChild);
+  if (!document.getElementById('adastra-deck-brand')) {
+    const brand = document.createElement('div');
+    brand.id = 'adastra-deck-brand';
+    brand.className = 'notranslate';
+    brand.setAttribute('aria-hidden', 'true');
+    brand.innerHTML =
+      `<div class="adastra-db-logo">${RHINE_INFINITY_SVG}</div>` +
+      '<div class="adastra-db-meta">' +
+        '<div class="adastra-db-title">AD ASTRA</div>' +
+        '<div class="adastra-db-sub">MK-IV TERMINAL</div>' +
+      '</div>';
+    document.body.appendChild(brand);
+  }
 }
 
 export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: PhasePreset): void {
@@ -139,5 +152,12 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
   }
   const ep = document.getElementById('adastra-eh-ephemeris') ? document.getElementById('adastra-eh-epigraph') : null;
   if (ep) ep.textContent = preset.epigraph;
+
+  const mainRect = main.getBoundingClientRect();
+  if (mainRect.width > 120) {
+    hero.style.left = `${Math.round(mainRect.left + mainRect.width / 2)}px`;
+  } else {
+    hero.style.left = '42%';
+  }
   hero.classList.toggle('hidden', hasMessages);
 }

@@ -6,6 +6,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
+import { tagHostModules } from './dom-adapters/host-tagger';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
 import { CanvasFxController } from './effects/canvas-fx';
@@ -107,6 +108,7 @@ class AdAstraRuntime {
       }
     });
 
+    safeRun('hostTagger', () => tagHostModules(cfg.enabled));
     safeRun('sidebarCrest', () => syncSidebarCrest(cfg.enabled));
     safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
@@ -318,6 +320,7 @@ class AdAstraRuntime {
       const streaming = this.resolveStreamingState();
 
       safeRun('obsStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
+      safeRun('obsTagger', () => tagHostModules(cfg.enabled));
       safeRun('obsSidebar', () => syncSidebarCrest(cfg.enabled));
       safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));

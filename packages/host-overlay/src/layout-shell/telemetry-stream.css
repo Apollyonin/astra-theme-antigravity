@@ -1,14 +1,27 @@
-/* ZONE 3: Mission Telemetry Stream (Anti-Bubble Directive Strips, Telemetry Trays, Instrument Bays & Darkroom Code Terminals) */
-html[data-astra-engine="on"] main {
+/* ZONE 3: Vintage CRT Monitor Chassis & Mission Telemetry Stream */
+html[data-astra-engine="on"] [data-astra-module="crt-bezel"] {
+  background: transparent !important;
+  border: none !important;
+}
+
+html[data-astra-engine="on"] main,
+html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
   position: relative;
-  padding-bottom: 22px !important;
+  border: 2px solid var(--astra-side-border) !important;
+  border-radius: var(--astra-radius-lg) !important;
+  background: var(--astra-bg) !important;
+  box-shadow: var(--astra-chassis-shadow), inset 0 2px 6px rgba(0, 0, 0, 0.06) !important;
+  padding-bottom: 18px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
 }
 
 /* Empty-State Orbital Constellation */
 #adastra-empty-hero {
   position: fixed;
-  top: 42%;
-  left: 58%;
+  top: 46%;
+  left: 42%;
   transform: translate(-50%, -50%);
   z-index: 2;
   pointer-events: auto;
@@ -86,10 +99,10 @@ html[data-astra-engine="on"] .user-msg {
   background: var(--astra-side-elev) !important;
   border: 1px solid var(--astra-line) !important;
   border-left: 4px solid var(--astra-row-active-bg) !important;
-  border-radius: var(--astra-radius-xs) !important;
+  border-radius: var(--astra-radius-md) !important;
   padding: var(--astra-msg-pad-y, 12px) var(--astra-msg-pad-x, 16px) !important;
   color: var(--astra-ink) !important;
-  box-shadow: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
 }
 
 /* 2. Collapsible AI Thinking Telemetry Tray (Recessed surface + Rhine Teal left rail) */
@@ -97,8 +110,8 @@ html[data-astra-engine="on"] [data-testid="thinking-block"],
 html[data-astra-engine="on"] .astra-thinking-card {
   background: var(--astra-bg-2) !important;
   border: 1px solid var(--astra-line) !important;
-  border-left: 3px solid var(--astra-teal) !important;
-  border-radius: var(--astra-radius-xs) !important;
+  border-left: 4px solid var(--astra-teal) !important;
+  border-radius: var(--astra-radius-sm) !important;
   padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
   color: var(--astra-ink-2) !important;
   font-family: var(--astra-font-mono) !important;
@@ -109,8 +122,8 @@ html[data-astra-engine="on"] [data-testid="tool-call-card"],
 html[data-astra-engine="on"] .astra-tool-card {
   background: var(--astra-side-elev) !important;
   border: 1px solid var(--astra-line) !important;
-  border-left: 3px solid var(--astra-ochre) !important;
-  border-radius: var(--astra-radius-xs) !important;
+  border-left: 4px solid var(--astra-ochre) !important;
+  border-radius: var(--astra-radius-sm) !important;
   padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
   color: var(--astra-ink) !important;
 }
@@ -119,7 +132,7 @@ html[data-astra-engine="on"] .astra-tool-card {
 html[data-astra-engine="on"] [data-quotable="true"] {
   background: var(--astra-side-elev) !important;
   border: 1px solid var(--astra-line) !important;
-  border-radius: var(--astra-radius-xs) !important;
+  border-radius: var(--astra-radius-md) !important;
   padding: 16px 18px !important;
 }
 
@@ -157,7 +170,7 @@ html[data-astra-engine="on"] .markdown-body blockquote {
   background: var(--astra-bg-2) !important;
   border: 1px solid var(--astra-line) !important;
   border-left: 4px solid var(--astra-ochre) !important;
-  border-radius: var(--astra-radius-xs) !important;
+  border-radius: var(--astra-radius-sm) !important;
   padding: var(--astra-msg-pad-y, 10px) var(--astra-msg-pad-x, 14px) !important;
   color: var(--astra-ink-2) !important;
 }
@@ -169,7 +182,7 @@ html[data-astra-engine="on"] .markdown-body pre {
   color: var(--astra-terminal-ink) !important;
   border: 1px solid var(--astra-line) !important;
   border-top: 3px solid var(--astra-chrome) !important;
-  border-radius: var(--astra-radius-xs) !important;
+  border-radius: var(--astra-radius-sm) !important;
   box-shadow: none !important;
 }
 

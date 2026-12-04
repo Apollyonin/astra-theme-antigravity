@@ -2,6 +2,8 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-stage-layer',
   'adastra-topbar-badge-host',
   'adastra-sidebar-crest',
+  'adastra-deck-brand',
+  'adastra-cinema-ribbon',
   'adastra-empty-hero',
   'adastra-phase-wave',
   'adastra-splash-root',

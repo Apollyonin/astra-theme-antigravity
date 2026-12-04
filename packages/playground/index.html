@@ -49,6 +49,12 @@
     <!-- ZONE 1: Avionics Telemetry Rail (40px) -->
     <header class="titlebar" data-testid="title-bar">
       <div class="titlebar-left">
+        <div class="nav-top-strip">
+          <button type="button" aria-label="Toggle Sidebar" title="Sidebar">[|]</button>
+          <button type="button" aria-label="Back">←</button>
+          <button type="button" aria-label="Forward">→</button>
+          <button type="button" aria-label="Search">⌕</button>
+        </div>
         <span class="titlebar-dot"></span>
         <span>TRIMOUNT // ACTIVE MISSION</span>
       </div>
@@ -67,37 +73,59 @@
     </header>
 
     <div class="workspace-body">
-      <!-- ZONE 2: Mission Index Rail (272px) -->
+      <!-- ZONE 2: Mission Index Rail (Sidebar Deck -> Relocated into Vintage PC Modules) -->
       <div role="navigation" aria-label="Sidebar" class="bg-sidebar">
-        <a data-testid="new-conversation-button" href="#new">LAUNCH NEW MISSION</a>
+        <!-- Fig 5 Function Deck Wrapper -->
+        <div class="mock-function-deck">
+          <a data-testid="new-conversation-button" class="agy-button-custom" href="#new">
+            <span aria-hidden="true">+</span>
+            <span>新建对话</span>
+          </a>
+          <div class="mock-deck-subbuttons">
+            <button class="agy-button-custom" type="button">自动化</button>
+            <button class="agy-button-custom" type="button">插件</button>
+            <button class="agy-button-custom" type="button">Ad Astra Studio</button>
+            <button class="agy-button-custom" type="button">Billion Context</button>
+            <button class="agy-button-custom" type="button">Trajectory Lens</button>
+          </div>
+        </div>
 
+        <!-- Fig 6 Archive List -->
         <div class="section-hdr group/section-header">
-          <span class="text-xs">INVESTIGATION</span>
+          <span class="text-xs">项目列表</span>
         </div>
         <div data-testid="conversation-row-sidebar" data-selected="true" class="bg-sidebar-secondary">
-          <span>01 · Orbital Propulsion Refactor</span>
-          <span class="row-idx">01</span>
+          <div class="inner-row-box">
+            <span>Refactor Prompt Phase 1 Exec...</span>
+            <span class="row-idx">4m</span>
+          </div>
         </div>
         <div data-testid="conversation-row-sidebar">
-          <span>02 · Telemetry Bus Calibration</span>
-          <span class="row-idx">02</span>
+          <div class="inner-row-box">
+            <span>Stitch Skills Installation And...</span>
+            <span class="row-idx">19m</span>
+          </div>
         </div>
 
         <div class="section-hdr group/section-header">
-          <span class="text-xs">ACTIVE TRAJECTORIES</span>
+          <span class="text-xs">DIALOGUE</span>
         </div>
         <div data-testid="conversation-row-sidebar">
-          <span>03 · Nav-Core Latency Patch</span>
-          <span class="row-idx">03</span>
+          <div class="inner-row-box">
+            <span>主题 Switcher Implementation</span>
+            <span class="row-idx">6h</span>
+          </div>
         </div>
         <div data-testid="conversation-row-sidebar">
-          <span>04 · Archive: Apollo-11 Sim</span>
-          <span class="row-idx">04</span>
+          <div class="inner-row-box">
+            <span>AGY Market Plugin Installation...</span>
+            <span class="row-idx">7d</span>
+          </div>
         </div>
 
+        <!-- Fig 7 Bottom Settings Pod -->
         <div class="sidebar-footer-actions">
-          <button class="agy-button-custom" type="button">◈ System Diagnostics</button>
-          <button class="agy-button-custom" type="button" id="pg-open-modal-btn">◇ Preferences</button>
+          <button class="agy-button-custom" type="button" id="pg-open-modal-btn">⚙ 设置</button>
         </div>
       </div>
 
