@@ -146,46 +146,41 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
           '<circle cx="328" cy="210" r="3.6" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.78"/>' +
         '</g>' +
       '</svg>' +
-      '<svg class="adastra-stage-rocket" viewBox="0 0 360 360" fill="none">' +
-        '<path d="M36 322 Q156 266 232 134" stroke="currentColor" stroke-width="1" stroke-dasharray="5 6" stroke-opacity="0.78"/>' +
-        '<path d="M22 332 Q150 278 242 150" stroke="var(--astra-teal, #74b8ae)" stroke-width="0.85" stroke-dasharray="2 6" stroke-opacity="0.68"/>' +
-        '<circle cx="62" cy="309" r="3" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.72"/>' +
-        '<line x1="226" y1="54" x2="298" y2="54" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.45"/>' +
-        '<g class="adastra-rocket-float">' +
-          '<g transform="translate(232 134) rotate(36)">' +
-            '<path d="M0 -68 C13 -48 18 -20 18 18 L18 52 L-18 52 L-18 18 C-18 -20 -13 -48 0 -68 Z" stroke="currentColor" stroke-width="1.35"/>' +
-            '<path d="M0 -68 C6 -54 9 -40 9 -28 L-9 -28 C-9 -40 -6 -54 0 -68 Z" fill="var(--astra-accent, #c73f32)" fill-opacity="0.22" stroke="var(--astra-accent, #c73f32)" stroke-width="1"/>' +
-            '<line x1="-18" y1="-8" x2="18" y2="-8" stroke="currentColor" stroke-width="0.9"/>' +
-            '<line x1="-18" y1="22" x2="18" y2="22" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3"/>' +
-            '<line x1="0" y1="-26" x2="0" y2="52" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.58"/>' +
-            '<circle cx="0" cy="6" r="5.5" stroke="var(--astra-teal, #74b8ae)" stroke-width="1.05"/>' +
-            '<path d="M-18 26 L-34 58 L-18 52 Z" stroke="currentColor" stroke-width="1.15" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.16"/>' +
-            '<path d="M18 26 L34 58 L18 52 Z" stroke="currentColor" stroke-width="1.15" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.16"/>' +
-            '<path d="M-10 52 L-14 66 L14 66 L10 52" stroke="currentColor" stroke-width="1.1"/>' +
-            '<path d="M-5 66 L0 86 L5 66" stroke="var(--astra-ochre, #e59a38)" stroke-width="1.2" stroke-opacity="0.88"/>' +
-          '</g>' +
+      '<svg class="adastra-stage-station" viewBox="0 0 360 320" fill="none">' +
+        '<path d="M18 286 Q164 206 336 62" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.72"/>' +
+        '<path d="M26 294 Q170 214 340 72" stroke="var(--astra-teal, #74b8ae)" stroke-width="0.75" stroke-dasharray="2 5" stroke-opacity="0.56"/>' +
+        '<circle cx="96" cy="240" r="2.1" fill="currentColor" fill-opacity="0.52"/>' +
+        '<text x="86" y="255" fill="currentColor" fill-opacity="0.52" font-family="monospace" font-size="7" letter-spacing="1.1">-10M</text>' +
+        '<circle cx="272" cy="116" r="2.1" fill="currentColor" fill-opacity="0.52"/>' +
+        '<text x="278" y="128" fill="currentColor" fill-opacity="0.52" font-family="monospace" font-size="7" letter-spacing="1.1">+10M</text>' +
+        '<path d="M46 270 L50 264 L54 270 Z" stroke="var(--astra-ochre, #e59a38)" stroke-width="0.9" fill="none"/>' +
+        '<text x="58" y="274" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.72" font-family="monospace" font-size="7" letter-spacing="1.1">AN 118.4°E</text>' +
+        '<g transform="translate(186 174)">' +
+          '<circle cx="0" cy="0" r="12" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2.5 3" stroke-opacity="0.68"/>' +
+          '<rect x="-6" y="-3" width="12" height="6" rx="1" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.86"/>' +
+          '<line x1="-10" y1="0" x2="10" y2="0" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.78"/>' +
+          '<line x1="0" y1="-8" x2="0" y2="8" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.66"/>' +
+          '<circle cx="0" cy="0" r="2.4" fill="var(--astra-accent, #c73f32)"/>' +
         '</g>' +
-        '<text x="234" y="46" fill="currentColor" fill-opacity="0.68" font-family="monospace" font-size="8" letter-spacing="1.4">PIONEER-IV // LAUNCH VECTOR</text>' +
-        '<text x="28" y="348" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.72" font-family="monospace" font-size="7.5" letter-spacing="1.3">MECO +02:41 · APO 408 KM</text>' +
+        '<path d="M196 164 L218 142 H334" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.52"/>' +
+        '<text x="220" y="137" fill="currentColor" fill-opacity="0.74" font-family="monospace" font-size="7.8" letter-spacing="1.3">STA-01 // ORBITAL LAB</text>' +
+        '<text x="220" y="153" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.74" font-family="monospace" font-size="7" letter-spacing="1.2">INC 51.6° · ALT 408 KM</text>' +
       '</svg>' +
-      '<svg class="adastra-stage-satellite" viewBox="0 0 280 220" fill="none">' +
-        '<g class="adastra-sat-drift">' +
-          '<path d="M140 128 L96 196 L184 196 Z" stroke="var(--astra-teal, #74b8ae)" stroke-width="0.85" stroke-dasharray="3 5" stroke-opacity="0.55"/>' +
-          '<g transform="translate(140 94) rotate(-18)">' +
-            '<rect x="-18" y="-14" width="36" height="28" rx="2" stroke="currentColor" stroke-width="1.25"/>' +
-            '<circle cx="0" cy="0" r="6" stroke="var(--astra-ochre, #e59a38)" stroke-width="1"/>' +
-            '<rect x="-92" y="-10" width="66" height="20" stroke="currentColor" stroke-width="1.05"/>' +
-            '<path d="M-70 -10 V10 M-48 -10 V10 M-92 0 H-26" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.62"/>' +
-            '<rect x="26" y="-10" width="66" height="20" stroke="currentColor" stroke-width="1.05"/>' +
-            '<path d="M48 -10 V10 M70 -10 V10 M26 0 H92" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.62"/>' +
-            '<line x1="-26" y1="0" x2="-18" y2="0" stroke="currentColor" stroke-width="1.2"/>' +
-            '<line x1="18" y1="0" x2="26" y2="0" stroke="currentColor" stroke-width="1.2"/>' +
-            '<path d="M-12 14 Q0 28 12 14" stroke="var(--astra-accent, #c73f32)" stroke-width="1.15"/>' +
-            '<line x1="0" y1="14" x2="0" y2="30" stroke="var(--astra-accent, #c73f32)" stroke-width="1"/>' +
-            '<circle cx="0" cy="31" r="2" fill="var(--astra-accent, #c73f32)"/>' +
-          '</g>' +
+      '<svg class="adastra-stage-satellite" viewBox="0 0 280 200" fill="none">' +
+        '<path d="M20 176 Q142 78 266 56" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.66"/>' +
+        '<circle cx="78" cy="134" r="1.9" fill="currentColor" fill-opacity="0.48"/>' +
+        '<text x="58" y="149" fill="currentColor" fill-opacity="0.48" font-family="monospace" font-size="6.8" letter-spacing="1">T-05M</text>' +
+        '<circle cx="224" cy="66" r="1.9" fill="currentColor" fill-opacity="0.48"/>' +
+        '<text x="220" y="79" fill="currentColor" fill-opacity="0.48" font-family="monospace" font-size="6.8" letter-spacing="1">T+05M</text>' +
+        '<g transform="translate(152 92)">' +
+          '<circle cx="0" cy="0" r="8.5" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 2.5" stroke-opacity="0.62"/>' +
+          '<line x1="-7" y1="0" x2="7" y2="0" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.78"/>' +
+          '<line x1="0" y1="-5" x2="0" y2="5" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.72"/>' +
+          '<circle cx="0" cy="0" r="2.8" fill="var(--astra-teal, #74b8ae)"/>' +
         '</g>' +
-        '<text x="140" y="28" text-anchor="middle" fill="currentColor" fill-opacity="0.64" font-family="monospace" font-size="8" letter-spacing="1.4">ORBITAL RELAY // SAT-09</text>' +
+        '<path d="M160 84 L176 68 H266" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.5"/>' +
+        '<text x="178" y="63" fill="currentColor" fill-opacity="0.72" font-family="monospace" font-size="7.6" letter-spacing="1.2">SAT-09 // RELAY</text>' +
+        '<text x="178" y="78" fill="var(--astra-teal, #74b8ae)" fill-opacity="0.74" font-family="monospace" font-size="6.8" letter-spacing="1.1">RA 14h28m · +22°</text>' +
       '</svg>';
     document.body.appendChild(stage);
   }
