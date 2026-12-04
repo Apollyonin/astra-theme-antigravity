@@ -11,6 +11,11 @@ import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
 import { CanvasFxController } from './effects/canvas-fx';
+import {
+  clearCrtTransition,
+  playCrtViewTransition,
+  type CrtTransitionKind,
+} from './effects/crt-transition';
 import { clearPhaseWave, playPhaseWave } from './effects/shockwave';
 import { ConfigBridge, type DeployBootstrapMeta } from './theme-engine/config-bridge';
 import { scanAndOverrideHostVars, type CssomSweepReport } from './theme-engine/cssom-sweeper';
@@ -57,6 +62,7 @@ export interface AdAstraPublicApi {
   setConstellation: (on: boolean) => boolean;
   replayBoot: () => void;
   dismissBoot: () => void;
+  triggerCrtTransition?: (kind?: CrtTransitionKind) => void;
   setActivityState: (state: ActivityOverride) => void;
   getState: () => AstraConfig;
   listPresets: () => PhasePreset[];
@@ -87,6 +93,7 @@ class AdAstraRuntime {
     this.domObserver.stop();
     this.canvasFx.stop();
     this.scheduleWatcher.stop();
+    clearCrtTransition();
     if (this.clockTimer) {
       window.clearInterval(this.clockTimer);
       this.clockTimer = 0;
@@ -170,6 +177,7 @@ class AdAstraRuntime {
       safeRun('dismissEffects', () => {
         dismissBootSplash(true, cfg.motion);
         clearPhaseWave();
+        clearCrtTransition();
       });
     }
   }
@@ -223,6 +231,10 @@ class AdAstraRuntime {
       },
       onKeyClick: () => {
         playRelaySound(this.store.getConfig().sound, 'phase');
+      },
+      onViewSwitch: (kind) => {
+        const cfg = this.store.getConfig();
+        playCrtViewTransition(cfg.enabled, cfg.motion, kind);
       },
     });
   }
@@ -317,6 +329,10 @@ class AdAstraRuntime {
         playBootSplash(this.store.getActivePreset(), this.store.getConfig().sound, this.store.getConfig().motion);
       },
       dismissBoot: () => dismissBootSplash(false, this.store.getConfig().motion),
+      triggerCrtTransition: (kind: CrtTransitionKind = 'chat') => {
+        const cfg = this.store.getConfig();
+        playCrtViewTransition(cfg.enabled, cfg.motion, kind);
+      },
       setActivityState: (state: ActivityOverride) => {
         this.store.setActivityOverride(state);
         this.sync(false);
@@ -356,6 +372,16 @@ class AdAstraRuntime {
     document.addEventListener(
       'keydown',
       (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+          const k = String(e.key || '').toLowerCase();
+          if (k === 'n' && !e.shiftKey) {
+            const cfg = this.store.getConfig();
+            playCrtViewTransition(cfg.enabled, cfg.motion, 'chat');
+          } else if (e.key === ',') {
+            const cfg = this.store.getConfig();
+            playCrtViewTransition(cfg.enabled, cfg.motion, 'settings');
+          }
+        }
         if (e.key === 'Escape' && document.getElementById('adastra-splash-root')) {
           e.preventDefault();
           dismissBootSplash(false, this.store.getConfig().motion);
@@ -386,6 +412,33 @@ class AdAstraRuntime {
             e.preventDefault();
             void copyLayoutSnapshotToClipboard();
           }
+        }
+      },
+      { capture: true, signal }
+    );
+
+    document.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const cfg = this.store.getConfig();
+        if (!cfg.enabled || !cfg.motion) return;
+
+        if (
+          target.closest(
+            'div[data-testid="conversation-row-sidebar"], a[data-testid="new-conversation-button"], button[data-testid="app-icon-new-conversation-button"]'
+          )
+        ) {
+          playCrtViewTransition(cfg.enabled, cfg.motion, 'chat');
+        } else if (
+          target.closest(
+            '[data-testid="sidebar-navigation-items"] a, [data-testid="sidebar-navigation-items"] button, .agy-aux-tab'
+          )
+        ) {
+          playCrtViewTransition(cfg.enabled, cfg.motion, 'subview');
+        } else if (target.closest('button[data-testid="settings-button"]')) {
+          playCrtViewTransition(cfg.enabled, cfg.motion, 'settings');
         }
       },
       { capture: true, signal }

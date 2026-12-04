@@ -9,6 +9,7 @@ export interface VintageDecksCallbacks {
   onTogglePolarity?: () => void;
   onToggleEnabled: () => void;
   onKeyClick: () => void;
+  onViewSwitch?: (kind: 'chat' | 'subview' | 'settings') => void;
 }
 
 interface NativeNavItem {
@@ -310,6 +311,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
       e.preventDefault();
       e.stopPropagation();
       const target = queryFirst(HOST_SELECTORS.newChatButton);
+      callbacks.onViewSwitch?.('chat');
       proxyNativeClick(target, callbacks.onKeyClick);
     });
 
@@ -608,6 +610,7 @@ function mountCommandDeck(
       e.preventDefault();
       e.stopPropagation();
       const target = queryFirst(HOST_SELECTORS.settingsButton);
+      callbacks.onViewSwitch?.('settings');
       proxyNativeClick(target, callbacks.onKeyClick);
     });
     shadow.getElementById('deck-bypass-btn')?.addEventListener('click', (e) => {
@@ -695,6 +698,7 @@ function mountCommandDeck(
         const refreshed = collectModuleTabs().find((entry) => entry.label === item.label);
         liveTarget = refreshed ? refreshed.el : null;
       }
+      callbacks.onViewSwitch?.('subview');
       proxyNativeClick(liveTarget, callbacks.onKeyClick);
     });
 

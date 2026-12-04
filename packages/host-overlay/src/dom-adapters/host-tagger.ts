@@ -5,6 +5,7 @@ const SHELL_ATTR = 'data-astra-shell';
 const MODULE_ATTR = 'data-astra-module';
 const CRT_MODE_ATTR = 'data-astra-crt-mode';
 const SEND_BTN_ATTR = 'data-astra-send-btn';
+const USER_BUBBLE_ATTR = 'data-astra-user-bubble';
 
 const COMPOSER_SEND_SELECTOR =
   'button[data-testid="input-send-button"]:not([aria-haspopup]), button[type="submit"]:not([aria-haspopup]), button[aria-label*="Send"]:not([aria-haspopup]), button[aria-label*="发送"]:not([aria-haspopup]), button[aria-label*="Submit"]:not([aria-haspopup]), button[aria-label*="提交"]:not([aria-haspopup])';
@@ -53,6 +54,51 @@ function clearShellAndModuleTags(): void {
 function clearAllTags(): void {
   clearShellAndModuleTags();
   document.querySelectorAll(`[${SEND_BTN_ATTR}]`).forEach((el) => el.removeAttribute(SEND_BTN_ATTR));
+  document.querySelectorAll(`[${USER_BUBBLE_ATTR}]`).forEach((el) => el.removeAttribute(USER_BUBBLE_ATTR));
+}
+
+function hasNonEmptyText(el: HTMLElement): boolean {
+  return (el.textContent || '').trim().length > 0;
+}
+
+function collectUserMessageBubbles(): Map<HTMLElement, string> {
+  const desired = new Map<HTMLElement, string>();
+  const messages = document.querySelectorAll('[data-testid="user-message"]');
+
+  for (let i = 0; i < messages.length; i += 1) {
+    const msg = messages[i];
+    if (!(msg instanceof HTMLElement)) continue;
+
+    const divs = msg.querySelectorAll('div');
+    let noImgMatch: HTMLElement | null = null;
+    let fallbackMatch: HTMLElement | null = null;
+
+    for (let d = 0; d < divs.length; d += 1) {
+      const el = divs[d];
+      if (!(el instanceof HTMLElement)) continue;
+      if (el.closest('pre, code, button, [role="toolbar"]')) continue;
+      if (!hasNonEmptyText(el)) continue;
+
+      const cls = typeof el.className === 'string' ? el.className : '';
+      if (!/\brounded(?:\b|-)/.test(cls)) continue;
+      if (!/\b(?:bg-|border\b|shadow\b|px-|py-)/.test(cls)) continue;
+
+      if (!fallbackMatch) {
+        fallbackMatch = el;
+      }
+      if (!el.querySelector('img')) {
+        noImgMatch = el;
+        break;
+      }
+    }
+
+    const chosen = noImgMatch || fallbackMatch;
+    if (chosen) {
+      desired.set(chosen, '1');
+    }
+  }
+
+  return desired;
 }
 
 const COMPOSER_EXPLICIT_SEND_TEXT = /^(send|submit|发送|提交)$/i;
@@ -413,6 +459,7 @@ export function tagHostModules(enabled: boolean): void {
 
   const desiredSendBtns = collectComposerSendButtons();
   reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
+  reconcileAttribute(USER_BUBBLE_ATTR, collectUserMessageBubbles());
 
   const nav = getSidebarNav();
   if (!nav) {
