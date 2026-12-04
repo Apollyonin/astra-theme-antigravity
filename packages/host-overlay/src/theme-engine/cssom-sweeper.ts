@@ -41,6 +41,7 @@ export function mapHostVarToPalette(name: string, pal: PhasePalette, isDark = fa
   if (/sidebar/.test(k) && /foreground|text|ink/.test(k)) return pal.ink;
   if (/sidebar/.test(k) && /border/.test(k)) return pal.line;
   if (/sidebar/.test(k) && /primary|accent/.test(k)) return pal.accent;
+  if (/sidebar/.test(k) && /secondary/.test(k)) return pal.rowActiveBg;
   if (/sidebar/.test(k)) return pal.side;
   if (/popover|dialog|modal|tooltip|menu/.test(k) && !/foreground|text|border/.test(k)) return pal.pop;
   if (/card|elevated|elev/.test(k) && !/foreground|text|border/.test(k)) return pal.elev;

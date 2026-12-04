@@ -109,12 +109,14 @@ class AdAstraRuntime {
     safeRun('startWatchers', () => this.startWatchers());
 
     const cfg = this.store.getConfig();
-    if (cfg.enabled && cfg.bootOnStart && !hasBootedInSession()) {
+    const willBoot = cfg.enabled && cfg.bootOnStart && !hasBootedInSession();
+    if (willBoot) {
       safeRun('bootSplash', () => {
         playBootSplash(this.store.getActivePreset(), cfg.sound, cfg.motion);
       });
     }
 
+    const sweepDelay = willBoot ? 6100 : 800;
     this.hydrationTimer = window.setTimeout(() => {
       this.hydrationTimer = 0;
       safeRun('postHydrationSweep', () => {
@@ -128,7 +130,7 @@ class AdAstraRuntime {
         resetTitleBarCache();
         syncNativeTitleBarOverlay(current.enabled, preset);
       });
-    }, 800);
+    }, sweepDelay);
   }
 
   public sync(withWave: boolean): void {

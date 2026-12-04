@@ -146,6 +146,7 @@ export class CanvasFxController {
       this.rafId = window.requestAnimationFrame(frame);
       if (ts - this.lastFrame < 32) return;
       this.lastFrame = ts;
+      if (document.documentElement.classList.contains('adastra-booting')) return;
 
       const { w, h } = resize();
       const cur = getPreset();

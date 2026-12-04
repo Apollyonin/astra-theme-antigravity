@@ -182,7 +182,15 @@ html.adastra-paused .adastra-stage-compass .adastra-compass-inner,
 html.adastra-paused .adastra-stage-scanline,
 html.adastra-paused .adastra-cm-accent,
 html.adastra-paused .adastra-rib-beacon,
-html.adastra-paused .adastra-rib-eq i {
+html.adastra-paused .adastra-rib-eq i,
+html.adastra-booting .adastra-stage-ripples .adastra-spin-slow,
+html.adastra-booting .adastra-stage-ripples .adastra-spin-rev,
+html.adastra-booting .adastra-stage-compass .adastra-compass-outer,
+html.adastra-booting .adastra-stage-compass .adastra-compass-inner,
+html.adastra-booting .adastra-stage-scanline,
+html.adastra-booting .adastra-cm-accent,
+html.adastra-booting .adastra-rib-beacon,
+html.adastra-booting .adastra-rib-eq i {
   animation-play-state: paused !important;
 }
 
@@ -257,6 +265,8 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   position: fixed;
   inset: 0;
   z-index: 9999998;
+  contain: strict;
+  will-change: opacity;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -294,6 +304,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 #adastra-splash-root .rh-bg {
   position: absolute;
   inset: 0;
+  will-change: transform, opacity;
   background: var(--rh-bg);
   background-image:
     radial-gradient(circle at 52% 45%, rgba(116, 184, 174, 0.08) 0%, transparent 62%),
@@ -322,7 +333,8 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   width: 60%;
   height: 160%;
   background: linear-gradient(108deg, transparent 20%, rgba(255, 255, 255, 0.08) 48%, transparent 76%);
-  transform: rotate(12deg);
+  will-change: transform, opacity;
+  transform: translate3d(-20%, 0, 0) rotate(12deg);
   animation: rhSheenSweep 5.6s var(--astra-ease-out) forwards;
   pointer-events: none;
 }
@@ -337,6 +349,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   position: absolute;
   border: 1px solid var(--rh-wire);
   transform-origin: top center;
+  will-change: transform, opacity;
   animation: rhColGrow 0.42s var(--astra-ease-out) both;
 }
 #adastra-splash-root .rh-col-left::after,
@@ -348,6 +361,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   top: 0;
   height: 16px;
   border-top: 1.5px solid var(--rh-ochre);
+  will-change: transform, opacity;
   opacity: 0;
   pointer-events: none;
 }
@@ -455,6 +469,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   align-items: center;
   justify-content: center;
   text-align: center;
+  will-change: transform, opacity;
   opacity: 0;
   transform: translateY(10px) scale(0.97);
   transition: opacity 0.32s var(--astra-ease-out), transform 0.38s var(--astra-ease-out);
@@ -478,6 +493,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   top: -12px;
   bottom: 24px;
   border: 1px dashed var(--rh-wire);
+  will-change: transform, opacity;
   opacity: 0;
   pointer-events: none;
 }
@@ -485,10 +501,11 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   position: absolute;
   left: 6%;
   right: 6%;
-  top: 6%;
+  top: 0;
   height: 2px;
   background: var(--astra-tri-stripe);
-  box-shadow: 0 0 14px var(--rh-teal);
+  box-shadow: 0 0 6px var(--rh-teal);
+  will-change: transform, opacity;
   opacity: 0;
   pointer-events: none;
   z-index: 2;
@@ -520,7 +537,10 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 #adastra-splash-root .rh-id-bars i {
   display: block;
   width: 2px;
-  height: 3px;
+  height: 11px;
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+  transform: scaleY(0.24);
   background: var(--rh-teal);
 }
 #adastra-splash-root .rh-id-bars i:nth-child(2n) { background: var(--rh-ochre); }
@@ -535,8 +555,11 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 }
 #adastra-splash-root .rh-id-bar-fill {
   display: block;
-  width: 0%;
+  width: 100%;
   height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
   background: linear-gradient(90deg, var(--rh-accent), var(--rh-ochre), var(--rh-teal));
 }
 #adastra-splash-root .rh-epigraph {
@@ -588,6 +611,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   animation: adastraFadeUp 0.42s var(--astra-ease-out) 0.08s both;
 }
 #adastra-splash-root[data-beat="1"] .id-title-cn {
+  transform-origin: 280px 55px;
   animation: rhIdTitleReveal 0.58s var(--astra-ease-out) 0.12s both;
 }
 #adastra-splash-root[data-beat="1"] .id-rule {
@@ -603,6 +627,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   animation: rhIdDiamondLock 0.48s var(--astra-ease-out) 0.26s both;
 }
 #adastra-splash-root[data-beat="1"] .id-sub-en {
+  transform-origin: 280px 106px;
   animation: rhIdSubSettle 0.52s var(--astra-ease-out) 0.40s both;
 }
 #adastra-splash-root[data-beat="1"] .rh-beat1-telemetry {
@@ -633,13 +658,16 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   height: auto;
   display: block;
   color: var(--rh-ink);
+  will-change: transform;
 }
 #adastra-splash-root .ret-ring-outer {
   transform-origin: 140px 126px;
+  will-change: transform;
   animation: adastraSpin 12s linear infinite;
 }
 #adastra-splash-root .ret-ring-mid {
   transform-origin: 140px 126px;
+  will-change: transform;
   animation: adastraSpinRev 8s linear infinite;
 }
 #adastra-splash-root .rh-orbital-telemetry {
@@ -671,7 +699,8 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   top: 0;
   height: 2px;
   background: var(--astra-tri-stripe);
-  box-shadow: 0 0 14px var(--rh-ochre);
+  box-shadow: 0 0 6px var(--rh-ochre);
+  will-change: transform, opacity;
   opacity: 0;
   pointer-events: none;
 }
@@ -709,7 +738,10 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 }
 #adastra-splash-root .rh-eq i {
   width: 2px;
-  height: 5px;
+  height: 12px;
+  transform-origin: bottom center;
+  will-change: transform;
+  transform: scaleY(0.28);
   background: var(--rh-ochre);
   animation: rhEq 0.55s ease-in-out infinite alternate;
 }
@@ -742,7 +774,10 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 }
 #adastra-splash-root .rh-progress-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
   background: linear-gradient(90deg, var(--rh-accent), var(--rh-ochre), var(--rh-teal));
   animation: rhLoadBar 5.55s linear forwards;
 }
@@ -777,10 +812,10 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   100% { transform: translateY(100vh); opacity: 0; }
 }
 @keyframes rhColScan {
-  0% { top: 0%; opacity: 0; }
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
   18% { opacity: 0.72; }
   82% { opacity: 0.65; }
-  100% { top: 94%; opacity: 0; }
+  100% { transform: translate3d(0, 340px, 0); opacity: 0; }
 }
 @keyframes rhIdCornerTL {
   from { opacity: 0; transform: translate(-14px, -10px); }
@@ -811,8 +846,8 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   to { opacity: 1; transform: scale(1); }
 }
 @keyframes rhIdTitleReveal {
-  from { opacity: 0; clip-path: inset(0 50% 0 50%); transform: translateY(4px); }
-  to { opacity: 1; clip-path: inset(0 0% 0 0%); transform: translateY(0); }
+  from { opacity: 0; transform: translateY(7px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes rhIdRuleDraw {
   from { stroke-dashoffset: 100; }
@@ -823,26 +858,26 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   to { opacity: 1; transform: rotate(0deg) scale(1); }
 }
 @keyframes rhIdSubSettle {
-  from { opacity: 0; letter-spacing: 9px; }
-  to { opacity: 1; letter-spacing: 5.2px; }
+  from { opacity: 0; transform: scaleX(1.14); }
+  to { opacity: 1; transform: scaleX(1); }
 }
 @keyframes rhIdReticleLock {
   from { opacity: 0; transform: scale(1.08); }
   to { opacity: 0.72; transform: scale(1); }
 }
 @keyframes rhIdScanSweep {
-  0% { top: 4%; opacity: 0; }
+  0% { transform: translate3d(0, 12px, 0); opacity: 0; }
   16% { opacity: 0.9; }
   84% { opacity: 0.85; }
-  100% { top: 82%; opacity: 0; }
+  100% { transform: translate3d(0, 168px, 0); opacity: 0; }
 }
 @keyframes rhIdBarFill {
-  from { width: 0%; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 @keyframes rhIdWave {
-  from { height: 2px; opacity: 0.45; }
-  to { height: 11px; opacity: 1; }
+  from { transform: scaleY(0.24); opacity: 0.45; }
+  to { transform: scaleY(1); opacity: 1; }
 }
 @keyframes adastraShockwave { 0% { transform: scale(0.4); opacity: 0.95; } 100% { transform: scale(36); opacity: 0; } }
 @keyframes adastraBeamSweep { 0% { top: -4px; opacity: 0; } 18% { opacity: 1; } 100% { top: 100vh; opacity: 0; } }
@@ -852,15 +887,15 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 @keyframes adastraModalIn { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 @keyframes adastraFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes rhColGrow { from { opacity: 0; transform: scaleY(0.72); } to { opacity: 1; transform: scaleY(1); } }
-@keyframes rhSheenSweep { from { transform: translateX(-20%) rotate(12deg); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(180%) rotate(12deg); opacity: 0; } }
-@keyframes rhLoadBar { from { width: 0%; } to { width: 100%; } }
-@keyframes rhEq { from { height: 3px; } to { height: 12px; } }
+@keyframes rhSheenSweep { from { transform: translate3d(-20%, 0, 0) rotate(12deg); opacity: 0; } 25% { opacity: 1; } to { transform: translate3d(180%, 0, 0) rotate(12deg); opacity: 0; } }
+@keyframes rhLoadBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rhEq { from { transform: scaleY(0.26); } to { transform: scaleY(1); } }
 @keyframes rhHexShimmer { from { opacity: 0.48; } to { opacity: 0.86; } }
 @keyframes rhBeat3Scan {
-  0% { top: 4%; opacity: 0; }
+  0% { transform: translate3d(0, 8px, 0); opacity: 0; }
   16% { opacity: 0.92; }
   84% { opacity: 0.85; }
-  100% { top: 94%; opacity: 0; }
+  100% { transform: translate3d(0, 206px, 0); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

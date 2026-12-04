@@ -19,6 +19,7 @@ export class ScheduleWatcher {
       const next = resolveEffectivePresetId(cfg);
       if (this.lastEffectivePreset && next !== this.lastEffectivePreset) {
         this.lastEffectivePreset = next;
+        store.clearManualPresetOverride();
         onPhaseChanged(next);
       } else {
         this.lastEffectivePreset = next;

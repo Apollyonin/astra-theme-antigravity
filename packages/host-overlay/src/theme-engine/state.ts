@@ -69,10 +69,14 @@ export class AstraStateStore {
   private activityOverride: ActivityOverride = null;
   private listeners = new Set<() => void>();
 
-  public getConfig(): AstraConfig {
-    const ov = this.overrides && this.overrides.baseRevision === this.baseConfig.revision
+  private getActiveLocalOverrides(): LocalOverrides | null {
+    return this.overrides && this.overrides.baseRevision === this.baseConfig.revision
       ? this.overrides
       : null;
+  }
+
+  public getConfig(): AstraConfig {
+    const ov = this.getActiveLocalOverrides();
 
     return {
       ...this.baseConfig,
@@ -88,10 +92,26 @@ export class AstraStateStore {
 
   public getActivePreset(): PhasePreset {
     const cfg = this.getConfig();
-    const effectiveId = resolveEffectivePresetId(cfg);
+    const ov = this.getActiveLocalOverrides();
+    const effectiveId =
+      ov?.preset && PRESET_MAP.has(ov.preset) ? ov.preset : resolveEffectivePresetId(cfg);
     const base = getPreset(effectiveId);
     const customEp = cfg.customEpigraphs?.[effectiveId]?.trim();
     return customEp ? { ...base, epigraph: customEp } : base;
+  }
+
+  public clearManualPresetOverride(): void {
+    const ov = this.getActiveLocalOverrides();
+    if (!ov || !('preset' in ov)) return;
+    const { preset: _dropped, ...rest } = ov;
+    const remainingKeys = Object.keys(rest).filter((k) => k !== 'baseRevision');
+    if (remainingKeys.length === 0) {
+      this.overrides = null;
+      saveLocalOverrides(null);
+    } else {
+      this.overrides = rest;
+      saveLocalOverrides(this.overrides);
+    }
   }
 
   public getActivityOverride(): ActivityOverride {
@@ -134,7 +154,7 @@ export class AstraStateStore {
   }
 
   public cyclePreset(): PhaseId {
-    const current = this.getConfig().preset;
+    const current = this.getActivePreset().id;
     const idx = PHASE_ORDER.indexOf(current);
     const next = PHASE_ORDER[(idx + 1) % PHASE_ORDER.length];
     this.patchLocal({ preset: next, enabled: true });

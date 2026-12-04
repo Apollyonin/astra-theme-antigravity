@@ -39,6 +39,7 @@ export function hasBootedInSession(): boolean {
 
 export function dismissBootSplash(immediate: boolean, motion: boolean): void {
   clearBootTimers();
+  document.documentElement.classList.remove('adastra-booting');
   const root = document.getElementById('adastra-splash-root');
   if (!root) return;
   if (immediate || isPrefersReducedMotion()) {
@@ -59,6 +60,7 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
   if (!document.body) return;
   clearBootTimers();
   document.getElementById('adastra-splash-root')?.remove();
+  document.documentElement.classList.add('adastra-booting');
   try {
     sessionStorage.setItem(BOOT_SESSION_KEY, '1');
   } catch {
