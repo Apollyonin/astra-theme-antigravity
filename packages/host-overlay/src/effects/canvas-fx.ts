@@ -217,8 +217,8 @@ export class CanvasFxController {
             ctx.fill();
           }
         } else {
-          ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${(alpha * 0.36).toFixed(2)})`;
-          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.42).toFixed(2)})`;
+          ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${(alpha * 0.52).toFixed(2)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.56).toFixed(2)})`;
           ctx.lineWidth = 0.9;
           ctx.beginPath();
           ctx.arc(px, py, p.r, 0, Math.PI * 2);
@@ -255,8 +255,8 @@ export class CanvasFxController {
       Math.PI * 1.92
     );
     ctx.strokeStyle = dark
-      ? `rgba(126, 197, 186, ${Math.min(0.28, 0.14 * glowBoost).toFixed(3)})`
-      : `rgba(22, 24, 28, ${Math.min(0.16, 0.095 * glowBoost).toFixed(3)})`;
+      ? `rgba(126, 197, 186, ${Math.min(0.36, 0.20 * glowBoost).toFixed(3)})`
+      : `rgba(22, 24, 28, ${Math.min(0.24, 0.145 * glowBoost).toFixed(3)})`;
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
@@ -268,14 +268,14 @@ export class CanvasFxController {
     ctx.beginPath();
     ctx.setLineDash([4, 8]);
     ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-    ctx.strokeStyle = dark ? 'rgba(126, 197, 186, 0.09)' : 'rgba(22, 24, 28, 0.065)';
+    ctx.strokeStyle = dark ? 'rgba(126, 197, 186, 0.15)' : 'rgba(22, 24, 28, 0.115)';
     ctx.lineWidth = 0.85;
     ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.beginPath();
     ctx.arc(fx, fy, fr * 0.66, 0, Math.PI * 2);
-    ctx.strokeStyle = dark ? 'rgba(244, 242, 234, 0.055)' : 'rgba(22, 24, 28, 0.045)';
+    ctx.strokeStyle = dark ? 'rgba(244, 242, 234, 0.10)' : 'rgba(22, 24, 28, 0.085)';
     ctx.lineWidth = 0.75;
     ctx.stroke();
 
@@ -290,11 +290,11 @@ export class CanvasFxController {
       ctx.lineTo(fx + Math.cos(ang) * fr, fy + Math.sin(ang) * fr);
       ctx.strokeStyle = major
         ? dark
-          ? 'rgba(235, 176, 76, 0.14)'
-          : 'rgba(185, 58, 50, 0.11)'
+          ? 'rgba(235, 176, 76, 0.22)'
+          : 'rgba(185, 58, 50, 0.18)'
         : dark
-          ? 'rgba(126, 197, 186, 0.08)'
-          : 'rgba(22, 24, 28, 0.06)';
+          ? 'rgba(126, 197, 186, 0.14)'
+          : 'rgba(22, 24, 28, 0.11)';
       ctx.lineWidth = major ? 1 : 0.7;
       ctx.stroke();
     }
@@ -306,8 +306,8 @@ export class CanvasFxController {
       const endA = this.sweepAngle - s * stepSpan;
       const startA = endA - stepSpan;
       const segAlpha = Math.min(
-        dark ? 0.17 : 0.12,
-        (0.11 - s * 0.023) * glowBoost
+        dark ? 0.25 : 0.18,
+        (0.155 - s * 0.03) * glowBoost
       );
       if (segAlpha <= 0) continue;
       ctx.beginPath();
@@ -326,8 +326,8 @@ export class CanvasFxController {
     ctx.moveTo(fx + Math.cos(this.sweepAngle) * (fr * 0.24), fy + Math.sin(this.sweepAngle) * (fr * 0.24));
     ctx.lineTo(leadX, leadY);
     ctx.strokeStyle = dark
-      ? `rgba(126, 197, 186, ${Math.min(0.18, 0.11 * glowBoost).toFixed(3)})`
-      : `rgba(185, 58, 50, ${Math.min(0.13, 0.085 * glowBoost).toFixed(3)})`;
+      ? `rgba(126, 197, 186, ${Math.min(0.25, 0.155 * glowBoost).toFixed(3)})`
+      : `rgba(185, 58, 50, ${Math.min(0.19, 0.125 * glowBoost).toFixed(3)})`;
     ctx.lineWidth = 0.85;
     ctx.stroke();
 
@@ -336,7 +336,7 @@ export class CanvasFxController {
     ctx.lineTo(fx + 5, fy);
     ctx.moveTo(fx, fy - 5);
     ctx.lineTo(fx, fy + 5);
-    ctx.strokeStyle = dark ? 'rgba(235, 176, 76, 0.16)' : 'rgba(22, 24, 28, 0.11)';
+    ctx.strokeStyle = dark ? 'rgba(235, 176, 76, 0.25)' : 'rgba(22, 24, 28, 0.18)';
     ctx.lineWidth = 0.8;
     ctx.stroke();
     ctx.restore();
@@ -358,8 +358,8 @@ export class CanvasFxController {
     ctx.setLineDash([6, 12]);
     ctx.ellipse(cx, cy, rx, rx * 0.44, -0.26, 0, Math.PI * 2);
     ctx.strokeStyle = dark
-      ? `rgba(126, 197, 186, ${Math.min(0.18, 0.095 * glowBoost).toFixed(3)})`
-      : `rgba(22, 24, 28, ${Math.min(0.14, 0.078 * glowBoost).toFixed(3)})`;
+      ? `rgba(126, 197, 186, ${Math.min(0.26, 0.15 * glowBoost).toFixed(3)})`
+      : `rgba(22, 24, 28, ${Math.min(0.22, 0.13 * glowBoost).toFixed(3)})`;
     ctx.lineWidth = 0.9;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -369,8 +369,8 @@ export class CanvasFxController {
     const sx = cx + Math.cos(satAng) * rx * Math.cos(-0.26) - Math.sin(satAng) * (rx * 0.44) * Math.sin(-0.26);
     const sy = cy + Math.cos(satAng) * rx * Math.sin(-0.26) + Math.sin(satAng) * (rx * 0.44) * Math.cos(-0.26);
     ctx.fillStyle = dark
-      ? `rgba(235, 176, 76, ${Math.min(0.45, 0.28 * glowBoost).toFixed(3)})`
-      : `rgba(185, 58, 50, ${Math.min(0.36, 0.22 * glowBoost).toFixed(3)})`;
+      ? `rgba(235, 176, 76, ${Math.min(0.62, 0.42 * glowBoost).toFixed(3)})`
+      : `rgba(185, 58, 50, ${Math.min(0.52, 0.34 * glowBoost).toFixed(3)})`;
     ctx.beginPath();
     ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
     ctx.fill();
@@ -398,7 +398,7 @@ export class CanvasFxController {
       const mx = m.xRatio * w + Math.cos(m.phase * 0.5) * 7 + this.smoothMouseX * 28 * m.depth;
       const my = m.yRatio * h + Math.sin(m.phase * 0.65) * 7 + this.smoothMouseY * 22 * m.depth;
       const pulse = 0.48 + 0.52 * (0.5 + 0.5 * Math.sin(m.phase));
-      const baseAlpha = Math.min(dark ? 0.34 : 0.24, (dark ? 0.19 : 0.145) * pulse * glowBoost);
+      const baseAlpha = Math.min(dark ? 0.46 : 0.36, (dark ? 0.28 : 0.22) * pulse * glowBoost);
 
       if (dark) {
         ctx.strokeStyle =

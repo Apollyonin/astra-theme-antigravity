@@ -24,7 +24,7 @@
   width: 660px;
   height: 660px;
   color: var(--astra-ripple-ink);
-  opacity: 0.48;
+  opacity: 0.66;
   will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * 26px), calc(var(--astra-my, 0) * 20px), 0);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -51,7 +51,7 @@
   width: 440px;
   height: 440px;
   color: var(--astra-ripple-ink);
-  opacity: 0.38;
+  opacity: 0.56;
   pointer-events: none;
   will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * -22px), calc(var(--astra-my, 0) * -16px), 0);
@@ -75,7 +75,7 @@
   width: min(920px, 76vw);
   height: auto;
   color: var(--astra-ripple-ink);
-  opacity: 0.42;
+  opacity: 0.62;
   pointer-events: none;
   will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * 18px), calc(var(--astra-my, 0) * 12px), 0);
@@ -89,7 +89,7 @@
   width: 380px;
   height: auto;
   color: var(--astra-ripple-ink);
-  opacity: 0.38;
+  opacity: 0.58;
   pointer-events: none;
   will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * -16px), calc(var(--astra-my, 0) * 14px), 0);
@@ -103,7 +103,7 @@
   width: min(320px, 25vw);
   height: auto;
   color: var(--astra-ripple-ink);
-  opacity: 0.38;
+  opacity: 0.66;
   pointer-events: none;
   will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * 16px), calc(var(--astra-my, 0) * -12px), 0);
@@ -117,7 +117,7 @@
   width: min(250px, 20vw);
   height: auto;
   color: var(--astra-ripple-ink);
-  opacity: 0.36;
+  opacity: 0.62;
   pointer-events: none;
   will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * -14px), calc(var(--astra-my, 0) * -12px), 0);
@@ -131,7 +131,7 @@
   top: 0;
   height: 2px;
   background: linear-gradient(90deg, transparent 0%, var(--astra-teal) 24%, var(--astra-ochre) 50%, var(--astra-accent) 76%, transparent 100%);
-  opacity: 0.08;
+  opacity: 0.13;
   pointer-events: none;
   will-change: transform;
   animation: adastraStageScan 14s linear infinite;
@@ -220,31 +220,31 @@ html[data-astra-engine="on"][data-astra-streaming="1"] .adastra-rib-beacon {
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-ripples {
-  opacity: 0.54;
+  opacity: 0.72;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-compass {
-  opacity: 0.44;
+  opacity: 0.62;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-horizon {
-  opacity: 0.48;
+  opacity: 0.68;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-vernier {
-  opacity: 0.44;
+  opacity: 0.64;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-station {
-  opacity: 0.44;
+  opacity: 0.72;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-satellite {
-  opacity: 0.42;
+  opacity: 0.68;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-scanline {
-  opacity: 0.14;
+  opacity: 0.20;
   box-shadow: 0 0 12px rgba(126, 197, 186, 0.22);
 }
 
