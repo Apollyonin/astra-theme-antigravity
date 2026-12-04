@@ -1,50 +1,106 @@
 [
   {
-    "id": "lonetrail",
-    "code": "RL-LT // 01",
-    "name": "孤星 · 朱红轨道",
-    "short": "孤星",
-    "dot": "#e04f1f",
-    "epigraph": "从来没有人质疑日升月落",
-    "titlebar": {
-      "light": ["#e2dfd3", "#14171a"],
-      "dark": ["#080b0f", "#ebe8de"]
-    }
+    "id": "lunar",
+    "code": "RL-01 // TRIMOUNT",
+    "name": "月牙白 · 特里蒙穹顶",
+    "short": "月牙白",
+    "english": "LUNAR WHITE",
+    "polarity": "light",
+    "dot": "#b93a32",
+    "epigraph": "从来没有人质疑日升月落，也没有人质疑万物生长。",
+    "palette": {
+      "bg": "#f3f1e8",
+      "bg2": "#eae7dc",
+      "side": "#e6e3d8",
+      "elev": "#faf9f3",
+      "pop": "#f8f6ee",
+      "chrome": "#16181c",
+      "ink": "#181a1f",
+      "ink2": "#4b5059",
+      "ink3": "#767b84",
+      "line": "#d1cdc0",
+      "accent": "#b93a32",
+      "ochre": "#e59a38",
+      "teal": "#74b8ae"
+    },
+    "titlebar": ["#16181c", "#f3f1e8"]
   },
   {
-    "id": "energy",
-    "code": "RL-EN // 02",
-    "name": "能源科 · 琥珀裂变",
-    "short": "能源",
-    "dot": "#c97a10",
-    "epigraph": "群星的引力终将跨越地平线",
-    "titlebar": {
-      "light": ["#e5dfd2", "#171512"],
-      "dark": ["#090a0d", "#ede7d8"]
-    }
+    "id": "starfield",
+    "code": "RL-02 // AD ASTRA",
+    "name": "破穹 · 孤星深空",
+    "short": "孤星深空",
+    "english": "STARFIELD VOID",
+    "polarity": "dark",
+    "dot": "#d6493f",
+    "epigraph": "正因为触不可及，天空才是湎于幻想之人的归宿。",
+    "palette": {
+      "bg": "#111317",
+      "bg2": "#171a20",
+      "side": "#0d0f13",
+      "elev": "#1b1f26",
+      "pop": "#181b22",
+      "chrome": "#0b0d10",
+      "ink": "#f4f2ea",
+      "ink2": "#a8aeb8",
+      "ink3": "#6e7581",
+      "line": "#2a2f3a",
+      "accent": "#d6493f",
+      "ochre": "#ebb04c",
+      "teal": "#7ec5ba"
+    },
+    "titlebar": ["#0d0f13", "#f4f2ea"]
   },
   {
-    "id": "ecology",
-    "code": "RL-EC // 03",
-    "name": "生态科 · 穹顶冷翠",
-    "short": "生态",
-    "dot": "#1f7a5c",
-    "epigraph": "也没有人质疑万物生长",
-    "titlebar": {
-      "light": ["#dde3dc", "#131a16"],
-      "dark": ["#080d0b", "#e3ebe5"]
-    }
+    "id": "rhine",
+    "code": "RL-03 // GI-DB",
+    "name": "莱茵综合调查库",
+    "short": "调查库",
+    "english": "RHINE ARCHIVE",
+    "polarity": "light",
+    "dot": "#c4452b",
+    "epigraph": "科学是真切地看向每一个人。",
+    "palette": {
+      "bg": "#eeeae0",
+      "bg2": "#e4dfd2",
+      "side": "#dfd9cb",
+      "elev": "#f7f4ec",
+      "pop": "#f5f1e8",
+      "chrome": "#1d1e22",
+      "ink": "#1b1b1d",
+      "ink2": "#504e49",
+      "ink3": "#7c7870",
+      "line": "#cbc4b4",
+      "accent": "#c4452b",
+      "ochre": "#dc902c",
+      "teal": "#589c94"
+    },
+    "titlebar": ["#1d1e22", "#f4f2ea"]
   },
   {
-    "id": "structural",
-    "code": "RL-ST // 04",
-    "name": "结构科 · 钛灰银翼",
-    "short": "结构",
-    "dot": "#385c82",
-    "epigraph": "以精密尺度丈量高空与穹顶",
-    "titlebar": {
-      "light": ["#dfe2e6", "#13171d"],
-      "dark": ["#080b10", "#e4e8ee"]
-    }
+    "id": "stasis",
+    "code": "RL-04 // ARC-01",
+    "name": "静止大厅 · 极夜轨道",
+    "short": "静止大厅",
+    "english": "HALL OF STASIS",
+    "polarity": "dark",
+    "dot": "#74b8ae",
+    "epigraph": "Per aspera ad astra · 循此苦旅，以达天际",
+    "palette": {
+      "bg": "#0e1217",
+      "bg2": "#141a21",
+      "side": "#0a0d11",
+      "elev": "#182029",
+      "pop": "#151c24",
+      "chrome": "#090c10",
+      "ink": "#edf1f2",
+      "ink2": "#99a7b3",
+      "ink3": "#657482",
+      "line": "#24303c",
+      "accent": "#74b8ae",
+      "ochre": "#e59a38",
+      "teal": "#b93a32"
+    },
+    "titlebar": ["#0a0d11", "#edf1f2"]
   }
 ]

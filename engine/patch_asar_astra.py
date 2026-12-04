@@ -8,6 +8,7 @@ Stores baselines, fallback assets, config, and state under:
 
 Usage:
   python patch_asar_astra.py --check
+  python patch_asar_astra.py --sync-assets
   python patch_asar_astra.py --dry-run [--strip-legacy]
   python patch_asar_astra.py --apply [--strip-legacy]
   python patch_asar_astra.py --ensure [--strip-legacy]
@@ -590,6 +591,7 @@ def main() -> int:
     ap.add_argument("--strip-legacy", action="store_true", help="Also strip legacy custom-theme-main hook & blob")
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true", help="Inspect current app.asar and Astra Engine state")
+    group.add_argument("--sync-assets", action="store_true", help="Sync fallback assets and config.json without touching app.asar")
     group.add_argument("--dry-run", action="store_true", help="Build and verify candidate app.asar in temp without touching disk")
     group.add_argument("--apply", action="store_true", help="Patch app.asar with standalone Astra Engine")
     group.add_argument("--ensure", action="store_true", help="Patch only if missing or updated")
@@ -598,6 +600,10 @@ def main() -> int:
 
     configure_install_dir(args.install_dir)
 
+    if args.sync_assets:
+        sync_assets_and_config()
+        print(f"[OK] Synced fallback assets to {ASSETS_DIR} and sourceDir={PROJECT_ROOT}")
+        return 0
     if args.dry_run:
         return run_dry_run(strip_legacy=args.strip_legacy)
     if args.apply:

@@ -1,6 +1,6 @@
 'use strict';
 
-// ASTRA STANDALONE THEME ENGINE (Main Process Mount Module)
+// AD ASTRA STANDALONE THEME ENGINE v2.0 (Main Process Mount Module)
 // Injected into app.asar/dist/astra-engine-main.js by patch_asar_astra.py.
 // Completely independent of custom_theme or any third-party plugin.
 
@@ -24,7 +24,7 @@ function readSourceRoots() {
       }
     }
   } catch (err) {
-    console.error('[astra-engine] bad config.json:', err && err.message);
+    console.error('[ad-astra] bad config.json:', err && err.message);
   }
   roots.push(FALLBACK_ASSETS);
   return roots;
@@ -39,7 +39,7 @@ function readFirstExisting(relPath) {
         return fs.readFileSync(candidate, 'utf8');
       }
     } catch (err) {
-      console.error('[astra-engine] read asset error:', err && err.message);
+      console.error('[ad-astra] read asset error:', err && err.message);
     }
   }
   return null;
@@ -60,7 +60,7 @@ exports.attach = function attach(wc) {
     const rawPresets = readFirstExisting(path.join('themes', 'presets.json'));
 
     if (!css || !js) {
-      console.error('[astra-engine] missing core assets (astra-core.css / astra-runtime.js)');
+      console.error('[ad-astra] missing core assets (astra-core.css / astra-runtime.js)');
       return;
     }
 
@@ -68,7 +68,7 @@ exports.attach = function attach(wc) {
     try {
       presets = rawPresets ? JSON.parse(rawPresets) : [];
     } catch (err) {
-      console.error('[astra-engine] bad presets.json:', err && err.message);
+      console.error('[ad-astra] bad presets.json:', err && err.message);
       presets = [];
     }
 
@@ -84,7 +84,7 @@ exports.attach = function attach(wc) {
         true
       );
     } catch (err) {
-      console.error('[astra-engine] mount failed:', err && err.message);
+      console.error('[ad-astra] mount failed:', err && err.message);
     }
   }
 

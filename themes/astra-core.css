@@ -1,244 +1,325 @@
-/* ============================================================
-   ASTRA ENGINE v1.0 // LONE TRAIL STANDALONE DESIGN SYSTEM
-   ------------------------------------------------------------
-   100% Independent Theme & Engine Stylesheet.
-   Zero dependency on custom_theme or --gs-* tokens.
+/* ==========================================================================
+   AD ASTRA // LONE TRAIL (孤星) v2.0 — STANDALONE DESIGN SYSTEM
+   --------------------------------------------------------------------------
+   Grounded in Arknights: Lone Trail (BV12m4y12726 / BV1cz4y1a7Tu /
+   BV1hs4y1w7yq / BV1DM411V72x):
+     - Crescent-Moon White (#F3F1E8) & Matte Film Charcoal (#16181C)
+     - 3-Color Cassette Futurism Stripe (#B93A32 / #E59A38 / #74B8AE)
+     - Concentric Orbital Wave Ripples & Circular Medallion Controls
+     - Rhine Lab ∞ (+/-) Visual Grammar & Lunar ↔ Starfield UI Shift
    Strictly scoped under html[data-astra-engine="on"].
-   ============================================================ */
+   ========================================================================== */
 
-/* ==================== 1. TYPOGRAPHY & DEFAULT TOKENS (LONETRAIL LIGHT) ==================== */
+/* ==================== 1. BASE TOKENS & PHASE PALETTES ==================== */
 
-html[data-astra-engine="on"] {
+/* 1.1 Default / Lunar White (月牙白 · 特里蒙穹顶) */
+html[data-astra-engine="on"],
+html[data-astra-engine="on"][data-astra-preset="lunar"] {
+  color-scheme: light !important;
+
   --astra-font-display: 'Bahnschrift', 'DIN Alternate', 'Agency FB', 'Noto Sans SC', 'MiSans', sans-serif;
   --astra-font-ui: 'Bahnschrift', 'MiSans', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
   --astra-font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
   --astra-font-stamp: 'OCR A Extended', 'Unispace', 'Cascadia Mono', monospace;
   --astra-font-serif: 'Source Han Serif SC Heavy', 'Source Han Serif SC', Georgia, serif;
 
-  /* Rhine Lab Ceramic Ivory (Light Polarity) */
-  --astra-bg: #f2f0e8;
-  --astra-bg-2: #e7e4d8;
-  --astra-side: #e2dfd3;
-  --astra-side-elev: #faf9f4;
-  --astra-side-hover: rgba(224, 79, 31, 0.08);
-  --astra-side-border: #bdb7a5;
-  --astra-side-sep: rgba(20, 23, 26, 0.14);
-  --astra-row-selected: #efe2d8;
-  --astra-row-selected-border: rgba(224, 79, 31, 0.42);
-  --astra-ink: #14171a;
-  --astra-ink-2: #4a525a;
-  --astra-ink-3: #6f7780;
-  --astra-line: #c8c3b3;
-  --astra-line-soft: #d9d5c7;
-  --astra-pop-bg: #faf9f4;
+  --astra-bg: #f3f1e8;
+  --astra-bg-2: #eae7dc;
+  --astra-side: #e6e3d8;
+  --astra-side-elev: #faf9f3;
+  --astra-pop-bg: #f8f6ee;
+  --astra-chrome: #16181c;
+  --astra-chrome-ink: #f4f2ea;
 
-  --astra-accent: #e04f1f;
-  --astra-accent-hover: #c53e12;
-  --astra-accent-strong: #a3300b;
-  --astra-accent-soft: rgba(224, 79, 31, 0.12);
-  --astra-accent-ring: rgba(224, 79, 31, 0.32);
+  --astra-ink: #181a1f;
+  --astra-ink-2: #4b5059;
+  --astra-ink-3: #767b84;
+  --astra-line: #d1cdc0;
+  --astra-line-soft: #e2dfd4;
+  --astra-side-border: #c6c1b3;
+  --astra-side-sep: rgba(22, 24, 28, 0.14);
+  --astra-side-hover: rgba(185, 58, 50, 0.08);
 
-  --astra-blue: #1e5b88;
-  --astra-amber: #c88a1e;
-  --astra-ok: #1f7a5c;
-  --astra-code-bg: #ebe7da;
-  --astra-grid-minor: rgba(29, 35, 42, 0.042);
-  --astra-grid-major: rgba(29, 35, 42, 0.095);
-  --astra-horizon: rgba(30, 91, 136, 0.07);
-  --astra-glow-secondary: rgba(224, 79, 31, 0.055);
-  --astra-hud-ink: rgba(20, 23, 26, 0.24);
-  --astra-hud-accent: rgba(224, 79, 31, 0.36);
+  --astra-accent: #b93a32;
+  --astra-accent-hover: #9f2d26;
+  --astra-accent-strong: #85221c;
+  --astra-accent-soft: rgba(185, 58, 50, 0.12);
+  --astra-accent-ring: rgba(185, 58, 50, 0.34);
 
-  --astra-stripe: linear-gradient(
+  --astra-ochre: #e59a38;
+  --astra-teal: #74b8ae;
+  --astra-code-bg: #eae6d9;
+
+  --astra-row-active-bg: #16181c;
+  --astra-row-active-ink: #f4f2ea;
+  --astra-row-active-sub: rgba(244, 242, 234, 0.68);
+
+  --astra-grid-minor: rgba(22, 24, 28, 0.036);
+  --astra-grid-major: rgba(22, 24, 28, 0.075);
+  --astra-horizon: rgba(116, 184, 174, 0.11);
+  --astra-glow-secondary: rgba(229, 154, 56, 0.07);
+  --astra-ripple-ink: rgba(22, 24, 28, 0.13);
+  --astra-ripple-accent: rgba(185, 58, 50, 0.24);
+
+  --astra-tri-stripe: linear-gradient(
     90deg,
-    var(--astra-accent) 0%,
-    var(--astra-accent) 42%,
-    var(--astra-amber) 42%,
-    var(--astra-amber) 68%,
-    var(--astra-blue) 68%,
-    var(--astra-blue) 100%
+    #b93a32 0%,
+    #b93a32 34%,
+    #e59a38 34%,
+    #e59a38 67%,
+    #74b8ae 67%,
+    #74b8ae 100%
+  );
+  --astra-tri-vert: linear-gradient(
+    180deg,
+    #b93a32 0%,
+    #b93a32 34%,
+    #e59a38 34%,
+    #e59a38 67%,
+    #74b8ae 67%,
+    #74b8ae 100%
   );
   --astra-ambient:
-    radial-gradient(ellipse 85% 42% at 78% 6%, var(--astra-horizon) 0%, transparent 66%),
-    radial-gradient(circle at 12% 88%, var(--astra-glow-secondary) 0%, transparent 48%),
+    radial-gradient(ellipse 90% 48% at 74% 8%, var(--astra-horizon) 0%, transparent 66%),
+    radial-gradient(circle at 14% 88%, var(--astra-glow-secondary) 0%, transparent 50%),
     linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px),
     linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px),
     linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px),
     linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);
 }
 
-/* ==================== 2. DARK POLARITY (ORBITAL VACUUM OBSERVATORY) ==================== */
+/* 1.2 Starfield Void (破穹 · 孤星深空 — Post-CW-10 Phase) */
+html[data-astra-engine="on"][data-astra-preset="starfield"] {
+  color-scheme: dark !important;
 
-html[data-astra-engine="on"][data-astra-dark="1"] {
-  --astra-bg: #0b0e12;
-  --astra-bg-2: #12171e;
-  --astra-side: #080b0f;
-  --astra-side-elev: #151b23;
-  --astra-side-hover: rgba(255, 94, 43, 0.11);
-  --astra-side-border: #222b36;
-  --astra-side-sep: rgba(235, 232, 222, 0.10);
-  --astra-row-selected: #231915;
-  --astra-row-selected-border: rgba(255, 94, 43, 0.46);
-  --astra-ink: #ebe8de;
-  --astra-ink-2: #98a2ae;
-  --astra-ink-3: #687380;
-  --astra-line: #26303d;
-  --astra-line-soft: #1b222c;
-  --astra-pop-bg: #141a22;
+  --astra-bg: #111317;
+  --astra-bg-2: #171a20;
+  --astra-side: #0d0f13;
+  --astra-side-elev: #1b1f26;
+  --astra-pop-bg: #181b22;
+  --astra-chrome: #0b0d10;
+  --astra-chrome-ink: #f4f2ea;
 
-  --astra-accent: #ff5e2b;
-  --astra-accent-hover: #ff784d;
-  --astra-accent-strong: #ff9c7a;
-  --astra-accent-soft: rgba(255, 94, 43, 0.16);
-  --astra-accent-ring: rgba(255, 94, 43, 0.38);
+  --astra-ink: #f4f2ea;
+  --astra-ink-2: #a8aeb8;
+  --astra-ink-3: #6e7581;
+  --astra-line: #2a2f3a;
+  --astra-line-soft: #1f242d;
+  --astra-side-border: #252a34;
+  --astra-side-sep: rgba(244, 242, 234, 0.11);
+  --astra-side-hover: rgba(214, 73, 63, 0.12);
 
-  --astra-blue: #4b9cd3;
-  --astra-amber: #eab348;
-  --astra-ok: #34d399;
-  --astra-code-bg: #0f141b;
-  --astra-grid-minor: rgba(235, 232, 222, 0.024);
-  --astra-grid-major: rgba(75, 156, 211, 0.068);
-  --astra-horizon: rgba(75, 156, 211, 0.11);
-  --astra-glow-secondary: rgba(255, 94, 43, 0.08);
-  --astra-hud-ink: rgba(235, 232, 222, 0.20);
-  --astra-hud-accent: rgba(255, 94, 43, 0.42);
+  --astra-accent: #d6493f;
+  --astra-accent-hover: #e55e54;
+  --astra-accent-strong: #ff8e84;
+  --astra-accent-soft: rgba(214, 73, 63, 0.18);
+  --astra-accent-ring: rgba(214, 73, 63, 0.42);
+
+  --astra-ochre: #ebb04c;
+  --astra-teal: #7ec5ba;
+  --astra-code-bg: #14171d;
+
+  --astra-row-active-bg: #f4f2ea;
+  --astra-row-active-ink: #16181c;
+  --astra-row-active-sub: rgba(22, 24, 28, 0.68);
+
+  --astra-grid-minor: rgba(244, 242, 234, 0.022);
+  --astra-grid-major: rgba(126, 197, 186, 0.056);
+  --astra-horizon: rgba(126, 197, 186, 0.11);
+  --astra-glow-secondary: rgba(214, 73, 63, 0.09);
+  --astra-ripple-ink: rgba(244, 242, 234, 0.14);
+  --astra-ripple-accent: rgba(235, 176, 76, 0.28);
+
+  --astra-tri-stripe: linear-gradient(
+    90deg,
+    #d6493f 0%,
+    #d6493f 34%,
+    #ebb04c 34%,
+    #ebb04c 67%,
+    #7ec5ba 67%,
+    #7ec5ba 100%
+  );
+  --astra-tri-vert: linear-gradient(
+    180deg,
+    #d6493f 0%,
+    #d6493f 34%,
+    #ebb04c 34%,
+    #ebb04c 67%,
+    #7ec5ba 67%,
+    #7ec5ba 100%
+  );
 }
 
-/* ==================== 3. RHINE LAB DEPARTMENT PRESETS ==================== */
+/* 1.3 Rhine Archive (莱茵综合调查库 — Cassette Ivory) */
+html[data-astra-engine="on"][data-astra-preset="rhine"] {
+  color-scheme: light !important;
 
-/* 3.1 Energy Dept (能源科 · 琥珀裂变) */
-html[data-astra-engine="on"][data-astra-preset="energy"] {
-  --astra-bg: #f3efe6;
-  --astra-bg-2: #e9e3d5;
-  --astra-side: #e5dfd2;
-  --astra-side-hover: rgba(201, 122, 16, 0.09);
-  --astra-row-selected: #f1e6d2;
-  --astra-row-selected-border: rgba(201, 122, 16, 0.44);
-  --astra-accent: #c97a10;
-  --astra-accent-hover: #ad6508;
-  --astra-accent-strong: #8d5004;
-  --astra-accent-soft: rgba(201, 122, 16, 0.13);
-  --astra-accent-ring: rgba(201, 122, 16, 0.32);
-  --astra-blue: #1a6f78;
-  --astra-amber: #d94e1f;
-  --astra-hud-accent: rgba(201, 122, 16, 0.36);
-}
-html[data-astra-engine="on"][data-astra-preset="energy"][data-astra-dark="1"] {
-  --astra-bg: #0c0d10;
-  --astra-bg-2: #14161b;
-  --astra-side: #090a0d;
-  --astra-side-elev: #171a20;
-  --astra-side-hover: rgba(240, 163, 44, 0.12);
-  --astra-row-selected: #241d12;
-  --astra-row-selected-border: rgba(240, 163, 44, 0.46);
-  --astra-ink: #ede7d8;
-  --astra-accent: #f0a32c;
-  --astra-accent-hover: #f7b952;
-  --astra-accent-strong: #ffd07a;
-  --astra-accent-soft: rgba(240, 163, 44, 0.16);
-  --astra-accent-ring: rgba(240, 163, 44, 0.36);
-  --astra-blue: #3db8c4;
-  --astra-amber: #ff6b3d;
-  --astra-hud-accent: rgba(240, 163, 44, 0.44);
-}
+  --astra-bg: #eeeae0;
+  --astra-bg-2: #e4dfd2;
+  --astra-side: #dfd9cb;
+  --astra-side-elev: #f7f4ec;
+  --astra-pop-bg: #f5f1e8;
+  --astra-chrome: #1d1e22;
+  --astra-chrome-ink: #f4f2ea;
 
-/* 3.2 Ecology Dept (生态科 · 穹顶冷翠) */
-html[data-astra-engine="on"][data-astra-preset="ecology"] {
-  --astra-bg: #eef2ed;
-  --astra-bg-2: #e3eae2;
-  --astra-side: #dde3dc;
-  --astra-side-elev: #f7faf6;
-  --astra-side-hover: rgba(31, 122, 92, 0.08);
-  --astra-row-selected: #d7ebe3;
-  --astra-row-selected-border: rgba(31, 122, 92, 0.42);
-  --astra-accent: #1f7a5c;
-  --astra-accent-hover: #176148;
-  --astra-accent-strong: #104a36;
-  --astra-accent-soft: rgba(31, 122, 92, 0.12);
-  --astra-accent-ring: rgba(31, 122, 92, 0.32);
-  --astra-blue: #2d6b8e;
-  --astra-amber: #b08624;
-  --astra-hud-accent: rgba(31, 122, 92, 0.36);
-}
-html[data-astra-engine="on"][data-astra-preset="ecology"][data-astra-dark="1"] {
-  --astra-bg: #0a100e;
-  --astra-bg-2: #111a17;
-  --astra-side: #080d0b;
-  --astra-side-elev: #14201c;
-  --astra-side-hover: rgba(52, 194, 145, 0.11);
-  --astra-row-selected: #12261f;
-  --astra-row-selected-border: rgba(52, 194, 145, 0.44);
-  --astra-ink: #e3ebe5;
-  --astra-accent: #34c291;
-  --astra-accent-hover: #53d6a9;
-  --astra-accent-strong: #83e6c4;
-  --astra-accent-soft: rgba(52, 194, 145, 0.15);
-  --astra-accent-ring: rgba(52, 194, 145, 0.36);
-  --astra-blue: #52a4c7;
-  --astra-amber: #dfb24c;
-  --astra-hud-accent: rgba(52, 194, 145, 0.42);
+  --astra-ink: #1b1b1d;
+  --astra-ink-2: #504e49;
+  --astra-ink-3: #7c7870;
+  --astra-line: #cbc4b4;
+  --astra-line-soft: #dcd6c7;
+  --astra-side-border: #bfb7a6;
+  --astra-side-sep: rgba(27, 27, 29, 0.14);
+  --astra-side-hover: rgba(196, 69, 43, 0.09);
+
+  --astra-accent: #c4452b;
+  --astra-accent-hover: #a83720;
+  --astra-accent-strong: #872916;
+  --astra-accent-soft: rgba(196, 69, 43, 0.13);
+  --astra-accent-ring: rgba(196, 69, 43, 0.34);
+
+  --astra-ochre: #dc902c;
+  --astra-teal: #589c94;
+  --astra-code-bg: #e6e0d2;
+
+  --astra-row-active-bg: #1d1e22;
+  --astra-row-active-ink: #f4f2ea;
+  --astra-row-active-sub: rgba(244, 242, 234, 0.68);
+
+  --astra-grid-minor: rgba(29, 30, 34, 0.036);
+  --astra-grid-major: rgba(29, 30, 34, 0.075);
+  --astra-horizon: rgba(220, 144, 44, 0.09);
+  --astra-glow-secondary: rgba(88, 156, 148, 0.08);
+  --astra-ripple-ink: rgba(29, 30, 34, 0.13);
+  --astra-ripple-accent: rgba(196, 69, 43, 0.24);
 }
 
-/* 3.3 Structural Dept (结构科 · 钛灰银翼) */
-html[data-astra-engine="on"][data-astra-preset="structural"] {
-  --astra-bg: #eff1f4;
-  --astra-bg-2: #e4e7ec;
-  --astra-side: #dfe2e6;
-  --astra-side-elev: #f9fafb;
-  --astra-side-hover: rgba(56, 92, 130, 0.09);
-  --astra-row-selected: #dce4ee;
-  --astra-row-selected-border: rgba(56, 92, 130, 0.42);
-  --astra-accent: #385c82;
-  --astra-accent-hover: #2b4968;
-  --astra-accent-strong: #1e354d;
-  --astra-accent-soft: rgba(56, 92, 130, 0.12);
-  --astra-accent-ring: rgba(56, 92, 130, 0.32);
-  --astra-blue: #527394;
-  --astra-amber: #c9402b;
-  --astra-hud-accent: rgba(56, 92, 130, 0.36);
-}
-html[data-astra-engine="on"][data-astra-preset="structural"][data-astra-dark="1"] {
-  --astra-bg: #0b0e14;
-  --astra-bg-2: #121720;
-  --astra-side: #080b10;
-  --astra-side-elev: #151b26;
-  --astra-side-hover: rgba(114, 164, 216, 0.11);
-  --astra-row-selected: #172233;
-  --astra-row-selected-border: rgba(114, 164, 216, 0.44);
-  --astra-ink: #e4e8ee;
-  --astra-accent: #72a4d8;
-  --astra-accent-hover: #8fb9e5;
-  --astra-accent-strong: #b4d2f2;
-  --astra-accent-soft: rgba(114, 164, 216, 0.16);
-  --astra-accent-ring: rgba(114, 164, 216, 0.36);
-  --astra-blue: #9cb3c9;
-  --astra-amber: #f06449;
-  --astra-hud-accent: rgba(114, 164, 216, 0.42);
+/* 1.4 Hall of Stasis (静止大厅 · 极夜轨道) */
+html[data-astra-engine="on"][data-astra-preset="stasis"] {
+  color-scheme: dark !important;
+
+  --astra-bg: #0e1217;
+  --astra-bg-2: #141a21;
+  --astra-side: #0a0d11;
+  --astra-side-elev: #182029;
+  --astra-pop-bg: #151c24;
+  --astra-chrome: #090c10;
+  --astra-chrome-ink: #edf1f2;
+
+  --astra-ink: #edf1f2;
+  --astra-ink-2: #99a7b3;
+  --astra-ink-3: #657482;
+  --astra-line: #24303c;
+  --astra-line-soft: #1a232d;
+  --astra-side-border: #1e2833;
+  --astra-side-sep: rgba(237, 241, 242, 0.10);
+  --astra-side-hover: rgba(116, 184, 174, 0.12);
+
+  --astra-accent: #74b8ae;
+  --astra-accent-hover: #8fcac1;
+  --astra-accent-strong: #b4e2db;
+  --astra-accent-soft: rgba(116, 184, 174, 0.17);
+  --astra-accent-ring: rgba(116, 184, 174, 0.38);
+
+  --astra-ochre: #e59a38;
+  --astra-teal: #b93a32;
+  --astra-code-bg: #121820;
+
+  --astra-row-active-bg: #edf1f2;
+  --astra-row-active-ink: #0e1217;
+  --astra-row-active-sub: rgba(14, 18, 23, 0.68);
+
+  --astra-grid-minor: rgba(237, 241, 242, 0.022);
+  --astra-grid-major: rgba(116, 184, 174, 0.056);
+  --astra-horizon: rgba(116, 184, 174, 0.12);
+  --astra-glow-secondary: rgba(229, 154, 56, 0.07);
+  --astra-ripple-ink: rgba(237, 241, 242, 0.14);
+  --astra-ripple-accent: rgba(116, 184, 174, 0.30);
+
+  --astra-tri-stripe: linear-gradient(
+    90deg,
+    #74b8ae 0%,
+    #74b8ae 34%,
+    #e59a38 34%,
+    #e59a38 67%,
+    #b93a32 67%,
+    #b93a32 100%
+  );
+  --astra-tri-vert: linear-gradient(
+    180deg,
+    #74b8ae 0%,
+    #74b8ae 34%,
+    #e59a38 34%,
+    #e59a38 67%,
+    #b93a32 67%,
+    #b93a32 100%
+  );
 }
 
-/* ==================== 4. DIRECT ANTIGRAVITY HOST TOKEN BINDING ==================== */
+/* ==================== 2. MULTI-SCOPE HOST THEME OVERRIDE ==================== */
 
 html[data-astra-engine="on"],
-html[data-astra-engine="on"] body.theme-dark {
+html[data-astra-engine="on"] body,
+html[data-astra-engine="on"] #root,
+html[data-astra-engine="on"] .dark,
+html[data-astra-engine="on"] .light,
+html[data-astra-engine="on"] .theme-dark,
+html[data-astra-engine="on"] .theme-light,
+html[data-astra-engine="on"] [data-theme] {
   --background: var(--astra-bg) !important;
   --bg-canvas: var(--astra-bg) !important;
   --color-background: var(--astra-bg) !important;
+  --surface: var(--astra-side-elev) !important;
+  --surface-primary: var(--astra-bg) !important;
+  --surface-secondary: var(--astra-bg-2) !important;
   --sidebar: var(--astra-side) !important;
   --color-sidebar: var(--astra-side) !important;
-  --sidebar-secondary: var(--astra-row-selected) !important;
+  --sidebar-background: var(--astra-side) !important;
+  --sidebar-foreground: var(--astra-ink) !important;
+  --sidebar-primary: var(--astra-accent) !important;
+  --sidebar-primary-foreground: var(--astra-chrome-ink) !important;
+  --sidebar-secondary: var(--astra-row-active-bg) !important;
+  --sidebar-accent: var(--astra-side-hover) !important;
+  --sidebar-accent-foreground: var(--astra-ink) !important;
+  --sidebar-border: var(--astra-side-border) !important;
   --card: var(--astra-side-elev) !important;
+  --card-foreground: var(--astra-ink) !important;
   --color-card: var(--astra-side-elev) !important;
   --popover: var(--astra-pop-bg) !important;
   --color-popover: var(--astra-pop-bg) !important;
   --popover-foreground: var(--astra-ink) !important;
+  --secondary: var(--astra-bg-2) !important;
+  --secondary-foreground: var(--astra-ink) !important;
+  --muted: var(--astra-bg-2) !important;
+  --muted-foreground: var(--astra-ink-2) !important;
+  --accent: var(--astra-accent-soft) !important;
+  --accent-foreground: var(--astra-ink) !important;
   --border: var(--astra-line) !important;
   --color-border: var(--astra-line) !important;
+  --input: var(--astra-line) !important;
+  --ring: var(--astra-accent-ring) !important;
   --foreground: var(--astra-ink) !important;
-  --muted-foreground: var(--astra-ink-2) !important;
+  --color-foreground: var(--astra-ink) !important;
   --primary: var(--astra-accent) !important;
+  --primary-foreground: #f4f2ea !important;
 }
 
-/* ==================== 5. BASE SURFACE, TYPOGRAPHY & SCROLLBAR ==================== */
+/* Override Tailwind utility layers cleanly on host surfaces */
+html[data-astra-engine="on"] [class*="bg-background"]:not([role="dialog"]),
+html[data-astra-engine="on"] [class*="bg-canvas"]:not([role="dialog"]) {
+  background-color: transparent !important;
+}
+html[data-astra-engine="on"] [class*="bg-card"]:not([role="dialog"]):not([role="menu"]) {
+  background-color: var(--astra-side-elev) !important;
+  color: var(--astra-ink) !important;
+}
+html[data-astra-engine="on"] [class*="bg-muted"]:not(pre):not(code) {
+  background-color: var(--astra-bg-2) !important;
+}
+html[data-astra-engine="on"] [class*="border-border"] {
+  border-color: var(--astra-line) !important;
+}
+
+/* ==================== 3. BASE SURFACE, TYPOGRAPHY & SCROLLBAR ==================== */
 
 html[data-astra-engine="on"] {
   background-color: var(--astra-bg) !important;
@@ -255,14 +336,16 @@ html[data-astra-engine="on"] body {
 html[data-astra-engine="on"] body {
   background-color: var(--astra-bg) !important;
   background-image: var(--astra-ambient) !important;
-  background-size: 100% 100%, 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px !important;
+  background-size: 100% 100%, 100% 100%, 144px 144px, 144px 144px, 24px 24px, 24px 24px !important;
   background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px !important;
   background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
   color: var(--astra-ink) !important;
+  transition: background-color 0.36s ease, color 0.28s ease;
 }
 
 html[data-astra-engine="on"] ::selection {
   background: var(--astra-accent-soft) !important;
+  color: var(--astra-ink) !important;
 }
 
 html[data-astra-engine="on"] code,
@@ -274,24 +357,159 @@ html[data-astra-engine="on"] .font-mono {
 }
 
 html[data-astra-engine="on"] ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 html[data-astra-engine="on"] ::-webkit-scrollbar-track {
   background: transparent;
-  border-left: 1px solid var(--astra-line-soft);
 }
 html[data-astra-engine="on"] ::-webkit-scrollbar-thumb {
   background: var(--astra-line);
   border-radius: 1px;
-  border: 1px solid transparent;
-  background-clip: padding-box;
 }
 html[data-astra-engine="on"] ::-webkit-scrollbar-thumb:hover {
   background: var(--astra-accent);
 }
 
-/* ==================== 6. SIDEBAR AVIONICS DECK ==================== */
+/* ==================== 4. STAGE LAYER: CANVAS + CONCENTRIC ORBITAL RIPPLES ==================== */
+
+#adastra-stage-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  user-select: none;
+}
+
+#adastra-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.adastra-stage-ripples {
+  position: absolute;
+  top: -150px;
+  right: -130px;
+  width: 640px;
+  height: 640px;
+  color: var(--astra-ripple-ink);
+  opacity: 0.9;
+}
+
+.adastra-stage-ripples .adastra-spin-slow {
+  transform-origin: 320px 320px;
+  animation: adastraSpin 150s linear infinite;
+}
+
+.adastra-stage-ripples .adastra-spin-rev {
+  transform-origin: 320px 320px;
+  animation: adastraSpinRev 105s linear infinite;
+}
+
+.adastra-stage-ripples .adastra-ripple-hi {
+  color: var(--astra-ripple-accent);
+}
+
+.adastra-stage-diamond {
+  position: absolute;
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--astra-ink-3);
+  opacity: 0.72;
+}
+.adastra-stage-diamond.tl { top: 44px; left: 16px; }
+.adastra-stage-diamond.tr { top: 44px; right: 16px; text-align: right; }
+
+.adastra-cinema-ribbon {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: var(--astra-chrome);
+  color: var(--astra-chrome-ink);
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  border-top: 1px solid rgba(244, 242, 234, 0.08);
+  opacity: 0.92;
+}
+
+.adastra-cinema-ribbon::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--astra-tri-stripe);
+}
+
+.adastra-cinema-ribbon .adastra-rib-mid {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.8;
+}
+
+.adastra-cinema-ribbon .adastra-rib-dots {
+  color: var(--astra-ochre);
+  letter-spacing: 0.06em;
+}
+
+html.adastra-paused .adastra-stage-ripples .adastra-spin-slow,
+html.adastra-paused .adastra-stage-ripples .adastra-spin-rev {
+  animation-play-state: paused !important;
+}
+
+/* ==================== 5. TOPBAR & AUX TABS ==================== */
+
+html[data-astra-engine="on"] header,
+html[data-astra-engine="on"] [data-testid="title-bar"],
+html[data-astra-engine="on"] .titlebar {
+  background: var(--astra-side) !important;
+  border-bottom: 1px solid var(--astra-line) !important;
+}
+
+html[data-astra-engine="on"] .agy-aux-tab {
+  border-radius: 2px !important;
+  border: 1px solid var(--astra-line-soft) !important;
+  font-family: var(--astra-font-display) !important;
+  letter-spacing: 0.04em !important;
+}
+html[data-astra-engine="on"] .agy-aux-tab[aria-selected="true"],
+html[data-astra-engine="on"] .agy-aux-tab[data-active="true"] {
+  border-bottom: 2px solid var(--astra-accent) !important;
+  background: var(--astra-side-elev) !important;
+}
+
+/* Tab close buttons always clickable */
+html[data-astra-engine="on"] .agy-hover-actions,
+html[data-astra-engine="on"] .agy-aux-tab:hover .agy-hover-actions {
+  display: flex !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+html[data-astra-engine="on"] .agy-aux-tab .agy-hover-actions button,
+html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="关闭"],
+html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="Close"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 20 !important;
+}
+
+/* ==================== 6. SIDEBAR: LONE TRAIL NAVIGATION DECK ==================== */
 /* Safeguard: NEVER set transform, filter, or contain on div[role="navigation"].bg-sidebar */
 
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar,
@@ -299,18 +517,83 @@ html[data-astra-engine="on"] div[role="navigation"][aria-label="Sidebar"] {
   background: var(--astra-side) !important;
   border-right: 1px solid var(--astra-side-border) !important;
   box-shadow: inset -1px 0 0 var(--astra-line-soft) !important;
+  padding-bottom: 28px !important;
 }
 html[data-astra-engine="on"] div[role="navigation"] .bg-sidebar {
   background: var(--astra-side) !important;
   background-color: var(--astra-side) !important;
 }
 
+/* Sidebar Ad Astra Brand Crest */
+#adastra-sidebar-crest {
+  position: relative;
+  margin: 4px 6px 8px;
+  padding: 10px 12px 11px;
+  background: var(--astra-chrome);
+  color: var(--astra-chrome-ink);
+  border-radius: 3px;
+  overflow: hidden;
+  user-select: none;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+#adastra-sidebar-crest::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--astra-tri-stripe);
+}
+
+.adastra-sc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.adastra-sc-kicker {
+  font-family: var(--astra-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: rgba(244, 242, 234, 0.64);
+}
+
+.adastra-sc-title {
+  margin-top: 2px;
+  font-family: var(--astra-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  color: #f4f2ea;
+}
+
+.adastra-sc-sub {
+  margin-top: 2px;
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--astra-ochre);
+}
+
+.adastra-sc-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: #f4f2ea;
+}
+
+/* Section Headers */
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar .text-xs,
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar h2,
 html[data-astra-engine="on"] div[role="navigation"].bg-sidebar span.text-xs {
   font-family: var(--astra-font-display) !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.12em !important;
+  letter-spacing: 0.14em !important;
   font-size: 10.5px !important;
   font-weight: 700 !important;
   color: var(--astra-ink-3) !important;
@@ -318,55 +601,94 @@ html[data-astra-engine="on"] div[role="navigation"].bg-sidebar span.text-xs {
 
 html[data-astra-engine="on"] div[role="navigation"] [class*="group/section-header"] {
   background: var(--astra-side) !important;
-  border-top: 1px dashed var(--astra-side-sep) !important;
+  border-top: 1px solid var(--astra-side-sep) !important;
   padding-top: 10px !important;
   margin-top: 10px !important;
 }
 
+/* New Conversation CTA — Lone Trail Orbital Medallion Button */
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"] {
   position: relative !important;
   overflow: hidden !important;
-  border-radius: 2px !important;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%) !important;
-  background: var(--astra-side-elev) !important;
-  border: 1px solid var(--astra-line) !important;
-  border-left: 3px solid var(--astra-accent) !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 0 12px 0 42px !important;
+  height: 40px !important;
+  margin: 2px 6px 6px !important;
+  border-radius: 3px !important;
+  background: var(--astra-chrome) !important;
+  border: 1px solid rgba(244, 242, 234, 0.14) !important;
+  border-bottom: 2.5px solid var(--astra-accent) !important;
+  color: #f4f2ea !important;
   font-family: var(--astra-font-display) !important;
   font-weight: 700 !important;
+  font-size: 12.5px !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
-  color: var(--astra-ink) !important;
-  height: 36px !important;
-  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.2s ease, transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
+/* Concentric orbital medallion badge inside New Conversation CTA */
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"]::before {
+  content: "+" !important;
+  position: absolute !important;
+  left: 9px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid var(--astra-ochre) !important;
+  box-shadow: 0 0 0 2px rgba(244, 242, 234, 0.14), inset 0 0 0 2px rgba(185, 58, 50, 0.45) !important;
+  background: #23262d !important;
+  color: #f4f2ea !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: var(--astra-font-mono) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+  padding: 0 !important;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease !important;
+}
+
+html[data-astra-engine="on"] a[data-testid="new-conversation-button"]::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
-  background: linear-gradient(110deg, transparent 20%, var(--astra-accent-soft) 50%, transparent 80%) !important;
+  background: linear-gradient(108deg, transparent 22%, rgba(229, 154, 56, 0.18) 50%, transparent 78%) !important;
   transform: translateX(-115%) !important;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
   pointer-events: none !important;
 }
 
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover {
-  border-color: var(--astra-accent) !important;
-  color: var(--astra-accent-strong) !important;
-  box-shadow: 0 4px 16px var(--astra-accent-soft) !important;
+  border-bottom-color: var(--astra-ochre) !important;
+  box-shadow: 0 6px 18px var(--astra-accent-soft) !important;
   transform: translateY(-1px);
 }
-
 html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover::before {
+  transform: translateY(-50%) rotate(90deg) !important;
+  border-color: var(--astra-teal) !important;
+}
+html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover::after {
   transform: translateX(115%) !important;
 }
 
+/* Quick action buttons */
 html[data-astra-engine="on"] div[role="navigation"] button.agy-button-custom,
 html[data-astra-engine="on"] div[role="navigation"] a.agy-button-custom:not([data-testid="new-conversation-button"]) {
-  border-radius: 2px !important;
+  border-radius: 3px !important;
   border: 1px solid transparent !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  color: var(--astra-ink-2) !important;
+  font-weight: 600 !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, padding-left 0.16s ease !important;
 }
 html[data-astra-engine="on"] div[role="navigation"] button.agy-button-custom:hover,
 html[data-astra-engine="on"] div[role="navigation"] a.agy-button-custom:not([data-testid="new-conversation-button"]):hover {
@@ -375,98 +697,174 @@ html[data-astra-engine="on"] div[role="navigation"] a.agy-button-custom:not([dat
   color: var(--astra-accent) !important;
 }
 
+/* Conversation Rows — High-Contrast Matte Film-Plates */
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
   position: relative !important;
-  border-radius: 2px !important;
+  border-radius: 3px !important;
   border: 1px solid transparent !important;
   margin: 2px 6px !important;
-  padding: 6px 10px !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  padding: 7px 10px 7px 12px !important;
+  color: var(--astra-ink-2) !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
   --row-bg: var(--astra-side);
 }
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:hover {
   background: var(--astra-side-elev) !important;
   border-color: var(--astra-line) !important;
-  box-shadow: inset 2px 0 0 var(--astra-blue) !important;
+  color: var(--astra-ink) !important;
+  box-shadow: inset 3px 0 0 var(--astra-teal) !important;
   --row-bg: var(--astra-side-elev);
 }
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"],
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary {
-  background: var(--astra-row-selected) !important;
+  background: var(--astra-row-active-bg) !important;
+  border-color: var(--astra-row-active-bg) !important;
+  color: var(--astra-row-active-ink) !important;
   box-shadow:
-    inset 3px 0 0 var(--astra-accent),
-    inset 0 0 0 1px var(--astra-row-selected-border),
-    inset -4px 0 0 var(--astra-amber) !important;
-  --row-bg: var(--astra-row-selected);
+    inset 4px 0 0 var(--astra-accent),
+    0 3px 10px rgba(0, 0, 0, 0.12) !important;
+  --row-bg: var(--astra-row-active-bg);
+}
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"]::before,
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 4px !important;
+  background: var(--astra-tri-vert) !important;
+  display: block !important;
 }
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"] span,
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary span {
-  color: var(--astra-accent-strong) !important;
-  font-weight: 600 !important;
+  color: var(--astra-row-active-ink) !important;
+  font-weight: 700 !important;
 }
 
-/* ==================== 7. MAIN WORKSPACE & MARKDOWN STREAM ==================== */
+/* ==================== 7. MAIN WORKSPACE, EMPTY HERO & DOSSIER STREAM ==================== */
 
-html[data-astra-engine="on"] main,
-html[data-astra-engine="on"] div[class*="bg-background"]:not([role="dialog"]) {
-  background-color: transparent !important;
-}
-html[data-astra-engine="on"] .md-sticky-message-bleed,
-html[data-astra-engine="on"] div.pointer-events-none.absolute.bottom-0.z-10.w-full:not(.agy-hover-actions) {
-  display: none !important;
+html[data-astra-engine="on"] main {
+  position: relative;
+  padding-bottom: 22px !important;
 }
 
+/* Empty-State Lone Trail Focal Crest */
+#adastra-empty-hero {
+  position: fixed;
+  top: 42%;
+  left: 58%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  opacity: 0.42;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  user-select: none;
+}
+
+#adastra-empty-hero.hidden {
+  opacity: 0;
+  transform: translate(-50%, -54%) scale(0.96);
+}
+
+.adastra-eh-rings {
+  width: 148px;
+  height: 148px;
+  color: var(--astra-ink);
+}
+
+.adastra-eh-kicker {
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: var(--astra-ink-2);
+}
+
+.adastra-eh-title {
+  font-family: var(--astra-font-display);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--astra-ink);
+  line-height: 1;
+}
+
+.adastra-eh-stripe {
+  width: 180px;
+  height: 4px;
+  background: var(--astra-tri-stripe);
+}
+
+.adastra-eh-sub {
+  font-family: var(--astra-font-serif);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--astra-ink-2);
+}
+
+/* Message Stream & Markdown Dossier Typography */
 html[data-astra-engine="on"] [data-quotable="true"] .markdown-body,
 html[data-astra-engine="on"] [data-testid="planner-response-text"] {
   font-family: var(--astra-font-ui) !important;
   color: var(--astra-ink) !important;
-  line-height: 1.66 !important;
+  line-height: 1.68 !important;
 }
 
 html[data-astra-engine="on"] a[href^="http"] { color: var(--astra-accent) !important; }
 html[data-astra-engine="on"] a[href^="http"]:hover { color: var(--astra-accent-hover) !important; }
 
 html[data-astra-engine="on"] .markdown-body h1,
-html[data-astra-engine="on"] .markdown-body h2,
+html[data-astra-engine="on"] .markdown-body h2 {
+  position: relative !important;
+  font-family: var(--astra-font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--astra-ink) !important;
+  border-left: 4px solid var(--astra-accent) !important;
+  border-bottom: 1px solid var(--astra-line) !important;
+  padding: 4px 0 6px 12px !important;
+  background: linear-gradient(90deg, var(--astra-accent-soft) 0%, transparent 55%) !important;
+}
+
 html[data-astra-engine="on"] .markdown-body h3 {
   font-family: var(--astra-font-display) !important;
-  letter-spacing: 0.03em !important;
+  border-left: 3px solid var(--astra-teal) !important;
+  padding-left: 9px !important;
   color: var(--astra-ink) !important;
 }
-html[data-astra-engine="on"] .markdown-body h1,
-html[data-astra-engine="on"] .markdown-body h2 {
-  border-left: 3px solid var(--astra-accent) !important;
-  border-bottom: 1px solid var(--astra-line) !important;
-  padding: 2px 0 5px 10px !important;
-}
-html[data-astra-engine="on"] .markdown-body h3 {
-  border-left: 2px solid var(--astra-blue) !important;
-  padding-left: 8px !important;
-}
+
 html[data-astra-engine="on"] .markdown-body blockquote {
   background: var(--astra-bg-2) !important;
-  border-left: 3px solid var(--astra-amber) !important;
-  border-top: 1px solid var(--astra-line-soft) !important;
-  border-right: 1px solid var(--astra-line-soft) !important;
-  border-bottom: 1px solid var(--astra-line-soft) !important;
-  border-radius: 2px !important;
-  padding: 8px 12px !important;
+  border: 1px solid var(--astra-line) !important;
+  border-left: 4px solid var(--astra-ochre) !important;
+  border-radius: 3px !important;
+  padding: 10px 14px !important;
   color: var(--astra-ink-2) !important;
 }
+
 html[data-astra-engine="on"] .markdown-body pre {
+  position: relative !important;
   background: var(--astra-code-bg) !important;
   border: 1px solid var(--astra-line) !important;
-  border-top: 2px solid var(--astra-blue) !important;
+  border-top: 3px solid var(--astra-chrome) !important;
   border-radius: 3px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
 }
+
 html[data-astra-engine="on"] .markdown-body :not(pre) > code {
   background: var(--astra-accent-soft) !important;
   color: var(--astra-accent-strong) !important;
-  border: 1px solid var(--astra-row-selected-border) !important;
+  border: 1px solid var(--astra-line) !important;
   border-radius: 2px !important;
   padding: 1px 5px !important;
   font-size: 0.88em !important;
 }
+
 html[data-astra-engine="on"] .markdown-body table {
   border-collapse: collapse !important;
   border: 1px solid var(--astra-line) !important;
@@ -474,43 +872,69 @@ html[data-astra-engine="on"] .markdown-body table {
 html[data-astra-engine="on"] .markdown-body th {
   font-family: var(--astra-font-display) !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
-  font-size: 11.5px !important;
-  background: var(--astra-bg-2) !important;
+  letter-spacing: 0.08em !important;
+  font-size: 11px !important;
+  background: var(--astra-chrome) !important;
+  color: #f4f2ea !important;
   border: 1px solid var(--astra-line) !important;
 }
 html[data-astra-engine="on"] .markdown-body td {
-  border: 1px solid var(--astra-line-soft) !important;
+  border: 1px solid var(--astra-line) !important;
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 8. COMPOSER COMMAND DECK ==================== */
+/* ==================== 8. COMPOSER: RHINE LAB CASSETTE CONSOLE ==================== */
 
 html[data-astra-engine="on"] .surface-composer {
   position: relative !important;
-  border: none !important;
+  border: 1px solid var(--astra-line) !important;
+  border-top: 3px solid transparent !important;
   padding: 0 !important;
   border-radius: 4px !important;
   background: var(--astra-side-elev) !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 10px 26px rgba(0, 0, 0, 0.12) !important;
-  transition: box-shadow 0.2s ease !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(0, 0, 0, 0.10) !important;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease !important;
+  overflow: visible !important;
 }
+
+/* Prominent Lone Trail 3-color Cassette stripe across top edge of Composer */
+html[data-astra-engine="on"] .surface-composer::before {
+  content: "" !important;
+  position: absolute !important;
+  top: -3px !important;
+  left: -1px !important;
+  right: -1px !important;
+  height: 3px !important;
+  border-radius: 4px 4px 0 0 !important;
+  background: var(--astra-tri-stripe) !important;
+  background-size: 200% 100% !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+
+/* Viewfinder precision L-ticks at bottom corners */
 html[data-astra-engine="on"] .surface-composer::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
   border-radius: 4px !important;
-  padding: 1.5px !important;
-  background: var(--astra-stripe) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  -webkit-mask-composite: xor !important;
-  mask-composite: exclude !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  -webkit-mask: none !important;
+  mask: none !important;
   pointer-events: none !important;
-  z-index: 2 !important;
 }
+
 html[data-astra-engine="on"] .surface-composer:focus-within {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--astra-accent-soft), 0 8px 28px var(--astra-accent-soft) !important;
+  border-color: var(--astra-accent) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--astra-accent-soft) !important;
 }
+
+/* Live streaming wave along Composer 3-color stripe */
+html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer::before {
+  animation: adastraStripeFlow 1.6s linear infinite !important;
+}
+
 html[data-astra-engine="on"] .surface-composer-card {
   border: none !important;
   border-radius: 3px !important;
@@ -522,30 +946,35 @@ html[data-astra-engine="on"] .surface-composer-card p.pointer-events-none {
   opacity: 1 !important;
 }
 
-/* Strictly scoped Send button inside .surface-composer */
+/* Orbital Medallion Send Button — strictly scoped inside .surface-composer */
 html[data-astra-engine="on"] button[data-testid="input-send-button"],
 html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"],
 html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] {
-  border-radius: 2px !important;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important;
-  background: var(--astra-accent) !important;
+  position: relative !important;
+  border-radius: 999px !important;
+  background: var(--astra-chrome) !important;
   background-image: none !important;
-  color: #ffffff !important;
+  color: #f4f2ea !important;
+  border: 1.5px solid var(--astra-accent) !important;
+  box-shadow: 0 0 0 2px var(--astra-accent-soft) !important;
   font-family: var(--astra-font-display) !important;
-  letter-spacing: 0.06em !important;
-  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.16s ease !important;
+  letter-spacing: 0.08em !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.2s ease !important;
 }
 html[data-astra-engine="on"] button[data-testid="input-send-button"]:hover,
 html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"]:hover,
 html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:hover {
-  background: var(--astra-accent-hover) !important;
-  box-shadow: 0 2px 12px var(--astra-accent-ring) !important;
-  transform: translateY(-1px);
+  background: var(--astra-accent) !important;
+  border-color: var(--astra-ochre) !important;
+  box-shadow: 0 0 0 4px var(--astra-accent-soft), 0 4px 16px var(--astra-accent-ring) !important;
+  transform: scale(1.04);
 }
+
 html[data-astra-engine="on"] span[data-testid="voice-live-pill"] {
-  background: var(--astra-side-elev) !important;
-  color: var(--astra-accent) !important;
-  border: 1px solid var(--astra-row-selected-border) !important;
+  background: var(--astra-bg-2) !important;
+  color: var(--astra-ink) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-left: 2.5px solid var(--astra-teal) !important;
   border-radius: 2px !important;
   font-family: var(--astra-font-mono) !important;
   font-size: 11px !important;
@@ -576,6 +1005,7 @@ html[data-astra-engine="on"] div[class*="modal-container"] {
   background: var(--astra-pop-bg) !important;
   background-color: var(--astra-pop-bg) !important;
   background-image: none !important;
+  color: var(--astra-ink) !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -586,15 +1016,16 @@ html[data-astra-engine="on"] [data-radix-menu-content],
 html[data-astra-engine="on"] div[class*="dropdown-content"],
 html[data-astra-engine="on"] div[class*="popover-content"] {
   border: 1px solid var(--astra-line) !important;
-  border-top: 2px solid var(--astra-accent) !important;
-  border-radius: 4px !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14), 0 16px 36px rgba(0, 0, 0, 0.22) !important;
+  border-top: 2.5px solid var(--astra-accent) !important;
+  border-radius: 3px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 18px 44px rgba(0, 0, 0, 0.14) !important;
 }
 html[data-astra-engine="on"] [role="menuitem"]:hover,
 html[data-astra-engine="on"] [role="menuitemradio"]:hover,
 html[data-astra-engine="on"] [role="menuitem"][data-highlighted],
 html[data-astra-engine="on"] [role="menuitemradio"][data-highlighted] {
   background: var(--astra-side-hover) !important;
+  color: var(--astra-accent-strong) !important;
 }
 html[data-astra-engine="on"] [role="tooltip"],
 html[data-astra-engine="on"] [data-radix-tooltip-content],
@@ -611,18 +1042,13 @@ html[data-astra-engine="on"] .settings-modal-container {
   border: 1px solid var(--astra-line) !important;
   border-top: 3px solid var(--astra-accent) !important;
   border-radius: 4px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 32px 84px rgba(0, 0, 0, 0.28) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18), 0 36px 88px rgba(0, 0, 0, 0.24) !important;
   z-index: 99999 !important;
 }
 html[data-astra-engine="on"] .settings-modal-container aside,
 html[data-astra-engine="on"] .settings-modal-container div[class*="sidebar"] {
   background: var(--astra-side) !important;
   border-right: 1px solid var(--astra-side-border) !important;
-}
-html[data-astra-engine="on"] .settings-modal-container [aria-checked="true"],
-html[data-astra-engine="on"] .settings-modal-container [data-state="checked"][class*="border"] {
-  border-color: var(--astra-accent) !important;
-  background: var(--astra-accent-soft) !important;
 }
 html[data-astra-engine="on"] button[role="switch"][data-state="checked"],
 html[data-astra-engine="on"] button[role="switch"][aria-checked="true"] {
@@ -632,423 +1058,461 @@ html[data-astra-engine="on"] *:focus-visible {
   outline-color: var(--astra-accent-ring) !important;
 }
 
-/* Tab close button safeguard */
-html[data-astra-engine="on"] .agy-hover-actions,
-html[data-astra-engine="on"] .agy-aux-tab:hover .agy-hover-actions {
-  display: flex !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
-html[data-astra-engine="on"] .agy-aux-tab .agy-hover-actions button,
-html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="关闭"],
-html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="Close"] {
-  pointer-events: auto !important;
-  cursor: pointer !important;
-  z-index: 20 !important;
-}
+/* ==================== 10. TOPBAR MEDALLION TRIGGER ==================== */
+/* Styled regardless of ON/OFF so user can always click to re-enable */
 
-/* ==================== 10. ASTRA ENGINE TOPBAR TELEMETRY PILL ==================== */
-/* Note: Styled even when data-astra-engine="off" so user can always re-enable from topbar! */
-
-#astra-telemetry-pill {
+#adastra-topbar-trigger {
   -webkit-app-region: no-drag;
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 22px;
+  height: 24px;
   margin-left: 6px;
-  padding: 0 8px;
-  border-radius: 2px;
-  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.28));
-  border-left: 2.5px solid var(--astra-accent, #e04f1f);
-  background: var(--astra-side-elev, rgba(128, 128, 128, 0.10));
-  color: var(--astra-ink, inherit);
-  font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
-  font-size: 10.5px;
+  padding: 0 10px 0 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(244, 242, 234, 0.16);
+  background: var(--astra-chrome, #16181c);
+  color: #f4f2ea;
+  font-family: 'Bahnschrift', 'MiSans', 'Noto Sans SC', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
   white-space: nowrap;
   user-select: none;
   flex-shrink: 0;
   pointer-events: auto;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-#astra-telemetry-pill:hover {
-  border-color: var(--astra-accent, #e04f1f);
+#adastra-topbar-trigger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #b93a32 0 34%, #e59a38 34% 67%, #74b8ae 67% 100%);
 }
 
-#astra-telemetry-pill .astra-tp-led {
+#adastra-topbar-trigger:hover {
+  border-color: var(--astra-ochre, #e59a38);
+  box-shadow: 0 2px 10px rgba(185, 58, 50, 0.25);
+}
+
+#adastra-topbar-trigger[data-enabled="off"] {
+  background: rgba(128, 128, 128, 0.14);
+  color: inherit;
+  border-color: rgba(128, 128, 128, 0.28);
+}
+#adastra-topbar-trigger[data-enabled="off"]::after {
+  opacity: 0.25;
+}
+
+.adastra-trig-orbit {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--astra-ochre, #e59a38);
+}
+
+html[data-astra-streaming="1"] #adastra-topbar-trigger .adastra-trig-ring {
+  transform-origin: 12px 12px;
+  animation: adastraSpin 2.4s linear infinite;
+}
+
+.adastra-trig-brand {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.adastra-trig-phase {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.72;
+  padding-left: 5px;
+  border-left: 1px solid rgba(244, 242, 234, 0.18);
+}
+
+.adastra-trig-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--astra-blue, #4b9cd3);
-  box-shadow: 0 0 6px var(--astra-blue, #4b9cd3);
+  background: #b93a32;
   flex-shrink: 0;
 }
 
-#astra-telemetry-pill[data-enabled="off"] {
-  border-left-color: #71717a;
-  opacity: 0.78;
-}
-#astra-telemetry-pill[data-enabled="off"] .astra-tp-led {
-  background: #71717a;
-  box-shadow: none;
-}
+/* ==================== 11. MUSEUM-GRADE AD ASTRA FLIGHT CONSOLE ==================== */
 
-#astra-telemetry-pill[data-state="active"] .astra-tp-led {
-  background: var(--astra-accent, #ff5e2b);
-  box-shadow: 0 0 8px var(--astra-accent, #ff5e2b);
-  animation: astraLedPulse 1s ease-in-out infinite;
-}
-
-#astra-telemetry-pill .astra-tp-code {
-  font-weight: 700;
-}
-
-#astra-telemetry-pill .astra-tp-sep {
-  opacity: 0.35;
-}
-
-#astra-telemetry-pill .astra-tp-clock {
-  color: var(--astra-ink-2, inherit);
-  opacity: 0.85;
-}
-
-#astra-telemetry-pill .astra-tp-boot {
-  border: none;
-  border-left: 1px solid var(--astra-line, rgba(128, 128, 128, 0.25));
-  background: transparent;
-  color: var(--astra-accent, #ff5e2b);
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 0 2px 7px;
-  margin: 0;
-  cursor: pointer;
-}
-
-/* ==================== 11. ASTRA STANDALONE FLIGHT CONTROL PANEL ==================== */
-
-#astra-control-panel {
+#adastra-console {
   position: fixed;
   z-index: 9999996;
-  width: 320px;
+  width: 384px;
   max-width: calc(100vw - 16px);
   border-radius: 4px;
-  border: 1px solid var(--astra-line, #30363d);
-  border-top: 3px solid var(--astra-accent, #ff5e2b);
-  background: var(--astra-pop-bg, #141a22);
-  color: var(--astra-ink, #ebe8de);
-  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.36);
-  padding: 12px;
+  border: 1px solid var(--astra-line, #2a2f3a);
+  background: var(--astra-pop-bg, #f8f6ee);
+  color: var(--astra-ink, #181a1f);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.34), 0 4px 14px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
   display: none;
   flex-direction: column;
-  gap: 11px;
   font-family: 'Bahnschrift', 'MiSans', 'Noto Sans SC', system-ui, sans-serif;
   user-select: none;
   -webkit-app-region: no-drag;
 }
 
-html:not([data-astra-engine="on"]).dark #astra-control-panel,
-html:not([data-astra-engine="on"]) body.theme-dark #astra-control-panel {
-  background: #141a22;
-  border-color: #2b3441;
-  color: #ebe8de;
+html:not([data-astra-engine="on"]).dark #adastra-console,
+html:not([data-astra-engine="on"]) body.theme-dark #adastra-console {
+  background: #181b22;
+  border-color: #2a2f3a;
+  color: #f4f2ea;
 }
-html:not([data-astra-engine="on"]):not(.dark) #astra-control-panel {
-  background: #faf9f4;
-  border-color: #c8c3b3;
-  color: #14171a;
+html:not([data-astra-engine="on"]):not(.dark) #adastra-console {
+  background: #f8f6ee;
+  border-color: #d1cdc0;
+  color: #181a1f;
 }
 
-#astra-control-panel.open {
+#adastra-console.open {
   display: flex;
-  animation: astraPanelIn 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: adastraConsoleIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.astra-cp-head {
+/* Matte Film-Charcoal Header with Concentric Ripples */
+.adastra-con-head {
+  position: relative;
+  padding: 14px 16px 13px;
+  background: #16181c;
+  color: #f4f2ea;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 8px;
-  border-bottom: 1px dashed var(--astra-line, rgba(128, 128, 128, 0.28));
+  gap: 12px;
+  overflow: hidden;
 }
 
-.astra-cp-title-wrap {
+.adastra-con-head-bg {
+  position: absolute;
+  right: -32px;
+  top: -46px;
+  width: 170px;
+  height: 170px;
+  color: rgba(244, 242, 234, 0.08);
+  pointer-events: none;
+}
+
+.adastra-con-brand {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
 }
 
-.astra-cp-kicker {
-  font-family: 'Cascadia Mono', Consolas, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  color: var(--astra-blue, #4b9cd3);
+.adastra-con-emblem {
+  width: 32px;
+  height: 32px;
+  color: #f4f2ea;
+  flex-shrink: 0;
 }
 
-.astra-cp-title {
-  font-size: 13px;
+.adastra-con-title {
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
 }
 
-.astra-cp-power {
-  border: 1px solid var(--astra-line, #364354);
-  border-radius: 2px;
-  padding: 4px 10px;
+.adastra-con-meta {
+  margin-top: 3px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(244, 242, 234, 0.66);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dieter Rams Physical Switch */
+.adastra-con-switch {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 242, 234, 0.24);
+  background: #22262e;
+  color: #f4f2ea;
   font-family: 'Cascadia Mono', Consolas, monospace;
   font-size: 10.5px;
   font-weight: 700;
+  letter-spacing: 0.08em;
   cursor: pointer;
-  background: transparent;
-  color: inherit;
-  transition: all 0.14s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.adastra-con-switch .adastra-sw-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #71717a;
+}
+.adastra-con-switch.on {
+  background: #b93a32;
+  border-color: #e59a38;
+}
+.adastra-con-switch.on .adastra-sw-led {
+  background: #f4f2ea;
+  box-shadow: 0 0 8px #f4f2ea;
 }
 
-.astra-cp-power.on {
-  background: var(--astra-accent, #ff5e2b);
-  border-color: var(--astra-accent, #ff5e2b);
-  color: #ffffff;
+.adastra-con-stripe {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #b93a32 0 34%, #e59a38 34% 67%, #74b8ae 67% 100%);
 }
 
-.astra-cp-sec-label {
-  font-family: 'Cascadia Mono', Consolas, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.65;
-  margin-bottom: 5px;
-}
-
-.astra-cp-presets {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.astra-cp-preset {
+.adastra-con-body {
+  padding: 13px 14px 12px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 7px 8px;
-  border-radius: 2px;
-  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.25));
+  gap: 12px;
+}
+
+.adastra-con-sec {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.66;
+  margin-bottom: 6px;
+}
+
+/* Primary Dual-Phase Sculptural Preview Cards */
+.adastra-phase-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.adastra-phase-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 3px;
+  border: 1.5px solid var(--astra-line, rgba(128, 128, 128, 0.28));
   background: var(--astra-side-elev, rgba(128, 128, 128, 0.06));
   color: inherit;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.14s ease, background-color 0.14s ease;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.adastra-phase-card:hover {
+  border-color: var(--astra-accent, #b93a32);
+  transform: translateY(-1px);
+}
+.adastra-phase-card.active {
+  border-color: var(--astra-accent, #b93a32);
+  box-shadow: 0 0 0 2px var(--astra-accent-soft, rgba(185, 58, 50, 0.16));
 }
 
-.astra-cp-preset:hover {
-  border-color: var(--astra-accent, #ff5e2b);
+.adastra-phase-swatch {
+  height: 44px;
+  border-radius: 2px;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
 }
 
-.astra-cp-preset.active {
-  border-color: var(--astra-accent, #ff5e2b);
-  background: var(--astra-accent-soft, rgba(255, 94, 43, 0.14));
-  box-shadow: inset 2.5px 0 0 var(--astra-accent, #ff5e2b);
+.adastra-sw-bar {
+  height: 3px;
+  width: 68%;
+  background: linear-gradient(90deg, #b93a32 0 34%, #e59a38 34% 67%, #74b8ae 67% 100%);
+}
+.adastra-sw-line {
+  height: 5px;
+  width: 46%;
+  border-radius: 1px;
+  opacity: 0.72;
 }
 
-.astra-cp-pcode {
+.adastra-phase-en {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  opacity: 0.7;
+}
+.adastra-phase-zh {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Secondary Archive Phases */
+.adastra-phase-sub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.adastra-phase-mini {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-family: 'Cascadia Mono', Consolas, monospace;
-  font-size: 9.5px;
-  opacity: 0.78;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.25));
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-
-.astra-cp-pdot {
-  width: 6px;
-  height: 6px;
+.adastra-phase-mini:hover {
+  border-color: var(--astra-accent, #b93a32);
+}
+.adastra-phase-mini.active {
+  border-color: var(--astra-accent, #b93a32);
+  background: var(--astra-accent-soft, rgba(185, 58, 50, 0.12));
+}
+.adastra-mini-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
-.astra-cp-pname {
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.astra-cp-seg {
+/* 4 Circular Lone Trail Orbital Medallion Buttons */
+.adastra-medallion-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
 }
 
-.astra-cp-seg button {
-  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.26));
-  border-radius: 2px;
+.adastra-medallion-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border: none;
   background: transparent;
   color: inherit;
-  padding: 5px 4px;
-  font-family: 'Cascadia Mono', Consolas, monospace;
+  cursor: pointer;
+}
+
+.adastra-med-disc {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #16181c;
+  color: #f4f2ea;
+  border: 1.5px solid rgba(128, 128, 128, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.adastra-med-disc::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px dashed rgba(128, 128, 128, 0.42);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.adastra-medallion-btn:hover .adastra-med-disc {
+  transform: scale(1.06);
+  border-color: #e59a38;
+}
+.adastra-medallion-btn:hover .adastra-med-disc::before {
+  transform: rotate(60deg);
+  border-color: #e59a38;
+}
+
+.adastra-medallion-btn.active .adastra-med-disc {
+  border-color: #b93a32;
+  box-shadow: 0 0 0 3px rgba(185, 58, 50, 0.18);
+  color: #e59a38;
+}
+.adastra-medallion-btn.active .adastra-med-disc::before {
+  border-color: #74b8ae;
+}
+
+.adastra-med-lbl {
   font-size: 10.5px;
-  cursor: pointer;
+  font-weight: 600;
+  opacity: 0.88;
 }
 
-.astra-cp-seg button.active {
-  border-color: var(--astra-accent, #ff5e2b);
-  background: var(--astra-accent-soft, rgba(255, 94, 43, 0.14));
-  color: var(--astra-accent, #ff5e2b);
-  font-weight: 700;
-}
-
-.astra-cp-toggles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-}
-
-.astra-cp-tgl {
-  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.26));
-  border-radius: 2px;
-  background: transparent;
-  color: inherit;
-  padding: 5px 4px;
-  font-family: 'Cascadia Mono', Consolas, monospace;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.astra-cp-tgl.active {
-  border-color: var(--astra-blue, #4b9cd3);
-  color: var(--astra-blue, #4b9cd3);
-  font-weight: 700;
-}
-
-.astra-cp-foot {
+.adastra-con-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--astra-line, rgba(128, 128, 128, 0.28));
-}
-
-.astra-cp-replay {
-  flex: 1;
-  border: 1px solid var(--astra-accent, #ff5e2b);
-  border-radius: 2px;
-  background: var(--astra-accent-soft, rgba(255, 94, 43, 0.14));
-  color: var(--astra-accent-strong, #ff5e2b);
-  padding: 6px 10px;
-  font-family: 'Cascadia Mono', Consolas, monospace;
-  font-size: 10.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.astra-cp-replay:hover {
-  background: var(--astra-accent, #ff5e2b);
-  color: #ffffff;
-}
-
-.astra-cp-hotkey {
+  padding: 8px 14px;
+  background: var(--astra-bg-2, rgba(128, 128, 128, 0.08));
+  border-top: 1px solid var(--astra-line, rgba(128, 128, 128, 0.2));
   font-family: 'Cascadia Mono', Consolas, monospace;
   font-size: 9.5px;
-  opacity: 0.6;
-}
-
-/* ==================== 12. AMBIENT ORBITAL HUD LAYER ==================== */
-
-#astra-hud-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-  user-select: none;
-}
-
-.astra-hud-astrolabe {
-  position: absolute;
-  top: -120px;
-  right: -120px;
-  width: 480px;
-  height: 480px;
-  color: var(--astra-hud-ink);
   opacity: 0.72;
 }
 
-.astra-hud-astrolabe .astra-orbit-ccw {
-  transform-origin: 240px 240px;
-  animation: astraOrbitSpin 120s linear infinite;
-}
+/* ==================== 12. PHASE-SWAP SHOCKWAVE & STAGGERED ENTRANCE ==================== */
 
-.astra-hud-astrolabe .astra-orbit-cw {
-  transform-origin: 240px 240px;
-  animation: astraOrbitSpinRev 84s linear infinite;
-}
-
-.astra-hud-astrolabe .astra-orbit-accent {
-  color: var(--astra-hud-accent);
-}
-
-.astra-hud-fiducial {
-  position: absolute;
-  font-family: var(--astra-font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  color: var(--astra-hud-ink);
-  line-height: 1.2;
-}
-.astra-hud-fiducial.tl { top: 42px; left: 14px; }
-.astra-hud-fiducial.bl { left: 14px; bottom: 14px; }
-.astra-hud-fiducial.br { right: 16px; bottom: 14px; text-align: right; }
-
-.astra-hud-ruler {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  width: 10px;
-  height: 180px;
-  border-right: 1px solid var(--astra-hud-ink);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--astra-hud-ink) 0 1px,
-    transparent 1px 12px
-  );
-  background-size: 6px 12px;
-  background-position: right top;
-  background-repeat: repeat-y;
-  opacity: 0.65;
-}
-
-html.astra-paused .astra-hud-astrolabe .astra-orbit-ccw,
-html.astra-paused .astra-hud-astrolabe .astra-orbit-cw {
-  animation-play-state: paused !important;
-}
-
-/* ==================== 13. SWITCH BEAM & 4-STAGE BOOT SPLASH ==================== */
-
-#astra-switch-beam {
+#adastra-phase-wave {
   position: fixed;
   inset: 0;
-  pointer-events: none;
   z-index: 9999997;
+  pointer-events: none;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-#astra-switch-beam::before {
-  content: "";
+#adastra-phase-wave .adastra-pw-ring {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid var(--astra-accent);
+  box-shadow: 0 0 28px var(--astra-ochre), inset 0 0 20px var(--astra-teal);
+  animation: adastraShockwave 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#adastra-phase-wave .adastra-pw-beam {
   position: absolute;
   left: 0;
   right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent 0%, var(--astra-blue) 20%, var(--astra-accent) 55%, var(--astra-amber) 85%, transparent 100%);
-  box-shadow: 0 0 18px var(--astra-accent), 0 0 36px var(--astra-blue);
-  animation: astraSwitchScan 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  height: 3px;
+  background: var(--astra-tri-stripe);
+  box-shadow: 0 0 22px var(--astra-ochre);
+  animation: adastraBeamSweep 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-#astra-splash-root {
+html.adastra-entering div[role="navigation"].bg-sidebar,
+html.adastra-entering main,
+html.adastra-entering .surface-composer {
+  animation: adastraUiReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ==================== 13. 5-STAGE AD ASTRA PV BOOT SPLASH ==================== */
+
+#adastra-splash-root {
   position: fixed;
   inset: 0;
   z-index: 9999998;
@@ -1058,245 +1522,239 @@ html.astra-paused .astra-hud-astrolabe .astra-orbit-cw {
   overflow: hidden;
   pointer-events: auto;
   user-select: none;
-  color: #ebe8de;
   font-family: var(--astra-font-mono);
 }
 
-#astra-splash-root .astra-curtain {
+/* Crescent-Moon White Stage Canvas */
+#adastra-splash-root .adastra-sp-bg {
+  position: absolute;
+  inset: 0;
+  background: #f4f2ea;
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.85) 0%, rgba(236, 232, 220, 0.92) 68%, rgba(219, 214, 200, 0.98) 100%),
+    linear-gradient(to right, rgba(22, 24, 28, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 24, 28, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+  transition: opacity 0.48s ease, transform 0.58s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Matte Film-Charcoal Cinema Letterbox Shutters */
+#adastra-splash-root .adastra-sp-shutter {
   position: absolute;
   left: 0;
   right: 0;
-  height: 50%;
-  background: #07090d;
-  transition: transform 0.62s cubic-bezier(0.76, 0, 0.24, 1);
-  z-index: 1;
-}
-#astra-splash-root .astra-curtain-top {
-  top: 0;
-  border-bottom: 1px solid rgba(255, 94, 43, 0.38);
-  background-image:
-    linear-gradient(to right, rgba(75, 156, 211, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(75, 156, 211, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-#astra-splash-root .astra-curtain-bot {
-  bottom: 0;
-  border-top: 1px solid rgba(75, 156, 211, 0.34);
-  background-image:
-    linear-gradient(to right, rgba(75, 156, 211, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(75, 156, 211, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-#astra-splash-root.astra-exiting .astra-curtain-top { transform: translateY(-102%); }
-#astra-splash-root.astra-exiting .astra-curtain-bot { transform: translateY(102%); }
-#astra-splash-root.astra-exiting .astra-splash-stage,
-#astra-splash-root.astra-exiting .astra-splash-corner,
-#astra-splash-root.astra-exiting .astra-splash-skip,
-#astra-splash-root.astra-exiting .astra-splash-scan {
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-
-.astra-splash-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(255, 94, 43, 0.85), rgba(75, 156, 211, 0.85), transparent);
-  box-shadow: 0 0 18px rgba(255, 94, 43, 0.65);
-  z-index: 3;
-  animation: astraSplashSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.astra-splash-corner {
-  position: absolute;
+  height: 11vh;
+  min-height: 62px;
+  background: #16181c;
+  color: #f4f2ea;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
   font-size: 10.5px;
-  letter-spacing: 0.16em;
-  color: rgba(235, 232, 222, 0.56);
-  line-height: 1.5;
-  opacity: 0;
-  animation: astraFadeUp 0.35s ease 0.08s forwards;
+  letter-spacing: 0.18em;
+  transition: transform 0.56s cubic-bezier(0.76, 0, 0.24, 1);
 }
-.astra-splash-corner strong { color: #ff5e2b; font-weight: 700; }
-.astra-splash-corner.tl { top: 24px; left: 28px; border-left: 2px solid #ff5e2b; padding-left: 10px; }
-.astra-splash-corner.tr { top: 24px; right: 28px; text-align: right; border-right: 2px solid #4b9cd3; padding-right: 10px; }
-.astra-splash-corner.bl { bottom: 24px; left: 28px; }
+#adastra-splash-root .adastra-sp-shutter.top {
+  top: 0;
+  border-bottom: 2px solid #b93a32;
+}
+#adastra-splash-root .adastra-sp-shutter.bot {
+  bottom: 0;
+  border-top: 2px solid #74b8ae;
+}
 
-.astra-splash-skip {
-  position: absolute;
-  bottom: 24px;
-  right: 28px;
-  z-index: 6;
-  background: rgba(21, 27, 35, 0.85);
-  border: 1px solid rgba(235, 232, 222, 0.24);
+#adastra-splash-root.adastra-exiting .adastra-sp-shutter.top { transform: translateY(-108%); }
+#adastra-splash-root.adastra-exiting .adastra-sp-shutter.bot { transform: translateY(108%); }
+#adastra-splash-root.adastra-exiting .adastra-sp-bg { opacity: 0; transform: scale(1.03); }
+#adastra-splash-root.adastra-exiting .adastra-sp-center { opacity: 0; transform: scale(1.04); transition: opacity 0.34s ease, transform 0.44s ease; }
+
+.adastra-sp-skip {
+  background: rgba(244, 242, 234, 0.08);
+  border: 1px solid rgba(244, 242, 234, 0.26);
+  color: #f4f2ea;
   border-radius: 2px;
-  color: rgba(235, 232, 222, 0.78);
-  font-family: var(--astra-font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  padding: 6px 12px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.14em;
   cursor: pointer;
 }
-.astra-splash-skip:hover {
-  border-color: #ff5e2b;
-  color: #ffffff;
-  background: rgba(255, 94, 43, 0.18);
+.adastra-sp-skip:hover {
+  border-color: #e59a38;
+  color: #e59a38;
 }
 
-.astra-splash-stage {
+.adastra-sp-center {
   position: relative;
   z-index: 5;
-  width: min(640px, 88vw);
+  width: min(700px, 88vw);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
+  color: #16181c;
 }
 
-.astra-splash-svg { width: 176px; height: 176px; overflow: visible; }
-.astra-draw-ring { stroke-dasharray: 520; stroke-dashoffset: 520; animation: astraStrokeDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards; }
-.astra-draw-ellipse { stroke-dasharray: 440; stroke-dashoffset: 440; animation: astraStrokeDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards; }
-.astra-draw-axis { stroke-dasharray: 180; stroke-dashoffset: 180; animation: astraStrokeDraw 0.55s ease 0.24s forwards; }
-
-.astra-splash-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+/* Rising Crescent Horizon Arc */
+.adastra-sp-arc {
+  position: absolute;
+  width: 780px;
+  height: 780px;
+  bottom: -610px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border-top: 2px solid rgba(22, 24, 28, 0.24);
+  box-shadow: 0 -24px 70px rgba(116, 184, 174, 0.22);
+  pointer-events: none;
+  z-index: 2;
   opacity: 0;
-  animation: astraFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
-}
-.astra-splash-kicker { font-size: 10.5px; letter-spacing: 0.28em; color: #4b9cd3; }
-.astra-splash-title {
-  font-family: var(--astra-font-display);
-  font-size: clamp(32px, 5vw, 48px);
-  font-weight: 700;
-  letter-spacing: 0.26em;
-  text-indent: 0.26em;
-  color: #ebe8de;
-  line-height: 1.05;
-}
-.astra-splash-title span { color: #ff5e2b; }
-.astra-splash-epigraph {
-  font-family: var(--astra-font-serif);
-  font-size: 13.5px;
-  letter-spacing: 0.24em;
-  color: rgba(235, 232, 222, 0.72);
-  margin-top: 2px;
-  opacity: 0;
-  animation: astraFadeUp 0.55s ease 0.92s forwards;
+  animation: adastraArcRise 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
 }
 
-.astra-splash-logs {
-  width: 100%;
-  max-width: 440px;
-  border: 1px solid rgba(235, 232, 222, 0.14);
-  background: rgba(11, 14, 18, 0.78);
-  padding: 10px 14px;
-  text-align: left;
+.adastra-sp-svg {
+  width: 196px;
+  height: 196px;
+  overflow: visible;
+  color: #16181c;
+}
+
+.adastra-sp-draw {
+  stroke-dasharray: 620;
+  stroke-dashoffset: 620;
+  animation: adastraDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+.adastra-sp-kicker {
+  margin-top: 6px;
   font-size: 11px;
-  line-height: 1.65;
-  border-radius: 2px;
-}
-.astra-log-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  letter-spacing: 0.28em;
+  color: #4b5059;
   opacity: 0;
-  transform: translateY(4px);
-  animation: astraFadeUp 0.26s ease forwards;
+  animation: adastraFadeUp 0.45s ease 0.32s forwards;
 }
-.astra-log-line:nth-child(1) { animation-delay: 0.42s; }
-.astra-log-line:nth-child(2) { animation-delay: 0.62s; }
-.astra-log-line:nth-child(3) { animation-delay: 0.82s; }
-.astra-log-line:nth-child(4) { animation-delay: 1.02s; }
-.astra-log-tag { color: #34d399; font-weight: 700; }
-.astra-log-msg { color: #c8ccd0; flex: 1; }
-.astra-log-val { color: #eab348; }
 
-.astra-splash-progress-wrap {
-  width: 100%;
-  max-width: 440px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.astra-splash-progress-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
+.adastra-sp-title {
+  margin-top: 6px;
+  font-family: var(--astra-font-display);
+  font-size: clamp(38px, 6vw, 60px);
+  font-weight: 700;
   letter-spacing: 0.14em;
-  color: rgba(235, 232, 222, 0.62);
+  color: #16181c;
+  line-height: 1;
+  opacity: 0;
+  animation: adastraFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards;
 }
-.astra-splash-progress-track {
-  width: 100%;
-  height: 4px;
-  background: rgba(235, 232, 222, 0.12);
-  overflow: hidden;
-  border-radius: 1px;
+
+.adastra-sp-sub {
+  margin-top: 6px;
+  font-family: var(--astra-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  text-indent: 0.36em;
+  color: #16181c;
+  opacity: 0;
+  animation: adastraFadeUp 0.45s ease 0.58s forwards;
 }
-.astra-splash-progress-bar {
-  width: 100%;
-  height: 100%;
-  transform-origin: left center;
+
+/* Expanding 3-Color Lone Trail Stripe */
+.adastra-sp-stripe {
+  margin-top: 14px;
+  width: min(380px, 76vw);
+  height: 6px;
+  background: linear-gradient(90deg, #b93a32 0 34%, #e59a38 34% 67%, #74b8ae 67% 100%);
+  transform-origin: center;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #ff5e2b 0%, #eab348 55%, #4b9cd3 100%);
-  animation: astraProgressFill 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+  animation: adastraStripeExpand 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+}
+
+.adastra-sp-epigraph {
+  margin-top: 14px;
+  font-family: var(--astra-font-serif);
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  color: #31353d;
+  opacity: 0;
+  animation: adastraFadeUp 0.55s ease 0.88s forwards;
+}
+
+.adastra-sp-countdown {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  border-radius: 2px;
+  background: #16181c;
+  color: #f4f2ea;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  opacity: 0;
+  animation: adastraFadeUp 0.36s ease 0.38s forwards;
+}
+.adastra-sp-countdown strong {
+  color: #e59a38;
 }
 
 /* ==================== 14. KEYFRAMES & REDUCED MOTION ==================== */
 
-@keyframes astraOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes astraOrbitSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-@keyframes astraLedPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.84); }
+@keyframes adastraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes adastraSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes adastraStripeFlow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
 }
-@keyframes astraPanelIn {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+@keyframes adastraConsoleIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes astraSwitchScan {
+@keyframes adastraShockwave {
+  0% { transform: scale(0.4); opacity: 0.95; }
+  100% { transform: scale(36); opacity: 0; }
+}
+@keyframes adastraBeamSweep {
   0% { top: -4px; opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
+  18% { opacity: 1; }
   100% { top: 100vh; opacity: 0; }
 }
-@keyframes astraSplashSweep {
-  0% { top: 0; opacity: 0; }
-  12% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
-}
-@keyframes astraStrokeDraw { to { stroke-dashoffset: 0; } }
-@keyframes astraFadeUp {
-  from { opacity: 0; transform: translateY(6px); }
+@keyframes adastraUiReveal {
+  from { opacity: 0.4; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes astraProgressFill {
-  0% { transform: scaleX(0); }
-  35% { transform: scaleX(0.42); }
-  75% { transform: scaleX(0.86); }
-  100% { transform: scaleX(1); }
+@keyframes adastraDraw { to { stroke-dashoffset: 0; } }
+@keyframes adastraFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes adastraStripeExpand {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes adastraArcRise {
+  from { opacity: 0; transform: translateX(-50%) translateY(42px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .astra-hud-astrolabe .astra-orbit-ccw,
-  .astra-hud-astrolabe .astra-orbit-cw,
-  #astra-telemetry-pill .astra-tp-led,
-  #astra-switch-beam::before,
-  #astra-splash-root * {
+  .adastra-stage-ripples .adastra-spin-slow,
+  .adastra-stage-ripples .adastra-spin-rev,
+  html[data-astra-streaming="1"] #adastra-topbar-trigger .adastra-trig-ring,
+  html[data-astra-streaming="1"] .surface-composer::before,
+  #adastra-phase-wave *,
+  #adastra-splash-root *,
+  html.adastra-entering * {
     animation: none !important;
     transition: none !important;
   }
-  .astra-draw-ring,
-  .astra-draw-ellipse,
-  .astra-draw-axis { stroke-dashoffset: 0 !important; }
-  .astra-splash-corner,
-  .astra-splash-brand,
-  .astra-splash-epigraph,
-  .astra-log-line { opacity: 1 !important; transform: none !important; }
-  .astra-splash-progress-bar { transform: scaleX(1) !important; }
+  .adastra-sp-draw { stroke-dashoffset: 0 !important; }
+  .adastra-sp-stripe { transform: scaleX(1) !important; }
+  .adastra-sp-kicker,
+  .adastra-sp-title,
+  .adastra-sp-sub,
+  .adastra-sp-epigraph,
+  .adastra-sp-countdown,
+  .adastra-sp-arc { opacity: 1 !important; transform: none !important; }
 }
