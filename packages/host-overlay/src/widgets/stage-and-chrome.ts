@@ -23,6 +23,39 @@ export function formatMET(ms: number): string {
   return `T+${h}:${m}:${s}`;
 }
 
+function buildCornerRegistrationMarks(): string {
+  const corners = [
+    { cls: 'adastra-cm-tl', rot: '0' },
+    { cls: 'adastra-cm-tr', rot: '90' },
+    { cls: 'adastra-cm-br', rot: '180' },
+    { cls: 'adastra-cm-bl', rot: '270' },
+  ];
+  return corners
+    .map(
+      (c) =>
+        `<svg class="adastra-corner-mark ${c.cls}" viewBox="0 0 56 56" fill="none">` +
+          `<g transform="rotate(${c.rot} 28 28)">` +
+            '<path d="M4 20V4H20" stroke="currentColor" stroke-width="1"/>' +
+            '<path class="adastra-cm-accent" d="M10 14H18M14 10V18" stroke="currentColor" stroke-width="1"/>' +
+            '<path d="M26 4V8M34 4V7M42 4V9M4 26H8M4 34H7M4 42H9" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.7"/>' +
+          '</g>' +
+        '</svg>'
+    )
+    .join('');
+}
+
+function hasHomeScreenContent(main: HTMLElement): boolean {
+  if (main.querySelector('[data-testid="home-screen"], .surface-composer ~ div h1') !== null) {
+    return true;
+  }
+  const headings = main.querySelectorAll('h1, h2');
+  for (let i = 0; i < headings.length; i += 1) {
+    const text = headings[i].textContent?.trim();
+    if (text && text.length > 0) return true;
+  }
+  return false;
+}
+
 export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
   if (!enabled || !document.body) {
     document.getElementById('adastra-stage-layer')?.remove();
@@ -31,13 +64,15 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
     return;
   }
 
-  if (!document.getElementById('adastra-stage-layer')) {
-    const stage = document.createElement('div');
+  let stage = document.getElementById('adastra-stage-layer');
+  if (!stage) {
+    stage = document.createElement('div');
     stage.id = 'adastra-stage-layer';
     stage.className = 'notranslate';
     stage.setAttribute('aria-hidden', 'true');
     stage.innerHTML =
       '<canvas id="adastra-fx-canvas"></canvas>' +
+      buildCornerRegistrationMarks() +
       '<svg class="adastra-stage-ripples" viewBox="0 0 640 640" fill="none">' +
         '<g class="adastra-spin-slow">' +
           '<circle cx="320" cy="320" r="290" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10"/>' +
@@ -45,6 +80,8 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
           '<circle cx="320" cy="320" r="200" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 7"/>' +
           '<line x1="320" y1="16" x2="320" y2="624" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 10"/>' +
           '<line x1="16" y1="320" x2="624" y2="320" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 10"/>' +
+          '<path d="M320 22V38M320 602V618M22 320H38M602 320H618" stroke="currentColor" stroke-width="1.1"/>' +
+          '<path d="M115 115L125 125M515 515L525 525M525 115L515 125M125 515L115 525" stroke="currentColor" stroke-width="0.9"/>' +
         '</g>' +
         '<g class="adastra-spin-rev">' +
           '<ellipse class="adastra-ripple-hi" cx="320" cy="320" rx="268" ry="122" transform="rotate(-26 320 320)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6"/>' +
@@ -54,6 +91,8 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
       '</svg>';
     document.body.appendChild(stage);
   }
+  stage.style.pointerEvents = 'none';
+  stage.style.zIndex = '0';
 
   // Mount Cinema Ribbon directly on body with high z-index so sidebar never covers bottom-left
   if (!document.getElementById('adastra-cinema-ribbon')) {
@@ -95,15 +134,17 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
     return;
   }
 
-  const hasMessages = hasRenderedMessages();
+  const shouldHide = hasRenderedMessages() || hasHomeScreenContent(main);
   if (!hero) {
-    if (hasMessages) {
-      // Skip mounting empty hero altogether while already viewing a conversation
+    if (shouldHide) {
+      // Skip mounting empty hero altogether inside active conversations or native home screens
       return;
     }
     hero = document.createElement('div');
     hero.id = 'adastra-empty-hero';
     hero.className = 'notranslate';
+    hero.style.pointerEvents = 'none';
+    hero.style.zIndex = '0';
     hero.innerHTML =
       '<svg class="adastra-eh-rings" viewBox="0 0 160 160" fill="none">' +
         '<circle cx="80" cy="80" r="68" stroke="currentColor" stroke-opacity="0.26" stroke-width="1" stroke-dasharray="4 6"/>' +
@@ -124,18 +165,6 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
       '<div class="adastra-eh-stripe"></div>' +
       '<div class="adastra-eh-sub" id="adastra-eh-epigraph"></div>';
 
-    const readout = hero.querySelector('#adastra-eh-ephemeris');
-    hero.querySelectorAll('.adastra-eh-node').forEach((node) => {
-      node.addEventListener('mouseenter', () => {
-        if (readout) {
-          readout.textContent = node.getAttribute('data-ephemeris') || 'EPHEMERIS // ACTIVE';
-        }
-      });
-      node.addEventListener('mouseleave', () => {
-        if (readout) readout.textContent = 'EPHEMERIS // STANDBY';
-      });
-    });
-
     document.body.appendChild(hero);
     lastHeroHidden = null;
     lastHeroLeft = '';
@@ -143,13 +172,17 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
     lastHeroConstellation = null;
   }
 
-  if (lastHeroHidden !== hasMessages) {
-    lastHeroHidden = hasMessages;
-    hero.classList.toggle('hidden', hasMessages);
+  hero.style.pointerEvents = 'none';
+  hero.style.zIndex = '0';
+
+  if (lastHeroHidden !== shouldHide) {
+    lastHeroHidden = shouldHide;
+    hero.classList.toggle('hidden', shouldHide);
+    hero.style.display = shouldHide ? 'none' : '';
   }
 
-  // Zero layout reads or DOM writes while hero is hidden inside an active conversation
-  if (hasMessages) return;
+  // Zero layout reads or DOM writes while hero is hidden
+  if (shouldHide) return;
 
   if (lastHeroConstellation !== constellation) {
     lastHeroConstellation = constellation;

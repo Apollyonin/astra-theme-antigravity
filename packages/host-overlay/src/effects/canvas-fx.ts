@@ -17,6 +17,7 @@ interface Meteor {
   vx: number;
   vy: number;
   life: number;
+  colorKind: 'primary' | 'secondary';
 }
 
 export function isPrefersReducedMotion(): boolean {
@@ -35,6 +36,10 @@ export class CanvasFxController {
   private mode: '' | 'light' | 'dark' = '';
   private mouseX = 0;
   private mouseY = 0;
+  private sweepAngle = -Math.PI * 0.35;
+  private streamFactor = 1;
+  private posX: number[] = [];
+  private posY: number[] = [];
 
   public setMouseOffset(nx: number, ny: number): void {
     this.mouseX = nx;
@@ -76,6 +81,8 @@ export class CanvasFxController {
     const seed = (w: number, h: number, dark: boolean): void => {
       const count = dark ? 76 : 28;
       this.particles = [];
+      this.posX = new Array(count).fill(0);
+      this.posY = new Array(count).fill(0);
       for (let i = 0; i < count; i += 1) {
         this.particles.push({
           x: Math.random() * w,
@@ -115,43 +122,57 @@ export class CanvasFxController {
         seed(w, h, dark);
       }
 
+      // Smoothly scale kinetic speed & glow ~1.8x while AI is actively streaming
+      const streaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
+      this.streamFactor += ((streaming ? 1.8 : 1.0) - this.streamFactor) * 0.08;
+      const speedScale = this.streamFactor;
+      const glowBoost = 1 + (this.streamFactor - 1) * 0.45;
+
       ctx.clearRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(
-        w * 0.78 + this.mouseX * 8,
-        h * 1.48 + this.mouseY * 6,
-        h * 0.86,
-        Math.PI * 1.08,
-        Math.PI * 1.92
-      );
-      ctx.strokeStyle = dark ? 'rgba(126, 197, 186, 0.14)' : 'rgba(22, 24, 28, 0.08)';
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
-      ctx.restore();
+      // Horizon arc + off-center architectural orbital radar sweep with delicate degree ticks
+      this.drawOrbitalRadar(ctx, w, h, dark, speedScale, glowBoost);
 
+      // Advance particles & store screen coordinates for constellation tether pass
       for (let i = 0; i < this.particles.length; i += 1) {
         const p = this.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.phase += 0.03;
+        p.x += p.vx * speedScale;
+        p.y += p.vy * speedScale;
+        p.phase += 0.03 * speedScale;
         if (p.y < -12) p.y = h + 12;
+        if (p.y > h + 12) p.y = -12;
         if (p.x < -12) p.x = w + 12;
         if (p.x > w + 12) p.x = -12;
 
-        const px = p.x + this.mouseX * 14 * p.depth;
-        const py = p.y + this.mouseY * 10 * p.depth;
-        const alpha = p.a * (0.65 + 0.35 * Math.sin(p.phase));
+        this.posX[i] = p.x + this.mouseX * 14 * p.depth;
+        this.posY[i] = p.y + this.mouseY * 10 * p.depth;
+      }
+
+      // Constellation proximity tether lines (strictly capped alpha for foreground readability)
+      this.drawConstellationTethers(ctx, dark, glowBoost);
+
+      // Particle droplets / stars
+      for (let i = 0; i < this.particles.length; i += 1) {
+        const p = this.particles[i];
+        const px = this.posX[i];
+        const py = this.posY[i];
+        const alpha = Math.min(0.88, p.a * (0.65 + 0.35 * Math.sin(p.phase)) * glowBoost);
 
         if (dark) {
-          ctx.fillStyle = `${i % 7 === 0 ? 'rgba(235, 176, 76, ' : 'rgba(244, 242, 234, '}${alpha.toFixed(2)})`;
+          const isAmber = i % 7 === 0;
+          ctx.fillStyle = `${isAmber ? 'rgba(235, 176, 76, ' : 'rgba(244, 242, 234, '}${alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(px, py, p.r, 0, Math.PI * 2);
           ctx.fill();
+          if (isAmber && this.streamFactor > 1.15) {
+            ctx.fillStyle = `rgba(235, 176, 76, ${(alpha * 0.22).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
         } else {
-          ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${(alpha * 0.38).toFixed(2)})`;
-          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.45).toFixed(2)})`;
+          ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${(alpha * 0.36).toFixed(2)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.42).toFixed(2)})`;
           ctx.lineWidth = 0.9;
           ctx.beginPath();
           ctx.arc(px, py, p.r, 0, Math.PI * 2);
@@ -160,31 +181,223 @@ export class CanvasFxController {
         }
       }
 
-      if (dark && Math.random() < 0.012 && this.meteors.length < 2) {
-        this.meteors.push({
-          x: Math.random() * w * 0.8 + w * 0.1,
-          y: Math.random() * h * 0.35,
-          vx: 5.5 + Math.random() * 3,
-          vy: 2.2 + Math.random() * 1.5,
-          life: 1.0,
-        });
-      }
-
-      for (let m = this.meteors.length - 1; m >= 0; m -= 1) {
-        const mt = this.meteors[m];
-        ctx.strokeStyle = `rgba(235, 176, 76, ${(mt.life * 0.55).toFixed(2)})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(mt.x, mt.y);
-        ctx.lineTo(mt.x - mt.vx * 6, mt.y - mt.vy * 6);
-        ctx.stroke();
-        mt.x += mt.vx;
-        mt.y += mt.vy;
-        mt.life -= 0.04;
-        if (mt.life <= 0) this.meteors.splice(m, 1);
-      }
+      // Periodic luminous telemetry meteors (both dark starlight & light optical drafting streaks)
+      this.stepAndDrawMeteors(ctx, w, h, dark, streaming, speedScale, glowBoost);
     };
 
     this.rafId = window.requestAnimationFrame(frame);
+  }
+
+  private drawOrbitalRadar(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    dark: boolean,
+    speedScale: number,
+    glowBoost: number
+  ): void {
+    this.sweepAngle = (this.sweepAngle + 0.0045 * speedScale) % (Math.PI * 2);
+
+    ctx.save();
+    // Subtle planetary horizon arc
+    ctx.beginPath();
+    ctx.arc(
+      w * 0.78 + this.mouseX * 8,
+      h * 1.48 + this.mouseY * 6,
+      h * 0.86,
+      Math.PI * 1.08,
+      Math.PI * 1.92
+    );
+    ctx.strokeStyle = dark
+      ? `rgba(126, 197, 186, ${Math.min(0.2, 0.12 * glowBoost).toFixed(3)})`
+      : `rgba(22, 24, 28, ${Math.min(0.11, 0.075 * glowBoost).toFixed(3)})`;
+    ctx.lineWidth = 1.15;
+    ctx.stroke();
+
+    // Off-center celestial focus radar
+    const fx = w * 0.82 + this.mouseX * 8;
+    const fy = h * 0.25 + this.mouseY * 6;
+    const fr = Math.max(110, Math.min(w, h) * 0.26);
+
+    ctx.beginPath();
+    ctx.setLineDash([4, 8]);
+    ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+    ctx.strokeStyle = dark ? 'rgba(126, 197, 186, 0.09)' : 'rgba(22, 24, 28, 0.065)';
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(fx, fy, fr * 0.66, 0, Math.PI * 2);
+    ctx.strokeStyle = dark ? 'rgba(244, 242, 234, 0.055)' : 'rgba(22, 24, 28, 0.045)';
+    ctx.lineWidth = 0.75;
+    ctx.stroke();
+
+    // Delicate degree ticks around orbital focus
+    const tickCount = 24;
+    for (let t = 0; t < tickCount; t += 1) {
+      const ang = (t / tickCount) * Math.PI * 2;
+      const major = t % 3 === 0;
+      const innerR = fr - (major ? 7 : 3.5);
+      ctx.beginPath();
+      ctx.moveTo(fx + Math.cos(ang) * innerR, fy + Math.sin(ang) * innerR);
+      ctx.lineTo(fx + Math.cos(ang) * fr, fy + Math.sin(ang) * fr);
+      ctx.strokeStyle = major
+        ? dark
+          ? 'rgba(235, 176, 76, 0.14)'
+          : 'rgba(185, 58, 50, 0.11)'
+        : dark
+          ? 'rgba(126, 197, 186, 0.08)'
+          : 'rgba(22, 24, 28, 0.06)';
+      ctx.lineWidth = major ? 1 : 0.7;
+      ctx.stroke();
+    }
+
+    // Fading trailing orbital sweep arc segments
+    const trailSteps = 4;
+    const stepSpan = 0.16;
+    for (let s = 0; s < trailSteps; s += 1) {
+      const endA = this.sweepAngle - s * stepSpan;
+      const startA = endA - stepSpan;
+      const segAlpha = Math.min(
+        dark ? 0.17 : 0.12,
+        (0.11 - s * 0.023) * glowBoost
+      );
+      if (segAlpha <= 0) continue;
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr * 0.84, startA, endA);
+      ctx.strokeStyle = dark
+        ? `rgba(126, 197, 186, ${segAlpha.toFixed(3)})`
+        : `rgba(88, 156, 148, ${segAlpha.toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    // Leading radar radial vector + focus crosshair
+    const leadX = fx + Math.cos(this.sweepAngle) * fr;
+    const leadY = fy + Math.sin(this.sweepAngle) * fr;
+    ctx.beginPath();
+    ctx.moveTo(fx + Math.cos(this.sweepAngle) * (fr * 0.24), fy + Math.sin(this.sweepAngle) * (fr * 0.24));
+    ctx.lineTo(leadX, leadY);
+    ctx.strokeStyle = dark
+      ? `rgba(126, 197, 186, ${Math.min(0.18, 0.11 * glowBoost).toFixed(3)})`
+      : `rgba(185, 58, 50, ${Math.min(0.13, 0.085 * glowBoost).toFixed(3)})`;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(fx - 5, fy);
+    ctx.lineTo(fx + 5, fy);
+    ctx.moveTo(fx, fy - 5);
+    ctx.lineTo(fx, fy + 5);
+    ctx.strokeStyle = dark ? 'rgba(235, 176, 76, 0.16)' : 'rgba(22, 24, 28, 0.11)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawConstellationTethers(
+    ctx: CanvasRenderingContext2D,
+    dark: boolean,
+    glowBoost: number
+  ): void {
+    const len = this.particles.length;
+    if (len < 2) return;
+    const maxDist = dark ? 118 : 142;
+    const maxDistSq = maxDist * maxDist;
+    const alphaCap = dark ? 0.18 : 0.14;
+
+    ctx.save();
+    ctx.lineWidth = dark ? 0.72 : 0.65;
+    for (let i = 0; i < len; i += 1) {
+      const x1 = this.posX[i];
+      const y1 = this.posY[i];
+      for (let j = i + 1; j < len; j += 1) {
+        const dx = this.posX[j] - x1;
+        if (dx > maxDist || dx < -maxDist) continue;
+        const dy = this.posY[j] - y1;
+        if (dy > maxDist || dy < -maxDist) continue;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= maxDistSq || d2 < 4) continue;
+
+        const factor = 1 - Math.sqrt(d2) / maxDist;
+        const lineAlpha = Math.min(alphaCap, factor * factor * (dark ? 0.145 : 0.11) * glowBoost);
+        if (lineAlpha < 0.012) continue;
+
+        if (dark) {
+          const warm = i % 7 === 0 || j % 7 === 0;
+          ctx.strokeStyle = `${warm ? 'rgba(235, 176, 76, ' : 'rgba(126, 197, 186, '}${lineAlpha.toFixed(3)})`;
+        } else {
+          const vermilion = i % 5 === 0 || j % 5 === 0;
+          ctx.strokeStyle = `${vermilion ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${lineAlpha.toFixed(3)})`;
+        }
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(this.posX[j], this.posY[j]);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  private stepAndDrawMeteors(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    dark: boolean,
+    streaming: boolean,
+    speedScale: number,
+    glowBoost: number
+  ): void {
+    const maxMeteors = streaming ? 4 : 2;
+    const spawnProb = (dark ? 0.013 : 0.0085) * speedScale;
+    if (Math.random() < spawnProb && this.meteors.length < maxMeteors) {
+      const baseSpeed = 5.2 + Math.random() * 3.0;
+      this.meteors.push({
+        x: Math.random() * w * 0.8 + w * 0.1,
+        y: Math.random() * h * 0.38,
+        vx: baseSpeed,
+        vy: 2.0 + Math.random() * 1.5,
+        life: 1.0,
+        colorKind: Math.random() < 0.5 ? 'primary' : 'secondary',
+      });
+    }
+
+    for (let m = this.meteors.length - 1; m >= 0; m -= 1) {
+      const mt = this.meteors[m];
+      const tailX = mt.x - mt.vx * 7.5;
+      const tailY = mt.y - mt.vy * 7.5;
+      const rgb = dark
+        ? mt.colorKind === 'primary'
+          ? '235, 176, 76'
+          : '126, 197, 186'
+        : mt.colorKind === 'primary'
+          ? '185, 58, 50'
+          : '220, 144, 44';
+
+      const headAlpha = Math.min(dark ? 0.68 : 0.42, mt.life * (dark ? 0.52 : 0.34) * glowBoost);
+      const grad = ctx.createLinearGradient(tailX, tailY, mt.x, mt.y);
+      grad.addColorStop(0, `rgba(${rgb}, 0)`);
+      grad.addColorStop(1, `rgba(${rgb}, ${headAlpha.toFixed(3)})`);
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = dark ? 1.35 : 1.05;
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(mt.x, mt.y);
+      ctx.stroke();
+
+      // Tiny luminous telemetry head / drafting optical reticle
+      ctx.fillStyle = `rgba(${rgb}, ${Math.min(0.85, headAlpha * 1.35).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(mt.x, mt.y, dark ? 1.3 : 1.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const stepMult = 0.72 + 0.28 * speedScale;
+      mt.x += mt.vx * stepMult;
+      mt.y += mt.vy * stepMult;
+      mt.life -= 0.034 * (0.85 + 0.15 * speedScale);
+      if (mt.life <= 0) this.meteors.splice(m, 1);
+    }
   }
 }

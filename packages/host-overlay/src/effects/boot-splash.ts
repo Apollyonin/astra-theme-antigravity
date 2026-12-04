@@ -1,8 +1,14 @@
-import { RHINE_INFINITY_SVG, type PhasePreset } from '@ad-astra/design-tokens';
+import type { PhasePreset } from '@ad-astra/design-tokens';
+import {
+  IDENTITY_HEADER_SVG,
+  RHINE_CORNER_WORDMARK_SVG,
+  SYSTEM_READ_RETICLE_SVG,
+  WELCOME_LOCKUP_SVG,
+} from '../assets/vector-typography';
 import { playRelaySound } from './audio';
 import { isPrefersReducedMotion } from './canvas-fx';
 
-const BOOT_SESSION_KEY = 'adastra-engine:booted:v34';
+const BOOT_SESSION_KEY = 'adastra-engine:booted:v35';
 let bootTimers: number[] = [];
 let enterTimer = 0;
 
@@ -45,7 +51,7 @@ export function dismissBootSplash(immediate: boolean, motion: boolean): void {
   bootTimers.push(
     window.setTimeout(() => {
       root.remove();
-    }, 390)
+    }, 450)
   );
 }
 
@@ -82,40 +88,27 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
       `<pre class="rh-hex">${hexBlock}</pre>` +
     '</div>' +
     '<div class="rh-top-hud">' +
-      '<div class="rh-brand-corner">' +
-        '<div class="rh-b1">ANTIGRAVITY</div>' +
-        '<div class="rh-b2">SYNTHESIZE INTELLIGENCE</div>' +
-        '<div class="rh-b3">RHINE OS // AD ASTRA</div>' +
-        '<div class="rh-micro-ticks"><span></span><span></span><span></span></div>' +
-      '</div>' +
+      `<div class="rh-brand-corner">${RHINE_CORNER_WORDMARK_SVG}</div>` +
       '<button type="button" class="adastra-sp-skip">[ SKIP // ESC ]</button>' +
     '</div>' +
     '<div class="rh-stage">' +
-      /* Beat 1: Identity Verification */
+      /* Beat 1: Identity Verification (0ms -> 1850ms) */
       '<div class="rh-beat rh-beat-1">' +
-        '<div class="rh-cn-title">身份资料确认</div>' +
-        '<div class="rh-hairline"></div>' +
-        '<div class="rh-en-sub">I D E N T I T Y &nbsp; V E R I F I C A T I O N</div>' +
+        IDENTITY_HEADER_SVG +
         `<div class="rh-epigraph">「${preset.epigraph}」</div>` +
       '</div>' +
-      /* Beat 2: Orbital Reticle System Read */
+      /* Beat 2: Orbital Reticle System Read (1850ms -> 3850ms) */
       '<div class="rh-beat rh-beat-2">' +
-        '<svg class="rh-reticle" viewBox="0 0 240 240" fill="none" aria-hidden="true">' +
-          '<circle class="ret-ring-outer" cx="120" cy="120" r="102" stroke="currentColor" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="180 42 40 30"/>' +
-          '<circle class="ret-ring-mid" cx="120" cy="120" r="76" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="90 36"/>' +
-          '<circle class="ret-ring-inner" cx="120" cy="120" r="52" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="6 8"/>' +
-          '<circle cx="192" cy="84" r="3.5" fill="var(--rh-ochre)"/>' +
-          '<circle cx="52" cy="158" r="3" fill="var(--rh-teal)"/>' +
-        '</svg>' +
-        `<div class="rh-reticle-logo">${RHINE_INFINITY_SVG}</div>` +
-        '<div class="rh-read-label">读取 <span>// SYSTEM READ</span></div>' +
+        SYSTEM_READ_RETICLE_SVG +
+        '<div class="rh-orbital-telemetry">' +
+          '<span>ORBITAL SYNC // 360° TELEMETRY</span>' +
+          `<span>PHASE :: ${preset.code}</span>` +
+        '</div>' +
       '</div>' +
-      /* Beat 3: Welcome To Inverted Plate */
+      /* Beat 3: Welcome To Inverted Plate (3850ms -> 5550ms) */
       '<div class="rh-beat rh-beat-3">' +
-        '<div class="rh-welcome-kicker">WELCOME TO</div>' +
-        '<div class="rh-invert-plate">ANTIGRAVITY</div>' +
-        `<div class="rh-emblem-center">${RHINE_INFINITY_SVG}</div>` +
-        '<div class="rh-edition-tag">反重力终端 // AD ASTRA · RHINE LAB EDITION</div>' +
+        '<div class="rh-beat3-sweep" aria-hidden="true"></div>' +
+        WELCOME_LOCKUP_SVG +
       '</div>' +
     '</div>' +
     '<div class="rh-bot-hud">' +
@@ -146,18 +139,18 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
     return;
   }
 
-  // Strictly < 3s (2750ms total choreography)
+  // 6.0s (6000ms total choreography: 1850ms + 2000ms + 1700ms + 450ms exit)
   bootTimers.push(
     window.setTimeout(() => {
       root.setAttribute('data-beat', '2');
       if (beatText) beatText.textContent = '[ 02 / 03 ] READING WORKSPACE & TELEMETRY';
-    }, 760)
+    }, 1850)
   );
   bootTimers.push(
     window.setTimeout(() => {
       root.setAttribute('data-beat', '3');
       if (beatText) beatText.textContent = '[ 03 / 03 ] WELCOME · SESSION AUTHORIZED';
-    }, 1580)
+    }, 3850)
   );
-  bootTimers.push(window.setTimeout(() => dismissBootSplash(false, motion), 2360));
+  bootTimers.push(window.setTimeout(() => dismissBootSplash(false, motion), 5550));
 }

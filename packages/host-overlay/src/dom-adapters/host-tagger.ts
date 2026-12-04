@@ -4,6 +4,10 @@ import { getSidebarNav } from './host-adapter';
 const SHELL_ATTR = 'data-astra-shell';
 const MODULE_ATTR = 'data-astra-module';
 const CRT_MODE_ATTR = 'data-astra-crt-mode';
+const SEND_BTN_ATTR = 'data-astra-send-btn';
+
+const COMPOSER_SEND_SELECTOR =
+  'button[data-testid="input-send-button"], button[type="submit"], button[aria-label*="Send"], button[aria-label*="发送"], button[aria-label*="Submit"], button[aria-label*="提交"]';
 
 const lastRootVars: Record<string, string> = {};
 
@@ -36,7 +40,7 @@ function reconcileAttribute(attr: string, desired: Map<HTMLElement, string>): vo
   });
 }
 
-function clearAllTags(): void {
+function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
   document.querySelectorAll(`[${CRT_MODE_ATTR}]`).forEach((el) => el.removeAttribute(CRT_MODE_ATTR));
@@ -44,6 +48,89 @@ function clearAllTags(): void {
   removeRootVar('--astra-archive-width');
   removeRootVar('--astra-archive-top');
   removeRootVar('--astra-monitor-top');
+}
+
+function clearAllTags(): void {
+  clearShellAndModuleTags();
+  document.querySelectorAll(`[${SEND_BTN_ATTR}]`).forEach((el) => el.removeAttribute(SEND_BTN_ATTR));
+}
+
+function isExcludedComposerControl(btn: HTMLElement): boolean {
+  const testId = (btn.getAttribute('data-testid') || '').toLowerCase();
+  const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+  const title = (btn.getAttribute('title') || '').toLowerCase();
+  const combined = `${testId} ${aria} ${title}`;
+  return (
+    combined.includes('stop') ||
+    combined.includes('停止') ||
+    combined.includes('mic') ||
+    combined.includes('voice') ||
+    combined.includes('audio') ||
+    combined.includes('record') ||
+    combined.includes('语音') ||
+    combined.includes('麦克风') ||
+    combined.includes('attach') ||
+    combined.includes('upload') ||
+    combined.includes('file') ||
+    combined.includes('image') ||
+    combined.includes('附件') ||
+    combined.includes('上传') ||
+    combined.includes('cancel') ||
+    combined.includes('取消')
+  );
+}
+
+function collectComposerSendButtons(): Map<HTMLElement, string> {
+  const desired = new Map<HTMLElement, string>();
+  const composers = document.querySelectorAll('.surface-composer');
+
+  for (let i = 0; i < composers.length; i += 1) {
+    const composer = composers[i];
+    if (!(composer instanceof HTMLElement)) continue;
+
+    const explicitCandidates = composer.querySelectorAll(COMPOSER_SEND_SELECTOR);
+    let explicitMatch: HTMLElement | null = null;
+    for (let c = 0; c < explicitCandidates.length; c += 1) {
+      const candidate = explicitCandidates[c];
+      if (candidate instanceof HTMLElement && !isExcludedComposerControl(candidate)) {
+        explicitMatch = candidate;
+        break;
+      }
+    }
+    if (explicitMatch) {
+      desired.set(explicitMatch, '1');
+      continue;
+    }
+
+    const composerRect = composer.getBoundingClientRect();
+    if (composerRect.width <= 0 || composerRect.height <= 0) continue;
+
+    const buttons = composer.querySelectorAll('button');
+    let bestBtn: HTMLElement | null = null;
+    let bestRight = -Infinity;
+
+    for (let b = 0; b < buttons.length; b += 1) {
+      const btn = buttons[b];
+      if (!(btn instanceof HTMLElement)) continue;
+      if (!btn.querySelector('svg')) continue;
+      if (isExcludedComposerControl(btn)) continue;
+
+      const rect = btn.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      if (rect.right < composerRect.right - 96) continue;
+
+      if (rect.right >= bestRight) {
+        bestRight = rect.right;
+        bestBtn = btn;
+      }
+    }
+
+    if (bestBtn) {
+      desired.set(bestBtn, '1');
+    }
+  }
+
+  return desired;
 }
 
 function findLowestCommonAncestor(a: HTMLElement, b: HTMLElement): HTMLElement | null {
@@ -261,21 +348,24 @@ export function tagHostModules(enabled: boolean): void {
     return;
   }
 
+  const desiredSendBtns = collectComposerSendButtons();
+  reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
+
   const nav = getSidebarNav();
   if (!nav) {
-    clearAllTags();
+    clearShellAndModuleTags();
     return;
   }
 
   const navRect = nav.getBoundingClientRect();
   if (navRect.width < 60 || navRect.height < 60) {
-    clearAllTags();
+    clearShellAndModuleTags();
     return;
   }
 
   const { split, navCol, mainCol } = resolveSplitAndColumns(nav);
   if (!split || !navCol || !mainCol) {
-    clearAllTags();
+    clearShellAndModuleTags();
     return;
   }
 

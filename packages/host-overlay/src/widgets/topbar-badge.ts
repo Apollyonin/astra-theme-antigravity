@@ -12,16 +12,32 @@ let lastRenderKey = '';
 let lastPositionKey = '';
 
 function positionBadgeHost(host: HTMLElement, bar: HTMLElement | null): void {
-  let left = 264;
-  let top = 3;
+  let lastRight = 252;
 
   if (bar) {
-    const r = bar.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0 && r.top < 48) {
-      left = Math.max(12, Math.min(window.innerWidth - 260, Math.round(r.right + 8)));
-      top = Math.max(2, Math.round(r.top + Math.max(0, (r.height - 24) / 2)));
+    let items = bar.querySelectorAll('[data-testid="title-menu-bar-item"]');
+    const isFallback = items.length === 0;
+    if (isFallback) {
+      items = bar.querySelectorAll('button');
+    }
+    let maxRight = 0;
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (!(item instanceof HTMLElement)) continue;
+      const r = item.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || r.top >= 48) continue;
+      if (isFallback && r.right > window.innerWidth - 240) continue;
+      if (r.right > maxRight) {
+        maxRight = r.right;
+      }
+    }
+    if (maxRight > 0) {
+      lastRight = maxRight;
     }
   }
+
+  const left = Math.max(220, Math.min(Math.max(220, window.innerWidth - 440), Math.round(lastRight + 12)));
+  const top = 3;
 
   const posKey = `${left}:${top}`;
   if (posKey === lastPositionKey) return;

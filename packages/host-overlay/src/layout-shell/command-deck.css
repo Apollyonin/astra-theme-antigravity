@@ -1,4 +1,4 @@
-/* ZONE 3 BOTTOM: Cassette Command Deck (Req 4 & Req 5 Fixed) & ZONE 4: Auxiliary Instrument Bay */
+/* ZONE 3 BOTTOM: Cassette Command Deck (Req 2 & Req 3 Fixed) & ZONE 4: Auxiliary Instrument Bay */
 html[data-astra-engine="on"] .surface-composer {
   position: relative !important;
   border: 1.5px solid var(--astra-side-border) !important;
@@ -10,47 +10,53 @@ html[data-astra-engine="on"] .surface-composer {
   overflow: visible !important;
 }
 
-/* Req 4 Fix: Inset 3-color Cassette Stripe sitting cleanly INSIDE top curvature */
-html[data-astra-engine="on"] .surface-composer::before {
-  content: "" !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 22px !important;
-  right: 22px !important;
-  height: 3px !important;
-  border-radius: 0 0 4px 4px !important;
-  background: var(--astra-tri-stripe) !important;
-  background-size: 200% 100% !important;
-  pointer-events: none !important;
-  z-index: 3 !important;
-}
-
 html[data-astra-engine="on"] .surface-composer:focus-within {
   border-color: var(--astra-accent) !important;
   box-shadow: 0 0 0 2px var(--astra-accent-soft), var(--astra-shadow-composer) !important;
 }
 
-html[data-astra-engine="on"] .surface-composer:focus-within::before,
-html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer::before {
-  animation: adastraStripeFlow 1.6s linear infinite !important;
-}
-
+/* Req 3 Fix: Full-width 3-color Cassette Stripe clipped cleanly inside .surface-composer-card curvature */
 html[data-astra-engine="on"] .surface-composer-card {
+  position: relative !important;
+  overflow: hidden !important;
   border: none !important;
-  border-radius: var(--astra-radius-lg) !important;
+  border-radius: calc(var(--astra-radius-lg) - 1.5px) !important;
   background: transparent !important;
   box-shadow: none !important;
   padding: var(--astra-composer-pad, 14px 16px 12px) !important;
 }
+
+html[data-astra-engine="on"] .surface-composer-card::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 3.5px !important;
+  background: var(--astra-tri-stripe) !important;
+  background-size: 100% 100% !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+}
+
+html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer-card::before {
+  background-size: 200% 100% !important;
+  animation: adastraStripeFlow 1.6s linear infinite !important;
+}
+
 html[data-astra-engine="on"] .surface-composer-card p.pointer-events-none {
   color: var(--astra-ink-3) !important;
   opacity: 1 !important;
 }
 
-/* Req 5 Fix: Clean Hardware Send Key (Transparent inner wrappers, crisp bright icon, no double overlay) */
+/* Req 2 Fix: Clean Hardware Send Key (Transparent inner wrappers, crisp icon, enabled & disabled states) */
+html[data-astra-engine="on"] [data-astra-send-btn="1"],
 html[data-astra-engine="on"] button[data-testid="input-send-button"],
+html[data-astra-engine="on"] .surface-composer button[type="submit"],
 html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"],
-html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] {
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"] {
   position: relative !important;
   width: 34px !important;
   height: 34px !important;
@@ -60,31 +66,89 @@ html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: var(--astra-radius-sm) !important;
+  border-radius: 10px !important;
   background: var(--astra-chrome) !important;
   background-image: none !important;
   color: #f4f2ea !important;
   border: 1.5px solid var(--astra-accent) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+  opacity: 1 !important;
   overflow: hidden !important;
   transition: transform 0.16s var(--astra-ease-out), background-color 0.18s ease, box-shadow 0.2s ease !important;
 }
 
+html[data-astra-engine="on"] [data-astra-send-btn="1"]:disabled,
+html[data-astra-engine="on"] [data-astra-send-btn="1"][aria-disabled="true"],
+html[data-astra-engine="on"] button[data-testid="input-send-button"]:disabled,
+html[data-astra-engine="on"] button[data-testid="input-send-button"][aria-disabled="true"],
+html[data-astra-engine="on"] .surface-composer button[type="submit"]:disabled,
+html[data-astra-engine="on"] .surface-composer button[type="submit"][aria-disabled="true"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"]:disabled,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"][aria-disabled="true"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:disabled,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"][aria-disabled="true"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"]:disabled,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"][aria-disabled="true"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"]:disabled,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"][aria-disabled="true"] {
+  background: var(--astra-bg-2) !important;
+  color: var(--astra-ink-2) !important;
+  border: 1.5px solid var(--astra-line) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+html[data-astra-engine="on"] [data-astra-send-btn="1"] *,
+html[data-astra-engine="on"] [data-astra-send-btn="1"] svg,
+html[data-astra-engine="on"] [data-astra-send-btn="1"] path,
+html[data-astra-engine="on"] [data-astra-send-btn="1"] div,
+html[data-astra-engine="on"] [data-astra-send-btn="1"] span,
 html[data-astra-engine="on"] button[data-testid="input-send-button"] *,
+html[data-astra-engine="on"] button[data-testid="input-send-button"] svg,
+html[data-astra-engine="on"] button[data-testid="input-send-button"] path,
+html[data-astra-engine="on"] button[data-testid="input-send-button"] div,
+html[data-astra-engine="on"] button[data-testid="input-send-button"] span,
+html[data-astra-engine="on"] .surface-composer button[type="submit"] *,
+html[data-astra-engine="on"] .surface-composer button[type="submit"] svg,
+html[data-astra-engine="on"] .surface-composer button[type="submit"] path,
+html[data-astra-engine="on"] .surface-composer button[type="submit"] div,
+html[data-astra-engine="on"] .surface-composer button[type="submit"] span,
 html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"] *,
-html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] * {
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"] svg,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"] path,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"] div,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"] span,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] *,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] svg,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] path,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] div,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] span,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"] *,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"] svg,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"] path,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"] div,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"] span,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"] *,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"] svg,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"] path,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"] div,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"] span {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: #f4f2ea !important;
+  color: inherit !important;
   stroke: currentColor !important;
   opacity: 1 !important;
 }
 
-html[data-astra-engine="on"] button[data-testid="input-send-button"]:hover,
-html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"]:hover,
-html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:hover {
+html[data-astra-engine="on"] [data-astra-send-btn="1"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"] button[data-testid="input-send-button"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"] .surface-composer button[type="submit"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"]:not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--astra-accent) !important;
   color: #f4f2ea !important;
   border-color: var(--astra-ochre) !important;

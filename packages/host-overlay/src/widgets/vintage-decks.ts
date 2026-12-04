@@ -161,15 +161,15 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
             0 6px 16px rgba(14, 16, 20, 0.09);
           overflow: hidden;
         }
-        /* Req 6 Fix: Top inset 3-color Lone Trail accent hairline inside curvature */
+        /* Req 3 Fix: Full-width top 3-color Lone Trail stripe clipped cleanly by .pod overflow */
         .pod::before {
           content: "";
           position: absolute;
           top: 0;
-          left: 14px;
-          right: 14px;
-          height: 2.5px;
-          border-radius: 0 0 3px 3px;
+          left: 0;
+          right: 0;
+          height: 3px;
+          border-radius: 0;
           background: linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%);
         }
         .logo-well {
@@ -337,15 +337,15 @@ function mountCommandDeck(
             0 6px 18px rgba(14, 16, 20, 0.09);
           overflow: hidden;
         }
-        /* Req 6 Fix: Top inset 3-color Lone Trail accent hairline */
+        /* Req 3 Fix: Full-width top 3-color Lone Trail stripe clipped cleanly by .deck overflow */
         .deck::before {
           content: "";
           position: absolute;
           top: 0;
-          left: 18px;
-          right: 18px;
-          height: 2.5px;
-          border-radius: 0 0 3px 3px;
+          left: 0;
+          right: 0;
+          height: 3px;
+          border-radius: 0;
           background: linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%);
         }
         .keycap-rail {

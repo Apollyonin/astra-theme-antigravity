@@ -49,10 +49,39 @@ html[data-astra-engine="on"] .settings-modal-container {
   --card: var(--astra-side-elev) !important;
   --border: var(--astra-line) !important;
   background-color: var(--astra-pop-bg) !important;
+  /* 100% edge-to-edge top tri-color stripe clipped cleanly by 18px border-radius + Rhine blueprint corner notches */
+  background-image:
+    var(--astra-tri-stripe),
+    linear-gradient(var(--astra-teal), var(--astra-teal)),
+    linear-gradient(var(--astra-teal), var(--astra-teal)),
+    linear-gradient(var(--astra-ochre), var(--astra-ochre)),
+    linear-gradient(var(--astra-ochre), var(--astra-ochre)) !important;
+  background-size:
+    100% 3.5px,
+    14px 1.5px, 1.5px 14px,
+    14px 1.5px, 1.5px 14px !important;
+  background-position:
+    0 0,
+    left 10px bottom 10px, left 10px bottom 10px,
+    right 10px bottom 10px, right 10px bottom 10px !important;
+  background-repeat: no-repeat !important;
   color: var(--astra-ink) !important;
   border: 1.5px solid var(--astra-side-border) !important;
   border-radius: var(--astra-radius-lg) !important;
   box-shadow: var(--astra-shadow-popover) !important;
+}
+
+/* Crisp Beveled Dialog & Settings Header */
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) > header,
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) .modal-head,
+html[data-astra-engine="on"] .settings-modal-container > header,
+html[data-astra-engine="on"] .settings-modal-container .modal-head {
+  background: transparent !important;
+  border-bottom: 1px solid var(--astra-line) !important;
+  box-shadow: inset 0 -1px 0 var(--astra-line-soft) !important;
+  font-family: var(--astra-font-display) !important;
+  letter-spacing: 0.02em !important;
+  color: var(--astra-ink) !important;
 }
 
 /* Settings Left Category Rail */
@@ -61,6 +90,7 @@ html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) aside,
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) nav {
   background-color: var(--astra-side) !important;
   border-right: 1px solid var(--astra-side-border) !important;
+  box-shadow: inset -1px 0 0 var(--astra-line-soft) !important;
 }
 
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) aside button,
@@ -69,7 +99,14 @@ html[data-astra-engine="on"] .settings-modal-container aside button {
   border-radius: var(--astra-radius-sm) !important;
   font-family: var(--astra-font-ui) !important;
   font-weight: 600 !important;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) aside button:hover,
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) nav button:hover,
+html[data-astra-engine="on"] .settings-modal-container aside button:hover {
+  background-color: var(--astra-side-hover) !important;
+  box-shadow: inset 2.5px 0 0 var(--astra-teal) !important;
 }
 
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) aside button[aria-selected="true"],
@@ -81,7 +118,7 @@ html[data-astra-engine="on"] .settings-modal-container aside button[aria-selecte
   border-left: 3px solid var(--astra-accent) !important;
 }
 
-/* Settings Controls, Cards, Form Inputs, Selects & Tactile Switches */
+/* Settings Controls, Rounded Card Wells, Section Dividers, Form Inputs, Selects & Tactile Switches */
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) input:not([type="checkbox"]):not([type="radio"]),
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) textarea,
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) select,
@@ -96,10 +133,21 @@ html[data-astra-engine="on"] .settings-modal-container select {
 }
 
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) .bg-card,
-html[data-astra-engine="on"] .settings-modal-container .bg-card {
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) fieldset,
+html[data-astra-engine="on"] .settings-modal-container .bg-card,
+html[data-astra-engine="on"] .settings-modal-container fieldset {
   background-color: var(--astra-side-elev) !important;
   border: 1px solid var(--astra-line) !important;
   border-radius: var(--astra-radius-md) !important;
+  box-shadow: var(--astra-bevel-raised) !important;
+}
+
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) hr,
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) [role="separator"],
+html[data-astra-engine="on"] .settings-modal-container hr,
+html[data-astra-engine="on"] .settings-modal-container [role="separator"] {
+  border-color: var(--astra-line) !important;
+  border-top-style: dashed !important;
 }
 
 html[data-astra-engine="on"] button[role="switch"][data-state="checked"],
