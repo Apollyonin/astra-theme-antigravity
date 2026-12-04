@@ -1,4 +1,11 @@
-backups/
+node_modules/
+**/dist/
+**/dist-playground/
+.vite/
+*.tsbuildinfo
+*.log
+.env
+.env.*
 __pycache__/
 *.pyc
 .DS_Store

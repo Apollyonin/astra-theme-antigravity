@@ -1,0 +1,178 @@
+import {
+  DEFAULT_ASTRA_CONFIG,
+  PHASE_ORDER,
+  PRESET_MAP,
+  PRESETS,
+  getPreset,
+  type AstraConfig,
+  type DensityId,
+  type PhaseId,
+  type PhasePreset,
+} from '@ad-astra/design-tokens';
+
+const LOCAL_OVERRIDE_KEY = 'adastra-engine:state:v3';
+
+export type ActivityOverride = 'nominal' | 'active' | null;
+
+export interface LocalOverrides {
+  baseRevision: number;
+  enabled?: boolean;
+  preset?: PhaseId;
+  motion?: boolean;
+  sound?: boolean;
+  bootOnStart?: boolean;
+  density?: DensityId;
+  constellation?: boolean;
+}
+
+export function resolveEffectivePresetId(config: AstraConfig, now = new Date()): PhaseId {
+  if (!config.schedule?.enabled) {
+    return PRESET_MAP.has(config.preset) ? config.preset : 'lunar';
+  }
+  const hour = now.getHours();
+  const { dayStartHour, nightStartHour, dayPreset, nightPreset } = config.schedule;
+  const isDay =
+    dayStartHour <= nightStartHour
+      ? hour >= dayStartHour && hour < nightStartHour
+      : hour >= dayStartHour || hour < nightStartHour;
+  const candidate = isDay ? dayPreset : nightPreset;
+  return PRESET_MAP.has(candidate) ? candidate : 'lunar';
+}
+
+export function loadLocalOverrides(): LocalOverrides | null {
+  try {
+    const raw = localStorage.getItem(LOCAL_OVERRIDE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LocalOverrides;
+    if (typeof parsed.baseRevision !== 'number') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocalOverrides(overrides: LocalOverrides | null): void {
+  try {
+    if (!overrides) {
+      localStorage.removeItem(LOCAL_OVERRIDE_KEY);
+    } else {
+      localStorage.setItem(LOCAL_OVERRIDE_KEY, JSON.stringify(overrides));
+    }
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
+export class AstraStateStore {
+  private baseConfig: AstraConfig = { ...DEFAULT_ASTRA_CONFIG };
+  private overrides: LocalOverrides | null = loadLocalOverrides();
+  private activityOverride: ActivityOverride = null;
+  private listeners = new Set<() => void>();
+
+  public getConfig(): AstraConfig {
+    const ov = this.overrides && this.overrides.baseRevision === this.baseConfig.revision
+      ? this.overrides
+      : null;
+
+    return {
+      ...this.baseConfig,
+      enabled: typeof ov?.enabled === 'boolean' ? ov.enabled : this.baseConfig.enabled,
+      preset: ov?.preset && PRESET_MAP.has(ov.preset) ? ov.preset : this.baseConfig.preset,
+      motion: typeof ov?.motion === 'boolean' ? ov.motion : this.baseConfig.motion,
+      sound: typeof ov?.sound === 'boolean' ? ov.sound : this.baseConfig.sound,
+      bootOnStart: typeof ov?.bootOnStart === 'boolean' ? ov.bootOnStart : this.baseConfig.bootOnStart,
+      density: ov?.density ?? this.baseConfig.density,
+      constellation: typeof ov?.constellation === 'boolean' ? ov.constellation : this.baseConfig.constellation,
+    };
+  }
+
+  public getActivePreset(): PhasePreset {
+    const cfg = this.getConfig();
+    const effectiveId = resolveEffectivePresetId(cfg);
+    const base = getPreset(effectiveId);
+    const customEp = cfg.customEpigraphs?.[effectiveId]?.trim();
+    return customEp ? { ...base, epigraph: customEp } : base;
+  }
+
+  public getActivityOverride(): ActivityOverride {
+    return this.activityOverride;
+  }
+
+  public setActivityOverride(state: ActivityOverride): void {
+    this.activityOverride = state;
+    this.notify();
+  }
+
+  public applyExternalConfig(next: Partial<AstraConfig>): void {
+    const prevRev = this.baseConfig.revision;
+    this.baseConfig = {
+      ...DEFAULT_ASTRA_CONFIG,
+      ...next,
+      schedule: {
+        ...DEFAULT_ASTRA_CONFIG.schedule,
+        ...(next.schedule ?? {}),
+      },
+      customEpigraphs: {
+        ...(next.customEpigraphs ?? {}),
+      },
+    };
+    if (this.baseConfig.revision !== prevRev) {
+      this.overrides = null;
+      saveLocalOverrides(null);
+    }
+    this.notify();
+  }
+
+  public patchLocal(partial: Omit<LocalOverrides, 'baseRevision'>): AstraConfig {
+    const current = this.overrides && this.overrides.baseRevision === this.baseConfig.revision
+      ? this.overrides
+      : { baseRevision: this.baseConfig.revision };
+    this.overrides = { ...current, ...partial, baseRevision: this.baseConfig.revision };
+    saveLocalOverrides(this.overrides);
+    this.notify();
+    return this.getConfig();
+  }
+
+  public cyclePreset(): PhaseId {
+    const current = this.getConfig().preset;
+    const idx = PHASE_ORDER.indexOf(current);
+    const next = PHASE_ORDER[(idx + 1) % PHASE_ORDER.length];
+    this.patchLocal({ preset: next, enabled: true });
+    return next;
+  }
+
+  public applyRootAttributes(): void {
+    const root = document.documentElement;
+    if (!root) return;
+    const cfg = this.getConfig();
+    const preset = this.getActivePreset();
+
+    root.setAttribute('data-astra-engine', cfg.enabled ? 'on' : 'off');
+    root.setAttribute('data-astra-preset', preset.id);
+    root.setAttribute('data-astra-density', cfg.density || 'standard');
+    if (preset.polarity === 'dark') {
+      root.setAttribute('data-astra-dark', '1');
+    } else {
+      root.removeAttribute('data-astra-dark');
+    }
+  }
+
+  public listPresets(): PhasePreset[] {
+    return PRESETS.map((p) => ({ ...p, palette: { ...p.palette } }));
+  }
+
+  public subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private notify(): void {
+    this.listeners.forEach((fn) => {
+      try {
+        fn();
+      } catch {
+        // Silent listener safeguard
+      }
+    });
+  }
+}

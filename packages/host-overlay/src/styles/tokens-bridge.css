@@ -1,0 +1,66 @@
+@import '@ad-astra/design-tokens/tokens.css';
+
+/* Multi-Scope Host Theme Variable Override */
+html[data-astra-engine="on"],
+html[data-astra-engine="on"] body,
+html[data-astra-engine="on"] #root,
+html[data-astra-engine="on"] .dark,
+html[data-astra-engine="on"] .light,
+html[data-astra-engine="on"] .theme-dark,
+html[data-astra-engine="on"] .theme-light,
+html[data-astra-engine="on"] [data-theme] {
+  --background: var(--astra-bg) !important;
+  --bg-canvas: var(--astra-bg) !important;
+  --color-background: var(--astra-bg) !important;
+  --surface: var(--astra-side-elev) !important;
+  --surface-primary: var(--astra-bg) !important;
+  --surface-secondary: var(--astra-bg-2) !important;
+  --sidebar: var(--astra-side) !important;
+  --bg-sidebar: var(--astra-side) !important;
+  --color-sidebar: var(--astra-side) !important;
+  --sidebar-background: var(--astra-side) !important;
+  --sidebar-foreground: var(--astra-ink) !important;
+  --sidebar-primary: var(--astra-accent) !important;
+  --sidebar-primary-foreground: var(--astra-chrome-ink) !important;
+  --sidebar-secondary: var(--astra-row-active-bg) !important;
+  --sidebar-accent: var(--astra-side-hover) !important;
+  --sidebar-accent-foreground: var(--astra-ink) !important;
+  --sidebar-border: var(--astra-side-border) !important;
+  --card: var(--astra-side-elev) !important;
+  --card-foreground: var(--astra-ink) !important;
+  --color-card: var(--astra-side-elev) !important;
+  --popover: var(--astra-pop-bg) !important;
+  --color-popover: var(--astra-pop-bg) !important;
+  --popover-foreground: var(--astra-ink) !important;
+  --secondary: var(--astra-bg-2) !important;
+  --secondary-foreground: var(--astra-ink) !important;
+  --muted: var(--astra-bg-2) !important;
+  --muted-foreground: var(--astra-ink-2) !important;
+  --accent: var(--astra-accent-soft) !important;
+  --accent-foreground: var(--astra-ink) !important;
+  --border: var(--astra-line) !important;
+  --color-border: var(--astra-line) !important;
+  --input: var(--astra-line) !important;
+  --ring: var(--astra-accent-ring) !important;
+  --foreground: var(--astra-ink) !important;
+  --color-foreground: var(--astra-ink) !important;
+  --primary: var(--astra-accent) !important;
+  --primary-foreground: #f4f2ea !important;
+  --color-brand-primary: var(--astra-accent) !important;
+}
+
+/* Override Tailwind utility layers cleanly on host surfaces */
+html[data-astra-engine="on"] [class*="bg-background"]:not([role="dialog"]),
+html[data-astra-engine="on"] [class*="bg-canvas"]:not([role="dialog"]) {
+  background-color: transparent !important;
+}
+html[data-astra-engine="on"] [class*="bg-card"]:not([role="dialog"]):not([role="menu"]) {
+  background-color: var(--astra-side-elev) !important;
+  color: var(--astra-ink) !important;
+}
+html[data-astra-engine="on"] [class*="bg-muted"]:not(pre):not(code) {
+  background-color: var(--astra-bg-2) !important;
+}
+html[data-astra-engine="on"] [class*="border-border"] {
+  border-color: var(--astra-line) !important;
+}

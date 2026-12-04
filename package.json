@@ -1,0 +1,21 @@
+{
+  "name": "ad-astra-monorepo",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Ad Astra // LONE TRAIL v3.0 — Dual-track decoupled UI architecture for Google Antigravity",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:tokens": "npm -w @ad-astra/design-tokens run build",
+    "build:playground": "npm -w @ad-astra/host-overlay run build:playground",
+    "build:overlay": "npm -w @ad-astra/host-overlay run build:overlay",
+    "build": "npm run build:tokens && npm run build:overlay && npm run build:playground",
+    "dev:playground": "npm -w @ad-astra/host-overlay run dev",
+    "typecheck": "npm run build:tokens && npm -w @ad-astra/host-overlay run typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0"
+  }
+}

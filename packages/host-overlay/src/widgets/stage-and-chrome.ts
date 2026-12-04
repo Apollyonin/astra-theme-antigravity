@@ -1,0 +1,147 @@
+import { RHINE_INFINITY_SVG, type PhasePreset } from '@ad-astra/design-tokens';
+import { getMainWorkspace, getSidebarNav, hasRenderedMessages } from '../dom-adapters/host-adapter';
+
+const START_TS = Date.now();
+
+const CONSTELLATION_NODES = [
+  { id: 'TRM-01', x: 34, y: 42, label: 'TRIMOUNT // 359°N' },
+  { id: 'AST-02', x: 80, y: 26, label: 'ORBITAL HORIZON // +18.4 AU' },
+  { id: 'RHN-03', x: 128, y: 58, label: 'GI-DB ARCHIVE // 04:12' },
+  { id: 'ARC-04', x: 112, y: 122, label: 'HALL OF STASIS // 0.00 G' },
+  { id: 'LNT-05', x: 46, y: 118, label: 'LONE TRAIL // LIFTOFF' },
+];
+
+export function formatMET(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(total / 3600)).padStart(2, '0');
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  const s = String(total % 60).padStart(2, '0');
+  return `T+${h}:${m}:${s}`;
+}
+
+export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
+  if (!enabled || !document.body) {
+    document.getElementById('adastra-stage-layer')?.remove();
+    return;
+  }
+
+  if (!document.getElementById('adastra-stage-layer')) {
+    const stage = document.createElement('div');
+    stage.id = 'adastra-stage-layer';
+    stage.className = 'notranslate';
+    stage.setAttribute('aria-hidden', 'true');
+    stage.innerHTML =
+      '<canvas id="adastra-fx-canvas"></canvas>' +
+      '<svg class="adastra-stage-ripples" viewBox="0 0 640 640" fill="none">' +
+        '<g class="adastra-spin-slow">' +
+          '<circle cx="320" cy="320" r="290" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10"/>' +
+          '<circle cx="320" cy="320" r="245" stroke="currentColor" stroke-width="0.9"/>' +
+          '<circle cx="320" cy="320" r="200" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 7"/>' +
+          '<line x1="320" y1="16" x2="320" y2="624" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 10"/>' +
+          '<line x1="16" y1="320" x2="624" y2="320" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 10"/>' +
+        '</g>' +
+        '<g class="adastra-spin-rev">' +
+          '<ellipse class="adastra-ripple-hi" cx="320" cy="320" rx="268" ry="122" transform="rotate(-26 320 320)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6"/>' +
+          '<ellipse cx="320" cy="320" rx="196" ry="84" transform="rotate(24 320 320)" stroke="currentColor" stroke-width="1"/>' +
+          '<circle class="adastra-ripple-hi" cx="508" cy="238" r="5" fill="currentColor"/>' +
+        '</g>' +
+      '</svg>' +
+      '<div class="adastra-stage-diamond tl">:: TRIMOUNT // SECTOR 359</div>' +
+      '<div class="adastra-stage-diamond tr">ORBITAL HORIZON ::</div>' +
+      '<div class="adastra-cinema-ribbon">' +
+        '<span>:: RHINE LAB PIONEER PROJECT // AD ASTRA ::</span>' +
+        '<span class="adastra-rib-mid"><span class="adastra-rib-dots">❖</span><span id="adastra-rib-phase">LUNAR WHITE</span></span>' +
+        '<span id="adastra-rib-clock">T+00:00:00</span>' +
+      '</div>';
+    document.body.appendChild(stage);
+  }
+
+  const phEl = document.getElementById('adastra-rib-phase');
+  if (phEl) phEl.textContent = preset.english;
+  refreshStageClock();
+}
+
+export function refreshStageClock(): void {
+  const ribClock = document.getElementById('adastra-rib-clock');
+  if (ribClock) ribClock.textContent = formatMET(Date.now() - START_TS);
+}
+
+export function syncSidebarCrest(enabled: boolean): void {
+  const nav = getSidebarNav();
+  if (!enabled || !nav) {
+    document.getElementById('adastra-sidebar-crest')?.remove();
+    return;
+  }
+  if (document.getElementById('adastra-sidebar-crest')) return;
+
+  const crest = document.createElement('div');
+  crest.id = 'adastra-sidebar-crest';
+  crest.className = 'notranslate';
+  crest.innerHTML =
+    '<div class="adastra-sc-top">' +
+      '<div>' +
+        '<div class="adastra-sc-kicker">RHINE LAB // PIONEER</div>' +
+        '<div class="adastra-sc-title">Ad Astra</div>' +
+        '<div class="adastra-sc-sub">LONE TRAIL · 孤星</div>' +
+      '</div>' +
+      `<div class="adastra-sc-logo">${RHINE_INFINITY_SVG}</div>` +
+    '</div>';
+  nav.insertBefore(crest, nav.firstChild);
+}
+
+export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: PhasePreset): void {
+  let hero = document.getElementById('adastra-empty-hero');
+  const main = getMainWorkspace();
+  if (!enabled || !main || !document.body) {
+    hero?.remove();
+    return;
+  }
+
+  const hasMessages = hasRenderedMessages();
+  if (!hero) {
+    hero = document.createElement('div');
+    hero.id = 'adastra-empty-hero';
+    hero.className = 'notranslate';
+    hero.innerHTML =
+      '<svg class="adastra-eh-rings" viewBox="0 0 160 160" fill="none">' +
+        '<circle cx="80" cy="80" r="68" stroke="currentColor" stroke-opacity="0.26" stroke-width="1" stroke-dasharray="4 6"/>' +
+        '<circle cx="80" cy="80" r="48" stroke="currentColor" stroke-opacity="0.4" stroke-width="1"/>' +
+        '<ellipse cx="80" cy="80" rx="64" ry="24" transform="rotate(-24 80 80)" stroke="var(--astra-accent, #b93a32)" stroke-width="1.4"/>' +
+        '<g id="adastra-eh-constellation">' +
+          '<polyline points="34,42 80,26 128,58 112,122 46,118 34,42" stroke="var(--astra-teal, #74b8ae)" stroke-opacity="0.45" stroke-width="0.9" stroke-dasharray="2 3"/>' +
+          CONSTELLATION_NODES.map(
+            (n) =>
+              `<circle class="adastra-eh-node" data-ephemeris="${n.label}" cx="${n.x}" cy="${n.y}" r="3.4" fill="var(--astra-ochre, #e59a38)"/>`
+          ).join('') +
+        '</g>' +
+        '<circle cx="80" cy="80" r="4" fill="var(--astra-ochre, #e59a38)"/>' +
+      '</svg>' +
+      '<div class="adastra-eh-ephemeris" id="adastra-eh-ephemeris">EPHEMERIS // STANDBY</div>' +
+      '<div class="adastra-eh-kicker">RHINE LAB PIONEER PROJECT</div>' +
+      '<div class="adastra-eh-title">Ad Astra</div>' +
+      '<div class="adastra-eh-stripe"></div>' +
+      '<div class="adastra-eh-sub" id="adastra-eh-epigraph"></div>';
+
+    const readout = hero.querySelector('#adastra-eh-ephemeris');
+    hero.querySelectorAll('.adastra-eh-node').forEach((node) => {
+      node.addEventListener('mouseenter', () => {
+        if (readout) {
+          readout.textContent = node.getAttribute('data-ephemeris') || 'EPHEMERIS // ACTIVE';
+        }
+      });
+      node.addEventListener('mouseleave', () => {
+        if (readout) readout.textContent = 'EPHEMERIS // STANDBY';
+      });
+    });
+
+    document.body.appendChild(hero);
+  }
+
+  const constellationEl = hero.querySelector('#adastra-eh-constellation') as SVGGElement | null;
+  if (constellationEl) {
+    constellationEl.style.display = constellation ? '' : 'none';
+  }
+  const ep = document.getElementById('adastra-eh-epigraph');
+  if (ep) ep.textContent = preset.epigraph;
+  hero.classList.toggle('hidden', hasMessages);
+}

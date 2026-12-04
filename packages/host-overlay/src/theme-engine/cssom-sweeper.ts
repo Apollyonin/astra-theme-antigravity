@@ -1,0 +1,142 @@
+import type { PhasePalette } from '@ad-astra/design-tokens';
+
+export interface CssomSweepReport {
+  scannedSheets: number;
+  overriddenVars: string[];
+  skippedNonColorVars: string[];
+}
+
+const IGNORE_VAR_RX =
+  /^--(astra|adastra|diff|git|syntax|token|hljs|shiki|monaco|editor|ansi|terminal|tw)-/i;
+
+const NON_COLOR_PROP_RX =
+  /(radius|width|height|size|spacing|gap|padding|margin|weight|family|duration|delay|z-index|opacity|scale|blur|shadow|font|leading|tracking|line-height|aspect|columns|rows)/i;
+
+const DISCOVER_VAR_RX =
+  /(bg|background|surface|canvas|sidebar|card|popover|modal|dialog|panel|border|divider|line|text|foreground|ink|muted|primary|accent|brand|ring|hover|selected|active|secondary|input)/i;
+
+const COLOR_VALUE_RX =
+  /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\(|color-mix\(|transparent$|currentcolor$|var\(--)/i;
+
+const OVERRIDE_STYLE_ID = 'adastra-host-override';
+
+function isColorLikeValue(rawValue: string): boolean {
+  const trimmed = rawValue.trim();
+  if (!trimmed) return false;
+  return COLOR_VALUE_RX.test(trimmed);
+}
+
+export function mapHostVarToPalette(name: string, pal: PhasePalette): string | null {
+  const k = name.toLowerCase();
+  if (/ring|focus/.test(k)) return `${pal.accent}55`;
+  if (/hover/.test(k)) return `${pal.accent}1a`;
+  if (/selected|active/.test(k) && !/foreground|text|ink/.test(k)) return `${pal.accent}24`;
+  if (/sidebar/.test(k) && /foreground|text|ink/.test(k)) return pal.ink;
+  if (/sidebar/.test(k) && /border/.test(k)) return pal.line;
+  if (/sidebar/.test(k) && /primary|accent/.test(k)) return pal.accent;
+  if (/sidebar/.test(k)) return pal.side;
+  if (/popover|dialog|modal|tooltip|menu/.test(k) && !/foreground|text|border/.test(k)) return pal.pop;
+  if (/card|elevated|elev/.test(k) && !/foreground|text|border/.test(k)) return pal.elev;
+  if (/primary|brand|accent/.test(k) && /foreground|text|on-/.test(k)) return '#f4f2ea';
+  if (/primary|brand|accent/.test(k)) return pal.accent;
+  if (/secondary|muted/.test(k) && /foreground|text|ink/.test(k)) return pal.ink2;
+  if (/secondary|muted/.test(k)) return pal.bg2;
+  if (/border|divider|line|stroke|input/.test(k)) return pal.line;
+  if (/foreground|text|ink/.test(k)) return /muted|secondary|subtle|dim/.test(k) ? pal.ink2 : pal.ink;
+  if (/bg|background|surface|canvas|panel/.test(k)) return /2|alt|subtle|secondary/.test(k) ? pal.bg2 : pal.bg;
+  return null;
+}
+
+export function scanAndOverrideHostVars(enabled: boolean, palette: PhasePalette): CssomSweepReport {
+  const existing = document.getElementById(OVERRIDE_STYLE_ID);
+  if (!enabled) {
+    existing?.remove();
+    return { scannedSheets: 0, overriddenVars: [], skippedNonColorVars: [] };
+  }
+
+  let scannedSheets = 0;
+  const discovered = new Set<string>();
+  const skipped = new Set<string>();
+
+  try {
+    const sheets = document.styleSheets;
+    for (let i = 0; i < sheets.length; i += 1) {
+      let rules: CSSRuleList;
+      try {
+        rules = sheets[i].cssRules;
+      } catch {
+        continue;
+      }
+      if (!rules) continue;
+      scannedSheets += 1;
+
+      for (let j = 0; j < rules.length; j += 1) {
+        const rule = rules[j] as CSSStyleRule;
+        if (!rule || !rule.style) continue;
+        const st = rule.style;
+        for (let k = 0; k < st.length; k += 1) {
+          const prop = st[k];
+          if (!prop || !prop.startsWith('--')) continue;
+          if (IGNORE_VAR_RX.test(prop)) continue;
+          if (!DISCOVER_VAR_RX.test(prop)) continue;
+
+          if (NON_COLOR_PROP_RX.test(prop)) {
+            skipped.add(prop);
+            continue;
+          }
+
+          const rawVal = st.getPropertyValue(prop);
+          if (!isColorLikeValue(rawVal)) {
+            skipped.add(prop);
+            continue;
+          }
+
+          discovered.add(prop);
+        }
+      }
+    }
+  } catch {
+    // Silent fallback
+  }
+
+  const decls: string[] = [];
+  const overriddenVars: string[] = [];
+
+  discovered.forEach((prop) => {
+    const val = mapHostVarToPalette(prop, palette);
+    if (val) {
+      decls.push(`  ${prop}: ${val} !important;`);
+      overriddenVars.push(prop);
+    }
+  });
+
+  let styleEl = existing as HTMLStyleElement | null;
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = OVERRIDE_STYLE_ID;
+    (document.head || document.documentElement).appendChild(styleEl);
+  }
+
+  if (decls.length === 0) {
+    styleEl.textContent = '';
+  } else {
+    styleEl.textContent = [
+      'html[data-astra-engine="on"],',
+      'html[data-astra-engine="on"] body,',
+      'html[data-astra-engine="on"] #root,',
+      'html[data-astra-engine="on"] .dark,',
+      'html[data-astra-engine="on"] .light,',
+      'html[data-astra-engine="on"] .theme-dark,',
+      'html[data-astra-engine="on"] .theme-light,',
+      'html[data-astra-engine="on"] [data-theme] {',
+      ...decls,
+      '}',
+    ].join('\n');
+  }
+
+  return {
+    scannedSheets,
+    overriddenVars,
+    skippedNonColorVars: Array.from(skipped),
+  };
+}

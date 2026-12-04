@@ -1,0 +1,140 @@
+/* Composer Cassette Console & Opaque Dialog/Menu Safeguards */
+html[data-astra-engine="on"] .surface-composer {
+  position: relative !important;
+  border: 1px solid var(--astra-line) !important;
+  border-top: 3px solid transparent !important;
+  padding: 0 !important;
+  border-radius: var(--astra-radius-md) !important;
+  background: var(--astra-side-elev) !important;
+  box-shadow: var(--astra-shadow-composer) !important;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease !important;
+  overflow: visible !important;
+}
+
+html[data-astra-engine="on"] .surface-composer::before {
+  content: "" !important;
+  position: absolute !important;
+  top: -3px !important;
+  left: -1px !important;
+  right: -1px !important;
+  height: 3px !important;
+  border-radius: 4px 4px 0 0 !important;
+  background: var(--astra-tri-stripe) !important;
+  background-size: 200% 100% !important;
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+
+html[data-astra-engine="on"] .surface-composer:focus-within {
+  border-color: var(--astra-accent) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--astra-accent-soft) !important;
+}
+
+html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer::before {
+  animation: adastraStripeFlow 1.6s linear infinite !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card {
+  border: none !important;
+  border-radius: var(--astra-radius-sm) !important;
+  background: var(--astra-side-elev) !important;
+  box-shadow: none !important;
+  padding: var(--astra-composer-pad, 12px 14px 10px) !important;
+}
+html[data-astra-engine="on"] .surface-composer-card p.pointer-events-none {
+  color: var(--astra-ink-3) !important;
+  opacity: 1 !important;
+}
+
+html[data-astra-engine="on"] button[data-testid="input-send-button"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] {
+  position: relative !important;
+  border-radius: var(--astra-radius-pill) !important;
+  background: var(--astra-chrome) !important;
+  background-image: none !important;
+  color: #f4f2ea !important;
+  border: 1.5px solid var(--astra-accent) !important;
+  box-shadow: 0 0 0 2px var(--astra-accent-soft) !important;
+  font-family: var(--astra-font-display) !important;
+  letter-spacing: 0.08em !important;
+  transition: transform 0.18s var(--astra-ease-out), background-color 0.18s ease, box-shadow 0.2s ease !important;
+}
+html[data-astra-engine="on"] button[data-testid="input-send-button"]:hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"]:hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:hover {
+  background: var(--astra-accent) !important;
+  border-color: var(--astra-ochre) !important;
+  box-shadow: 0 0 0 4px var(--astra-accent-soft), 0 4px 16px var(--astra-accent-ring) !important;
+  transform: scale(1.04);
+}
+
+html[data-astra-engine="on"] span[data-testid="voice-live-pill"] {
+  background: var(--astra-bg-2) !important;
+  color: var(--astra-ink) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-left: 2.5px solid var(--astra-teal) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  font-family: var(--astra-font-mono) !important;
+  font-size: 11px !important;
+}
+
+/* Dialogs, Popovers & Opaque Safeguards */
+html[data-astra-engine="on"] [data-radix-popper-content-wrapper],
+html[data-astra-engine="on"] [role="menu"] {
+  z-index: 999999 !important;
+}
+html[data-astra-engine="on"] [role="dialog"],
+html[data-astra-engine="on"] [role="menu"],
+html[data-astra-engine="on"] [role="tooltip"],
+html[data-astra-engine="on"] [role="listbox"],
+html[data-astra-engine="on"] [data-radix-menu-content],
+html[data-astra-engine="on"] [data-radix-tooltip-content],
+html[data-astra-engine="on"] div[data-side][role="tooltip"],
+html[data-astra-engine="on"] div[class*="popover-content"],
+html[data-astra-engine="on"] div[class*="tooltip"],
+html[data-astra-engine="on"] div[class*="dropdown-content"],
+html[data-astra-engine="on"] .settings-modal-container,
+html[data-astra-engine="on"] div[class*="modal-container"] {
+  --background: var(--astra-pop-bg) !important;
+  --bg-canvas: var(--astra-pop-bg) !important;
+  --color-background: var(--astra-pop-bg) !important;
+  --popover: var(--astra-pop-bg) !important;
+  background: var(--astra-pop-bg) !important;
+  background-color: var(--astra-pop-bg) !important;
+  background-image: none !important;
+  color: var(--astra-ink) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-astra-engine="on"] [role="menu"],
+html[data-astra-engine="on"] [role="listbox"],
+html[data-astra-engine="on"] [data-radix-menu-content],
+html[data-astra-engine="on"] div[class*="dropdown-content"],
+html[data-astra-engine="on"] div[class*="popover-content"] {
+  border: 1px solid var(--astra-line) !important;
+  border-top: 2.5px solid var(--astra-accent) !important;
+  border-radius: var(--astra-radius-sm) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 18px 44px rgba(0, 0, 0, 0.14) !important;
+}
+html[data-astra-engine="on"] [role="dialog"],
+html[data-astra-engine="on"] .settings-modal-container {
+  border: 1px solid var(--astra-line) !important;
+  border-top: 3px solid var(--astra-accent) !important;
+  border-radius: var(--astra-radius-md) !important;
+  box-shadow: var(--astra-shadow-popover) !important;
+  z-index: 99999 !important;
+}
+html[data-astra-engine="on"] .settings-modal-container aside,
+html[data-astra-engine="on"] .settings-modal-container div[class*="sidebar"] {
+  background: var(--astra-side) !important;
+  border-right: 1px solid var(--astra-side-border) !important;
+}
+html[data-astra-engine="on"] button[role="switch"][data-state="checked"],
+html[data-astra-engine="on"] button[role="switch"][aria-checked="true"] {
+  background: var(--astra-accent) !important;
+}
+html[data-astra-engine="on"] *:focus-visible {
+  outline-color: var(--astra-accent-ring) !important;
+}

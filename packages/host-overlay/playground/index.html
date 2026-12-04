@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ad Astra // LONE TRAIL v3.0 — Visual & CSSOM Playground</title>
+  <!-- Mock Antigravity Native Host Variables + Decoy Non-Color Variables -->
+  <style id="mock-antigravity-host">
+    :root, .light {
+      --background: #ffffff;
+      --bg-canvas: #ffffff;
+      --surface-primary: #f7f7f8;
+      --surface-secondary: #ececf1;
+      --color-brand-primary: #1a73e8;
+      --bg-sidebar: #f4f4f5;
+      --foreground: #18181b;
+      --muted-foreground: #71717a;
+      --border: #e4e4e7;
+      --border-radius: 8px;
+      --line-height: 1.65;
+    }
+    .dark, [data-theme="dark"] {
+      --background: #0f111a;
+      --bg-canvas: #0f111a;
+      --surface-primary: #161926;
+      --surface-secondary: #1e2233;
+      --color-brand-primary: #6366f1;
+      --bg-sidebar: #0b0d14;
+      --foreground: #f4f4f5;
+      --muted-foreground: #a1a1aa;
+      --border: #27272a;
+      --border-radius: 8px;
+      --line-height: 1.65;
+    }
+    /* Simulated Monaco / Syntax Tokens (must NEVER be overwritten by CSSOM sweeper) */
+    .token.keyword { color: #c792ea; }
+    .token.string { color: #c3e88d; }
+    .token.function { color: #82aaff; }
+    .token.comment { color: #697098; font-style: italic; }
+  </style>
+  <link rel="stylesheet" href="./playground.css" />
+</head>
+<body class="theme-dark">
+  <div class="app-shell">
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <span class="titlebar-dot"></span>
+        <span>ANTIGRAVITY // AD ASTRA v3.0</span>
+        <div class="aux-tabs">
+          <div class="agy-aux-tab" aria-selected="true" data-active="true">
+            <span>Flight Control</span>
+            <span class="agy-hover-actions"><button type="button" aria-label="Close">×</button></span>
+          </div>
+          <div class="agy-aux-tab" aria-selected="false">
+            <span>design-tokens.ts</span>
+            <span class="agy-hover-actions"><button type="button" aria-label="Close">×</button></span>
+          </div>
+        </div>
+      </div>
+      <div data-testid="title-menu-bar"></div>
+    </header>
+
+    <div class="workspace-body">
+      <div role="navigation" aria-label="Sidebar" class="bg-sidebar">
+        <a data-testid="new-conversation-button" href="#new">LAUNCH NEW MISSION</a>
+        <button class="agy-button-custom" type="button">◈ 专项调查 · INVESTIGATION</button>
+        <button class="agy-button-custom" type="button">◇ 综合调查数据库 · GI-DB</button>
+
+        <div class="section-hdr group/section-header">
+          <span class="text-xs">:: ACTIVE TRAJECTORIES</span>
+        </div>
+
+        <div data-testid="conversation-row-sidebar" data-selected="true" class="bg-sidebar-secondary">
+          <span>Ad Astra v3 · 双轨架构重构</span>
+          <span style="font-family:var(--astra-font-mono);font-size:10px;opacity:.72">01</span>
+        </div>
+        <div data-testid="conversation-row-sidebar">
+          <span>CW-10 破穹后深空星图变换</span>
+          <span style="font-family:var(--astra-font-mono);font-size:10px;opacity:.72">02</span>
+        </div>
+        <div data-testid="conversation-row-sidebar">
+          <span>CSSOM 维度黑名单与颜色校验</span>
+          <span style="font-family:var(--astra-font-mono);font-size:10px;opacity:.72">03</span>
+        </div>
+      </div>
+
+      <main>
+        <div class="chat-scroll">
+          <div class="chat-col" id="preview-chat-col">
+            <div class="user-msg">
+              验证《明日方舟：孤星》v3.0 双轨架构的 Design Tokens、Shadow DOM 顶栏徽章、思考/工具卡片与受保护 CSSOM 扫描器。
+            </div>
+
+            <details data-testid="thinking-block" class="astra-thinking-card" open>
+              <summary style="cursor:pointer;font-weight:700;font-family:var(--astra-font-mono);font-size:11.5px;">
+                THINKING // 轨道参数校准与双轨解耦校验
+              </summary>
+              <p style="margin:8px 0 0;font-size:13px;">
+                已确认 <code>packages/design-tokens</code> 作为唯一事实来源，并过滤 <code>--border-radius</code> 与 <code>--line-height</code> 等非颜色维度变量。
+              </p>
+            </details>
+
+            <div data-testid="tool-call-card" class="astra-tool-card">
+              <div style="font-family:var(--astra-font-mono);font-size:11px;letter-spacing:.08em;opacity:.8;">
+                TOOL CALL // @ad-astra/design-tokens :: emit-assets
+              </div>
+              <div style="margin-top:4px;font-size:13px;">
+                已生成 4 阶段色板与各自三色条纹：<code>lunar</code> · <code>starfield</code> · <code>rhine</code> · <code>stasis</code>
+              </div>
+            </div>
+
+            <div data-quotable="true">
+              <div data-testid="planner-response-text" class="markdown-body">
+                <h2>Ad Astra // LONE TRAIL 视觉重构 v3.0</h2>
+                <p>
+                  当前页面挂载了原生暗色 <code>#0f111a</code> 宿主变量与诱饵变量（<code>--border-radius: 8px</code> / <code>--line-height: 1.65</code>），
+                  用于验证 CSSOM 扫描器全量接管颜色变量的同时，<strong>零误伤</strong>布局维度变量与代码语法高亮。
+                </p>
+                <blockquote>
+                  「从来没有人质疑日升月落，也没有人质疑万物生长。」<br />
+                  点击顶栏右侧 <strong>Shadow DOM 隔离徽章</strong> 可切换四阶段（右键或 Alt+左键切换旁路状态）。
+                </blockquote>
+                <h3>孤星阶段系统清单</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Phase</th>
+                      <th>Visual Archetype</th>
+                      <th>Motion FX</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>LUNAR WHITE</td><td>月牙白 × 炭黑胶片高对比</td><td>失重微粒漂浮 + 轨道环形纹</td></tr>
+                    <tr><td>STARFIELD VOID</td><td>破穹后全宇宙星野深空</td><td>视差星海 + 流星微光 + 弧光地平线</td></tr>
+                    <tr><td>RHINE ARCHIVE</td><td>莱茵综合调查库（GI-DB）</td><td>Dieter Rams 磁带盒仪表</td></tr>
+                    <tr><td>HALL OF STASIS</td><td>静止大厅极夜轨道</td><td>青绿低噪深空观测台</td></tr>
+                  </tbody>
+                </table>
+                <pre><code><span class="token comment">// Ad Astra v3.0 Public API</span>
+<span class="token keyword">const</span> report = window.<span class="token function">__AD_ASTRA__</span>.<span class="token function">getSweepReport</span>();
+window.<span class="token function">__AD_ASTRA__</span>.<span class="token function">setPreset</span>(<span class="token string">'starfield'</span>);</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="surface-composer">
+            <div class="surface-composer-card">
+              <textarea class="composer-input" placeholder="输入指令 · ENTER ORBITAL COMMAND..."></textarea>
+              <div class="composer-bar">
+                <div class="composer-meta">
+                  <span data-testid="voice-live-pill" style="padding:2px 8px;">RHINE LAB // AD ASTRA</span>
+                  <span style="font-family:var(--astra-font-mono);">Alt+Shift+P 切换阶段 · Alt+Shift+A 开关</span>
+                </div>
+                <button data-testid="input-send-button" type="button">TRANSMIT ↗</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="preview-settings-modal">
+    <div role="dialog" class="settings-modal-container">
+      <div class="modal-head">
+        <span>AD ASTRA // SETTINGS SURFACE CHECK</span>
+        <button id="btn-close-modal" type="button">ESC</button>
+      </div>
+      <p style="font-size:13px;line-height:1.6;margin:0;">
+        验证 <code>[role="dialog"]</code> 100% 不透明与无模糊保护，确保弹窗在任何阶段下都清晰可读。
+      </p>
+    </div>
+  </div>
+
+  <!-- Local Dev Sandbox Dock (Not injected into host Antigravity) -->
+  <div id="playground-dock" class="notranslate">
+    <div class="pg-row">
+      <span class="pg-label">SANDBOX // PHASE</span>
+      <button type="button" data-pg-preset="lunar">Lunar</button>
+      <button type="button" data-pg-preset="starfield">Starfield</button>
+      <button type="button" data-pg-preset="rhine">Rhine</button>
+      <button type="button" data-pg-preset="stasis">Stasis</button>
+      <button type="button" id="pg-toggle-power">ONLINE / BYPASS</button>
+    </div>
+    <div class="pg-row">
+      <span class="pg-label">DENSITY & FX</span>
+      <button type="button" data-pg-density="compact">紧凑</button>
+      <button type="button" data-pg-density="standard">标准</button>
+      <button type="button" data-pg-density="spacious">宽松</button>
+      <button type="button" id="pg-empty">✦ 空会话</button>
+      <button type="button" id="pg-tx">◉ 流式态</button>
+      <button type="button" id="pg-modal">⚙ 弹窗</button>
+      <button type="button" id="pg-boot">▶ 重播序幕</button>
+    </div>
+    <div class="pg-health" id="pg-health">CSSOM SWEEPER // READY</div>
+  </div>
+
+  <script type="module" src="./playground.ts"></script>
+</body>
+</html>

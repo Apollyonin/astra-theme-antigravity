@@ -1,0 +1,326 @@
+/* Stage Layer: Canvas, Concentric Orbital Ripples, Cinema Ribbon, Shockwave & 5-Stage Boot Splash */
+#adastra-stage-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  user-select: none;
+}
+
+#adastra-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.adastra-stage-ripples {
+  position: absolute;
+  top: -150px;
+  right: -130px;
+  width: 640px;
+  height: 640px;
+  color: var(--astra-ripple-ink);
+  opacity: 0.9;
+}
+
+.adastra-stage-ripples .adastra-spin-slow {
+  transform-origin: 320px 320px;
+  animation: adastraSpin 150s linear infinite;
+}
+
+.adastra-stage-ripples .adastra-spin-rev {
+  transform-origin: 320px 320px;
+  animation: adastraSpinRev 105s linear infinite;
+}
+
+.adastra-stage-ripples .adastra-ripple-hi {
+  color: var(--astra-ripple-accent);
+}
+
+.adastra-stage-diamond {
+  position: absolute;
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--astra-ink-3);
+  opacity: 0.72;
+}
+.adastra-stage-diamond.tl { top: 44px; left: 16px; }
+.adastra-stage-diamond.tr { top: 44px; right: 16px; text-align: right; }
+
+.adastra-cinema-ribbon {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: var(--astra-chrome);
+  color: var(--astra-chrome-ink);
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  border-top: 1px solid rgba(244, 242, 234, 0.08);
+  opacity: 0.92;
+}
+
+.adastra-cinema-ribbon::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--astra-tri-stripe);
+}
+
+.adastra-cinema-ribbon .adastra-rib-mid {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.8;
+}
+
+.adastra-cinema-ribbon .adastra-rib-dots {
+  color: var(--astra-ochre);
+  letter-spacing: 0.06em;
+}
+
+html.adastra-paused .adastra-stage-ripples .adastra-spin-slow,
+html.adastra-paused .adastra-stage-ripples .adastra-spin-rev {
+  animation-play-state: paused !important;
+}
+
+/* Phase-Swap Shockwave & Staggered Entrance */
+#adastra-phase-wave {
+  position: fixed;
+  inset: 0;
+  z-index: 9999997;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#adastra-phase-wave .adastra-pw-ring {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid var(--astra-accent);
+  box-shadow: 0 0 28px var(--astra-ochre), inset 0 0 20px var(--astra-teal);
+  animation: adastraShockwave 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#adastra-phase-wave .adastra-pw-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--astra-tri-stripe);
+  box-shadow: 0 0 22px var(--astra-ochre);
+  animation: adastraBeamSweep 0.52s var(--astra-ease-out) forwards;
+}
+
+html.adastra-entering div[role="navigation"].bg-sidebar,
+html.adastra-entering main,
+html.adastra-entering .surface-composer {
+  animation: adastraUiReveal 0.48s var(--astra-ease-out) both;
+}
+
+/* 5-Stage Ad Astra PV Boot Splash */
+#adastra-splash-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  font-family: var(--astra-font-mono);
+}
+
+#adastra-splash-root .adastra-sp-bg {
+  position: absolute;
+  inset: 0;
+  background: #f4f2ea;
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.85) 0%, rgba(236, 232, 220, 0.92) 68%, rgba(219, 214, 200, 0.98) 100%),
+    linear-gradient(to right, rgba(22, 24, 28, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 24, 28, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 72px 72px, 72px 72px;
+  transition: opacity 0.48s ease, transform 0.58s var(--astra-ease-cinema);
+}
+
+#adastra-splash-root .adastra-sp-shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  min-height: 62px;
+  background: #16181c;
+  color: #f4f2ea;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  transition: transform 0.56s var(--astra-ease-cinema);
+}
+#adastra-splash-root .adastra-sp-shutter.top { top: 0; border-bottom: 2px solid #b93a32; }
+#adastra-splash-root .adastra-sp-shutter.bot { bottom: 0; border-top: 2px solid #74b8ae; }
+
+#adastra-splash-root.adastra-exiting .adastra-sp-shutter.top { transform: translateY(-108%); }
+#adastra-splash-root.adastra-exiting .adastra-sp-shutter.bot { transform: translateY(108%); }
+#adastra-splash-root.adastra-exiting .adastra-sp-bg { opacity: 0; transform: scale(1.03); }
+#adastra-splash-root.adastra-exiting .adastra-sp-center { opacity: 0; transform: scale(1.04); transition: opacity 0.34s ease, transform 0.44s ease; }
+
+.adastra-sp-skip {
+  background: rgba(244, 242, 234, 0.08);
+  border: 1px solid rgba(244, 242, 234, 0.26);
+  color: #f4f2ea;
+  border-radius: 2px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+.adastra-sp-skip:hover {
+  border-color: #e59a38;
+  color: #e59a38;
+}
+
+.adastra-sp-center {
+  position: relative;
+  z-index: 5;
+  width: min(700px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #16181c;
+}
+
+.adastra-sp-arc {
+  position: absolute;
+  width: 780px;
+  height: 780px;
+  bottom: -610px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border-top: 2px solid rgba(22, 24, 28, 0.24);
+  box-shadow: 0 -24px 70px rgba(116, 184, 174, 0.22);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  animation: adastraArcRise 1.2s var(--astra-ease-out) 0.2s forwards;
+}
+
+.adastra-sp-svg {
+  width: 196px;
+  height: 196px;
+  overflow: visible;
+  color: #16181c;
+}
+
+.adastra-sp-draw {
+  stroke-dasharray: 620;
+  stroke-dashoffset: 620;
+  animation: adastraDraw 1.05s var(--astra-ease-out) 0.12s forwards;
+}
+
+.adastra-sp-kicker {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: #4b5059;
+  opacity: 0;
+  animation: adastraFadeUp 0.45s ease 0.32s forwards;
+}
+
+.adastra-sp-title {
+  margin-top: 6px;
+  font-family: var(--astra-font-display);
+  font-size: clamp(38px, 6vw, 60px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #16181c;
+  line-height: 1;
+  opacity: 0;
+  animation: adastraFadeUp 0.55s var(--astra-ease-out) 0.44s forwards;
+}
+
+.adastra-sp-sub {
+  margin-top: 6px;
+  font-family: var(--astra-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  text-indent: 0.36em;
+  color: #16181c;
+  opacity: 0;
+  animation: adastraFadeUp 0.45s ease 0.58s forwards;
+}
+
+.adastra-sp-stripe {
+  margin-top: 14px;
+  width: min(380px, 76vw);
+  height: 6px;
+  background: linear-gradient(90deg, #b93a32 0 34%, #e59a38 34% 67%, #74b8ae 67% 100%);
+  transform-origin: center;
+  transform: scaleX(0);
+  animation: adastraStripeExpand 0.68s var(--astra-ease-out) 0.52s forwards;
+}
+
+.adastra-sp-epigraph {
+  margin-top: 14px;
+  font-family: var(--astra-font-serif);
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  color: #31353d;
+  opacity: 0;
+  animation: adastraFadeUp 0.55s ease 0.88s forwards;
+}
+
+.adastra-sp-countdown {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  border-radius: 2px;
+  background: #16181c;
+  color: #f4f2ea;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  opacity: 0;
+  animation: adastraFadeUp 0.36s ease 0.38s forwards;
+}
+.adastra-sp-countdown strong {
+  color: #e59a38;
+}
+
+@keyframes adastraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes adastraSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes adastraStripeFlow { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+@keyframes adastraShockwave { 0% { transform: scale(0.4); opacity: 0.95; } 100% { transform: scale(36); opacity: 0; } }
+@keyframes adastraBeamSweep { 0% { top: -4px; opacity: 0; } 18% { opacity: 1; } 100% { top: 100vh; opacity: 0; } }
+@keyframes adastraUiReveal { from { opacity: 0.4; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes adastraDraw { to { stroke-dashoffset: 0; } }
+@keyframes adastraFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes adastraStripeExpand { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes adastraArcRise { from { opacity: 0; transform: translateX(-50%) translateY(42px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }

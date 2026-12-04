@@ -1,0 +1,19 @@
+{
+  "name": "@ad-astra/design-tokens",
+  "version": "3.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./studio-tokens.css": "./dist/studio-tokens.css",
+    "./presets.json": "./dist/presets.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/emit-assets.mjs"
+  }
+}
