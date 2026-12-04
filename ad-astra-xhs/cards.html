@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Ad Astra // LONE TRAIL v4.2.2 — Xiaohongshu Editorial Cards</title>
+<style>
+  @font-face {
+    font-family: "Space Grotesk";
+    src: url("/ad-astra-pv/fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
+    font-weight: 500;
+  }
+  @font-face {
+    font-family: "Space Grotesk";
+    src: url("/ad-astra-pv/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: "Archivo";
+    src: url("/ad-astra-pv/fonts/archivo-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: "Archivo";
+    src: url("/ad-astra-pv/fonts/archivo-latin-800-normal.woff2") format("woff2");
+    font-weight: 800;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("/ad-astra-pv/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("/ad-astra-pv/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("/ad-astra-pv/fonts/ibm-plex-mono-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #1B1F26;
+    font-family: "Space Grotesk", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+
+  .deck {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 24px;
+    align-items: flex-start;
+  }
+
+  .card {
+    position: relative;
+    width: 1242px;
+    height: 1660px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .theme-light {
+    background: #F3F1E8;
+    color: #181A1F;
+    background-image:
+      linear-gradient(to right, rgba(22,24,28,0.036) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22,24,28,0.036) 1px, transparent 1px),
+      linear-gradient(to right, rgba(22,24,28,0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22,24,28,0.08) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 144px 144px, 144px 144px;
+  }
+
+  .theme-dark {
+    background: #111317;
+    color: #F4F2EA;
+    background-image:
+      linear-gradient(to right, rgba(244,242,234,0.024) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(244,242,234,0.024) 1px, transparent 1px),
+      linear-gradient(to right, rgba(126,197,186,0.075) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(126,197,186,0.075) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 144px 144px, 144px 144px;
+  }
+
+  .theme-stasis {
+    background: #0E1217;
+    color: #EDF1F2;
+    background-image:
+      linear-gradient(to right, rgba(237,241,242,0.024) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(237,241,242,0.024) 1px, transparent 1px),
+      linear-gradient(to right, rgba(116,184,174,0.085) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(116,184,174,0.085) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 144px 144px, 144px 144px;
+  }
+
+  .mono { font-family: "IBM Plex Mono", "Cascadia Mono", "Microsoft YaHei", monospace; font-variant-numeric: tabular-nums; }
+  .archivo { font-family: "Archivo", "Microsoft YaHei", sans-serif; }
+
+  .tri-h {
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(to right, #B93A32 0 34%, #E59A38 34% 67%, #74B8AE 67% 100%);
+    flex-shrink: 0;
+  }
+  .tri-v {
+    width: 5px;
+    background: linear-gradient(to bottom, #B93A32 0 34%, #E59A38 34% 67%, #74B8AE 67% 100%);
+    flex-shrink: 0;
+  }
+
+  /* 16mm Top & Bottom Flight-Recorder Film Bars */
+  .film-bar {
+    height: 58px;
+    background: #111317;
+    color: #F4F2EA;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 42px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+  .film-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #D6493F;
+    margin-right: 10px;
+  }
+
+  .body {
+    flex: 1;
+    padding: 46px 56px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+
+  .kicker {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .kicker-red { color: #B93A32; }
+  .kicker-amber { color: #EBB04C; }
+  .kicker-teal { color: #74B8AE; }
+
+  .h1-hero {
+    font-size: 74px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+  .h1-section {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .subhead {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin: 14px 0 0;
+  }
+  .muted-light { color: #4B5059; }
+  .muted-dark { color: #A8AEB8; }
+
+  .plate {
+    position: relative;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .plate-light {
+    background: #EAE7DC;
+    border: 1.5px solid #C6C1B3;
+  }
+  .plate-dark {
+    background: #171A20;
+    border: 1.5px solid #2A2F3A;
+  }
+  .plate-stasis {
+    background: #141A21;
+    border: 1.5px solid #24303C;
+  }
+
+  .badge-chamfer {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #16181C;
+    color: #F4F2EA;
+    border: 1.5px solid #E59A38;
+    padding: 10px 20px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  }
+
+  /* ── Card 01: 50/50 Split Cover ── */
+  .split-stage {
+    position: relative;
+    width: 1130px;
+    height: 904px; /* exact 5:4 matching 2560x2048 screenshots */
+    border: 2px solid #181A1F;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #111317;
+  }
+  .split-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+  }
+  .split-half.left { left: 0; }
+  .split-half.right { right: 0; }
+  .split-half img {
+    position: absolute;
+    top: 0;
+    width: 1130px;
+    height: 904px;
+    max-width: none;
+    display: block;
+  }
+  .split-half.left img { left: 0; }
+  .split-half.right img { left: -565px; }
+  .split-seam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 3px);
+    width: 6px;
+    background: linear-gradient(to bottom, #B93A32 0 34%, #E59A38 34% 67%, #74B8AE 67% 100%);
+    z-index: 3;
+  }
+  .split-center-badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+  }
+  .split-pill {
+    position: absolute;
+    bottom: 18px;
+    padding: 8px 16px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 4;
+    border-radius: 2px;
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .spec-box {
+    background: #EAE7DC;
+    border: 1.5px solid #D1CDC0;
+    border-radius: 3px;
+    padding: 18px 20px;
+    position: relative;
+  }
+  .spec-box::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(to bottom, #B93A32 0 34%, #E59A38 34% 67%, #74B8AE 67% 100%);
+  }
+  .spec-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #B93A32;
+    margin-bottom: 6px;
+  }
+  .spec-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: #181A1F;
+  }
+
+  /* ── Card 02: Boot Splash Beats ── */
+  .boot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .boot-row {
+    display: grid;
+    grid-template-columns: 656px 1fr;
+    gap: 24px;
+    background: #171A20;
+    border: 1.5px solid #2A2F3A;
+    border-radius: 3px;
+    padding: 18px;
+    align-items: center;
+  }
+  .boot-frame {
+    position: relative;
+    width: 640px;
+    height: 360px; /* exact 16:9 */
+    border: 1px solid #3A4252;
+    overflow: hidden;
+    background: #0D0F13;
+  }
+  .boot-frame img {
+    width: 640px;
+    height: 360px;
+    display: block;
+    object-fit: cover;
+  }
+  .boot-dual-right {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 50%;
+    overflow: hidden;
+    border-left: 3px solid #E59A38;
+  }
+  .boot-dual-right img {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 640px;
+    height: 360px;
+    max-width: none;
+  }
+  .beat-tag {
+    display: inline-block;
+    background: #111317;
+    border: 1px solid #7EC5BA;
+    color: #7EC5BA;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+  }
+  .beat-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #F4F2EA;
+    line-height: 1.2;
+    margin: 0 0 12px;
+  }
+  .beat-desc {
+    font-size: 20px;
+    line-height: 1.5;
+    color: #A8AEB8;
+    margin: 0;
+  }
+
+  /* ── Card 03: Transitions ── */
+  .hero-16x9 {
+    width: 1130px;
+    height: 635px; /* exact 16:9 */
+    border: 1.5px solid #E59A38;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-16x9 img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .dual-16x9-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .sub-16x9-card {
+    background: #141A21;
+    border: 1.5px solid #24303C;
+    border-radius: 3px;
+    padding: 14px;
+  }
+  .sub-16x9-img {
+    width: 522px;
+    height: 294px; /* exact 16:9 */
+    border: 1px solid #2A3644;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .sub-16x9-img img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* ── Card 04: Design System & 4 Phases ── */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .phase-card {
+    position: relative;
+    border-radius: 3px;
+    padding: 28px 30px;
+    min-height: 356px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .phase-bg-hex {
+    position: absolute;
+    right: 24px;
+    top: 22px;
+    font-family: "Archivo", sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    opacity: 0.14;
+    pointer-events: none;
+  }
+  .swatch-strip {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .swatch-chip {
+    width: 34px;
+    height: 16px;
+    border-radius: 2px;
+  }
+  .anti-seal {
+    background: #16181C;
+    color: #F4F2EA;
+    border-radius: 4px;
+    padding: 28px 34px;
+    position: relative;
+    border: 1.5px solid #2A2F3A;
+  }
+  .anti-seal::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 6px;
+    background: linear-gradient(to bottom, #B93A32 0 34%, #E59A38 34% 67%, #74B8AE 67% 100%);
+  }
+  .anti-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 28px;
+    margin-top: 16px;
+    font-size: 21px;
+    line-height: 1.45;
+  }
+
+  /* ── Card 05: Track B MCP Studio ── */
+  .studio-frame {
+    width: 1130px;
+    height: 880px;
+    border: 1.5px solid #74B8AE;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #0A0D11;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 18px;
+  }
+  .studio-frame img {
+    width: 820px;
+    height: auto;
+    display: block;
+    border: 1px solid #24303C;
+  }
+
+  /* ── Card 06: Architecture & GitHub ── */
+  .arch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .arch-card {
+    background: #FAF9F3;
+    border: 1.5px solid #D1CDC0;
+    border-radius: 3px;
+    padding: 26px 32px;
+    position: relative;
+  }
+  .arch-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 6px;
+    background: #74B8AE;
+  }
+  .arch-card.red::before { background: #B93A32; }
+  .arch-card.amber::before { background: #E59A38; }
+  .cli-box {
+    background: #16181C;
+    border: 1.5px solid #2A2F3A;
+    border-left: 6px solid #E59A38;
+    border-radius: 4px;
+    padding: 26px 32px;
+    color: #F4F2EA;
+  }
+  .repo-cta {
+    background: #16181C;
+    color: #F4F2EA;
+    border: 2px solid #B93A32;
+    border-radius: 4px;
+    padding: 28px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- ════════════════════ CARD 01: COVER (LUNAR WHITE) ════════════════════ -->
+  <section class="card theme-light" id="card-01">
+    <div class="film-bar">
+      <span><span class="film-dot"></span>01 / 06 · AD ASTRA // LONE TRAIL v4.2.2</span>
+      <span style="color:#E59A38">RL-01 &lt;-&gt; RL-02 POLARITY</span>
+    </div>
+    <div class="tri-h"></div>
+
+    <div class="body">
+      <div>
+        <div class="kicker kicker-red">GOOGLE ANTIGRAVITY 桌面航电工作台开源重构</div>
+        <h1 class="h1-hero">把《孤星》航天美学<br>装进你的 AI IDE</h1>
+        <p class="subhead muted-light">NASA-Punk × Dieter Rams 磁带盒未来主义 · 6秒莱茵开屏 · 零代理原生注入</p>
+      </div>
+
+      <div class="split-stage">
+        <div class="split-half left">
+          <img src="/ad-astra-pv/assets/01-mission-control-lunar.png" alt="Lunar White">
+        </div>
+        <div class="split-half right">
+          <img src="/ad-astra-pv/assets/03-mission-control-starfield.png" alt="Starfield Void">
+        </div>
+        <div class="split-seam"></div>
+        <div class="split-center-badge">
+          <div class="badge-chamfer">
+            <svg width="34" height="20" viewBox="0 0 40 24" fill="none">
+              <path d="M10 18C6.7 18 4 15.3 4 12C4 8.7 6.7 6 10 6C14.2 6 17.2 10.2 20 12C22.8 13.8 25.8 18 30 18C33.3 18 36 15.3 36 12C36 8.7 33.3 6 30 6C25.8 6 22.8 10.2 20 12C17.2 13.8 14.2 18 10 18Z" stroke="#F4F2EA" stroke-width="2.2"/>
+              <path d="M7.5 12H12.5M10 9.5V14.5M27.5 12H32.5" stroke="#F4F2EA" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>破穹 // SHATTER</span>
+          </div>
+        </div>
+        <div class="split-pill" style="left:18px;background:#F3F1E8;color:#181A1F;border:1.5px solid #181A1F;">RL-01 // 月牙白 LUNAR WHITE</div>
+        <div class="split-pill" style="right:18px;background:#111317;color:#7EC5BA;border:1.5px solid #7EC5BA;">RL-02 // 孤星深空 STARFIELD</div>
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-box">
+          <div class="spec-label">VISUAL // 美学重构</div>
+          <div class="spec-val">4 套孤星相位 + 去气泡排版</div>
+        </div>
+        <div class="spec-box">
+          <div class="spec-label">MOTION // 实机交互</div>
+          <div class="spec-val">6s 开屏 + CRT/冲击波切换</div>
+        </div>
+        <div class="spec-box">
+          <div class="spec-label">SECURITY // 开源架构</div>
+          <div class="spec-val">零 MITM 代理 · 一键无损还原</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tri-h"></div>
+    <div class="film-bar">
+      <span style="color:#EBB04C">GITHUB.COM/APOLLONIN/ASTRA-THEME-ANTIGRAVITY</span>
+      <span style="color:#7EC5BA">PER ASPERA AD ASTRA</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════ CARD 02: 6.0S BOOT SPLASH (DARK) ════════════════════ -->
+  <section class="card theme-dark" id="card-02">
+    <div class="film-bar">
+      <span><span class="film-dot"></span>02 / 06 · 6.0S RHINE OS BOOT SPLASH</span>
+      <span style="color:#7EC5BA">REAL CAPTURE · 3 BEATS</span>
+    </div>
+    <div class="tri-h"></div>
+
+    <div class="body">
+      <div>
+        <div class="kicker kicker-amber">HIGHLIGHT 01 // 启动即入戏的 6 秒仪式感</div>
+        <h1 class="h1-section">莱茵 OS 三节拍开屏动画</h1>
+        <p class="subhead muted-dark">纯客户端矢量合成 · 支持日/夜双极性自动匹配 · 按 ESC 随时秒跳过</p>
+      </div>
+
+      <div class="boot-list">
+        <div class="boot-row">
+          <div class="boot-frame">
+            <img src="/ad-astra-pv/assets/clips/boot_light/037.jpg" alt="Beat 1 Biometric">
+          </div>
+          <div>
+            <span class="beat-tag">BEAT 01 · 0.0s – 1.8s</span>
+            <h2 class="beat-title">身份资料确认<br>航天遥测自检展开</h2>
+            <p class="beat-desc">24/144px 卡尺网格锁定基准线，莱茵实验室内外标尺、相位编码与三色条顺次亮起。</p>
+          </div>
+        </div>
+
+        <div class="boot-row">
+          <div class="boot-frame">
+            <img src="/ad-astra-pv/assets/clips/boot_light/108.jpg" alt="Beat 2 Light">
+            <div class="boot-dual-right">
+              <img src="/ad-astra-pv/assets/clips/boot_dark/108.jpg" alt="Beat 2 Dark">
+            </div>
+          </div>
+          <div>
+            <span class="beat-tag" style="border-color:#EBB04C;color:#EBB04C">BEAT 02 · 1.8s – 3.9s</span>
+            <h2 class="beat-title">读取 // SYSTEM READ<br>光暗双极准星同旋</h2>
+            <p class="beat-desc">多层同心圆轨道 reticle 反向校准与十六进制 telemetry 滚动读取，伴随 340→680Hz 继电器音阶。</p>
+          </div>
+        </div>
+
+        <div class="boot-row">
+          <div class="boot-frame">
+            <img src="/ad-astra-pv/assets/clips/boot_dark/178.jpg" alt="Beat 3 Welcome">
+          </div>
+          <div>
+            <span class="beat-tag" style="border-color:#D6493F;color:#D6493F">BEAT 03 · 3.9s – 6.0s</span>
+            <h2 class="beat-title">欢迎使用 ANTIGRAVITY<br>工作台错峰入场</h2>
+            <p class="beat-desc">莱茵徽标 + 反重力终端铭牌锁定定格后向四角展开，顶栏与指令台错峰滑入，无阻塞启动。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tri-h"></div>
+    <div class="film-bar">
+      <span style="color:#A8AEB8">VECTOR-TYPOGRAPHY.TS + BOOT-SPLASH.TS</span>
+      <span style="color:#7EC5BA">PURE CLIENT CANVAS + CSSOM</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════ CARD 03: TRANSITIONS (HALL OF STASIS) ════════════════════ -->
+  <section class="card theme-stasis" id="card-03">
+    <div class="film-bar">
+      <span><span class="film-dot"></span>03 / 06 · REAL SWITCHING ANIMATIONS</span>
+      <span style="color:#EBB04C">SHOCKWAVE + 60FPS CRT</span>
+    </div>
+    <div class="tri-h"></div>
+
+    <div class="body">
+      <div>
+        <div class="kicker kicker-teal">HIGHLIGHT 02 // 实机主题与对话切换动效</div>
+        <h1 class="h1-section">破穹极性冲击波 &amp;<br>60fps CRT 双光束转场</h1>
+        <p class="subhead muted-dark">GPU 合成器独立管线（contain: strict）· CSSOM 运行时切换零闪烁</p>
+      </div>
+
+      <div class="hero-16x9">
+        <img src="/ad-astra-pv/assets/clips/wave_d2l/021.jpg" alt="Phase-Swap Shockwave">
+        <div style="position:absolute;left:20px;bottom:18px;background:rgba(14,18,23,0.92);border:1.5px solid #74B8AE;padding:10px 18px;border-radius:2px;">
+          <div class="mono" style="font-size:13px;font-weight:700;color:#EBB04C;">PHASE-SWAP SHOCKWAVE // RL-02 -&gt; RL-01</div>
+          <div style="font-size:18px;font-weight:700;color:#EDF1F2;margin-top:4px;">阻尼极性扩散光环 + 横贯全屏三色光束横扫</div>
+        </div>
+      </div>
+
+      <div class="dual-16x9-row">
+        <div class="sub-16x9-card">
+          <div class="sub-16x9-img">
+            <img src="/ad-astra-pv/assets/clips/crt_light/012.jpg" alt="CRT Light Mode">
+          </div>
+          <div class="mono" style="font-size:14px;font-weight:700;color:#EBB04C;">CRT-01 // 60FPS 双反向扫描光束</div>
+          <div style="font-size:19px;color:#A8AEB8;margin-top:6px;line-height:1.4;">切换会话瞬间触发上下对向光束 + 精密光栅扫描线，零布局偏移 (Zero CLS)。</div>
+        </div>
+        <div class="sub-16x9-card">
+          <div class="sub-16x9-img">
+            <img src="/ad-astra-pv/assets/clips/wave_l2d/021.jpg" alt="Starfield Night Mode">
+          </div>
+          <div class="mono" style="font-size:14px;font-weight:700;color:#74B8AE;">RL-02 // 瞬切孤星深空背景场</div>
+          <div style="font-size:19px;color:#A8AEB8;margin-top:6px;line-height:1.4;">Canvas 星场、轨道线网与顶栏 F1–F5 飞控热键随极性无损同步映射。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tri-h"></div>
+    <div class="film-bar">
+      <span style="color:#A8AEB8">CRT-TRANSITION.TS + SHOCKWAVE.TS</span>
+      <span style="color:#7EC5BA">60FPS COMPOSITOR-ONLY</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════ CARD 04: DESIGN SYSTEM & 4 PHASES (LIGHT) ════════════════════ -->
+  <section class="card theme-light" id="card-04">
+    <div class="film-bar">
+      <span><span class="film-dot"></span>04 / 06 · DESIGN SYSTEM &amp; 4 PHASES</span>
+      <span style="color:#E59A38">NASA-PUNK × DIETER RAMS</span>
+    </div>
+    <div class="tri-h"></div>
+
+    <div class="body">
+      <div>
+        <div class="kicker kicker-red">HIGHLIGHT 03 // 视觉克制与 4 套孤星色板真源</div>
+        <h1 class="h1-section">去气泡 · 胶片档案化</h1>
+        <p class="subhead muted-light">统一自 <span class="mono">.stitch/DESIGN.md</span> 与 <span class="mono">palettes.ts</span> 单一真源 Tokens</p>
+      </div>
+
+      <div class="phase-grid">
+        <div class="phase-card" style="background:#F3F1E8;color:#181A1F;border:2px solid #D1CDC0;">
+          <div style="position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(to right,#B93A32 0 34%,#E59A38 34% 67%,#74B8AE 67% 100%);"></div>
+          <div>
+            <div class="mono" style="font-size:15px;font-weight:700;color:#B93A32;">RL-01 // TRIMOUNT DAYLIGHT</div>
+            <div style="font-size:36px;font-weight:800;margin-top:8px;">月牙白 · 特里蒙穹顶</div>
+          </div>
+          <div style="font-size:19px;color:#4B5059;line-height:1.45;">「从来没有人质疑日升月落，也没有人质疑万物生长。」</div>
+          <div class="swatch-strip">
+            <span class="swatch-chip" style="background:#EAE7DC;border:1px solid #C6C1B3;"></span>
+            <span class="swatch-chip" style="background:#B93A32;"></span>
+            <span class="swatch-chip" style="background:#E59A38;"></span>
+            <span class="swatch-chip" style="background:#74B8AE;"></span>
+            <span class="mono" style="font-size:14px;font-weight:700;margin-left:6px;">#F3F1E8</span>
+          </div>
+          <div class="phase-bg-hex">#F3F1E8</div>
+        </div>
+
+        <div class="phase-card" style="background:#111317;color:#F4F2EA;border:2px solid #2A2F3A;">
+          <div style="position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(to right,#D6493F 0 34%,#EBB04C 34% 67%,#7EC5BA 67% 100%);"></div>
+          <div>
+            <div class="mono" style="font-size:15px;font-weight:700;color:#D6493F;">RL-02 // STARFIELD VOID</div>
+            <div style="font-size:36px;font-weight:800;margin-top:8px;">破穹 · 孤星深空</div>
+          </div>
+          <div style="font-size:19px;color:#A8AEB8;line-height:1.45;">「正因为触不可及，天空才是湎于幻想之人的归宿。」</div>
+          <div class="swatch-strip">
+            <span class="swatch-chip" style="background:#171A20;border:1px solid #3A4252;"></span>
+            <span class="swatch-chip" style="background:#D6493F;"></span>
+            <span class="swatch-chip" style="background:#EBB04C;"></span>
+            <span class="swatch-chip" style="background:#7EC5BA;"></span>
+            <span class="mono" style="font-size:14px;font-weight:700;margin-left:6px;">#111317</span>
+          </div>
+          <div class="phase-bg-hex">#111317</div>
+        </div>
+
+        <div class="phase-card" style="background:#EEEAE0;color:#1B1B1D;border:2px solid #CBC4B4;">
+          <div style="position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(to right,#C4452B 0 34%,#DC902C 34% 67%,#589C94 67% 100%);"></div>
+          <div>
+            <div class="mono" style="font-size:15px;font-weight:700;color:#C4452B;">RL-03 // RHINE ARCHIVE</div>
+            <div style="font-size:36px;font-weight:800;margin-top:8px;">莱茵综合调查库</div>
+          </div>
+          <div style="font-size:19px;color:#5C5952;line-height:1.45;">「科学是真切地看向每一个人。」</div>
+          <div class="swatch-strip">
+            <span class="swatch-chip" style="background:#E4DFD2;border:1px solid #B8B1A0;"></span>
+            <span class="swatch-chip" style="background:#C4452B;"></span>
+            <span class="swatch-chip" style="background:#DC902C;"></span>
+            <span class="swatch-chip" style="background:#589C94;"></span>
+            <span class="mono" style="font-size:14px;font-weight:700;margin-left:6px;">#EEEAE0</span>
+          </div>
+          <div class="phase-bg-hex">#EEEAE0</div>
+        </div>
+
+        <div class="phase-card" style="background:#0E1217;color:#EDF1F2;border:2px solid #24303C;">
+          <div style="position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(to right,#74B8AE 0 34%,#E59A38 34% 67%,#B93A32 67% 100%);"></div>
+          <div>
+            <div class="mono" style="font-size:15px;font-weight:700;color:#74B8AE;">RL-04 // HALL OF STASIS</div>
+            <div style="font-size:36px;font-weight:800;margin-top:8px;">静止大厅 · 极夜轨道</div>
+          </div>
+          <div style="font-size:19px;color:#7F92A3;line-height:1.45;">「Per aspera ad astra · 循此苦旅，以达天际。」</div>
+          <div class="swatch-strip">
+            <span class="swatch-chip" style="background:#141A21;border:1px solid #2C3947;"></span>
+            <span class="swatch-chip" style="background:#74B8AE;"></span>
+            <span class="swatch-chip" style="background:#E59A38;"></span>
+            <span class="swatch-chip" style="background:#B93A32;"></span>
+            <span class="mono" style="font-size:14px;font-weight:700;margin-left:6px;">#0E1217</span>
+          </div>
+          <div class="phase-bg-hex">#0E1217</div>
+        </div>
+      </div>
+
+      <div class="anti-seal">
+        <div class="mono" style="font-size:15px;font-weight:700;color:#E59A38;">DESIGN RULES // 设计铁律 (.stitch/DESIGN.md)</div>
+        <div class="anti-grid">
+          <div><strong style="color:#D6493F;">×</strong> 拒绝通用圆角聊天气泡与三栏均等卡片</div>
+          <div style="color:#7EC5BA;"><strong>✓</strong> 3px 胶片档案卡 + 4px 三色磁带脊柱</div>
+          <div><strong style="color:#D6493F;">×</strong> 拒绝 AI 紫蓝渐变发光与纯 #000000</div>
+          <div style="color:#7EC5BA;"><strong>✓</strong> Space Grotesk + 等宽遥测数字 (tnum)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tri-h"></div>
+    <div class="film-bar">
+      <span style="color:#A8AEB8">SINGLE SOURCE OF TRUTH · PALETTES.TS</span>
+      <span style="color:#EBB04C">4 PHASES · TRI-STRIPE DISCIPLINE</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════ CARD 05: TRACK B MCP STUDIO (STASIS) ════════════════════ -->
+  <section class="card theme-stasis" id="card-05">
+    <div class="film-bar">
+      <span><span class="film-dot"></span>05 / 06 · TRACK B // MCP APP STUDIO</span>
+      <span style="color:#74B8AE">AD ASTRA STUDIO v4.2.2</span>
+    </div>
+    <div class="tri-h"></div>
+
+    <div class="body">
+      <div>
+        <div class="kicker kicker-teal">TRACK B // 官方 MCP APP 航电飞控台</div>
+        <h1 class="h1-section">不只是皮肤：独立插件级飞控中枢</h1>
+        <p class="subhead muted-dark">在 Antigravity 侧边栏直接呼出 <span class="mono" style="color:#74B8AE;">Ad Astra Studio</span> 控制台，实时调控外观与动画参数</p>
+      </div>
+
+      <div class="studio-frame">
+        <img src="/ad-astra-pv/assets/02-flight-control-studio.png" alt="Ad Astra Studio MCP App">
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-box" style="background:#141A21;border-color:#24303C;">
+          <div class="spec-label" style="color:#74B8AE;">01 // 相位选择器</div>
+          <div class="spec-val" style="color:#EDF1F2;">4 阶段点击即刻无闪烁切屏</div>
+        </div>
+        <div class="spec-box" style="background:#141A21;border-color:#24303C;">
+          <div class="spec-label" style="color:#E59A38;">02 // 硬件拨动开关</div>
+          <div class="spec-val" style="color:#EDF1F2;">昼夜自动日程 + 动效独立控制</div>
+        </div>
+        <div class="spec-box" style="background:#141A21;border-color:#24303C;">
+          <div class="spec-label" style="color:#D6493F;">03 // 个性化终端</div>
+          <div class="spec-val" style="color:#EDF1F2;">自定义开屏题词与 3 档密度</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tri-h"></div>
+    <div class="film-bar">
+      <span style="color:#A8AEB8">MCP-STUDIO // OFFICIAL PLUGIN PANEL</span>
+      <span style="color:#7EC5BA">TRACK A &lt;-&gt; TRACK B SYNC</span>
+    </div>
+  </section>
+
+  <!-- ════════════════════ CARD 06: SECURITY & GITHUB CTA (LIGHT) ════════════════════ -->
+  <section class="card theme-light" id="card-06">
+    <div class="film-bar">
+      <span><span class="film-dot"></span>06 / 06 · SECURITY &amp; OPEN SOURCE</span>
+      <span style="color:#7EC5BA">100% NATIVE IPC · ZERO PROXY</span>
+    </div>
+    <div class="tri-h"></div>
+
+    <div class="body">
+      <div>
+        <div class="kicker kicker-red">SAFETY INVARIANTS // 双轨安全红线与部署指南</div>
+        <h1 class="h1-section">零代理 · 零常驻 · 一键还原</h1>
+        <p class="subhead muted-light">所有定制严格限制在视觉层与官方 MCP App，不触碰任何核心通信逻辑</p>
+      </div>
+
+      <div class="arch-list">
+        <div class="arch-card red">
+          <div class="mono" style="font-size:15px;font-weight:700;color:#B93A32;">01 // 100% 官方原生通信（NO MITM PROXY）</div>
+          <div style="font-size:26px;font-weight:700;margin-top:8px;">不走本地代理 · 不改 <span class="mono">CLOUD_CODE_URL</span> · 不劫持业务 JS</div>
+          <div style="font-size:19px;color:#4B5059;margin-top:6px;">客户端直连官方上游接口，账号安全与请求链路零风险。</div>
+        </div>
+
+        <div class="arch-card amber">
+          <div class="mono" style="font-size:15px;font-weight:700;color:#B56F16;">02 // 零常驻后台守护进程（ZERO DAEMON）</div>
+          <div style="font-size:26px;font-weight:700;margin-top:8px;">仅静态构建产物按需注入 · 不占常驻内存与后台端口</div>
+          <div style="font-size:19px;color:#4B5059;margin-top:6px;">部署器注入前自动校验并归档官方原版 ASAR 基线快照。</div>
+        </div>
+
+        <div class="arch-card">
+          <div class="mono" style="font-size:15px;font-weight:700;color:#3E837A;">03 // 宿主隔离与秒级回滚（SHADOW DOM + ONE-CLICK RESTORE）</div>
+          <div style="font-size:26px;font-weight:700;margin-top:8px;">独立 Shadow DOM 隔离挂载 · 异常静默降级不影响原版功能</div>
+          <div style="font-size:19px;color:#4B5059;margin-top:6px;">任何时候均可一条命令无损退回原版 Google Antigravity。</div>
+        </div>
+      </div>
+
+      <div class="cli-box">
+        <div class="mono" style="font-size:14px;font-weight:700;color:#E59A38;margin-bottom:14px;">QUICK START // WINDOWS POWERSHELL 一键注入与还原</div>
+        <div class="mono" style="font-size:19px;color:#F4F2EA;line-height:1.7;">
+          <span style="color:#EBB04C;">$</span> .\packages\deployer\apply_astra.ps1 -Action apply -Build<br>
+          <span style="color:#7EC5BA;">$</span> .\packages\deployer\apply_astra.ps1 -Action restore -RestartAntigravity
+        </div>
+      </div>
+
+      <div class="repo-cta">
+        <div class="mono" style="font-size:14px;font-weight:700;color:#EBB04C;">OPEN SOURCE REPOSITORY // 完整源码与安装教程见正文或置顶评论</div>
+        <div class="mono" style="font-size:28px;font-weight:700;color:#7EC5BA;letter-spacing:-0.01em;">https://github.com/Apollyonin/astra-theme-antigravity</div>
+        <div style="font-size:20px;color:#A8AEB8;">欢迎 Star / Issue 交流反馈 —— Per aspera ad astra · 循此苦旅，以达天际</div>
+      </div>
+    </div>
+
+    <div class="tri-h"></div>
+    <div class="film-bar">
+      <span style="color:#A8AEB8">AD ASTRA // LONE TRAIL v4.2.2</span>
+      <span style="color:#7EC5BA">ARCHIVE // 06-06 COMPLETE</span>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
