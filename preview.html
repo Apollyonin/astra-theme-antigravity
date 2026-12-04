@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-agy-theme="astra" data-agy-dark="1" class="dark">
+<html lang="zh-CN" class="dark" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASTRA // LONE TRAIL — Antigravity Theme Sandbox (v0.1 Preview)</title>
-  <link rel="stylesheet" href="./src/astra.css">
+  <title>ASTRA ENGINE v1.0 // LONE TRAIL — Standalone Theme Sandbox</title>
+  <link rel="stylesheet" href="./themes/astra-core.css">
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -13,8 +13,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--gs-bg, #ffffff);
-      color: var(--gs-ink, #18181b);
+      background: var(--astra-bg, #ffffff);
+      color: var(--astra-ink, #18181b);
       font-family: system-ui, -apple-system, sans-serif;
     }
     .app-shell {
@@ -31,8 +31,8 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 14px;
-      border-bottom: 1px solid var(--gs-line, #e4e4e7);
-      background: var(--gs-side, #f4f4f5);
+      border-bottom: 1px solid var(--astra-line, #e4e4e7);
+      background: var(--astra-side, #f4f4f5);
       flex-shrink: 0;
     }
     .titlebar-left {
@@ -47,31 +47,12 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--gs-accent, #18181b);
+      background: var(--astra-accent, #18181b);
     }
     [data-testid="title-menu-bar"] {
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-    #agy-inline-theme-btn {
-      height: 22px;
-      padding: 0 9px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(128,128,128,0.22);
-      background: rgba(128,128,128,0.09);
-      color: inherit;
-      cursor: pointer;
-    }
-    .agy-tb-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #e04f1f;
     }
     .workspace-body {
       flex: 1;
@@ -85,8 +66,8 @@
       flex-direction: column;
       padding: 12px 10px;
       gap: 6px;
-      background: var(--gs-side, #f4f4f5);
-      border-right: 1px solid var(--gs-side-border, #e4e4e7);
+      background: var(--astra-side, #f4f4f5);
+      border-right: 1px solid var(--astra-side-border, #e4e4e7);
       overflow-y: auto;
     }
     a[data-testid="new-conversation-button"] {
@@ -98,7 +79,7 @@
       text-decoration: none;
       font-size: 12.5px;
       border-radius: 8px;
-      border: 1px solid var(--gs-line, #e4e4e7);
+      border: 1px solid var(--astra-line, #e4e4e7);
       color: inherit;
       margin-bottom: 6px;
       cursor: pointer;
@@ -111,20 +92,18 @@
       padding: 7px 10px;
       border: none;
       background: transparent;
-      color: var(--gs-ink-2, #52525b);
+      color: var(--astra-ink-2, #52525b);
       font-size: 12.5px;
       text-align: left;
       cursor: pointer;
     }
-    .section-hdr {
-      padding: 4px 8px;
-    }
+    .section-hdr { padding: 4px 8px; }
     div[data-testid="conversation-row-sidebar"] {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 12.5px;
-      color: var(--gs-ink-2, #52525b);
+      color: var(--astra-ink-2, #52525b);
       cursor: pointer;
     }
     main {
@@ -151,14 +130,12 @@
       max-width: 78%;
       padding: 10px 14px;
       border-radius: 4px;
-      background: var(--gs-side-elev, #27272a);
-      border: 1px solid var(--gs-line, #3f3f46);
+      background: var(--astra-side-elev, #27272a);
+      border: 1px solid var(--astra-line, #3f3f46);
       font-size: 13.5px;
       line-height: 1.55;
     }
-    .markdown-body {
-      font-size: 14px;
-    }
+    .markdown-body { font-size: 14px; }
     .markdown-body h2 { margin: 0 0 12px; font-size: 18px; }
     .markdown-body h3 { margin: 16px 0 8px; font-size: 14.5px; }
     .markdown-body p { margin: 0 0 12px; }
@@ -169,35 +146,10 @@
       font-size: 12.5px;
       line-height: 1.5;
     }
-    .markdown-body table {
-      width: 100%;
-      margin: 12px 0;
-      font-size: 12.5px;
-    }
-    .markdown-body th, .markdown-body td {
-      padding: 7px 10px;
-      text-align: left;
-    }
-    .composer-wrap {
-      padding: 10px 36px 22px;
-    }
-    .surface-composer {
-      position: relative;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 1.5px;
-    }
-    .surface-composer::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1.5px;
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
+    .markdown-body table { width: 100%; margin: 12px 0; font-size: 12.5px; }
+    .markdown-body th, .markdown-body td { padding: 7px 10px; text-align: left; }
+    .composer-wrap { padding: 10px 36px 22px; }
+    .surface-composer { max-width: 820px; margin: 0 auto; }
     .surface-composer-card {
       padding: 12px 14px 10px;
       display: flex;
@@ -211,7 +163,7 @@
       border: none;
       outline: none;
       background: transparent;
-      color: var(--gs-ink, inherit);
+      color: var(--astra-ink, inherit);
       font: inherit;
       font-size: 13.5px;
     }
@@ -226,7 +178,7 @@
       align-items: center;
       gap: 8px;
       font-size: 11.5px;
-      color: var(--gs-ink-2);
+      color: var(--astra-ink-2);
     }
     button[data-testid="input-send-button"] {
       border: none;
@@ -236,39 +188,38 @@
       cursor: pointer;
     }
 
-    /* Preview Control Dock */
+    /* Preview Test Helpers */
     #preview-dock {
       position: fixed;
       right: 18px;
       bottom: 18px;
-      z-index: 9999999;
+      z-index: 9999995;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       padding: 8px 10px;
-      background: var(--gs-pop-bg, #141a22);
-      border: 1px solid var(--gs-line, #364354);
-      border-top: 2px solid var(--gs-accent, #ff5e2b);
+      background: var(--astra-pop-bg, #141a22);
+      border: 1px solid var(--astra-line, #364354);
+      border-top: 2px solid var(--astra-accent, #ff5e2b);
       border-radius: 4px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       font-family: var(--astra-font-mono, monospace);
       font-size: 11px;
     }
     #preview-dock button {
-      border: 1px solid var(--gs-line, #364354);
-      background: var(--gs-side-elev, #151b23);
-      color: var(--gs-ink, #ebe8de);
+      border: 1px solid var(--astra-line, #364354);
+      background: var(--astra-side-elev, #151b23);
+      color: var(--astra-ink, #ebe8de);
       padding: 5px 9px;
       border-radius: 2px;
       cursor: pointer;
       font: inherit;
     }
     #preview-dock button:hover {
-      border-color: var(--gs-accent, #ff5e2b);
-      color: var(--gs-accent, #ff5e2b);
+      border-color: var(--astra-accent, #ff5e2b);
+      color: var(--astra-accent, #ff5e2b);
     }
 
-    /* Settings Modal Test Overlay */
     #preview-settings-modal {
       display: none;
       position: fixed;
@@ -283,7 +234,7 @@
       width: 520px;
       max-width: 92vw;
       padding: 20px;
-      color: var(--gs-ink);
+      color: var(--astra-ink);
     }
     .modal-head {
       display: flex;
@@ -291,7 +242,7 @@
       align-items: center;
       margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid var(--gs-line);
+      border-bottom: 1px solid var(--astra-line);
       font-weight: 700;
     }
   </style>
@@ -301,14 +252,9 @@
     <header class="titlebar">
       <div class="titlebar-left">
         <span class="titlebar-dot"></span>
-        <span>ANTIGRAVITY // RHINE-ASTRA TERMINAL</span>
+        <span>ANTIGRAVITY // ASTRA STANDALONE ENGINE v1.0</span>
       </div>
-      <div data-testid="title-menu-bar">
-        <button id="agy-inline-theme-btn" type="button" title="切换主题预览">
-          <span class="agy-tb-dot"></span>
-          <span class="agy-tb-label">Astra</span>
-        </button>
-      </div>
+      <div data-testid="title-menu-bar"></div>
     </header>
 
     <div class="workspace-body">
@@ -322,20 +268,16 @@
         </div>
 
         <div data-testid="conversation-row-sidebar" data-selected="true" class="bg-sidebar-secondary">
-          <span>孤星视觉系统设计 · v0.1</span>
+          <span>ASTRA Engine v1.0 独立架构</span>
           <span style="font-family:var(--astra-font-mono);font-size:10px;opacity:.7">01</span>
         </div>
         <div data-testid="conversation-row-sidebar">
-          <span>Christen Orbital Arc Telemetry</span>
+          <span>Lone Trail · 朱红轨道</span>
           <span style="font-family:var(--astra-font-mono);font-size:10px;opacity:.7">02</span>
         </div>
         <div data-testid="conversation-row-sidebar">
-          <span>Rhine Lab Component Tokens</span>
+          <span>Rhine Lab 能源科 / 生态科 / 结构科</span>
           <span style="font-family:var(--astra-font-mono);font-size:10px;opacity:.7">03</span>
-        </div>
-        <div data-testid="conversation-row-sidebar">
-          <span>Cassette Futurism Motion Curve</span>
-          <span style="font-family:var(--astra-font-mono);font-size:10px;opacity:.7">04</span>
         </div>
       </div>
 
@@ -343,49 +285,38 @@
         <div class="chat-scroll">
           <div class="chat-col">
             <div class="user-msg">
-              以 NASA 朋克、远视主义（孤星）为基底，重塑 Antigravity 的视觉、字体、UI 结构与启动动效。
+              请独立为新主题并自创建引擎，不依附任何本地已有主题引擎。
             </div>
 
             <div data-quotable="true">
               <div data-testid="planner-response-text" class="markdown-body">
-                <h2>ASTRA // LONE TRAIL 视觉架构说明</h2>
+                <h2>ASTRA ENGINE v1.0 // 独立引擎与多预设架构</h2>
                 <p>
-                  本先行版以《明日方舟：孤星》与莱茵生命工程美学为核心基底，在零网络依赖下构建了双极性色彩系统：深空观测站（Dark）与莱茵陶瓷白（Light）。
+                  本引擎已彻底剥离对外部主题脚本与 <code>custom_theme</code> 的任何依赖，拥有独立的 Electron 主进程挂载器（<code>dist/astra-engine-main.js</code>）、独立无损 ASAR 注入器（<code>patch_asar_astra.py</code>）、独立飞控控制台与 4 套莱茵生命部门子预设。
                 </p>
                 <blockquote>
-                  「从来没有人质疑日升月落，也没有人质疑万物生长。」<br>
-                  —— 远视主义（Farsightedness）与 NASA-Punk 硬核航天硬件浪漫的工程化转译。
+                  点击右上角顶栏的 <strong>ASTRA·孤星</strong> 遥测胶囊，即可展开内置飞控面板：随时启停引擎、切换 4 个莱茵生命科室预设、调整 DARK/LIGHT/AUTO 极性、开关 HUD 与继电器微音。
                 </blockquote>
-                <h3>系统模块清单</h3>
+                <h3>内置子预设清单</h3>
                 <table>
                   <thead>
                     <tr>
-                      <th>Module</th>
-                      <th>Spec</th>
-                      <th>Status</th>
+                      <th>Code</th>
+                      <th>Department Preset</th>
+                      <th>Palette</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td>4-Stage Boot Splash</td>
-                      <td>Orbital SVG Draw + Split Shutter</td>
-                      <td>ONLINE</td>
-                    </tr>
-                    <tr>
-                      <td>Typography Stack</td>
-                      <td>Bahnschrift + Cascadia Mono + OCR-A</td>
-                      <td>LOCKED</td>
-                    </tr>
-                    <tr>
-                      <td>Telemetry Deck</td>
-                      <td>T+MET Clock + Live TX Beacon</td>
-                      <td>NOMINAL</td>
-                    </tr>
+                    <tr><td>RL-LT // 01</td><td>孤星 · 朱红轨道</td><td>阿波罗朱红 + NASA 蓝</td></tr>
+                    <tr><td>RL-EN // 02</td><td>能源科 · 琥珀裂变</td><td>反应堆琥珀 + 冷却青</td></tr>
+                    <tr><td>RL-EC // 03</td><td>生态科 · 穹顶冷翠</td><td>穹顶翠绿 + 生物金</td></tr>
+                    <tr><td>RL-ST // 04</td><td>结构科 · 钛灰银翼</td><td>钛钢蓝 + 警示红</td></tr>
                   </tbody>
                 </table>
-                <pre><code>// Console Quick Controls
-window.__AGY_THEME__.set('astra');
-window.__AGY_ASTRA__.replayBoot();</code></pre>
+                <pre><code>// Standalone Runtime API
+window.__ASTRA_ENGINE__.openConsole();
+window.__ASTRA_ENGINE__.setPreset('energy');
+window.__ASTRA_ENGINE__.replayBoot();</code></pre>
               </div>
             </div>
           </div>
@@ -397,8 +328,8 @@ window.__AGY_ASTRA__.replayBoot();</code></pre>
               <textarea class="composer-input" placeholder="输入任务指令 · ENTER ORBITAL COMMAND..."></textarea>
               <div class="composer-bar">
                 <div class="composer-meta">
-                  <span data-testid="voice-live-pill" style="padding:2px 7px;border:1px solid var(--gs-line);">BUS // 408.2 KM</span>
-                  <span style="font-family:var(--astra-font-mono);">MODEL: GEMINI-NEON</span>
+                  <span data-testid="voice-live-pill" style="padding:2px 7px;border:1px solid var(--astra-line);">ASTRA ENGINE v1.0</span>
+                  <span style="font-family:var(--astra-font-mono);">HOTKEYS: Alt+Shift+A / B / P</span>
                 </div>
                 <button data-testid="input-send-button" type="button">TRANSMIT ↗</button>
               </div>
@@ -412,66 +343,35 @@ window.__AGY_ASTRA__.replayBoot();</code></pre>
   <div id="preview-settings-modal">
     <div role="dialog" class="settings-modal-container">
       <div class="modal-head">
-        <span>RHINE LAB // SYSTEM SETTINGS</span>
-        <button id="btn-close-modal" type="button" style="cursor:pointer;background:transparent;border:1px solid var(--gs-line);color:inherit;padding:2px 8px;">ESC</button>
+        <span>ASTRA // DIALOG OPACITY CHECK</span>
+        <button id="btn-close-modal" type="button" style="cursor:pointer;background:transparent;border:1px solid var(--astra-line);color:inherit;padding:2px 8px;">ESC</button>
       </div>
-      <p style="font-size:13px;line-height:1.6;color:var(--gs-ink-2);margin:0;">
-        该模态框用于验证 <code>[role="dialog"]</code> 在 Astra 主题下的 100% 不透明背景与顶部朱红标线安全边界。
+      <p style="font-size:13px;line-height:1.6;color:var(--astra-ink-2);margin:0;">
+        验证独立引擎下 <code>[role="dialog"]</code> 的 100% 不透明表面、无背景穿透与顶部朱红标线。
       </p>
     </div>
   </div>
 
   <div id="preview-dock" class="notranslate">
-    <button id="btn-polarity" type="button">☀/☾ 极性切换</button>
-    <button id="btn-compare" type="button">⇄ 切换 Astra / 原版</button>
-    <button id="btn-replay" type="button">▶ 重播启动动画</button>
-    <button id="btn-tx" type="button">◉ 切换 TX ACTIVE</button>
-    <button id="btn-modal" type="button">⚙ 弹窗不透明验证</button>
+    <button id="btn-console" type="button">🎛 打开飞控台</button>
+    <button id="btn-tx" type="button">◉ 模拟 TX ACTIVE</button>
+    <button id="btn-modal" type="button">⚙ 弹窗验证</button>
   </div>
 
-  <script src="./src/astra.js"></script>
+  <script>
+    try { sessionStorage.removeItem('astra-engine:booted:v1'); } catch (_) {}
+  </script>
+  <script src="./engine/astra-runtime.js"></script>
   <script>
     (function () {
-      try { sessionStorage.removeItem('astra:booted:v1'); } catch (_) {}
-      window.__AGY_ASTRA__.sync('astra');
-
       var txActive = false;
-      document.getElementById('btn-polarity').addEventListener('click', function () {
-        var h = document.documentElement;
-        var dark = h.getAttribute('data-agy-dark') === '1';
-        if (dark) {
-          h.removeAttribute('data-agy-dark');
-          h.classList.remove('dark');
-          document.body.classList.remove('theme-dark');
-        } else {
-          h.setAttribute('data-agy-dark', '1');
-          h.classList.add('dark');
-          document.body.classList.add('theme-dark');
-        }
+      document.getElementById('btn-console').addEventListener('click', function () {
+        window.__ASTRA_ENGINE__.openConsole();
       });
-
-      document.getElementById('btn-compare').addEventListener('click', function () {
-        var h = document.documentElement;
-        var cur = h.getAttribute('data-agy-theme');
-        var next = cur === 'astra' ? 'off' : 'astra';
-        h.setAttribute('data-agy-theme', next);
-        document.querySelector('#agy-inline-theme-btn .agy-tb-label').textContent = next === 'astra' ? 'Astra' : 'Default';
-        window.__AGY_ASTRA__.sync(next);
-      });
-
-      document.getElementById('btn-replay').addEventListener('click', function () {
-        if (document.documentElement.getAttribute('data-agy-theme') !== 'astra') {
-          document.documentElement.setAttribute('data-agy-theme', 'astra');
-          window.__AGY_ASTRA__.sync('astra');
-        }
-        window.__AGY_ASTRA__.replayBoot();
-      });
-
       document.getElementById('btn-tx').addEventListener('click', function () {
         txActive = !txActive;
-        window.__AGY_ASTRA__.setState(txActive ? 'active' : 'nominal');
+        window.__ASTRA_ENGINE__.setActivityState(txActive ? 'active' : 'nominal');
       });
-
       var modal = document.getElementById('preview-settings-modal');
       document.getElementById('btn-modal').addEventListener('click', function () {
         modal.classList.toggle('open');

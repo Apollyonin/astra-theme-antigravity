@@ -1,72 +1,93 @@
-# ASTRA // LONE TRAIL（孤星 · 远视主义 NASA-Punk 主题先行版 `v0.1`）
+# ASTRA ENGINE v1.0 // LONE TRAIL（孤星独立主题与引擎）
 
-以《明日方舟：孤星》（`BV12m4y12726` / `BV1cz4y1a7Tu`）的莱茵生命航天视觉体系、**NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **磁带盒未来主义（Cassette Futurism）** 为基底，为 **Antigravity** 打造的完全体视觉与交互主题先行版。
+以《明日方舟：孤星》（`BV12m4y12726` / `BV1cz4y1a7Tu`）的 **NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **磁带盒未来主义（Cassette Futurism）** 为基底打造的 **完全独立 Antigravity 主题 + 自研注入/运行时引擎**。
 
----
-
-## 一、v0.1 先行版已实现内容
-
-1. **4 阶段“孤星”启动动画（Boot Splash）**
-   - 阶段 1：孔径对开双幕布、光学扫描光束与角落坐标标尺（`28.5729°N 80.6490°W`）。
-   - 阶段 2：SVG 天体轨道星盘 `stroke-dashoffset` 动态绘线。
-   - 阶段 3：等宽工程自检终端日志逐行点亮 + 实时 `000% → 100%` 点火进度条。
-   - 阶段 4：`ASTRA // LONE TRAIL` 锁徽与题记「从来没有人质疑日升月落」落定后，双幕布垂直对开揭示主工作区。
-   - 每个窗口会话自动播放一次，也可随时点击顶栏 `▶ BOOT` 按钮重播，或按 `Esc`/点击 `[ SKIP // ESC ]` 跳过。
-2. **双极性航天色彩与工程图纸背景**
-   - **Dark（深空观测站）**：深空钛黑 `#0b0e12` + 莱茵朱红 `#ff5e2b` + 航天蓝 `#4b9cd3` + 警示琥珀 `#eab348` + 24px/120px 制图网格。
-   - **Light（莱茵陶瓷白）**：工程陶瓷白 `#f2f0e8` + 阿波罗朱红 `#e04f1f` + NASA 蓝 `#1e5b88` + 制图坐标网格。
-3. **主界面 UI 大幅重塑（完全隔离在 `html[data-agy-theme="astra"]`）**
-   - **侧边栏航空电子甲板**：硬朗 2px 工业倒角、虚线分段标题栏、45° 切角 `NEW MISSION` 发起按钮与斜向扫描光效；会话条目左侧朱红/琥珀发射轨高亮。
-   - **指令发送甲板（Composer）**：三色航天遥测顶边条（朱红 → 琥珀 → NASA 蓝）、45° 切角发射按钮。
-   - **信息流与 Markdown 排印**：瑞士现代主义工程标题左标线、任务记录式引用块、仪器顶栏代码块与等宽数字表格。
-   - **顶栏任务遥测胶囊（`#astra-telemetry-pill`）**：实时 `T+HH:MM:SS` 任务计时器、`NOMINAL` / `TX ACTIVE` 脉冲信标与 `▶ BOOT` 启动序列重播入口。
-   - **环境轨道星盘 HUD（`#astra-hud-layer`）**：右上角超慢速矢量轨道星盘、四角基准十字与右侧高度刻度尺（窗口失焦/后台自动暂停动画）。
-4. **零外网依赖字体体系**
-   - 展示/UI：`Bahnschrift` + `MiSans` + `Noto Sans SC`
-   - 遥测/代码：`Cascadia Mono` / `Cascadia Code`（启用 `tabular-nums` 等宽数字）
-   - 航空标牌印记：`OCR A Extended` / `Unispace`
-   - 题记衬线：`Source Han Serif SC Heavy`
+> **100% 独立架构**：不依赖 `custom_theme`、`theme-canvas` 或任何第三方插件；拥有自己的 Electron 主进程挂载模块、ASAR 无损注入器、独立状态存储与顶栏飞控台。
 
 ---
 
-## 二、安装与启用方法
+## 一、目录结构
 
-### 1. 安装到 Antigravity（已完成或可随时重装）
-
-```powershell
-python "c:\Users\Administrator\Documents\Gemini Antigravity\Astra Theme\install_astra.py" --install
-```
-
-### 2. 在 Antigravity 中激活
-
-1. 在 Antigravity 窗口中按 `Ctrl + R` 重载界面（或重启 Antigravity）。
-2. 点击顶部菜单栏右侧的主题胶囊按钮，在实体转盘中拨动选择 **「孤星 / Astra」**。
-3. 或在开发者工具控制台执行：
-   ```js
-   window.__AGY_THEME__.set('astra');
-   window.__AGY_ASTRA__.replayBoot(); // 重播启动动画
-   ```
-
-### 3. 独立沙盒预览
-
-在浏览器中直接打开：
-- `c:\Users\Administrator\Documents\Gemini Antigravity\Astra Theme\preview.html`
-
-右下角控制坞支持一键切换 **Dark / Light**、对比 **Astra / 原版**、**重播启动动画**、模拟 **TX ACTIVE** 以及测试弹窗不透明安全边界。
-
-### 4. 无损卸载与状态检查
-
-```powershell
-python "c:\Users\Administrator\Documents\Gemini Antigravity\Astra Theme\install_astra.py" --status
-python "c:\Users\Administrator\Documents\Gemini Antigravity\Astra Theme\install_astra.py" --uninstall
+```text
+Astra Theme/
+├── engine/
+│   ├── astra-engine-main.js   # Electron 主进程挂载模块 (注入至 app.asar/dist/astra-engine-main.js)
+│   ├── astra-runtime.js       # 渲染进程独立引擎 (飞控台、4段启动动画、HUD、遥测时钟、WebAudio)
+│   └── patch_asar_astra.py    # 独立无损 ASAR 注入/校验/恢复工具 (状态存放在 ~/.gemini/antigravity/astra_engine/)
+├── themes/
+│   ├── astra-core.css         # 独立主题样式表 (4套莱茵生命子预设 + 双极性 + UI 重塑)
+│   └── presets.json           # 4套莱茵生命部门子预设元数据
+├── apply_astra.ps1            # PowerShell 一键检查 / 预演 / 注入 / 重启工具
+├── preview.html               # 浏览器独立交互预览沙盒
+└── README.md
 ```
 
 ---
 
-## 三、v0.2+ 后续优化路线图
+## 二、核心特性
 
-1. **主题专属立绘皮肤（Hakimi / Muse 宇航员换装）**：为 `custom_theme/app/outfits/astra/` 绘制莱茵生命宇航服 7 姿态 `.webp`，接入 `OUTFIT_CANDIDATE_THEMES`。
-2. **机械音与航天按键反馈（Web Audio API）**：在 `astra.js` 中为转盘切换、发送指令、启动幕布开启增加可选的纯合成低频继电器/CRT 哔声。
-3. **脉冲抽屉 & 模型选择器深度航天化**：为 `#agy-model-picker` 与上下文环形图 `#agy-codex-ctx-btn` 增加“轨道载荷余量 / 燃料表”样式重绘。
-4. **更多启动序列变体 & 控制台定制面板**：增加莱茵生命各科室（能源科 / 生态科 / 结构科）配色子预设与启动动画时长/题记自定义开关。
-5. **自定义轨道星图 Canvas**：在极低 CPU 占用的前提下为新建空白页（Empty State）绘制可交互星野与轨道倒计时视图。
+1. **4 套莱茵生命（Rhine Lab）子预设 × 双极性自适应**
+   - `lonetrail`（`RL-LT // 01`）：**孤星 · 朱红轨道**（阿波罗朱红 + NASA 蓝 + 琥珀）
+   - `energy`（`RL-EN // 02`）：**能源科 · 琥珀裂变**（反应堆琥珀 + 冷却青）
+   - `ecology`（`RL-EC // 03`）：**生态科 · 穹顶冷翠**（穹顶翠绿 + 生物金）
+   - `structural`（`RL-ST // 04`）：**结构科 · 钛灰银翼**（钛钢蓝 + 警示红）
+   - 每套均完整支持 **Dark（深空观测站）** / **Light（莱茵陶瓷白）** / **AUTO（跟随宿主）**。
+2. **4 阶段“孤星”启动动画（Boot Splash）**
+   - 垂直对开双幕布、光学扫描线、SVG 天体轨道星盘 `stroke-dashoffset` 绘线、自检终端日志与 `000% → 100%` 点火进度条。
+   - 支持点击或按 `Esc` 立即跳过；支持顶栏 `▶ BOOT` 或 `Alt+Shift+B` 随时重播。
+3. **内置独立飞控控制台（ASTRA FLIGHT CONTROL）**
+   - 点击顶部菜单栏右侧的 `ASTRA·孤星` 遥测胶囊即可展开：
+     - 引擎总开关（`ENGINE: ON/OFF`）
+     - 4 套部门子预设一键切换
+     - `AUTO / DARK / LIGHT` 极性切换
+     - `HUD` 轨道星盘开关、`BOOT` 启动动画开关、`SFX` WebAudio 合成继电器音效开关
+4. **快捷键与控制台 API**
+   - `Alt + Shift + A`：开启/关闭 ASTRA 引擎（可随时无损切回原生界面）
+   - `Alt + Shift + B`：重播孤星启动动画
+   - `Alt + Shift + P`：循环切换 4 套部门预设
+   - 控制台 API：`window.__ASTRA_ENGINE__`（`enable()`, `disable()`, `setPreset('energy')`, `setPolarity('dark')`, `replayBoot()`, `openConsole()`）
+
+---
+
+## 三、部署到 Antigravity 客户端
+
+### 1. 检查状态与无损预演（客户端运行中即可执行）
+
+```powershell
+python ".\engine\patch_asar_astra.py" --check
+python ".\engine\patch_asar_astra.py" --dry-run
+```
+
+### 2. 写入独立引擎到 `app.asar`
+
+**方式 A（推荐，自动关闭并重启 Antigravity）：**
+
+```powershell
+.\apply_astra.ps1 -Action apply -RestartAntigravity
+```
+
+**方式 B（仅在退出 Antigravity 后手工执行）：**
+
+```powershell
+python ".\engine\patch_asar_astra.py" --apply
+```
+
+> 如希望连带移除历史遗留的 `custom-theme-main` 注入钩子，可追加 `-StripLegacy`（或 `--strip-legacy`）。
+
+### 3. 热修改主题开发
+
+主进程会优先读取 `~/.gemini/antigravity/astra_engine/config.json` 中记录的本工程路径（`sourceDir`），因此修改 `themes/astra-core.css`、`themes/presets.json` 或 `engine/astra-runtime.js` 后，只需在 Antigravity 内按 `Ctrl + R` 即可实时生效，无需重新打包 `app.asar`。
+
+### 4. 一键无损回滚
+
+```powershell
+.\apply_astra.ps1 -Action restore -RestartAntigravity
+```
+
+---
+
+## 四、后续迭代方向（v1.1+）
+
+1. **Astra 专属模型选择器与上下文载荷仪表重绘**：为模型下拉面板与上下文用量指示器定制航天载荷条风格。
+2. **空白起始页（Empty State）交互星野 Canvas**：在无对话起始视图渲染低功耗星座连线与实时轨道参数。
+3. **自定义预设编辑器**：允许在飞控控制台内导入/微调色板并导出 JSON。

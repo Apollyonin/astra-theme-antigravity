@@ -1,0 +1,1302 @@
+/* ============================================================
+   ASTRA ENGINE v1.0 // LONE TRAIL STANDALONE DESIGN SYSTEM
+   ------------------------------------------------------------
+   100% Independent Theme & Engine Stylesheet.
+   Zero dependency on custom_theme or --gs-* tokens.
+   Strictly scoped under html[data-astra-engine="on"].
+   ============================================================ */
+
+/* ==================== 1. TYPOGRAPHY & DEFAULT TOKENS (LONETRAIL LIGHT) ==================== */
+
+html[data-astra-engine="on"] {
+  --astra-font-display: 'Bahnschrift', 'DIN Alternate', 'Agency FB', 'Noto Sans SC', 'MiSans', sans-serif;
+  --astra-font-ui: 'Bahnschrift', 'MiSans', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
+  --astra-font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
+  --astra-font-stamp: 'OCR A Extended', 'Unispace', 'Cascadia Mono', monospace;
+  --astra-font-serif: 'Source Han Serif SC Heavy', 'Source Han Serif SC', Georgia, serif;
+
+  /* Rhine Lab Ceramic Ivory (Light Polarity) */
+  --astra-bg: #f2f0e8;
+  --astra-bg-2: #e7e4d8;
+  --astra-side: #e2dfd3;
+  --astra-side-elev: #faf9f4;
+  --astra-side-hover: rgba(224, 79, 31, 0.08);
+  --astra-side-border: #bdb7a5;
+  --astra-side-sep: rgba(20, 23, 26, 0.14);
+  --astra-row-selected: #efe2d8;
+  --astra-row-selected-border: rgba(224, 79, 31, 0.42);
+  --astra-ink: #14171a;
+  --astra-ink-2: #4a525a;
+  --astra-ink-3: #6f7780;
+  --astra-line: #c8c3b3;
+  --astra-line-soft: #d9d5c7;
+  --astra-pop-bg: #faf9f4;
+
+  --astra-accent: #e04f1f;
+  --astra-accent-hover: #c53e12;
+  --astra-accent-strong: #a3300b;
+  --astra-accent-soft: rgba(224, 79, 31, 0.12);
+  --astra-accent-ring: rgba(224, 79, 31, 0.32);
+
+  --astra-blue: #1e5b88;
+  --astra-amber: #c88a1e;
+  --astra-ok: #1f7a5c;
+  --astra-code-bg: #ebe7da;
+  --astra-grid-minor: rgba(29, 35, 42, 0.042);
+  --astra-grid-major: rgba(29, 35, 42, 0.095);
+  --astra-horizon: rgba(30, 91, 136, 0.07);
+  --astra-glow-secondary: rgba(224, 79, 31, 0.055);
+  --astra-hud-ink: rgba(20, 23, 26, 0.24);
+  --astra-hud-accent: rgba(224, 79, 31, 0.36);
+
+  --astra-stripe: linear-gradient(
+    90deg,
+    var(--astra-accent) 0%,
+    var(--astra-accent) 42%,
+    var(--astra-amber) 42%,
+    var(--astra-amber) 68%,
+    var(--astra-blue) 68%,
+    var(--astra-blue) 100%
+  );
+  --astra-ambient:
+    radial-gradient(ellipse 85% 42% at 78% 6%, var(--astra-horizon) 0%, transparent 66%),
+    radial-gradient(circle at 12% 88%, var(--astra-glow-secondary) 0%, transparent 48%),
+    linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);
+}
+
+/* ==================== 2. DARK POLARITY (ORBITAL VACUUM OBSERVATORY) ==================== */
+
+html[data-astra-engine="on"][data-astra-dark="1"] {
+  --astra-bg: #0b0e12;
+  --astra-bg-2: #12171e;
+  --astra-side: #080b0f;
+  --astra-side-elev: #151b23;
+  --astra-side-hover: rgba(255, 94, 43, 0.11);
+  --astra-side-border: #222b36;
+  --astra-side-sep: rgba(235, 232, 222, 0.10);
+  --astra-row-selected: #231915;
+  --astra-row-selected-border: rgba(255, 94, 43, 0.46);
+  --astra-ink: #ebe8de;
+  --astra-ink-2: #98a2ae;
+  --astra-ink-3: #687380;
+  --astra-line: #26303d;
+  --astra-line-soft: #1b222c;
+  --astra-pop-bg: #141a22;
+
+  --astra-accent: #ff5e2b;
+  --astra-accent-hover: #ff784d;
+  --astra-accent-strong: #ff9c7a;
+  --astra-accent-soft: rgba(255, 94, 43, 0.16);
+  --astra-accent-ring: rgba(255, 94, 43, 0.38);
+
+  --astra-blue: #4b9cd3;
+  --astra-amber: #eab348;
+  --astra-ok: #34d399;
+  --astra-code-bg: #0f141b;
+  --astra-grid-minor: rgba(235, 232, 222, 0.024);
+  --astra-grid-major: rgba(75, 156, 211, 0.068);
+  --astra-horizon: rgba(75, 156, 211, 0.11);
+  --astra-glow-secondary: rgba(255, 94, 43, 0.08);
+  --astra-hud-ink: rgba(235, 232, 222, 0.20);
+  --astra-hud-accent: rgba(255, 94, 43, 0.42);
+}
+
+/* ==================== 3. RHINE LAB DEPARTMENT PRESETS ==================== */
+
+/* 3.1 Energy Dept (能源科 · 琥珀裂变) */
+html[data-astra-engine="on"][data-astra-preset="energy"] {
+  --astra-bg: #f3efe6;
+  --astra-bg-2: #e9e3d5;
+  --astra-side: #e5dfd2;
+  --astra-side-hover: rgba(201, 122, 16, 0.09);
+  --astra-row-selected: #f1e6d2;
+  --astra-row-selected-border: rgba(201, 122, 16, 0.44);
+  --astra-accent: #c97a10;
+  --astra-accent-hover: #ad6508;
+  --astra-accent-strong: #8d5004;
+  --astra-accent-soft: rgba(201, 122, 16, 0.13);
+  --astra-accent-ring: rgba(201, 122, 16, 0.32);
+  --astra-blue: #1a6f78;
+  --astra-amber: #d94e1f;
+  --astra-hud-accent: rgba(201, 122, 16, 0.36);
+}
+html[data-astra-engine="on"][data-astra-preset="energy"][data-astra-dark="1"] {
+  --astra-bg: #0c0d10;
+  --astra-bg-2: #14161b;
+  --astra-side: #090a0d;
+  --astra-side-elev: #171a20;
+  --astra-side-hover: rgba(240, 163, 44, 0.12);
+  --astra-row-selected: #241d12;
+  --astra-row-selected-border: rgba(240, 163, 44, 0.46);
+  --astra-ink: #ede7d8;
+  --astra-accent: #f0a32c;
+  --astra-accent-hover: #f7b952;
+  --astra-accent-strong: #ffd07a;
+  --astra-accent-soft: rgba(240, 163, 44, 0.16);
+  --astra-accent-ring: rgba(240, 163, 44, 0.36);
+  --astra-blue: #3db8c4;
+  --astra-amber: #ff6b3d;
+  --astra-hud-accent: rgba(240, 163, 44, 0.44);
+}
+
+/* 3.2 Ecology Dept (生态科 · 穹顶冷翠) */
+html[data-astra-engine="on"][data-astra-preset="ecology"] {
+  --astra-bg: #eef2ed;
+  --astra-bg-2: #e3eae2;
+  --astra-side: #dde3dc;
+  --astra-side-elev: #f7faf6;
+  --astra-side-hover: rgba(31, 122, 92, 0.08);
+  --astra-row-selected: #d7ebe3;
+  --astra-row-selected-border: rgba(31, 122, 92, 0.42);
+  --astra-accent: #1f7a5c;
+  --astra-accent-hover: #176148;
+  --astra-accent-strong: #104a36;
+  --astra-accent-soft: rgba(31, 122, 92, 0.12);
+  --astra-accent-ring: rgba(31, 122, 92, 0.32);
+  --astra-blue: #2d6b8e;
+  --astra-amber: #b08624;
+  --astra-hud-accent: rgba(31, 122, 92, 0.36);
+}
+html[data-astra-engine="on"][data-astra-preset="ecology"][data-astra-dark="1"] {
+  --astra-bg: #0a100e;
+  --astra-bg-2: #111a17;
+  --astra-side: #080d0b;
+  --astra-side-elev: #14201c;
+  --astra-side-hover: rgba(52, 194, 145, 0.11);
+  --astra-row-selected: #12261f;
+  --astra-row-selected-border: rgba(52, 194, 145, 0.44);
+  --astra-ink: #e3ebe5;
+  --astra-accent: #34c291;
+  --astra-accent-hover: #53d6a9;
+  --astra-accent-strong: #83e6c4;
+  --astra-accent-soft: rgba(52, 194, 145, 0.15);
+  --astra-accent-ring: rgba(52, 194, 145, 0.36);
+  --astra-blue: #52a4c7;
+  --astra-amber: #dfb24c;
+  --astra-hud-accent: rgba(52, 194, 145, 0.42);
+}
+
+/* 3.3 Structural Dept (结构科 · 钛灰银翼) */
+html[data-astra-engine="on"][data-astra-preset="structural"] {
+  --astra-bg: #eff1f4;
+  --astra-bg-2: #e4e7ec;
+  --astra-side: #dfe2e6;
+  --astra-side-elev: #f9fafb;
+  --astra-side-hover: rgba(56, 92, 130, 0.09);
+  --astra-row-selected: #dce4ee;
+  --astra-row-selected-border: rgba(56, 92, 130, 0.42);
+  --astra-accent: #385c82;
+  --astra-accent-hover: #2b4968;
+  --astra-accent-strong: #1e354d;
+  --astra-accent-soft: rgba(56, 92, 130, 0.12);
+  --astra-accent-ring: rgba(56, 92, 130, 0.32);
+  --astra-blue: #527394;
+  --astra-amber: #c9402b;
+  --astra-hud-accent: rgba(56, 92, 130, 0.36);
+}
+html[data-astra-engine="on"][data-astra-preset="structural"][data-astra-dark="1"] {
+  --astra-bg: #0b0e14;
+  --astra-bg-2: #121720;
+  --astra-side: #080b10;
+  --astra-side-elev: #151b26;
+  --astra-side-hover: rgba(114, 164, 216, 0.11);
+  --astra-row-selected: #172233;
+  --astra-row-selected-border: rgba(114, 164, 216, 0.44);
+  --astra-ink: #e4e8ee;
+  --astra-accent: #72a4d8;
+  --astra-accent-hover: #8fb9e5;
+  --astra-accent-strong: #b4d2f2;
+  --astra-accent-soft: rgba(114, 164, 216, 0.16);
+  --astra-accent-ring: rgba(114, 164, 216, 0.36);
+  --astra-blue: #9cb3c9;
+  --astra-amber: #f06449;
+  --astra-hud-accent: rgba(114, 164, 216, 0.42);
+}
+
+/* ==================== 4. DIRECT ANTIGRAVITY HOST TOKEN BINDING ==================== */
+
+html[data-astra-engine="on"],
+html[data-astra-engine="on"] body.theme-dark {
+  --background: var(--astra-bg) !important;
+  --bg-canvas: var(--astra-bg) !important;
+  --color-background: var(--astra-bg) !important;
+  --sidebar: var(--astra-side) !important;
+  --color-sidebar: var(--astra-side) !important;
+  --sidebar-secondary: var(--astra-row-selected) !important;
+  --card: var(--astra-side-elev) !important;
+  --color-card: var(--astra-side-elev) !important;
+  --popover: var(--astra-pop-bg) !important;
+  --color-popover: var(--astra-pop-bg) !important;
+  --popover-foreground: var(--astra-ink) !important;
+  --border: var(--astra-line) !important;
+  --color-border: var(--astra-line) !important;
+  --foreground: var(--astra-ink) !important;
+  --muted-foreground: var(--astra-ink-2) !important;
+  --primary: var(--astra-accent) !important;
+}
+
+/* ==================== 5. BASE SURFACE, TYPOGRAPHY & SCROLLBAR ==================== */
+
+html[data-astra-engine="on"] {
+  background-color: var(--astra-bg) !important;
+  color: var(--astra-ink) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-astra-engine="on"],
+html[data-astra-engine="on"] body {
+  font-family: var(--astra-font-ui) !important;
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+
+html[data-astra-engine="on"] body {
+  background-color: var(--astra-bg) !important;
+  background-image: var(--astra-ambient) !important;
+  background-size: 100% 100%, 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px !important;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px !important;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] ::selection {
+  background: var(--astra-accent-soft) !important;
+}
+
+html[data-astra-engine="on"] code,
+html[data-astra-engine="on"] pre,
+html[data-astra-engine="on"] kbd,
+html[data-astra-engine="on"] samp,
+html[data-astra-engine="on"] .font-mono {
+  font-family: var(--astra-font-mono) !important;
+}
+
+html[data-astra-engine="on"] ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+html[data-astra-engine="on"] ::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: 1px solid var(--astra-line-soft);
+}
+html[data-astra-engine="on"] ::-webkit-scrollbar-thumb {
+  background: var(--astra-line);
+  border-radius: 1px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+html[data-astra-engine="on"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--astra-accent);
+}
+
+/* ==================== 6. SIDEBAR AVIONICS DECK ==================== */
+/* Safeguard: NEVER set transform, filter, or contain on div[role="navigation"].bg-sidebar */
+
+html[data-astra-engine="on"] div[role="navigation"].bg-sidebar,
+html[data-astra-engine="on"] div[role="navigation"][aria-label="Sidebar"] {
+  background: var(--astra-side) !important;
+  border-right: 1px solid var(--astra-side-border) !important;
+  box-shadow: inset -1px 0 0 var(--astra-line-soft) !important;
+}
+html[data-astra-engine="on"] div[role="navigation"] .bg-sidebar {
+  background: var(--astra-side) !important;
+  background-color: var(--astra-side) !important;
+}
+
+html[data-astra-engine="on"] div[role="navigation"].bg-sidebar .text-xs,
+html[data-astra-engine="on"] div[role="navigation"].bg-sidebar h2,
+html[data-astra-engine="on"] div[role="navigation"].bg-sidebar span.text-xs {
+  font-family: var(--astra-font-display) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: var(--astra-ink-3) !important;
+}
+
+html[data-astra-engine="on"] div[role="navigation"] [class*="group/section-header"] {
+  background: var(--astra-side) !important;
+  border-top: 1px dashed var(--astra-side-sep) !important;
+  padding-top: 10px !important;
+  margin-top: 10px !important;
+}
+
+html[data-astra-engine="on"] a[data-testid="new-conversation-button"] {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 2px !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%) !important;
+  background: var(--astra-side-elev) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-left: 3px solid var(--astra-accent) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  font-family: var(--astra-font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--astra-ink) !important;
+  height: 36px !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.2s ease, transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+}
+
+html[data-astra-engine="on"] a[data-testid="new-conversation-button"]::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(110deg, transparent 20%, var(--astra-accent-soft) 50%, transparent 80%) !important;
+  transform: translateX(-115%) !important;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  pointer-events: none !important;
+}
+
+html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover {
+  border-color: var(--astra-accent) !important;
+  color: var(--astra-accent-strong) !important;
+  box-shadow: 0 4px 16px var(--astra-accent-soft) !important;
+  transform: translateY(-1px);
+}
+
+html[data-astra-engine="on"] a[data-testid="new-conversation-button"]:hover::before {
+  transform: translateX(115%) !important;
+}
+
+html[data-astra-engine="on"] div[role="navigation"] button.agy-button-custom,
+html[data-astra-engine="on"] div[role="navigation"] a.agy-button-custom:not([data-testid="new-conversation-button"]) {
+  border-radius: 2px !important;
+  border: 1px solid transparent !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+html[data-astra-engine="on"] div[role="navigation"] button.agy-button-custom:hover,
+html[data-astra-engine="on"] div[role="navigation"] a.agy-button-custom:not([data-testid="new-conversation-button"]):hover {
+  background: var(--astra-side-elev) !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-accent) !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
+  position: relative !important;
+  border-radius: 2px !important;
+  border: 1px solid transparent !important;
+  margin: 2px 6px !important;
+  padding: 6px 10px !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  --row-bg: var(--astra-side);
+}
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:hover {
+  background: var(--astra-side-elev) !important;
+  border-color: var(--astra-line) !important;
+  box-shadow: inset 2px 0 0 var(--astra-blue) !important;
+  --row-bg: var(--astra-side-elev);
+}
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"],
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary {
+  background: var(--astra-row-selected) !important;
+  box-shadow:
+    inset 3px 0 0 var(--astra-accent),
+    inset 0 0 0 1px var(--astra-row-selected-border),
+    inset -4px 0 0 var(--astra-amber) !important;
+  --row-bg: var(--astra-row-selected);
+}
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"] span,
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary span {
+  color: var(--astra-accent-strong) !important;
+  font-weight: 600 !important;
+}
+
+/* ==================== 7. MAIN WORKSPACE & MARKDOWN STREAM ==================== */
+
+html[data-astra-engine="on"] main,
+html[data-astra-engine="on"] div[class*="bg-background"]:not([role="dialog"]) {
+  background-color: transparent !important;
+}
+html[data-astra-engine="on"] .md-sticky-message-bleed,
+html[data-astra-engine="on"] div.pointer-events-none.absolute.bottom-0.z-10.w-full:not(.agy-hover-actions) {
+  display: none !important;
+}
+
+html[data-astra-engine="on"] [data-quotable="true"] .markdown-body,
+html[data-astra-engine="on"] [data-testid="planner-response-text"] {
+  font-family: var(--astra-font-ui) !important;
+  color: var(--astra-ink) !important;
+  line-height: 1.66 !important;
+}
+
+html[data-astra-engine="on"] a[href^="http"] { color: var(--astra-accent) !important; }
+html[data-astra-engine="on"] a[href^="http"]:hover { color: var(--astra-accent-hover) !important; }
+
+html[data-astra-engine="on"] .markdown-body h1,
+html[data-astra-engine="on"] .markdown-body h2,
+html[data-astra-engine="on"] .markdown-body h3 {
+  font-family: var(--astra-font-display) !important;
+  letter-spacing: 0.03em !important;
+  color: var(--astra-ink) !important;
+}
+html[data-astra-engine="on"] .markdown-body h1,
+html[data-astra-engine="on"] .markdown-body h2 {
+  border-left: 3px solid var(--astra-accent) !important;
+  border-bottom: 1px solid var(--astra-line) !important;
+  padding: 2px 0 5px 10px !important;
+}
+html[data-astra-engine="on"] .markdown-body h3 {
+  border-left: 2px solid var(--astra-blue) !important;
+  padding-left: 8px !important;
+}
+html[data-astra-engine="on"] .markdown-body blockquote {
+  background: var(--astra-bg-2) !important;
+  border-left: 3px solid var(--astra-amber) !important;
+  border-top: 1px solid var(--astra-line-soft) !important;
+  border-right: 1px solid var(--astra-line-soft) !important;
+  border-bottom: 1px solid var(--astra-line-soft) !important;
+  border-radius: 2px !important;
+  padding: 8px 12px !important;
+  color: var(--astra-ink-2) !important;
+}
+html[data-astra-engine="on"] .markdown-body pre {
+  background: var(--astra-code-bg) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-top: 2px solid var(--astra-blue) !important;
+  border-radius: 3px !important;
+}
+html[data-astra-engine="on"] .markdown-body :not(pre) > code {
+  background: var(--astra-accent-soft) !important;
+  color: var(--astra-accent-strong) !important;
+  border: 1px solid var(--astra-row-selected-border) !important;
+  border-radius: 2px !important;
+  padding: 1px 5px !important;
+  font-size: 0.88em !important;
+}
+html[data-astra-engine="on"] .markdown-body table {
+  border-collapse: collapse !important;
+  border: 1px solid var(--astra-line) !important;
+}
+html[data-astra-engine="on"] .markdown-body th {
+  font-family: var(--astra-font-display) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  font-size: 11.5px !important;
+  background: var(--astra-bg-2) !important;
+  border: 1px solid var(--astra-line) !important;
+}
+html[data-astra-engine="on"] .markdown-body td {
+  border: 1px solid var(--astra-line-soft) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 8. COMPOSER COMMAND DECK ==================== */
+
+html[data-astra-engine="on"] .surface-composer {
+  position: relative !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+  background: var(--astra-side-elev) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 10px 26px rgba(0, 0, 0, 0.12) !important;
+  transition: box-shadow 0.2s ease !important;
+}
+html[data-astra-engine="on"] .surface-composer::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 4px !important;
+  padding: 1.5px !important;
+  background: var(--astra-stripe) !important;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask-composite: exclude !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+html[data-astra-engine="on"] .surface-composer:focus-within {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 0 0 2px var(--astra-accent-soft), 0 8px 28px var(--astra-accent-soft) !important;
+}
+html[data-astra-engine="on"] .surface-composer-card {
+  border: none !important;
+  border-radius: 3px !important;
+  background: var(--astra-side-elev) !important;
+  box-shadow: none !important;
+}
+html[data-astra-engine="on"] .surface-composer-card p.pointer-events-none {
+  color: var(--astra-ink-3) !important;
+  opacity: 1 !important;
+}
+
+/* Strictly scoped Send button inside .surface-composer */
+html[data-astra-engine="on"] button[data-testid="input-send-button"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"],
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"] {
+  border-radius: 2px !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important;
+  background: var(--astra-accent) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  font-family: var(--astra-font-display) !important;
+  letter-spacing: 0.06em !important;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.16s ease !important;
+}
+html[data-astra-engine="on"] button[data-testid="input-send-button"]:hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"]:hover,
+html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:hover {
+  background: var(--astra-accent-hover) !important;
+  box-shadow: 0 2px 12px var(--astra-accent-ring) !important;
+  transform: translateY(-1px);
+}
+html[data-astra-engine="on"] span[data-testid="voice-live-pill"] {
+  background: var(--astra-side-elev) !important;
+  color: var(--astra-accent) !important;
+  border: 1px solid var(--astra-row-selected-border) !important;
+  border-radius: 2px !important;
+  font-family: var(--astra-font-mono) !important;
+  font-size: 11px !important;
+}
+
+/* ==================== 9. DIALOGS, POPOVERS & SAFEGUARDS ==================== */
+
+html[data-astra-engine="on"] [data-radix-popper-content-wrapper],
+html[data-astra-engine="on"] [role="menu"] {
+  z-index: 999999 !important;
+}
+html[data-astra-engine="on"] [role="dialog"],
+html[data-astra-engine="on"] [role="menu"],
+html[data-astra-engine="on"] [role="tooltip"],
+html[data-astra-engine="on"] [role="listbox"],
+html[data-astra-engine="on"] [data-radix-menu-content],
+html[data-astra-engine="on"] [data-radix-tooltip-content],
+html[data-astra-engine="on"] div[data-side][role="tooltip"],
+html[data-astra-engine="on"] div[class*="popover-content"],
+html[data-astra-engine="on"] div[class*="tooltip"],
+html[data-astra-engine="on"] div[class*="dropdown-content"],
+html[data-astra-engine="on"] .settings-modal-container,
+html[data-astra-engine="on"] div[class*="modal-container"] {
+  --background: var(--astra-pop-bg) !important;
+  --bg-canvas: var(--astra-pop-bg) !important;
+  --color-background: var(--astra-pop-bg) !important;
+  --popover: var(--astra-pop-bg) !important;
+  background: var(--astra-pop-bg) !important;
+  background-color: var(--astra-pop-bg) !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-astra-engine="on"] [role="menu"],
+html[data-astra-engine="on"] [role="listbox"],
+html[data-astra-engine="on"] [data-radix-menu-content],
+html[data-astra-engine="on"] div[class*="dropdown-content"],
+html[data-astra-engine="on"] div[class*="popover-content"] {
+  border: 1px solid var(--astra-line) !important;
+  border-top: 2px solid var(--astra-accent) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14), 0 16px 36px rgba(0, 0, 0, 0.22) !important;
+}
+html[data-astra-engine="on"] [role="menuitem"]:hover,
+html[data-astra-engine="on"] [role="menuitemradio"]:hover,
+html[data-astra-engine="on"] [role="menuitem"][data-highlighted],
+html[data-astra-engine="on"] [role="menuitemradio"][data-highlighted] {
+  background: var(--astra-side-hover) !important;
+}
+html[data-astra-engine="on"] [role="tooltip"],
+html[data-astra-engine="on"] [data-radix-tooltip-content],
+html[data-astra-engine="on"] div[data-side][role="tooltip"] {
+  color: var(--astra-ink) !important;
+  border: 1px solid var(--astra-line) !important;
+  border-radius: 2px !important;
+  font-family: var(--astra-font-mono) !important;
+  font-size: 11px !important;
+  z-index: 99999999 !important;
+}
+html[data-astra-engine="on"] [role="dialog"],
+html[data-astra-engine="on"] .settings-modal-container {
+  border: 1px solid var(--astra-line) !important;
+  border-top: 3px solid var(--astra-accent) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 32px 84px rgba(0, 0, 0, 0.28) !important;
+  z-index: 99999 !important;
+}
+html[data-astra-engine="on"] .settings-modal-container aside,
+html[data-astra-engine="on"] .settings-modal-container div[class*="sidebar"] {
+  background: var(--astra-side) !important;
+  border-right: 1px solid var(--astra-side-border) !important;
+}
+html[data-astra-engine="on"] .settings-modal-container [aria-checked="true"],
+html[data-astra-engine="on"] .settings-modal-container [data-state="checked"][class*="border"] {
+  border-color: var(--astra-accent) !important;
+  background: var(--astra-accent-soft) !important;
+}
+html[data-astra-engine="on"] button[role="switch"][data-state="checked"],
+html[data-astra-engine="on"] button[role="switch"][aria-checked="true"] {
+  background: var(--astra-accent) !important;
+}
+html[data-astra-engine="on"] *:focus-visible {
+  outline-color: var(--astra-accent-ring) !important;
+}
+
+/* Tab close button safeguard */
+html[data-astra-engine="on"] .agy-hover-actions,
+html[data-astra-engine="on"] .agy-aux-tab:hover .agy-hover-actions {
+  display: flex !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+html[data-astra-engine="on"] .agy-aux-tab .agy-hover-actions button,
+html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="关闭"],
+html[data-astra-engine="on"] .agy-aux-tab button[aria-label*="Close"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 20 !important;
+}
+
+/* ==================== 10. ASTRA ENGINE TOPBAR TELEMETRY PILL ==================== */
+/* Note: Styled even when data-astra-engine="off" so user can always re-enable from topbar! */
+
+#astra-telemetry-pill {
+  -webkit-app-region: no-drag;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 2px;
+  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.28));
+  border-left: 2.5px solid var(--astra-accent, #e04f1f);
+  background: var(--astra-side-elev, rgba(128, 128, 128, 0.10));
+  color: var(--astra-ink, inherit);
+  font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#astra-telemetry-pill:hover {
+  border-color: var(--astra-accent, #e04f1f);
+}
+
+#astra-telemetry-pill .astra-tp-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--astra-blue, #4b9cd3);
+  box-shadow: 0 0 6px var(--astra-blue, #4b9cd3);
+  flex-shrink: 0;
+}
+
+#astra-telemetry-pill[data-enabled="off"] {
+  border-left-color: #71717a;
+  opacity: 0.78;
+}
+#astra-telemetry-pill[data-enabled="off"] .astra-tp-led {
+  background: #71717a;
+  box-shadow: none;
+}
+
+#astra-telemetry-pill[data-state="active"] .astra-tp-led {
+  background: var(--astra-accent, #ff5e2b);
+  box-shadow: 0 0 8px var(--astra-accent, #ff5e2b);
+  animation: astraLedPulse 1s ease-in-out infinite;
+}
+
+#astra-telemetry-pill .astra-tp-code {
+  font-weight: 700;
+}
+
+#astra-telemetry-pill .astra-tp-sep {
+  opacity: 0.35;
+}
+
+#astra-telemetry-pill .astra-tp-clock {
+  color: var(--astra-ink-2, inherit);
+  opacity: 0.85;
+}
+
+#astra-telemetry-pill .astra-tp-boot {
+  border: none;
+  border-left: 1px solid var(--astra-line, rgba(128, 128, 128, 0.25));
+  background: transparent;
+  color: var(--astra-accent, #ff5e2b);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 0 2px 7px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ==================== 11. ASTRA STANDALONE FLIGHT CONTROL PANEL ==================== */
+
+#astra-control-panel {
+  position: fixed;
+  z-index: 9999996;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  border-radius: 4px;
+  border: 1px solid var(--astra-line, #30363d);
+  border-top: 3px solid var(--astra-accent, #ff5e2b);
+  background: var(--astra-pop-bg, #141a22);
+  color: var(--astra-ink, #ebe8de);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.36);
+  padding: 12px;
+  display: none;
+  flex-direction: column;
+  gap: 11px;
+  font-family: 'Bahnschrift', 'MiSans', 'Noto Sans SC', system-ui, sans-serif;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+
+html:not([data-astra-engine="on"]).dark #astra-control-panel,
+html:not([data-astra-engine="on"]) body.theme-dark #astra-control-panel {
+  background: #141a22;
+  border-color: #2b3441;
+  color: #ebe8de;
+}
+html:not([data-astra-engine="on"]):not(.dark) #astra-control-panel {
+  background: #faf9f4;
+  border-color: #c8c3b3;
+  color: #14171a;
+}
+
+#astra-control-panel.open {
+  display: flex;
+  animation: astraPanelIn 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.astra-cp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--astra-line, rgba(128, 128, 128, 0.28));
+}
+
+.astra-cp-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.astra-cp-kicker {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--astra-blue, #4b9cd3);
+}
+
+.astra-cp-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.astra-cp-power {
+  border: 1px solid var(--astra-line, #364354);
+  border-radius: 2px;
+  padding: 4px 10px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  transition: all 0.14s ease;
+}
+
+.astra-cp-power.on {
+  background: var(--astra-accent, #ff5e2b);
+  border-color: var(--astra-accent, #ff5e2b);
+  color: #ffffff;
+}
+
+.astra-cp-sec-label {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 5px;
+}
+
+.astra-cp-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.astra-cp-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 7px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.25));
+  background: var(--astra-side-elev, rgba(128, 128, 128, 0.06));
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.astra-cp-preset:hover {
+  border-color: var(--astra-accent, #ff5e2b);
+}
+
+.astra-cp-preset.active {
+  border-color: var(--astra-accent, #ff5e2b);
+  background: var(--astra-accent-soft, rgba(255, 94, 43, 0.14));
+  box-shadow: inset 2.5px 0 0 var(--astra-accent, #ff5e2b);
+}
+
+.astra-cp-pcode {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 9.5px;
+  opacity: 0.78;
+}
+
+.astra-cp-pdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.astra-cp-pname {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.astra-cp-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.astra-cp-seg button {
+  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.26));
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  padding: 5px 4px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.astra-cp-seg button.active {
+  border-color: var(--astra-accent, #ff5e2b);
+  background: var(--astra-accent-soft, rgba(255, 94, 43, 0.14));
+  color: var(--astra-accent, #ff5e2b);
+  font-weight: 700;
+}
+
+.astra-cp-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.astra-cp-tgl {
+  border: 1px solid var(--astra-line, rgba(128, 128, 128, 0.26));
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  padding: 5px 4px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.astra-cp-tgl.active {
+  border-color: var(--astra-blue, #4b9cd3);
+  color: var(--astra-blue, #4b9cd3);
+  font-weight: 700;
+}
+
+.astra-cp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--astra-line, rgba(128, 128, 128, 0.28));
+}
+
+.astra-cp-replay {
+  flex: 1;
+  border: 1px solid var(--astra-accent, #ff5e2b);
+  border-radius: 2px;
+  background: var(--astra-accent-soft, rgba(255, 94, 43, 0.14));
+  color: var(--astra-accent-strong, #ff5e2b);
+  padding: 6px 10px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.astra-cp-replay:hover {
+  background: var(--astra-accent, #ff5e2b);
+  color: #ffffff;
+}
+
+.astra-cp-hotkey {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 9.5px;
+  opacity: 0.6;
+}
+
+/* ==================== 12. AMBIENT ORBITAL HUD LAYER ==================== */
+
+#astra-hud-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  user-select: none;
+}
+
+.astra-hud-astrolabe {
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: 480px;
+  height: 480px;
+  color: var(--astra-hud-ink);
+  opacity: 0.72;
+}
+
+.astra-hud-astrolabe .astra-orbit-ccw {
+  transform-origin: 240px 240px;
+  animation: astraOrbitSpin 120s linear infinite;
+}
+
+.astra-hud-astrolabe .astra-orbit-cw {
+  transform-origin: 240px 240px;
+  animation: astraOrbitSpinRev 84s linear infinite;
+}
+
+.astra-hud-astrolabe .astra-orbit-accent {
+  color: var(--astra-hud-accent);
+}
+
+.astra-hud-fiducial {
+  position: absolute;
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--astra-hud-ink);
+  line-height: 1.2;
+}
+.astra-hud-fiducial.tl { top: 42px; left: 14px; }
+.astra-hud-fiducial.bl { left: 14px; bottom: 14px; }
+.astra-hud-fiducial.br { right: 16px; bottom: 14px; text-align: right; }
+
+.astra-hud-ruler {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 180px;
+  border-right: 1px solid var(--astra-hud-ink);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--astra-hud-ink) 0 1px,
+    transparent 1px 12px
+  );
+  background-size: 6px 12px;
+  background-position: right top;
+  background-repeat: repeat-y;
+  opacity: 0.65;
+}
+
+html.astra-paused .astra-hud-astrolabe .astra-orbit-ccw,
+html.astra-paused .astra-hud-astrolabe .astra-orbit-cw {
+  animation-play-state: paused !important;
+}
+
+/* ==================== 13. SWITCH BEAM & 4-STAGE BOOT SPLASH ==================== */
+
+#astra-switch-beam {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999997;
+  overflow: hidden;
+}
+
+#astra-switch-beam::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--astra-blue) 20%, var(--astra-accent) 55%, var(--astra-amber) 85%, transparent 100%);
+  box-shadow: 0 0 18px var(--astra-accent), 0 0 36px var(--astra-blue);
+  animation: astraSwitchScan 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#astra-splash-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: auto;
+  user-select: none;
+  color: #ebe8de;
+  font-family: var(--astra-font-mono);
+}
+
+#astra-splash-root .astra-curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: #07090d;
+  transition: transform 0.62s cubic-bezier(0.76, 0, 0.24, 1);
+  z-index: 1;
+}
+#astra-splash-root .astra-curtain-top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 94, 43, 0.38);
+  background-image:
+    linear-gradient(to right, rgba(75, 156, 211, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(75, 156, 211, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+#astra-splash-root .astra-curtain-bot {
+  bottom: 0;
+  border-top: 1px solid rgba(75, 156, 211, 0.34);
+  background-image:
+    linear-gradient(to right, rgba(75, 156, 211, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(75, 156, 211, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+#astra-splash-root.astra-exiting .astra-curtain-top { transform: translateY(-102%); }
+#astra-splash-root.astra-exiting .astra-curtain-bot { transform: translateY(102%); }
+#astra-splash-root.astra-exiting .astra-splash-stage,
+#astra-splash-root.astra-exiting .astra-splash-corner,
+#astra-splash-root.astra-exiting .astra-splash-skip,
+#astra-splash-root.astra-exiting .astra-splash-scan {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.astra-splash-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 94, 43, 0.85), rgba(75, 156, 211, 0.85), transparent);
+  box-shadow: 0 0 18px rgba(255, 94, 43, 0.65);
+  z-index: 3;
+  animation: astraSplashSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.astra-splash-corner {
+  position: absolute;
+  z-index: 4;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: rgba(235, 232, 222, 0.56);
+  line-height: 1.5;
+  opacity: 0;
+  animation: astraFadeUp 0.35s ease 0.08s forwards;
+}
+.astra-splash-corner strong { color: #ff5e2b; font-weight: 700; }
+.astra-splash-corner.tl { top: 24px; left: 28px; border-left: 2px solid #ff5e2b; padding-left: 10px; }
+.astra-splash-corner.tr { top: 24px; right: 28px; text-align: right; border-right: 2px solid #4b9cd3; padding-right: 10px; }
+.astra-splash-corner.bl { bottom: 24px; left: 28px; }
+
+.astra-splash-skip {
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  z-index: 6;
+  background: rgba(21, 27, 35, 0.85);
+  border: 1px solid rgba(235, 232, 222, 0.24);
+  border-radius: 2px;
+  color: rgba(235, 232, 222, 0.78);
+  font-family: var(--astra-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.astra-splash-skip:hover {
+  border-color: #ff5e2b;
+  color: #ffffff;
+  background: rgba(255, 94, 43, 0.18);
+}
+
+.astra-splash-stage {
+  position: relative;
+  z-index: 5;
+  width: min(640px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.astra-splash-svg { width: 176px; height: 176px; overflow: visible; }
+.astra-draw-ring { stroke-dasharray: 520; stroke-dashoffset: 520; animation: astraStrokeDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards; }
+.astra-draw-ellipse { stroke-dasharray: 440; stroke-dashoffset: 440; animation: astraStrokeDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards; }
+.astra-draw-axis { stroke-dasharray: 180; stroke-dashoffset: 180; animation: astraStrokeDraw 0.55s ease 0.24s forwards; }
+
+.astra-splash-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  opacity: 0;
+  animation: astraFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+}
+.astra-splash-kicker { font-size: 10.5px; letter-spacing: 0.28em; color: #4b9cd3; }
+.astra-splash-title {
+  font-family: var(--astra-font-display);
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: #ebe8de;
+  line-height: 1.05;
+}
+.astra-splash-title span { color: #ff5e2b; }
+.astra-splash-epigraph {
+  font-family: var(--astra-font-serif);
+  font-size: 13.5px;
+  letter-spacing: 0.24em;
+  color: rgba(235, 232, 222, 0.72);
+  margin-top: 2px;
+  opacity: 0;
+  animation: astraFadeUp 0.55s ease 0.92s forwards;
+}
+
+.astra-splash-logs {
+  width: 100%;
+  max-width: 440px;
+  border: 1px solid rgba(235, 232, 222, 0.14);
+  background: rgba(11, 14, 18, 0.78);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.65;
+  border-radius: 2px;
+}
+.astra-log-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: astraFadeUp 0.26s ease forwards;
+}
+.astra-log-line:nth-child(1) { animation-delay: 0.42s; }
+.astra-log-line:nth-child(2) { animation-delay: 0.62s; }
+.astra-log-line:nth-child(3) { animation-delay: 0.82s; }
+.astra-log-line:nth-child(4) { animation-delay: 1.02s; }
+.astra-log-tag { color: #34d399; font-weight: 700; }
+.astra-log-msg { color: #c8ccd0; flex: 1; }
+.astra-log-val { color: #eab348; }
+
+.astra-splash-progress-wrap {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.astra-splash-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(235, 232, 222, 0.62);
+}
+.astra-splash-progress-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(235, 232, 222, 0.12);
+  overflow: hidden;
+  border-radius: 1px;
+}
+.astra-splash-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #ff5e2b 0%, #eab348 55%, #4b9cd3 100%);
+  animation: astraProgressFill 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+/* ==================== 14. KEYFRAMES & REDUCED MOTION ==================== */
+
+@keyframes astraOrbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes astraOrbitSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes astraLedPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.84); }
+}
+@keyframes astraPanelIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes astraSwitchScan {
+  0% { top: -4px; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100vh; opacity: 0; }
+}
+@keyframes astraSplashSweep {
+  0% { top: 0; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes astraStrokeDraw { to { stroke-dashoffset: 0; } }
+@keyframes astraFadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes astraProgressFill {
+  0% { transform: scaleX(0); }
+  35% { transform: scaleX(0.42); }
+  75% { transform: scaleX(0.86); }
+  100% { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astra-hud-astrolabe .astra-orbit-ccw,
+  .astra-hud-astrolabe .astra-orbit-cw,
+  #astra-telemetry-pill .astra-tp-led,
+  #astra-switch-beam::before,
+  #astra-splash-root * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .astra-draw-ring,
+  .astra-draw-ellipse,
+  .astra-draw-axis { stroke-dashoffset: 0 !important; }
+  .astra-splash-corner,
+  .astra-splash-brand,
+  .astra-splash-epigraph,
+  .astra-log-line { opacity: 1 !important; transform: none !important; }
+  .astra-splash-progress-bar { transform: scaleX(1) !important; }
+}

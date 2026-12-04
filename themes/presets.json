@@ -1,0 +1,50 @@
+[
+  {
+    "id": "lonetrail",
+    "code": "RL-LT // 01",
+    "name": "孤星 · 朱红轨道",
+    "short": "孤星",
+    "dot": "#e04f1f",
+    "epigraph": "从来没有人质疑日升月落",
+    "titlebar": {
+      "light": ["#e2dfd3", "#14171a"],
+      "dark": ["#080b0f", "#ebe8de"]
+    }
+  },
+  {
+    "id": "energy",
+    "code": "RL-EN // 02",
+    "name": "能源科 · 琥珀裂变",
+    "short": "能源",
+    "dot": "#c97a10",
+    "epigraph": "群星的引力终将跨越地平线",
+    "titlebar": {
+      "light": ["#e5dfd2", "#171512"],
+      "dark": ["#090a0d", "#ede7d8"]
+    }
+  },
+  {
+    "id": "ecology",
+    "code": "RL-EC // 03",
+    "name": "生态科 · 穹顶冷翠",
+    "short": "生态",
+    "dot": "#1f7a5c",
+    "epigraph": "也没有人质疑万物生长",
+    "titlebar": {
+      "light": ["#dde3dc", "#131a16"],
+      "dark": ["#080d0b", "#e3ebe5"]
+    }
+  },
+  {
+    "id": "structural",
+    "code": "RL-ST // 04",
+    "name": "结构科 · 钛灰银翼",
+    "short": "结构",
+    "dot": "#385c82",
+    "epigraph": "以精密尺度丈量高空与穹顶",
+    "titlebar": {
+      "light": ["#dfe2e6", "#13171d"],
+      "dark": ["#080b10", "#e4e8ee"]
+    }
+  }
+]
