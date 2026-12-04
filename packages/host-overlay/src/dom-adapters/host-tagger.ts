@@ -451,6 +451,116 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
   }
 }
 
+function findOutermostTopRow(
+  seed: HTMLElement | null,
+  split: HTMLElement,
+  maxTop: number,
+  minTop: number,
+  maxHeight: number,
+  excludeEl?: HTMLElement | null
+): HTMLElement | null {
+  if (!seed) return null;
+  let cur: HTMLElement | null = seed;
+  let best: HTMLElement | null = null;
+  const minW = Math.max(240, (window.innerWidth || 800) * 0.5);
+
+  while (
+    cur &&
+    cur !== document.body &&
+    cur !== document.documentElement &&
+    cur !== split &&
+    cur.id !== 'root'
+  ) {
+    if (cur.contains(split) || (excludeEl && cur === excludeEl)) break;
+    const r = cur.getBoundingClientRect();
+    if (r.height > 0 && r.height <= maxHeight && r.top <= maxTop && r.top >= minTop) {
+      if (r.width >= minW || !best) {
+        best = cur;
+      }
+    }
+    cur = cur.parentElement;
+  }
+  return best;
+}
+
+function tagAppShellAndTopChrome(
+  split: HTMLElement,
+  navCol: HTMLElement,
+  mainCol: HTMLElement,
+  breadcrumbEl: HTMLElement | null,
+  desiredShells: Map<HTMLElement, string>,
+  desiredModules: Map<HTMLElement, string>
+): void {
+  const rootEl = document.getElementById('root');
+  if (rootEl instanceof HTMLElement && !desiredShells.has(rootEl)) {
+    desiredShells.set(rootEl, 'app-root');
+  }
+
+  let ancestor = split.parentElement;
+  while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
+    if (!desiredShells.has(ancestor)) {
+      desiredShells.set(ancestor, 'app-root');
+    }
+    ancestor = ancestor.parentElement;
+  }
+
+  for (let i = 0; i < split.children.length; i += 1) {
+    const child = split.children[i];
+    if (!(child instanceof HTMLElement)) continue;
+    if (child === navCol || child === mainCol) continue;
+    if (!desiredModules.has(child)) {
+      desiredModules.set(child, 'split-gutter');
+    }
+  }
+
+  const titleSeed =
+    document.querySelector('[data-testid="title-menu-bar"]') ||
+    document.querySelector('[data-testid="title-menu-bar-item"]');
+  const titlebarShell = findOutermostTopRow(
+    titleSeed instanceof HTMLElement ? titleSeed : null,
+    split,
+    6,
+    -2,
+    46
+  );
+  if (titlebarShell) {
+    desiredModules.set(titlebarShell, 'titlebar-shell');
+  }
+
+  if (breadcrumbEl) {
+    let cur: HTMLElement | null = breadcrumbEl;
+    let chosen: HTMLElement = breadcrumbEl;
+    while (cur && cur !== mainCol) {
+      if (cur.querySelector('.surface-composer, [data-testid="conversation-navigator"]')) {
+        break;
+      }
+      const r = cur.getBoundingClientRect();
+      if (r.height > 0 && r.height <= 64) {
+        chosen = cur;
+      }
+      cur = cur.parentElement;
+    }
+    if (!desiredModules.has(chosen)) {
+      desiredModules.set(chosen, 'breadcrumb-bar');
+    }
+  }
+
+  const topToolSeed = document.querySelector(
+    '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"]'
+  );
+  const topToolRow = findOutermostTopRow(
+    topToolSeed instanceof HTMLElement ? topToolSeed : null,
+    split,
+    48,
+    18,
+    64,
+    titlebarShell
+  );
+  if (topToolRow && !desiredModules.has(topToolRow)) {
+    desiredModules.set(topToolRow, 'breadcrumb-bar');
+  }
+}
+
 export function tagHostModules(enabled: boolean): void {
   if (!enabled || !document.body) {
     clearAllTags();
@@ -500,6 +610,7 @@ export function tagHostModules(enabled: boolean): void {
   desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
   collectNavChildTags(nav, desiredModules);
+  tagAppShellAndTopChrome(split, navCol, mainCol, breadcrumbEl, desiredShells, desiredModules);
 
   // Reconcile tags cleanly: removes stale tags from unmounted/swapped containers automatically
   reconcileAttribute(SHELL_ATTR, desiredShells);

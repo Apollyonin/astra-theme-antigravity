@@ -12,10 +12,24 @@ html[data-astra-engine="on"] .theme-light,
 html[data-astra-engine="on"] [data-theme] {
   --background: var(--astra-bg) !important;
   --bg-canvas: var(--astra-bg) !important;
+  --bg-primary: var(--astra-bg) !important;
+  --bg-secondary: var(--astra-bg-2) !important;
+  --bg-surface: var(--astra-side-elev) !important;
+  --bg-app: var(--astra-bg) !important;
+  --bg-header: var(--astra-side) !important;
+  --bg-titlebar: var(--astra-side) !important;
   --color-background: var(--astra-bg) !important;
+  --color-bg: var(--astra-bg) !important;
+  --color-bg-primary: var(--astra-bg) !important;
+  --titlebar-bg: var(--astra-side) !important;
+  --header-bg: var(--astra-side) !important;
+  --window-bg: var(--astra-bg) !important;
   --surface: var(--astra-side-elev) !important;
   --surface-primary: var(--astra-bg) !important;
   --surface-secondary: var(--astra-bg-2) !important;
+  --color-surface: var(--astra-side-elev) !important;
+  --color-surface-primary: var(--astra-bg) !important;
+  --color-surface-secondary: var(--astra-bg-2) !important;
   --sidebar: var(--astra-side) !important;
   --bg-sidebar: var(--astra-side) !important;
   --color-sidebar: var(--astra-side) !important;
@@ -52,8 +66,19 @@ html[data-astra-engine="on"] [data-theme] {
 
 /* Override only exact Tailwind canvas utility classes via :where() so higher-specificity component rules win */
 html[data-astra-engine="on"] :where(.bg-background:not([role="dialog"]):not([role="menu"]):not([data-testid="conversation-row-sidebar"])),
-html[data-astra-engine="on"] :where(.bg-canvas:not([role="dialog"]):not([role="menu"]):not([data-testid="conversation-row-sidebar"])) {
+html[data-astra-engine="on"] :where(.bg-canvas:not([role="dialog"]):not([role="menu"]):not([data-testid="conversation-row-sidebar"])),
+html[data-astra-engine="on"] :where(.bg-white:not([role="dialog"]):not([role="menu"]):not([data-astra-user-bubble="1"]):not([data-testid="conversation-row-sidebar"])),
+html[data-astra-engine="on"] :where(.bg-surface:not([role="dialog"]):not([role="menu"]):not([data-astra-user-bubble="1"]):not([data-testid="conversation-row-sidebar"])),
+html[data-astra-engine="on"] :where(.bg-surface-primary:not([role="dialog"]):not([role="menu"]):not([data-astra-user-bubble="1"]):not([data-testid="conversation-row-sidebar"])) {
   background-color: transparent !important;
+}
+
+html[data-astra-engine="on"] #root,
+html[data-astra-engine="on"] [data-astra-shell="app-root"],
+html[data-astra-engine="on"] [data-astra-shell="workstation"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--astra-ink) !important;
 }
 html[data-astra-engine="on"] .border-border {
   border-color: var(--astra-line) !important;

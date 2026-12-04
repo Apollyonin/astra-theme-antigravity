@@ -1,16 +1,60 @@
-/* ZONE 1: Avionics Telemetry Rail (Top Bar & Segmented Aux Tabs) */
+/* ZONE 1: Avionics Telemetry Rail (Real Top Titlebar, Breadcrumb Strip, Split Gutters & Aux Tabs) */
 html[data-astra-engine="on"] header,
 html[data-astra-engine="on"] [data-testid="title-bar"],
-html[data-astra-engine="on"] .titlebar {
+html[data-astra-engine="on"] .titlebar,
+html[data-astra-engine="on"] [data-astra-module="titlebar-shell"] {
   background: var(--astra-side) !important;
+  background-color: var(--astra-side) !important;
   border-bottom: 1px solid var(--astra-line) !important;
-  min-height: 40px !important;
+  min-height: 30px !important;
   color: var(--astra-ink) !important;
 }
 
 html[data-astra-engine="on"] [data-testid="title-bar"] *,
-html[data-astra-engine="on"] .titlebar .titlebar-left {
+html[data-astra-engine="on"] .titlebar .titlebar-left,
+html[data-astra-engine="on"] [data-astra-module="titlebar-shell"] * {
   font-family: var(--astra-font-display) !important;
+}
+
+html[data-astra-engine="on"] [data-testid="title-menu-bar-item"] {
+  color: var(--astra-ink-2) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: var(--astra-radius-xs) !important;
+  transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+html[data-astra-engine="on"] [data-testid="title-menu-bar-item"]:hover {
+  background: var(--astra-side-hover) !important;
+  background-color: var(--astra-side-hover) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"],
+html[data-astra-engine="on"] [data-astra-module="split-gutter"],
+html[data-astra-engine="on"] [data-astra-module="archive-rail"],
+html[data-astra-engine="on"] [data-astra-module="crt-bezel"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: var(--astra-line) !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"],
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"] span,
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"] a,
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"] button,
+html[data-astra-engine="on"] [data-testid="app-icon-new-conversation-button"],
+html[data-astra-engine="on"] [data-testid="sidebar-toggle"],
+html[data-astra-engine="on"] [data-testid="sidebar-search-button"] {
+  color: var(--astra-ink-2) !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"] button:hover,
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"] a:hover,
+html[data-astra-engine="on"] [data-testid="app-icon-new-conversation-button"]:hover,
+html[data-astra-engine="on"] [data-testid="sidebar-toggle"]:hover,
+html[data-astra-engine="on"] [data-testid="sidebar-search-button"]:hover {
+  color: var(--astra-ink) !important;
 }
 
 /* Segmented Aux Tab Strip (Files | Code Diff | Browser | Studio) */

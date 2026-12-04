@@ -13,10 +13,10 @@ const NON_COLOR_PROP_RX =
   /(radius|width|height|size|spacing|gap|padding|margin|weight|family|duration|delay|z-index|index|opacity|scale|blur|shadow|font|leading|tracking|line-height|aspect|columns|rows|offset|top|left|right|bottom|inset|transform|transition|timing|ease|clamp|order|flex|grid|scroll|min-|max-|ratio|count|step|depth|position|clip|overflow|cursor|display|speed|rate|percent)/i;
 
 const DISCOVER_VAR_RX =
-  /(bg|background|surface|canvas|sidebar|card|popover|modal|dialog|panel|border|divider|line|text|foreground|ink|muted|primary|accent|brand|ring|hover|selected|active|secondary|input)/i;
+  /(bg|background|surface|canvas|sidebar|card|popover|modal|dialog|panel|border|divider|line|text|foreground|ink|muted|primary|accent|brand|ring|hover|selected|active|secondary|input|titlebar|header|toolbar|chrome|window|frame|shell|subtle|elevated)/i;
 
 const COLOR_VALUE_RX =
-  /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\(|color-mix\(|transparent$|currentcolor$|var\(--)/i;
+  /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\(|color-mix\(|light-dark\(|transparent$|currentcolor$|var\(--)/i;
 
 const OVERRIDE_STYLE_ID = 'adastra-host-override';
 
@@ -50,9 +50,58 @@ export function mapHostVarToPalette(name: string, pal: PhasePalette, isDark = fa
   if (/secondary|muted/.test(k) && /foreground|text|ink/.test(k)) return pal.ink2;
   if (/secondary|muted/.test(k)) return pal.bg2;
   if (/border|divider|line|stroke|input/.test(k)) return pal.line;
+  if (/titlebar|header|toolbar|chrome/.test(k)) {
+    return /foreground|text|ink/.test(k) ? pal.ink : pal.side;
+  }
   if (/foreground|text|ink/.test(k)) return /muted|secondary|subtle|dim/.test(k) ? pal.ink2 : pal.ink;
-  if (/bg|background|surface|canvas|panel/.test(k)) return /2|alt|subtle|secondary/.test(k) ? pal.bg2 : pal.bg;
+  if (/bg|background|surface|canvas|panel|window|frame|shell/.test(k)) {
+    return /2|alt|subtle|secondary/.test(k) ? pal.bg2 : pal.bg;
+  }
   return null;
+}
+
+function walkRuleList(
+  rules: CSSRuleList,
+  discovered: Set<string>,
+  skipped: Set<string>,
+  depth = 0
+): void {
+  if (!rules || depth > 6) return;
+  for (let j = 0; j < rules.length; j += 1) {
+    const rule = rules[j] as CSSStyleRule & { cssRules?: CSSRuleList };
+    if (!rule) continue;
+
+    if (rule.style) {
+      const st = rule.style;
+      for (let k = 0; k < st.length; k += 1) {
+        const prop = st[k];
+        if (!prop || !prop.startsWith('--')) continue;
+        if (IGNORE_VAR_RX.test(prop)) continue;
+        if (!DISCOVER_VAR_RX.test(prop)) continue;
+
+        if (NON_COLOR_PROP_RX.test(prop)) {
+          skipped.add(prop);
+          continue;
+        }
+
+        const rawVal = st.getPropertyValue(prop);
+        if (!isColorLikeValue(rawVal)) {
+          skipped.add(prop);
+          continue;
+        }
+
+        discovered.add(prop);
+      }
+    }
+
+    if ('cssRules' in rule && rule.cssRules) {
+      try {
+        walkRuleList(rule.cssRules, discovered, skipped, depth + 1);
+      } catch {
+        // Ignore restricted nested rules
+      }
+    }
+  }
 }
 
 export function scanAndOverrideHostVars(
@@ -81,31 +130,7 @@ export function scanAndOverrideHostVars(
       }
       if (!rules) continue;
       scannedSheets += 1;
-
-      for (let j = 0; j < rules.length; j += 1) {
-        const rule = rules[j] as CSSStyleRule;
-        if (!rule || !rule.style) continue;
-        const st = rule.style;
-        for (let k = 0; k < st.length; k += 1) {
-          const prop = st[k];
-          if (!prop || !prop.startsWith('--')) continue;
-          if (IGNORE_VAR_RX.test(prop)) continue;
-          if (!DISCOVER_VAR_RX.test(prop)) continue;
-
-          if (NON_COLOR_PROP_RX.test(prop)) {
-            skipped.add(prop);
-            continue;
-          }
-
-          const rawVal = st.getPropertyValue(prop);
-          if (!isColorLikeValue(rawVal)) {
-            skipped.add(prop);
-            continue;
-          }
-
-          discovered.add(prop);
-        }
-      }
+      walkRuleList(rules, discovered, skipped, 0);
     }
   } catch {
     // Silent fallback
