@@ -210,7 +210,7 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
       if (
         next &&
         !next.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
-        next.getBoundingClientRect().height <= 4
+        (next.getAttribute(MODULE_ATTR) === 'parked-spacer' || next.getBoundingClientRect().height <= 4)
       ) {
         desiredModules.set(next, 'parked-spacer');
       }
@@ -238,16 +238,17 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
       if (
         prev &&
         !prev.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
-        prev.getBoundingClientRect().height <= 4
+        (prev.getAttribute(MODULE_ATTR) === 'parked-spacer' || prev.getBoundingClientRect().height <= 4)
       ) {
         desiredModules.set(prev, 'parked-spacer');
       }
       continue;
     }
 
-    if (i === 0 && !child.querySelector('button, a')) {
+    if (i === 0 && !child.querySelector('button, a, [data-testid="conversation-list-sidebar"], [data-testid="sidebar-navigation-items"]')) {
+      const alreadySpacer = child.getAttribute(MODULE_ATTR) === 'parked-spacer';
       const h = child.getBoundingClientRect().height;
-      if (h >= 20 && h <= 64) {
+      if (alreadySpacer || (h >= 20 && h <= 64)) {
         desiredModules.set(child, 'parked-spacer');
       }
     }
