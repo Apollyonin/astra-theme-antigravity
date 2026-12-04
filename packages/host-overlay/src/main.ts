@@ -5,11 +5,14 @@ import {
   resetTitleBarCache,
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
+import { HostDomObserver } from './dom-adapters/host-observer';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
 import { CanvasFxController } from './effects/canvas-fx';
 import { clearPhaseWave, playPhaseWave } from './effects/shockwave';
+import { ConfigBridge, type DeployBootstrapMeta } from './theme-engine/config-bridge';
 import { scanAndOverrideHostVars, type CssomSweepReport } from './theme-engine/cssom-sweeper';
+import { ScheduleWatcher } from './theme-engine/schedule-watcher';
 import { AstraStateStore, type ActivityOverride } from './theme-engine/state';
 import { refreshStageClock, syncEmptyHero, syncSidebarCrest, syncStageLayer } from './widgets/stage-and-chrome';
 import { mountOrUpdateTopbarBadge } from './widgets/topbar-badge';
@@ -41,27 +44,30 @@ export interface AdAstraPublicApi {
   getState: () => AstraConfig;
   listPresets: () => PhasePreset[];
   getSweepReport: () => CssomSweepReport;
+  getBootstrapMeta: () => DeployBootstrapMeta;
   applyExternalConfig: (next: Partial<AstraConfig>) => void;
+  __applyExternalConfig: (next: Partial<AstraConfig>) => void;
 }
 
 class AdAstraRuntime {
   private store = new AstraStateStore();
+  private bridge = new ConfigBridge();
   private canvasFx = new CanvasFxController();
+  private domObserver = new HostDomObserver();
+  private scheduleWatcher = new ScheduleWatcher();
   private lastSweep: CssomSweepReport = {
     scannedSheets: 0,
     overriddenVars: [],
     skippedNonColorVars: [],
   };
-  private lastHandledCommandId = '';
   private clockTimer = 0;
-  private rafSyncId = 0;
-  private observer: MutationObserver | null = null;
   private eventsBound = false;
 
   public start(): void {
+    safeRun('hydrateBootstrap', () => this.bridge.hydrateFromBootstrap(this.store));
     this.bindEvents();
     this.sync(false);
-    this.startObserverAndClock();
+    this.startWatchers();
 
     const cfg = this.store.getConfig();
     if (cfg.enabled && cfg.bootOnStart && !hasBootedInSession()) {
@@ -84,17 +90,10 @@ class AdAstraRuntime {
   public sync(withWave: boolean): void {
     const cfg = this.store.getConfig();
     const preset = this.store.getActivePreset();
-    const manual = this.store.getActivityOverride();
-    const streaming = manual ? manual === 'active' : detectHostStreaming();
+    const streaming = this.resolveStreamingState();
 
     safeRun('rootAttrs', () => this.store.applyRootAttributes());
-    safeRun('streamingAttr', () => {
-      if (cfg.enabled && streaming) {
-        document.documentElement.setAttribute('data-astra-streaming', '1');
-      } else {
-        document.documentElement.removeAttribute('data-astra-streaming');
-      }
-    });
+    safeRun('syncStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
 
     const report = safeRun('cssomSweep', () => scanAndOverrideHostVars(cfg.enabled, preset.palette));
     if (report) this.lastSweep = report;
@@ -110,23 +109,9 @@ class AdAstraRuntime {
 
     safeRun('sidebarCrest', () => syncSidebarCrest(cfg.enabled));
     safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
-    safeRun('topbarBadge', () =>
-      mountOrUpdateTopbarBadge(cfg.enabled, streaming, preset, {
-        onCyclePhase: () => {
-          this.store.cyclePreset();
-          playRelaySound(this.store.getConfig().sound, 'phase');
-          this.sync(true);
-        },
-        onToggleEnabled: () => {
-          const next = !this.store.getConfig().enabled;
-          this.store.patchLocal({ enabled: next });
-          playRelaySound(this.store.getConfig().sound, next ? 'on' : 'off');
-          this.sync(next);
-        },
-      })
-    );
-
+    safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
+    safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
     if (withWave && cfg.enabled) {
       safeRun('shockwave', () => playPhaseWave(cfg.enabled, cfg.motion));
@@ -139,7 +124,63 @@ class AdAstraRuntime {
     }
   }
 
+  private resolveStreamingState(): boolean {
+    const manual = this.store.getActivityOverride();
+    return manual ? manual === 'active' : detectHostStreaming();
+  }
+
+  private syncStreamingAttr(enabled: boolean, streaming: boolean): void {
+    if (enabled && streaming) {
+      document.documentElement.setAttribute('data-astra-streaming', '1');
+    } else {
+      document.documentElement.removeAttribute('data-astra-streaming');
+    }
+  }
+
+  private syncTopbarBadge(enabled: boolean, streaming: boolean, preset: PhasePreset): void {
+    mountOrUpdateTopbarBadge(enabled, streaming, preset, {
+      onCyclePhase: () => {
+        this.store.cyclePreset();
+        playRelaySound(this.store.getConfig().sound, 'phase');
+        this.sync(true);
+      },
+      onToggleEnabled: () => {
+        const next = !this.store.getConfig().enabled;
+        this.store.patchLocal({ enabled: next });
+        playRelaySound(this.store.getConfig().sound, next ? 'on' : 'off');
+        this.sync(next);
+      },
+    });
+  }
+
+  private applyExternal(next: Partial<AstraConfig>): void {
+    const outcome = safeRun('applyExternalConfig', () =>
+      this.bridge.applyExternalConfig(this.store, next)
+    );
+    this.sync(Boolean(outcome?.phaseChanged));
+
+    if (outcome?.phaseChanged) {
+      playRelaySound(this.store.getConfig().sound, 'phase');
+    }
+
+    if (outcome?.commandToRun === 'replay_boot') {
+      const cfg = this.store.getConfig();
+      if (!cfg.enabled) {
+        this.store.patchLocal({ enabled: true });
+        this.sync(false);
+      }
+      playBootSplash(this.store.getActivePreset(), this.store.getConfig().sound, this.store.getConfig().motion);
+    } else if (outcome?.commandToRun === 'test_shockwave') {
+      const cfg = this.store.getConfig();
+      playPhaseWave(cfg.enabled, cfg.motion);
+    }
+  }
+
   public getApi(): AdAstraPublicApi {
+    const applyExternalBound = (next: Partial<AstraConfig>): void => {
+      this.applyExternal(next);
+    };
+
     return {
       version: '3.0.0',
       brand: 'Ad Astra',
@@ -207,20 +248,9 @@ class AdAstraRuntime {
         overriddenVars: [...this.lastSweep.overriddenVars],
         skippedNonColorVars: [...this.lastSweep.skippedNonColorVars],
       }),
-      applyExternalConfig: (next: Partial<AstraConfig>) => {
-        this.store.applyExternalConfig(next);
-        this.sync(false);
-        const cmd = next.pendingCommand;
-        if (
-          cmd &&
-          cmd.type === 'replay_boot' &&
-          cmd.id !== this.lastHandledCommandId &&
-          Date.now() - cmd.issuedAt < 15_000
-        ) {
-          this.lastHandledCommandId = cmd.id;
-          playBootSplash(this.store.getActivePreset(), this.store.getConfig().sound, this.store.getConfig().motion);
-        }
-      },
+      getBootstrapMeta: () => this.bridge.getDeployMeta(),
+      applyExternalConfig: applyExternalBound,
+      __applyExternalConfig: applyExternalBound,
     };
   }
 
@@ -281,44 +311,22 @@ class AdAstraRuntime {
     });
   }
 
-  private startObserverAndClock(): void {
-    if (!this.observer && document.body) {
-      this.observer = new MutationObserver(() => {
-        if (this.rafSyncId) return;
-        this.rafSyncId = window.requestAnimationFrame(() => {
-          this.rafSyncId = 0;
-          const cfg = this.store.getConfig();
-          const preset = this.store.getActivePreset();
-          const manual = this.store.getActivityOverride();
-          const streaming = manual ? manual === 'active' : detectHostStreaming();
+  private startWatchers(): void {
+    this.domObserver.start(() => {
+      const cfg = this.store.getConfig();
+      const preset = this.store.getActivePreset();
+      const streaming = this.resolveStreamingState();
 
-          safeRun('obsSidebar', () => syncSidebarCrest(cfg.enabled));
-          safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
-          safeRun('obsBadge', () =>
-            mountOrUpdateTopbarBadge(cfg.enabled, streaming, preset, {
-              onCyclePhase: () => {
-                this.store.cyclePreset();
-                playRelaySound(this.store.getConfig().sound, 'phase');
-                this.sync(true);
-              },
-              onToggleEnabled: () => {
-                const next = !this.store.getConfig().enabled;
-                this.store.patchLocal({ enabled: next });
-                playRelaySound(this.store.getConfig().sound, next ? 'on' : 'off');
-                this.sync(next);
-              },
-            })
-          );
-        });
-      });
+      safeRun('obsStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
+      safeRun('obsSidebar', () => syncSidebarCrest(cfg.enabled));
+      safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
+      safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
+    });
 
-      this.observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'data-selected', 'aria-selected'],
-      });
-    }
+    this.scheduleWatcher.start(this.store, () => {
+      playRelaySound(this.store.getConfig().sound, 'phase');
+      this.sync(true);
+    });
 
     if (!this.clockTimer) {
       this.clockTimer = window.setInterval(() => {

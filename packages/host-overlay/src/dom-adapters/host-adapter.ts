@@ -19,10 +19,34 @@ export function getMainWorkspace(): HTMLElement | null {
   return queryFirst(HOST_SELECTORS.mainWorkspace);
 }
 
+function isElementVisible(el: HTMLElement): boolean {
+  if (el.offsetParent === null) {
+    const style = window.getComputedStyle(el);
+    if (style.position !== 'fixed' || style.display === 'none') {
+      return false;
+    }
+  }
+  const style = window.getComputedStyle(el);
+  return style.display !== 'none' && style.visibility !== 'hidden';
+}
+
 export function hasRenderedMessages(): boolean {
   const main = getMainWorkspace();
   if (!main) return false;
-  return hasAny(HOST_SELECTORS.messageContent, main);
+  for (const sel of HOST_SELECTORS.messageContent) {
+    try {
+      const nodes = main.querySelectorAll(sel);
+      for (let i = 0; i < nodes.length; i += 1) {
+        const node = nodes[i];
+        if (node instanceof HTMLElement && isElementVisible(node)) {
+          return true;
+        }
+      }
+    } catch {
+      // Ignore invalid selector
+    }
+  }
+  return false;
 }
 
 export function detectHostStreaming(): boolean {

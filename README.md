@@ -19,22 +19,26 @@ Ad Astra/
 ## 重构推进阶段
 
 - **阶段 1（已完成）**：设计提取与架构蓝图（`docs/DESIGN_SYSTEM.md`）
-- **阶段 2（当前）**：Monorepo 骨架、`@ad-astra/design-tokens` 与升级版浏览器 Playground
-- **阶段 3（规划）**：完善 `host-overlay` 宿主适配与 `deployer/patch_asar.py` 无损注入还原链
+- **阶段 2（已完成）**：Monorepo 骨架、`@ad-astra/design-tokens` 与升级版浏览器 Playground
+- **阶段 3（已完成）**：`host-overlay` 宿主适配层（`HostDomObserver` / `ScheduleWatcher` / `ConfigBridge`）与 `deployer` 无损 ASAR 注入/还原链
 - **阶段 4（规划）**：实现官方 MCP App `mcp-studio` 与 `sync_plugin.py` 插件一键部署
 
-## 快速启动浏览器 Playground
+## 快速启动与部署命令
 
 ```powershell
+# 启动浏览器 Playground
 npm install
 npm run dev:playground
-```
 
-构建全量产物（Tokens + Overlay + Playground）：
-
-```powershell
+# 构建全量产物 + 检查 ASAR 与干跑校验
 npm run typecheck
 npm run build
+npm run check:asar
+npm run dry-run:asar
+
+# Windows 一键部署 / 无损恢复原版
+.\packages\deployer\apply_astra.ps1 -Action apply -Build -RestartAntigravity
+.\packages\deployer\apply_astra.ps1 -Action restore -RestartAntigravity
 ```
 
 ## 安全与合规红线

@@ -12,7 +12,10 @@
     "build:overlay": "npm -w @ad-astra/host-overlay run build:overlay",
     "build": "npm run build:tokens && npm run build:overlay && npm run build:playground",
     "dev:playground": "npm -w @ad-astra/host-overlay run dev",
-    "typecheck": "npm run build:tokens && npm -w @ad-astra/host-overlay run typecheck"
+    "typecheck": "npm run build:tokens && npm -w @ad-astra/host-overlay run typecheck",
+    "check:asar": "python packages/deployer/patch_asar.py --check",
+    "dry-run:asar": "python packages/deployer/patch_asar.py --dry-run",
+    "sync:overlay": "npm run build:tokens && npm run build:overlay && python packages/deployer/patch_asar.py --sync-assets"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

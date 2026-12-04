@@ -1,15 +1,21 @@
 export const HOST_SELECTORS = {
+  titleBar: ['header', '[data-testid="title-bar"]', '.titlebar'],
   titleMenuBar: ['[data-testid="title-menu-bar"]'],
+  auxTab: ['.agy-aux-tab'],
   sidebarNav: [
     'div[role="navigation"].bg-sidebar',
     'div[role="navigation"][aria-label="Sidebar"]',
   ],
+  newChatButton: ['a[data-testid="new-conversation-button"]'],
+  conversationRow: ['div[data-testid="conversation-row-sidebar"]'],
   mainWorkspace: ['main'],
   messageContent: [
     '[data-quotable="true"]',
     '[data-testid="planner-response-text"]',
     '.markdown-body',
   ],
+  thinkingBlock: ['[data-testid="thinking-block"]', '.astra-thinking-card'],
+  codeBlock: ['.markdown-body pre', 'pre code'],
   composerRoot: ['.surface-composer'],
   streamingStopButton: [
     'button[aria-label*="Stop"]',
