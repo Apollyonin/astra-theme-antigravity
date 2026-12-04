@@ -12,7 +12,9 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = Resolve-Path (Join-Path $ScriptDir "..\..")
 $Patcher = Join-Path $ScriptDir "patch_asar.py"
 
-if ($Build -or ($Action -in @("apply", "ensure", "sync-assets"))) {
+$HasBuiltOverlay = Test-Path (Join-Path $RepoRoot "packages\host-overlay\dist\overlay.js")
+$HasRootPkg = Test-Path (Join-Path $RepoRoot "package.json")
+if ($Build -or (-not $HasBuiltOverlay -and $HasRootPkg)) {
   Push-Location $RepoRoot
   try {
     Write-Host "[AD ASTRA] Building design-tokens and host-overlay..." -ForegroundColor Cyan

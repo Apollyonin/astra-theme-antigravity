@@ -1,8 +1,8 @@
 {
   "name": "ad-astra-monorepo",
-  "version": "3.0.0",
+  "version": "4.2.2",
   "private": true,
-  "description": "Ad Astra // LONE TRAIL v3.0 — Dual-track decoupled UI architecture for Google Antigravity",
+  "description": "Ad Astra // LONE TRAIL v4.2.2 — Dual-track decoupled UI architecture for Google Antigravity",
   "workspaces": [
     "packages/*"
   ],
@@ -18,7 +18,8 @@
     "dry-run:asar": "python packages/deployer/patch_asar.py --dry-run",
     "sync:overlay": "npm run build:tokens && npm run build:overlay && python packages/deployer/patch_asar.py --sync-assets",
     "sync:plugin": "npm run build:tokens && npm run build:studio && python packages/deployer/sync_plugin.py --sync",
-    "sync:all": "npm run build && python packages/deployer/patch_asar.py --sync-assets && python packages/deployer/sync_plugin.py --sync"
+    "sync:all": "npm run build && python packages/deployer/patch_asar.py --sync-assets && python packages/deployer/sync_plugin.py --sync",
+    "pack:release": "node scripts/pack-release.mjs"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

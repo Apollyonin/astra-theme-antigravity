@@ -1,6 +1,6 @@
 {
   "name": "@ad-astra/mcp-studio",
-  "version": "4.2.0",
+  "version": "4.2.2",
   "type": "module",
   "dependencies": {
     "@ad-astra/design-tokens": "*",

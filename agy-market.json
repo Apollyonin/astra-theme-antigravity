@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "pluginRoot": ".",
+  "categories": ["ui-themes"],
+  "tags": ["theme", "lone-trail", "nasa-punk", "mcp-app", "host-enhancement", "app-asar"],
+  "platforms": ["win32"],
+  "releaseAsset": "ad-astra-studio.tar.gz"
+}
