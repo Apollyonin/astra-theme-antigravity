@@ -43,7 +43,7 @@ html[data-astra-engine="on"] main:not([data-astra-module="crt-monitor"]) {
   align-items: center;
   text-align: center;
   gap: 8px;
-  opacity: 0.22;
+  opacity: 0.30;
   transition: opacity 0.35s ease, transform 0.35s ease;
   user-select: none;
 }
@@ -149,6 +149,15 @@ html[data-astra-engine="on"] .user-msg:hover {
 
 html[data-astra-engine="on"] [data-testid="user-message"] [data-astra-user-bubble="1"] * {
   color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] [data-testid="user-message"] [data-astra-user-bubble="1"] div,
+html[data-astra-engine="on"] [data-testid="user-message"] [data-astra-user-bubble="1"] p,
+html[data-astra-engine="on"] [data-testid="user-message"] [data-astra-user-bubble="1"] span {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 html[data-astra-engine="on"] [data-testid="user-message"] img {
@@ -305,7 +314,7 @@ html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-module="crt-monito
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] #adastra-empty-hero {
-  opacity: 0.28;
+  opacity: 0.36;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] [data-testid="user-message"] [data-astra-user-bubble="1"],

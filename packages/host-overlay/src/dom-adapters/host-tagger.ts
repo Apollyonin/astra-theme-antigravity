@@ -87,8 +87,10 @@ function collectUserMessageBubbles(): Map<HTMLElement, string> {
         fallbackMatch = el;
       }
       if (!el.querySelector('img')) {
-        noImgMatch = el;
-        break;
+        const text = (el.textContent || '').trim();
+        if (!noImgMatch || text === (noImgMatch.textContent || '').trim()) {
+          noImgMatch = el;
+        }
       }
     }
 

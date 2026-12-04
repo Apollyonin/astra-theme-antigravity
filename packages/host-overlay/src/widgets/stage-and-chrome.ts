@@ -76,6 +76,42 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
       '<canvas id="adastra-fx-canvas"></canvas>' +
       '<div class="adastra-stage-scanline" aria-hidden="true"></div>' +
       buildCornerRegistrationMarks() +
+      '<svg class="adastra-stage-vernier" viewBox="0 0 420 260" fill="none">' +
+        '<path d="M14 26 H188 M14 26 V168" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.72"/>' +
+        '<path d="M40 20V26M70 22V26M100 18V26M130 22V26M160 20V26" stroke="currentColor" stroke-width="0.8"/>' +
+        '<path d="M8 52H14M10 78H14M6 104H14M10 130H14M8 156H14" stroke="currentColor" stroke-width="0.8"/>' +
+        '<rect x="20" y="34" width="12" height="2" fill="var(--astra-accent, #b93a32)" fill-opacity="0.75"/>' +
+        '<rect x="34" y="34" width="12" height="2" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.75"/>' +
+        '<rect x="48" y="34" width="12" height="2" fill="var(--astra-teal, #74b8ae)" fill-opacity="0.75"/>' +
+        '<line x1="20" y1="54" x2="218" y2="210" stroke="currentColor" stroke-width="0.75" stroke-dasharray="4 6" stroke-opacity="0.55"/>' +
+        '<circle cx="138" cy="147" r="14" stroke="currentColor" stroke-width="0.85" stroke-dasharray="3 4"/>' +
+        '<circle cx="138" cy="147" r="2.6" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.8"/>' +
+        '<path d="M128 147 H148 M138 137 V157" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.75"/>' +
+        '<text x="20" y="48" fill="currentColor" fill-opacity="0.72" font-family="monospace" font-size="7.5" letter-spacing="1.4">FAR-SIGHT OPTICS // SEC-04</text>' +
+        '<text x="20" y="182" fill="currentColor" fill-opacity="0.55" font-family="monospace" font-size="7" letter-spacing="1.2">RHINE LAB · PIONEER // RA 14h29m · DEC -62°40\'</text>' +
+      '</svg>' +
+      '<svg class="adastra-stage-horizon" viewBox="0 0 960 460" fill="none">' +
+        '<g class="adastra-horizon-drift">' +
+          '<path d="M72 456 Q 520 148 952 292" stroke="currentColor" stroke-width="1.15" stroke-opacity="0.78"/>' +
+          '<path d="M148 458 Q 542 192 954 334" stroke="var(--astra-teal, #74b8ae)" stroke-width="1" stroke-dasharray="5 7" stroke-opacity="0.7"/>' +
+          '<path d="M22 456 Q 486 98 948 242" stroke="var(--astra-ochre, #e59a38)" stroke-width="0.85" stroke-dasharray="2 8" stroke-opacity="0.62"/>' +
+          '<path d="M360 278 L368 266 M480 245 L484 231 M600 232 L600 218 M720 238 L716 224 M836 262 L828 249" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.65"/>' +
+          '<circle cx="484" cy="245" r="5.5" stroke="var(--astra-ochre, #e59a38)" stroke-width="1.1"/>' +
+          '<circle cx="484" cy="245" r="2.4" fill="var(--astra-ochre, #e59a38)"/>' +
+          '<circle cx="720" cy="238" r="4.5" stroke="var(--astra-accent, #b93a32)" stroke-width="1.1"/>' +
+          '<circle cx="720" cy="238" r="2" fill="var(--astra-accent, #b93a32)"/>' +
+          '<circle cx="600" cy="278" r="3" fill="var(--astra-teal, #74b8ae)"/>' +
+          '<g transform="translate(808, 300) scale(0.95)" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72">' +
+            '<path d="M10 18c-3.3 0-6-2.7-6-6s2.7-6 6-6c4.2 0 7.2 4.2 10 6 2.8 1.8 5.8 6 10 6 3.3 0 6-2.7 6-6s-2.7-6-6-6c-4.2 0-7.2 4.2-10 6-2.8 1.8-5.8 6-10 6z"/>' +
+            '<line x1="7.5" y1="12" x2="12.5" y2="12" stroke-width="1.1"/>' +
+            '<line x1="10" y1="9.5" x2="10" y2="14.5" stroke-width="1.1"/>' +
+            '<line x1="27.5" y1="12" x2="32.5" y2="12" stroke-width="1.1"/>' +
+          '</g>' +
+          '<text x="484" y="216" text-anchor="middle" fill="currentColor" fill-opacity="0.72" font-family="monospace" font-size="8" letter-spacing="1.8">ORBITAL HORIZON // ALT 408.2 KM</text>' +
+          '<text x="720" y="212" text-anchor="middle" fill="var(--astra-ochre, #e59a38)" fill-opacity="0.78" font-family="monospace" font-size="7.5" letter-spacing="1.6">APOGEE SYNC</text>' +
+          '<text x="760" y="348" text-anchor="end" fill="currentColor" fill-opacity="0.58" font-family="monospace" font-size="7.5" letter-spacing="1.5">LONE TRAIL · VECTOR +359°</text>' +
+        '</g>' +
+      '</svg>' +
       '<svg class="adastra-stage-ripples" viewBox="0 0 640 640" fill="none">' +
         '<g class="adastra-spin-slow">' +
           '<circle cx="320" cy="320" r="290" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10"/>' +
@@ -85,11 +121,17 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
           '<line x1="16" y1="320" x2="624" y2="320" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 10"/>' +
           '<path d="M320 22V38M320 602V618M22 320H38M602 320H618" stroke="currentColor" stroke-width="1.1"/>' +
           '<path d="M115 115L125 125M515 515L525 525M525 115L515 125M125 515L115 525" stroke="currentColor" stroke-width="0.9"/>' +
+          '<text x="326" y="42" fill="currentColor" fill-opacity="0.65" font-family="monospace" font-size="8" letter-spacing="1.2">000°N</text>' +
+          '<text x="580" y="314" fill="currentColor" fill-opacity="0.65" font-family="monospace" font-size="8" letter-spacing="1.2">090°E</text>' +
+          '<text x="326" y="608" fill="currentColor" fill-opacity="0.65" font-family="monospace" font-size="8" letter-spacing="1.2">180°S</text>' +
+          '<text x="42" y="314" fill="currentColor" fill-opacity="0.65" font-family="monospace" font-size="8" letter-spacing="1.2">270°W</text>' +
         '</g>' +
         '<g class="adastra-spin-rev">' +
           '<ellipse class="adastra-ripple-hi" cx="320" cy="320" rx="268" ry="122" transform="rotate(-26 320 320)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6"/>' +
           '<ellipse cx="320" cy="320" rx="196" ry="84" transform="rotate(24 320 320)" stroke="currentColor" stroke-width="1"/>' +
           '<circle class="adastra-ripple-hi" cx="508" cy="238" r="5" fill="currentColor"/>' +
+          '<circle cx="152" cy="402" r="3.6" fill="var(--astra-teal, #74b8ae)"/>' +
+          '<circle cx="152" cy="402" r="8" stroke="var(--astra-teal, #74b8ae)" stroke-opacity="0.48" stroke-width="0.9"/>' +
         '</g>' +
       '</svg>' +
       '<svg class="adastra-stage-compass" viewBox="0 0 420 420" fill="none">' +

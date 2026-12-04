@@ -12,7 +12,7 @@
   height: 58px;
   pointer-events: none;
   color: var(--astra-ripple-ink);
-  opacity: 0.78;
+  opacity: 0.88;
 }
 
 #adastra-stage-layer .adastra-cm-tl { top: 38px; left: 10px; }

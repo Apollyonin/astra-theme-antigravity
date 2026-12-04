@@ -68,6 +68,8 @@ export class CanvasFxController {
   private mode: '' | 'light' | 'dark' = '';
   private mouseX = 0;
   private mouseY = 0;
+  private smoothMouseX = 0;
+  private smoothMouseY = 0;
   private sweepAngle = -Math.PI * 0.35;
   private streamFactor = 1;
   private markers: TelemetryMarker[] = createTelemetryMarkers();
@@ -160,12 +162,19 @@ export class CanvasFxController {
       const streaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
       this.streamFactor += ((streaming ? 1.8 : 1.0) - this.streamFactor) * 0.08;
       const speedScale = this.streamFactor;
-      const glowBoost = 1 + (this.streamFactor - 1) * 0.45;
+      const glowBoost = (1 + (this.streamFactor - 1) * 0.45) * 1.28;
+
+      // Spring-lerp parallax coordinates for fluid, weighty cursor response
+      this.smoothMouseX += (this.mouseX - this.smoothMouseX) * 0.14;
+      this.smoothMouseY += (this.mouseY - this.smoothMouseY) * 0.14;
 
       ctx.clearRect(0, 0, w, h);
 
       // Horizon arc + off-center architectural orbital radar sweep with delicate degree ticks
       this.drawOrbitalRadar(ctx, w, h, dark, speedScale, glowBoost);
+
+      // Retro-futurist celestial meridians & orbiting satellite node
+      this.drawCelestialMeridians(ctx, w, h, dark, glowBoost);
 
       // Floating architectural telemetry crosshairs & hollow diamond reticles
       this.drawTelemetryMarkers(ctx, w, h, dark, speedScale, glowBoost);
@@ -181,8 +190,8 @@ export class CanvasFxController {
         if (p.x < -12) p.x = w + 12;
         if (p.x > w + 12) p.x = -12;
 
-        this.posX[i] = p.x + this.mouseX * 14 * p.depth;
-        this.posY[i] = p.y + this.mouseY * 10 * p.depth;
+        this.posX[i] = p.x + this.smoothMouseX * 34 * p.depth;
+        this.posY[i] = p.y + this.smoothMouseY * 26 * p.depth;
       }
 
       // Constellation proximity tether lines (strictly capped alpha for foreground readability)
@@ -236,24 +245,24 @@ export class CanvasFxController {
     this.sweepAngle = (this.sweepAngle + 0.0045 * speedScale) % (Math.PI * 2);
 
     ctx.save();
-    // Subtle planetary horizon arc
+    // Subtle planetary horizon arc (counter-parallax depth)
     ctx.beginPath();
     ctx.arc(
-      w * 0.78 + this.mouseX * 8,
-      h * 1.48 + this.mouseY * 6,
+      w * 0.78 - this.smoothMouseX * 14,
+      h * 1.48 - this.smoothMouseY * 10,
       h * 0.86,
       Math.PI * 1.08,
       Math.PI * 1.92
     );
     ctx.strokeStyle = dark
-      ? `rgba(126, 197, 186, ${Math.min(0.2, 0.12 * glowBoost).toFixed(3)})`
-      : `rgba(22, 24, 28, ${Math.min(0.11, 0.075 * glowBoost).toFixed(3)})`;
-    ctx.lineWidth = 1.15;
+      ? `rgba(126, 197, 186, ${Math.min(0.28, 0.14 * glowBoost).toFixed(3)})`
+      : `rgba(22, 24, 28, ${Math.min(0.16, 0.095 * glowBoost).toFixed(3)})`;
+    ctx.lineWidth = 1.25;
     ctx.stroke();
 
     // Off-center celestial focus radar
-    const fx = w * 0.82 + this.mouseX * 8;
-    const fy = h * 0.25 + this.mouseY * 6;
+    const fx = w * 0.82 + this.smoothMouseX * 22;
+    const fy = h * 0.25 + this.smoothMouseY * 16;
     const fr = Math.max(110, Math.min(w, h) * 0.26);
 
     ctx.beginPath();
@@ -333,6 +342,46 @@ export class CanvasFxController {
     ctx.restore();
   }
 
+  private drawCelestialMeridians(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    dark: boolean,
+    glowBoost: number
+  ): void {
+    ctx.save();
+    const cx = w * 0.44 + this.smoothMouseX * 18;
+    const cy = h * 0.52 + this.smoothMouseY * 14;
+    const rx = Math.max(180, Math.min(w, h) * 0.42);
+
+    ctx.beginPath();
+    ctx.setLineDash([6, 12]);
+    ctx.ellipse(cx, cy, rx, rx * 0.44, -0.26, 0, Math.PI * 2);
+    ctx.strokeStyle = dark
+      ? `rgba(126, 197, 186, ${Math.min(0.18, 0.095 * glowBoost).toFixed(3)})`
+      : `rgba(22, 24, 28, ${Math.min(0.14, 0.078 * glowBoost).toFixed(3)})`;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Orbiting telemetry node along elliptical transfer meridian
+    const satAng = this.sweepAngle * 0.7;
+    const sx = cx + Math.cos(satAng) * rx * Math.cos(-0.26) - Math.sin(satAng) * (rx * 0.44) * Math.sin(-0.26);
+    const sy = cy + Math.cos(satAng) * rx * Math.sin(-0.26) + Math.sin(satAng) * (rx * 0.44) * Math.cos(-0.26);
+    ctx.fillStyle = dark
+      ? `rgba(235, 176, 76, ${Math.min(0.45, 0.28 * glowBoost).toFixed(3)})`
+      : `rgba(185, 58, 50, ${Math.min(0.36, 0.22 * glowBoost).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 6.2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   private drawTelemetryMarkers(
     ctx: CanvasRenderingContext2D,
     w: number,
@@ -342,14 +391,14 @@ export class CanvasFxController {
     glowBoost: number
   ): void {
     ctx.save();
-    ctx.lineWidth = 0.85;
+    ctx.lineWidth = 0.95;
     for (let i = 0; i < this.markers.length; i += 1) {
       const m = this.markers[i];
       m.phase += m.speed * speedScale;
-      const mx = m.xRatio * w + Math.cos(m.phase * 0.5) * 6 + this.mouseX * 12 * m.depth;
-      const my = m.yRatio * h + Math.sin(m.phase * 0.65) * 6 + this.mouseY * 10 * m.depth;
-      const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(m.phase));
-      const baseAlpha = Math.min(dark ? 0.24 : 0.17, (dark ? 0.14 : 0.105) * pulse * glowBoost);
+      const mx = m.xRatio * w + Math.cos(m.phase * 0.5) * 7 + this.smoothMouseX * 28 * m.depth;
+      const my = m.yRatio * h + Math.sin(m.phase * 0.65) * 7 + this.smoothMouseY * 22 * m.depth;
+      const pulse = 0.48 + 0.52 * (0.5 + 0.5 * Math.sin(m.phase));
+      const baseAlpha = Math.min(dark ? 0.34 : 0.24, (dark ? 0.19 : 0.145) * pulse * glowBoost);
 
       if (dark) {
         ctx.strokeStyle =

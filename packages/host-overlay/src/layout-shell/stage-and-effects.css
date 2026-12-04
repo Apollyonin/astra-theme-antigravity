@@ -5,6 +5,7 @@
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  contain: strict;
   user-select: none;
 }
 
@@ -18,12 +19,15 @@
 
 .adastra-stage-ripples {
   position: absolute;
-  top: -150px;
-  right: -130px;
-  width: 640px;
-  height: 640px;
+  top: -140px;
+  right: -120px;
+  width: 660px;
+  height: 660px;
   color: var(--astra-ripple-ink);
-  opacity: 0.34;
+  opacity: 0.48;
+  will-change: transform;
+  transform: translate3d(calc(var(--astra-mx, 0) * 26px), calc(var(--astra-my, 0) * 20px), 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .adastra-stage-ripples .adastra-spin-slow {
@@ -42,13 +46,16 @@
 
 .adastra-stage-compass {
   position: absolute;
-  bottom: -140px;
-  left: -130px;
-  width: 420px;
-  height: 420px;
+  bottom: -130px;
+  left: -120px;
+  width: 440px;
+  height: 440px;
   color: var(--astra-ripple-ink);
-  opacity: 0.24;
+  opacity: 0.38;
   pointer-events: none;
+  will-change: transform;
+  transform: translate3d(calc(var(--astra-mx, 0) * -22px), calc(var(--astra-my, 0) * -16px), 0);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .adastra-stage-compass .adastra-compass-outer {
@@ -59,6 +66,34 @@
 .adastra-stage-compass .adastra-compass-inner {
   transform-origin: 210px 210px;
   animation: adastraSpinRev 115s linear infinite;
+}
+
+.adastra-stage-horizon {
+  position: absolute;
+  right: -24px;
+  bottom: 18px;
+  width: min(920px, 76vw);
+  height: auto;
+  color: var(--astra-ripple-ink);
+  opacity: 0.42;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(calc(var(--astra-mx, 0) * 18px), calc(var(--astra-my, 0) * 12px), 0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.adastra-stage-vernier {
+  position: absolute;
+  left: 258px;
+  top: 124px;
+  width: 380px;
+  height: auto;
+  color: var(--astra-ripple-ink);
+  opacity: 0.38;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(calc(var(--astra-mx, 0) * -16px), calc(var(--astra-my, 0) * 14px), 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .adastra-stage-scanline {
@@ -157,11 +192,19 @@ html[data-astra-engine="on"][data-astra-streaming="1"] .adastra-rib-beacon {
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-ripples {
-  opacity: 0.40;
+  opacity: 0.54;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-compass {
-  opacity: 0.30;
+  opacity: 0.44;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-horizon {
+  opacity: 0.48;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-vernier {
+  opacity: 0.44;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-scanline {
@@ -997,6 +1040,10 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .adastra-stage-ripples,
+  .adastra-stage-compass,
+  .adastra-stage-horizon,
+  .adastra-stage-vernier,
   .adastra-stage-ripples .adastra-spin-slow,
   .adastra-stage-ripples .adastra-spin-rev,
   .adastra-stage-compass .adastra-compass-outer,

@@ -357,6 +357,9 @@ class AdAstraRuntime {
     this.eventAbort = new AbortController();
     const { signal } = this.eventAbort;
 
+    let mouseRaf = 0;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
     window.addEventListener(
       'mousemove',
       (e) => {
@@ -364,7 +367,19 @@ class AdAstraRuntime {
         if (!cfg.enabled || !cfg.motion) return;
         const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
         const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+        lastMouseX = nx;
+        lastMouseY = ny;
         this.canvasFx.setMouseOffset(nx, ny);
+        if (mouseRaf) return;
+        mouseRaf = window.requestAnimationFrame(() => {
+          mouseRaf = 0;
+          const stage = document.getElementById('adastra-stage-layer');
+          if (!stage) return;
+          const mx = Math.max(-1, Math.min(1, lastMouseX * 2));
+          const my = Math.max(-1, Math.min(1, lastMouseY * 2));
+          stage.style.setProperty('--astra-mx', mx.toFixed(3));
+          stage.style.setProperty('--astra-my', my.toFixed(3));
+        });
       },
       { passive: true, signal }
     );
