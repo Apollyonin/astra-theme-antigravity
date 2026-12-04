@@ -112,8 +112,7 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] .agy-ro
   transition: opacity 0.14s ease !important;
 }
 
-html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:hover .agy-row-actions,
-html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:focus-within .agy-row-actions {
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:hover .agy-row-actions {
   opacity: 1 !important;
   pointer-events: auto !important;
   background: var(--astra-side-elev) !important;
@@ -123,31 +122,22 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:focus-w
 }
 
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"]:hover .agy-row-actions,
-html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"]:focus-within .agy-row-actions,
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary:hover .agy-row-actions,
-html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary:focus-within .agy-row-actions,
-html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:hover .agy-row-actions,
-html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:focus-within .agy-row-actions {
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:hover .agy-row-actions {
   background: var(--astra-row-active-bg) !important;
   background-color: var(--astra-row-active-bg) !important;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"][data-selected="true"]:hover .agy-row-actions,
-html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"][data-selected="true"]:focus-within .agy-row-actions,
 html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary:hover .agy-row-actions,
-html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary:focus-within .agy-row-actions,
-html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:hover .agy-row-actions,
-html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:focus-within .agy-row-actions {
+html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:hover .agy-row-actions {
   background: #232834 !important;
   background-color: #232834 !important;
 }
 
 html[data-astra-engine="on"][data-astra-preset="stasis"] div[data-testid="conversation-row-sidebar"][data-selected="true"]:hover .agy-row-actions,
-html[data-astra-engine="on"][data-astra-preset="stasis"] div[data-testid="conversation-row-sidebar"][data-selected="true"]:focus-within .agy-row-actions,
 html[data-astra-engine="on"][data-astra-preset="stasis"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary:hover .agy-row-actions,
-html[data-astra-engine="on"][data-astra-preset="stasis"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary:focus-within .agy-row-actions,
-html[data-astra-engine="on"][data-astra-preset="stasis"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:hover .agy-row-actions,
-html[data-astra-engine="on"][data-astra-preset="stasis"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:focus-within .agy-row-actions {
+html[data-astra-engine="on"][data-astra-preset="stasis"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]:hover .agy-row-actions {
   background: #1c2a36 !important;
   background-color: #1c2a36 !important;
 }

@@ -11,6 +11,17 @@ const COMPOSER_SEND_SELECTOR =
   'button[data-testid="input-send-button"]:not([aria-haspopup]), button[type="submit"]:not([aria-haspopup]), button[aria-label*="Send"]:not([aria-haspopup]), button[aria-label*="发送"]:not([aria-haspopup]), button[aria-label*="Submit"]:not([aria-haspopup]), button[aria-label*="提交"]:not([aria-haspopup])';
 
 const lastRootVars: Record<string, string> = {};
+let lastAuxSig = '';
+let pendingAuxResize = false;
+
+function scheduleAuxResizePulse(): void {
+  if (pendingAuxResize) return;
+  pendingAuxResize = true;
+  window.requestAnimationFrame(() => {
+    pendingAuxResize = false;
+    window.dispatchEvent(new Event('resize'));
+  });
+}
 
 function setRootVarIfChanged(name: string, value: string): void {
   if (lastRootVars[name] === value) return;
@@ -45,10 +56,13 @@ function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
   document.querySelectorAll(`[${CRT_MODE_ATTR}]`).forEach((el) => el.removeAttribute(CRT_MODE_ATTR));
+  document.documentElement.removeAttribute('data-astra-has-aux');
   removeRootVar('--astra-deck-top');
   removeRootVar('--astra-archive-width');
   removeRootVar('--astra-archive-top');
   removeRootVar('--astra-monitor-top');
+  removeRootVar('--astra-aux-top');
+  lastAuxSig = '';
 }
 
 function clearAllTags(): void {
@@ -313,15 +327,24 @@ function resolveSplitAndColumns(nav: HTMLElement): {
   const navCol = findDirectChildContaining(split, nav) || nav;
   let mainCol: HTMLElement | null = null;
   let bestWidth = 0;
+  let composerCol: HTMLElement | null = null;
   for (let i = 0; i < split.children.length; i += 1) {
     const child = split.children[i];
     if (!(child instanceof HTMLElement)) continue;
     if (child === navCol || child.contains(nav)) continue;
     const w = child.getBoundingClientRect().width;
-    if (w > 200 && w > bestWidth) {
+    if (w <= 200) continue;
+    if (child.querySelector('.surface-composer, [data-testid="conversation-navigator"], main')) {
+      composerCol = child;
+      break;
+    }
+    if (w > bestWidth) {
       mainCol = child;
       bestWidth = w;
     }
+  }
+  if (composerCol) {
+    mainCol = composerCol;
   }
 
   return { split, navCol, mainCol };
@@ -378,6 +401,96 @@ function resolveCrtMonitor(mainCol: HTMLElement, breadcrumb: HTMLElement | null)
   }
 
   return mainCol;
+}
+
+interface AuxPanelMatch {
+  auxRoot: HTMLElement;
+  auxBay: HTMLElement;
+  auxHeader: HTMLElement | null;
+}
+
+function findRightSiblingAuxCandidate(
+  container: HTMLElement,
+  leftAnchor: HTMLElement,
+  excludeNav: HTMLElement,
+  breadcrumb: HTMLElement | null
+): HTMLElement | null {
+  const anchorRight = leftAnchor.getBoundingClientRect().right;
+  let best: HTMLElement | null = null;
+  let bestArea = 0;
+  for (let i = 0; i < container.children.length; i += 1) {
+    const child = container.children[i];
+    if (!(child instanceof HTMLElement)) continue;
+    if (child === leftAnchor || child === excludeNav || child.contains(leftAnchor) || child.contains(excludeNav)) {
+      continue;
+    }
+    if (breadcrumb && (child === breadcrumb || child.contains(breadcrumb))) {
+      continue;
+    }
+    const r = child.getBoundingClientRect();
+    if (r.width < 160 || r.height < 260) continue;
+    if (r.left < anchorRight - 24) continue;
+    if (!isSafeCrtCandidate(child)) continue;
+    const area = r.width * r.height;
+    if (area > bestArea) {
+      best = child;
+      bestArea = area;
+    }
+  }
+  return best;
+}
+
+function splitAuxHeaderAndBay(auxRoot: HTMLElement): AuxPanelMatch {
+  if (auxRoot.children.length >= 2) {
+    const first = auxRoot.children[0];
+    if (first instanceof HTMLElement) {
+      const fh = first.getBoundingClientRect().height;
+      const looksLikeTabs =
+        fh >= 22 &&
+        fh <= 64 &&
+        (Boolean(first.querySelector('[role="tablist"], nav, button')) || first.children.length >= 1);
+      if (looksLikeTabs) {
+        for (let i = 1; i < auxRoot.children.length; i += 1) {
+          const body = auxRoot.children[i];
+          if (!(body instanceof HTMLElement)) continue;
+          const br = body.getBoundingClientRect();
+          if (br.width >= 160 && br.height >= 200 && isSafeCrtCandidate(body)) {
+            return { auxRoot, auxBay: body, auxHeader: first };
+          }
+        }
+      }
+    }
+  }
+  return { auxRoot, auxBay: auxRoot, auxHeader: null };
+}
+
+function resolveAuxBay(
+  split: HTMLElement,
+  navCol: HTMLElement,
+  mainCol: HTMLElement,
+  crtMonitor: HTMLElement,
+  breadcrumb: HTMLElement | null
+): AuxPanelMatch | null {
+  // Topology A: Direct 3rd column inside [data-testid="sidebar-split"]
+  let auxRoot = findRightSiblingAuxCandidate(split, mainCol, navCol, breadcrumb);
+
+  // Topology B: Horizontal split inside mainCol beside crtMonitor
+  if (!auxRoot && crtMonitor !== mainCol) {
+    let cur: HTMLElement | null = crtMonitor;
+    while (cur && cur !== mainCol) {
+      const parent: HTMLElement | null = cur.parentElement;
+      if (!parent) break;
+      const sib = findRightSiblingAuxCandidate(parent, cur, navCol, breadcrumb);
+      if (sib) {
+        auxRoot = sib;
+        break;
+      }
+      cur = parent;
+    }
+  }
+
+  if (!auxRoot) return null;
+  return splitAuxHeaderAndBay(auxRoot);
 }
 
 function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, string>): void {
@@ -489,6 +602,7 @@ function tagAppShellAndTopChrome(
   split: HTMLElement,
   navCol: HTMLElement,
   mainCol: HTMLElement,
+  auxRoot: HTMLElement | null,
   breadcrumbEl: HTMLElement | null,
   desiredShells: Map<HTMLElement, string>,
   desiredModules: Map<HTMLElement, string>
@@ -509,8 +623,8 @@ function tagAppShellAndTopChrome(
   for (let i = 0; i < split.children.length; i += 1) {
     const child = split.children[i];
     if (!(child instanceof HTMLElement)) continue;
-    if (child === navCol || child === mainCol) continue;
-    if (!desiredModules.has(child)) {
+    if (child === navCol || child === mainCol || child === auxRoot) continue;
+    if (!desiredModules.has(child) && child.getBoundingClientRect().width < 120) {
       desiredModules.set(child, 'split-gutter');
     }
   }
@@ -611,8 +725,29 @@ export function tagHostModules(enabled: boolean): void {
   desiredModules.set(crtMonitor, 'crt-monitor');
   desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
+  const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, breadcrumbEl);
+  if (auxMatch) {
+    const { auxRoot, auxBay, auxHeader } = auxMatch;
+    if (auxBay !== auxRoot) {
+      desiredModules.set(auxRoot, 'aux-bezel');
+      if (auxHeader && !desiredModules.has(auxHeader)) {
+        desiredModules.set(auxHeader, 'breadcrumb-bar');
+      }
+    }
+    desiredModules.set(auxBay, 'aux-bay');
+    desiredCrtModes.set(auxBay, resolveCrtMode(auxBay));
+  }
+
   collectNavChildTags(nav, desiredModules);
-  tagAppShellAndTopChrome(split, navCol, mainCol, breadcrumbEl, desiredShells, desiredModules);
+  tagAppShellAndTopChrome(
+    split,
+    navCol,
+    mainCol,
+    auxMatch ? auxMatch.auxRoot : null,
+    breadcrumbEl,
+    desiredShells,
+    desiredModules
+  );
 
   // Reconcile tags cleanly: removes stale tags from unmounted/swapped containers automatically
   reconcileAttribute(SHELL_ATTR, desiredShells);
@@ -635,4 +770,30 @@ export function tagHostModules(enabled: boolean): void {
   setRootVarIfChanged('--astra-deck-top', `${deckTop}px`);
   setRootVarIfChanged('--astra-archive-top', `${archiveTopGap}px`);
   setRootVarIfChanged('--astra-monitor-top', `${monitorTopGap}px`);
+
+  if (auxMatch) {
+    const { auxRoot, auxBay, auxHeader } = auxMatch;
+    const auxAnchorBottom =
+      auxBay !== auxRoot && auxHeader
+        ? auxHeader.getBoundingClientRect().bottom + 4
+        : mainCol.contains(auxRoot) && breadcrumbEl
+          ? breadcrumbEl.getBoundingClientRect().bottom + 4
+          : splitTop;
+    const auxTopGap = Math.max(54, Math.min(120, Math.round(deckTop + 58 - auxAnchorBottom)));
+    setRootVarIfChanged('--astra-aux-top', `${auxTopGap}px`);
+    document.documentElement.setAttribute('data-astra-has-aux', '1');
+    const auxRect = auxBay.getBoundingClientRect();
+    const sig = `${Math.round(auxRect.width)}x${Math.round(auxRect.height)}@${auxTopGap}`;
+    if (sig !== lastAuxSig) {
+      lastAuxSig = sig;
+      scheduleAuxResizePulse();
+    }
+  } else {
+    removeRootVar('--astra-aux-top');
+    document.documentElement.removeAttribute('data-astra-has-aux');
+    if (lastAuxSig !== '') {
+      lastAuxSig = '';
+      scheduleAuxResizePulse();
+    }
+  }
 }

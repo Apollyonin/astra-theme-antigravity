@@ -96,6 +96,52 @@
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.adastra-stage-rocket {
+  position: absolute;
+  left: clamp(236px, 23vw, 316px);
+  bottom: 40px;
+  width: min(300px, 24vw);
+  height: auto;
+  color: var(--astra-ripple-ink);
+  opacity: 0.36;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(calc(var(--astra-mx, 0) * 20px), calc(var(--astra-my, 0) * -16px), 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.adastra-stage-rocket .adastra-rocket-float {
+  animation: adastraRocketDrift 11s ease-in-out infinite alternate;
+}
+
+.adastra-stage-satellite {
+  position: absolute;
+  right: 30px;
+  top: 72px;
+  width: min(230px, 19vw);
+  height: auto;
+  color: var(--astra-ripple-ink);
+  opacity: 0.34;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(calc(var(--astra-mx, 0) * -14px), calc(var(--astra-my, 0) * -12px), 0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.adastra-stage-satellite .adastra-sat-drift {
+  animation: adastraSatDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes adastraRocketDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(5px, -8px, 0); }
+}
+
+@keyframes adastraSatDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-4px, 6px, 0); }
+}
+
 .adastra-stage-scanline {
   position: absolute;
   left: 0;
@@ -207,6 +253,14 @@ html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-vernier {
   opacity: 0.44;
 }
 
+html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-rocket {
+  opacity: 0.42;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-satellite {
+  opacity: 0.40;
+}
+
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-scanline {
   opacity: 0.14;
   box-shadow: 0 0 12px rgba(126, 197, 186, 0.22);
@@ -222,6 +276,8 @@ html.adastra-paused .adastra-stage-ripples .adastra-spin-slow,
 html.adastra-paused .adastra-stage-ripples .adastra-spin-rev,
 html.adastra-paused .adastra-stage-compass .adastra-compass-outer,
 html.adastra-paused .adastra-stage-compass .adastra-compass-inner,
+html.adastra-paused .adastra-stage-rocket .adastra-rocket-float,
+html.adastra-paused .adastra-stage-satellite .adastra-sat-drift,
 html.adastra-paused .adastra-stage-scanline,
 html.adastra-paused .adastra-cm-accent,
 html.adastra-paused .adastra-rib-beacon,
@@ -230,6 +286,8 @@ html.adastra-booting .adastra-stage-ripples .adastra-spin-slow,
 html.adastra-booting .adastra-stage-ripples .adastra-spin-rev,
 html.adastra-booting .adastra-stage-compass .adastra-compass-outer,
 html.adastra-booting .adastra-stage-compass .adastra-compass-inner,
+html.adastra-booting .adastra-stage-rocket .adastra-rocket-float,
+html.adastra-booting .adastra-stage-satellite .adastra-sat-drift,
 html.adastra-booting .adastra-stage-scanline,
 html.adastra-booting .adastra-cm-accent,
 html.adastra-booting .adastra-rib-beacon,
@@ -1044,6 +1102,10 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   .adastra-stage-compass,
   .adastra-stage-horizon,
   .adastra-stage-vernier,
+  .adastra-stage-rocket,
+  .adastra-stage-satellite,
+  .adastra-stage-rocket .adastra-rocket-float,
+  .adastra-stage-satellite .adastra-sat-drift,
   .adastra-stage-ripples .adastra-spin-slow,
   .adastra-stage-ripples .adastra-spin-rev,
   .adastra-stage-compass .adastra-compass-outer,

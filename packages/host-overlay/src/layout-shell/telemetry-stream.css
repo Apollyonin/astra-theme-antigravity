@@ -16,6 +16,10 @@ html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
   box-sizing: border-box !important;
 }
 
+html[data-astra-engine="on"][data-astra-has-aux="1"] [data-astra-module="crt-monitor"] {
+  margin-right: 6px !important;
+}
+
 html[data-astra-engine="on"] [data-astra-module="crt-monitor"][data-astra-crt-mode="flex-col"] {
   flex: 1 1 0% !important;
   min-height: 0 !important;

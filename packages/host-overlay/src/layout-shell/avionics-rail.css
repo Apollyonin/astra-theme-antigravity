@@ -33,7 +33,8 @@ html[data-astra-engine="on"] [data-testid="title-menu-bar-item"]:hover {
 html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"],
 html[data-astra-engine="on"] [data-astra-module="split-gutter"],
 html[data-astra-engine="on"] [data-astra-module="archive-rail"],
-html[data-astra-engine="on"] [data-astra-module="crt-bezel"] {
+html[data-astra-engine="on"] [data-astra-module="crt-bezel"],
+html[data-astra-engine="on"] [data-astra-module="aux-bezel"] {
   background: transparent !important;
   background-color: transparent !important;
   border-color: var(--astra-line) !important;
