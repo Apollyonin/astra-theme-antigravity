@@ -30,7 +30,56 @@ function isColorLikeValue(rawValue: string): boolean {
   return true;
 }
 
+const DIFF_VAR_DOMAIN_RX = /(diff|diffs|dirty-diff|editorgutter)/i;
+const DIFF_VAR_ACTION_RX = /(add|added|addition|insert|inserted|del|deleted|deletion|remove|removed|modified|modify|change|changed)/i;
+const DIFF_VAR_EXCLUDE_RX = /^--(astra|adastra|syntax|token|hljs|shiki|ansi|terminal|tw)-/i;
+const DIFF_VAR_TEXT_ONLY_RX = /(foreground|text|ink|icon|badge|stat|count)/i;
+
+function isDiffLineColorVar(name: string): boolean {
+  if (DIFF_VAR_EXCLUDE_RX.test(name)) return false;
+  if (!DIFF_VAR_DOMAIN_RX.test(name)) return false;
+  if (!DIFF_VAR_ACTION_RX.test(name)) return false;
+  if (
+    DIFF_VAR_TEXT_ONLY_RX.test(name) &&
+    !/(insertedtext|removedtext|bg|background)/i.test(name)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function mapDiffLineVar(name: string, isDark: boolean): string | null {
+  const k = name.toLowerCase();
+  const isAdd = /(add|added|addition|insert|inserted)/.test(k);
+  const isDel = /(del|deleted|deletion|remove|removed)/.test(k);
+  const isMod = !isAdd && !isDel && /(modified|modify|change|changed)/.test(k);
+  const isChar = /(char|word|emphasis|insertedtext|removedtext|inline)/.test(k);
+  const isGutterOrBorder = /(gutter|number|border|overview)/.test(k) && !/(background|bg)/.test(k);
+  const isGutterBg = /gutter/.test(k) && /(background|bg)/.test(k);
+
+  if (isAdd) {
+    if (isChar) return isDark ? 'rgba(102, 168, 156, 0.185)' : 'rgba(76, 138, 126, 0.155)';
+    if (isGutterOrBorder) return isDark ? 'rgba(102, 168, 156, 0.30)' : 'rgba(76, 138, 126, 0.28)';
+    if (isGutterBg) return isDark ? 'rgba(102, 168, 156, 0.06)' : 'rgba(76, 138, 126, 0.05)';
+    return isDark ? 'rgba(102, 168, 156, 0.095)' : 'rgba(76, 138, 126, 0.08)';
+  }
+  if (isDel) {
+    if (isChar) return isDark ? 'rgba(196, 98, 90, 0.175)' : 'rgba(172, 86, 78, 0.145)';
+    if (isGutterOrBorder) return isDark ? 'rgba(196, 98, 90, 0.28)' : 'rgba(172, 86, 78, 0.26)';
+    if (isGutterBg) return isDark ? 'rgba(196, 98, 90, 0.055)' : 'rgba(172, 86, 78, 0.045)';
+    return isDark ? 'rgba(196, 98, 90, 0.09)' : 'rgba(172, 86, 78, 0.072)';
+  }
+  if (isMod) {
+    if (isGutterOrBorder) return isDark ? 'rgba(212, 158, 82, 0.28)' : 'rgba(190, 140, 66, 0.28)';
+    return isDark ? 'rgba(212, 158, 82, 0.085)' : 'rgba(190, 140, 66, 0.075)';
+  }
+  return null;
+}
+
 export function mapHostVarToPalette(name: string, pal: PhasePalette, isDark = false): string | null {
+  if (isDiffLineColorVar(name)) {
+    return mapDiffLineVar(name, isDark);
+  }
   const k = name.toLowerCase();
   const accentInk = pal.accent.toLowerCase() === '#74b8ae' ? '#0e1217' : '#f4f2ea';
   if (/ring|focus/.test(k)) return `${pal.accent}55`;
@@ -76,6 +125,19 @@ function walkRuleList(
       for (let k = 0; k < st.length; k += 1) {
         const prop = st[k];
         if (!prop || !prop.startsWith('--')) continue;
+        if (isDiffLineColorVar(prop)) {
+          if (NON_COLOR_PROP_RX.test(prop)) {
+            skipped.add(prop);
+            continue;
+          }
+          const rawVal = st.getPropertyValue(prop);
+          if (!isColorLikeValue(rawVal)) {
+            skipped.add(prop);
+            continue;
+          }
+          discovered.add(prop);
+          continue;
+        }
         if (IGNORE_VAR_RX.test(prop)) continue;
         if (!DISCOVER_VAR_RX.test(prop)) continue;
 

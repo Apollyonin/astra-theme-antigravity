@@ -12,6 +12,7 @@ const COMPOSER_SEND_SELECTOR =
 
 const lastRootVars: Record<string, string> = {};
 let lastAuxSig = '';
+let lastMonitorSig = '';
 let pendingAuxResize = false;
 
 function scheduleAuxResizePulse(): void {
@@ -58,11 +59,15 @@ function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${CRT_MODE_ATTR}]`).forEach((el) => el.removeAttribute(CRT_MODE_ATTR));
   document.documentElement.removeAttribute('data-astra-has-aux');
   removeRootVar('--astra-deck-top');
+  removeRootVar('--astra-content-top');
   removeRootVar('--astra-archive-width');
   removeRootVar('--astra-archive-top');
   removeRootVar('--astra-monitor-top');
+  removeRootVar('--astra-monitor-header');
   removeRootVar('--astra-aux-top');
+  removeRootVar('--astra-aux-header');
   lastAuxSig = '';
+  lastMonitorSig = '';
 }
 
 function clearAllTags(): void {
@@ -370,7 +375,10 @@ function resolveCrtMode(crtMonitor: HTMLElement): 'flex-col' | 'box' {
 
 function resolveCrtMonitor(mainCol: HTMLElement, breadcrumb: HTMLElement | null): HTMLElement {
   const directMain = mainCol.tagName === 'MAIN' ? mainCol : mainCol.querySelector('main');
-  if (directMain instanceof HTMLElement && isSafeCrtCandidate(directMain)) return directMain;
+  if (directMain instanceof HTMLElement && isSafeCrtCandidate(directMain)) {
+    const r = directMain.getBoundingClientRect();
+    if (r.width > 120 && r.height > 120) return directMain;
+  }
 
   const anchor =
     mainCol.querySelector('.surface-composer') ||
@@ -401,6 +409,55 @@ function resolveCrtMonitor(mainCol: HTMLElement, breadcrumb: HTMLElement | null)
   }
 
   return mainCol;
+}
+
+function resolveMainHeader(
+  mainCol: HTMLElement,
+  crtMonitor: HTMLElement,
+  breadcrumbEl: HTMLElement | null
+): HTMLElement | null {
+  if (breadcrumbEl) return breadcrumbEl;
+  if (crtMonitor !== mainCol && mainCol.children.length >= 2) {
+    for (let i = 0; i < mainCol.children.length; i += 1) {
+      const child = mainCol.children[i];
+      if (!(child instanceof HTMLElement)) continue;
+      if (child === crtMonitor || child.contains(crtMonitor)) break;
+      const r = child.getBoundingClientRect();
+      if (
+        r.height >= 22 &&
+        r.height <= 64 &&
+        (Boolean(child.querySelector('[role="tablist"], nav, button, a')) || child.children.length >= 1)
+      ) {
+        return child;
+      }
+    }
+  }
+  return null;
+}
+
+function measureVerticalHeaderAnchor(
+  el: HTMLElement,
+  fallbackTop: number,
+  deckBottom: number
+): { naturalTop: number; parentTop: number } {
+  const parent = el.parentElement;
+  const parentTop = parent ? parent.getBoundingClientRect().top : fallbackTop;
+  let naturalTop = parentTop;
+  if (!parent) return { naturalTop, parentTop };
+
+  const elRect = el.getBoundingClientRect();
+  for (let i = 0; i < parent.children.length; i += 1) {
+    const sib = parent.children[i];
+    if (sib === el) break;
+    if (!(sib instanceof HTMLElement)) continue;
+    const r = sib.getBoundingClientRect();
+    if (r.height < 16 || r.height > 120 || r.bottom > deckBottom + 28) continue;
+    const overlapW = Math.min(r.right, elRect.right) - Math.max(r.left, elRect.left);
+    if (overlapW > Math.max(40, elRect.width * 0.4)) {
+      naturalTop = Math.max(naturalTop, r.bottom);
+    }
+  }
+  return { naturalTop, parentTop };
 }
 
 interface AuxPanelMatch {
@@ -725,7 +782,9 @@ export function tagHostModules(enabled: boolean): void {
   desiredModules.set(crtMonitor, 'crt-monitor');
   desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
-  const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, breadcrumbEl);
+  const mainHeader = resolveMainHeader(mainCol, crtMonitor, breadcrumbEl);
+
+  const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, mainHeader);
   if (auxMatch) {
     const { auxRoot, auxBay, auxHeader } = auxMatch;
     if (auxBay !== auxRoot) {
@@ -744,7 +803,7 @@ export function tagHostModules(enabled: boolean): void {
     navCol,
     mainCol,
     auxMatch ? auxMatch.auxRoot : null,
-    breadcrumbEl,
+    mainHeader,
     desiredShells,
     desiredModules
   );
@@ -755,32 +814,57 @@ export function tagHostModules(enabled: boolean): void {
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
 
   const deckTop = computeTopControlBottom();
+  const deckEl = document.getElementById('adastra-command-deck-host');
+  const deckRect = deckEl ? deckEl.getBoundingClientRect() : null;
+  const deckBottom =
+    deckRect && deckRect.height >= 40 && deckRect.bottom >= deckTop + 40
+      ? Math.round(deckRect.bottom)
+      : deckTop + 52;
+  const targetContentTop = deckBottom + 16;
+
   const splitTop = split.getBoundingClientRect().top;
-  const archiveTopGap = Math.max(54, Math.min(120, Math.round(deckTop + 58 - splitTop)));
-  const monitorAnchorBottom =
-    crtMonitor !== mainCol && breadcrumbEl
-      ? breadcrumbEl.getBoundingClientRect().bottom + 4
-      : splitTop;
-  const monitorTopGap = Math.max(54, Math.min(120, Math.round(deckTop + 58 - monitorAnchorBottom)));
+  const archiveTopGap = Math.max(58, Math.min(148, Math.round(targetContentTop - splitTop)));
+
+  const monitorAnchor =
+    crtMonitor === mainCol
+      ? { naturalTop: splitTop, parentTop: splitTop }
+      : measureVerticalHeaderAnchor(crtMonitor, splitTop, deckBottom);
+  const monitorTopGap = Math.max(16, Math.min(148, Math.round(targetContentTop - monitorAnchor.naturalTop)));
+  const monitorHeaderH = Math.max(0, Math.round(monitorAnchor.naturalTop - monitorAnchor.parentTop));
 
   const archiveWidth = Math.max(220, Math.min(420, Math.round(navCol.getBoundingClientRect().width || navRect.width)));
 
   // Memoized writes: ZERO root style invalidation when geometry hasn't changed!
   setRootVarIfChanged('--astra-archive-width', `${archiveWidth}px`);
   setRootVarIfChanged('--astra-deck-top', `${deckTop}px`);
+  setRootVarIfChanged('--astra-content-top', `${targetContentTop}px`);
   setRootVarIfChanged('--astra-archive-top', `${archiveTopGap}px`);
   setRootVarIfChanged('--astra-monitor-top', `${monitorTopGap}px`);
+  setRootVarIfChanged('--astra-monitor-header', `${monitorHeaderH}px`);
+
+  const crtRect = crtMonitor.getBoundingClientRect();
+  const monitorSig = `${Math.round(crtRect.width)}x${Math.round(crtRect.height)}@${monitorTopGap}`;
+  if (monitorSig !== lastMonitorSig) {
+    lastMonitorSig = monitorSig;
+    scheduleAuxResizePulse();
+  }
 
   if (auxMatch) {
-    const { auxRoot, auxBay, auxHeader } = auxMatch;
-    const auxAnchorBottom =
-      auxBay !== auxRoot && auxHeader
-        ? auxHeader.getBoundingClientRect().bottom + 4
-        : mainCol.contains(auxRoot) && breadcrumbEl
-          ? breadcrumbEl.getBoundingClientRect().bottom + 4
-          : splitTop;
-    const auxTopGap = Math.max(54, Math.min(120, Math.round(deckTop + 58 - auxAnchorBottom)));
+    const { auxRoot, auxBay } = auxMatch;
+    const auxAnchor =
+      auxBay === auxRoot
+        ? {
+            naturalTop:
+              mainCol.contains(auxRoot) && mainHeader
+                ? mainHeader.getBoundingClientRect().bottom
+                : splitTop,
+            parentTop: auxRoot.parentElement ? auxRoot.parentElement.getBoundingClientRect().top : splitTop,
+          }
+        : measureVerticalHeaderAnchor(auxBay, splitTop, deckBottom);
+    const auxTopGap = Math.max(16, Math.min(148, Math.round(targetContentTop - auxAnchor.naturalTop)));
+    const auxHeaderH = Math.max(0, Math.round(auxAnchor.naturalTop - auxAnchor.parentTop));
     setRootVarIfChanged('--astra-aux-top', `${auxTopGap}px`);
+    setRootVarIfChanged('--astra-aux-header', `${auxHeaderH}px`);
     document.documentElement.setAttribute('data-astra-has-aux', '1');
     const auxRect = auxBay.getBoundingClientRect();
     const sig = `${Math.round(auxRect.width)}x${Math.round(auxRect.height)}@${auxTopGap}`;
@@ -790,6 +874,7 @@ export function tagHostModules(enabled: boolean): void {
     }
   } else {
     removeRootVar('--astra-aux-top');
+    removeRootVar('--astra-aux-header');
     document.documentElement.removeAttribute('data-astra-has-aux');
     if (lastAuxSig !== '') {
       lastAuxSig = '';

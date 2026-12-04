@@ -62,6 +62,61 @@ html[data-astra-engine="on"] [data-theme] {
   --primary: var(--astra-accent) !important;
   --primary-foreground: var(--astra-accent-ink, #f4f2ea) !important;
   --color-brand-primary: var(--astra-accent) !important;
+
+  /* Low-Contrast Review / Diff Modified Line Tints */
+  --astra-diff-add-bg: rgba(76, 138, 126, 0.08);
+  --astra-diff-add-char: rgba(76, 138, 126, 0.155);
+  --astra-diff-add-gutter: rgba(76, 138, 126, 0.05);
+  --astra-diff-add-border: rgba(76, 138, 126, 0.28);
+  --astra-diff-del-bg: rgba(172, 86, 78, 0.072);
+  --astra-diff-del-char: rgba(172, 86, 78, 0.145);
+  --astra-diff-del-gutter: rgba(172, 86, 78, 0.045);
+  --astra-diff-del-border: rgba(172, 86, 78, 0.26);
+  --astra-diff-mod-bg: rgba(190, 140, 66, 0.075);
+  --astra-diff-mod-border: rgba(190, 140, 66, 0.28);
+
+  --vscode-diffEditor-insertedLineBackground: var(--astra-diff-add-bg) !important;
+  --vscode-diffEditor-insertedTextBackground: var(--astra-diff-add-char) !important;
+  --vscode-diffEditor-removedLineBackground: var(--astra-diff-del-bg) !important;
+  --vscode-diffEditor-removedTextBackground: var(--astra-diff-del-char) !important;
+  --vscode-diffEditorGutter-insertedLineBackground: var(--astra-diff-add-gutter) !important;
+  --vscode-diffEditorGutter-removedLineBackground: var(--astra-diff-del-gutter) !important;
+  --vscode-diffEditorOverview-insertedForeground: var(--astra-diff-add-border) !important;
+  --vscode-diffEditorOverview-removedForeground: var(--astra-diff-del-border) !important;
+  --vscode-editorGutter-addedBackground: var(--astra-diff-add-border) !important;
+  --vscode-editorGutter-deletedBackground: var(--astra-diff-del-border) !important;
+  --vscode-editorGutter-modifiedBackground: var(--astra-diff-mod-border) !important;
+
+  --diffs-bg-addition-override: var(--astra-diff-add-bg) !important;
+  --diffs-bg-addition-number-override: var(--astra-diff-add-gutter) !important;
+  --diffs-bg-addition-emphasis-override: var(--astra-diff-add-char) !important;
+  --diffs-bg-deletion-override: var(--astra-diff-del-bg) !important;
+  --diffs-bg-deletion-number-override: var(--astra-diff-del-gutter) !important;
+  --diffs-bg-deletion-emphasis-override: var(--astra-diff-del-char) !important;
+  --diffs-addition-color-override: var(--astra-diff-add-border) !important;
+  --diffs-deletion-color-override: var(--astra-diff-del-border) !important;
+
+  --diff-add-bg: var(--astra-diff-add-bg) !important;
+  --diff-added-bg: var(--astra-diff-add-bg) !important;
+  --diff-insert-bg: var(--astra-diff-add-bg) !important;
+  --diff-del-bg: var(--astra-diff-del-bg) !important;
+  --diff-removed-bg: var(--astra-diff-del-bg) !important;
+  --diff-delete-bg: var(--astra-diff-del-bg) !important;
+  --diff-modified-bg: var(--astra-diff-mod-bg) !important;
+  --diff-change-bg: var(--astra-diff-mod-bg) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] {
+  --astra-diff-add-bg: rgba(102, 168, 156, 0.095);
+  --astra-diff-add-char: rgba(102, 168, 156, 0.185);
+  --astra-diff-add-gutter: rgba(102, 168, 156, 0.06);
+  --astra-diff-add-border: rgba(102, 168, 156, 0.30);
+  --astra-diff-del-bg: rgba(196, 98, 90, 0.09);
+  --astra-diff-del-char: rgba(196, 98, 90, 0.175);
+  --astra-diff-del-gutter: rgba(196, 98, 90, 0.055);
+  --astra-diff-del-border: rgba(196, 98, 90, 0.28);
+  --astra-diff-mod-bg: rgba(212, 158, 82, 0.085);
+  --astra-diff-mod-border: rgba(212, 158, 82, 0.28);
 }
 
 /* Override only exact Tailwind canvas utility classes via :where() so higher-specificity component rules win */
