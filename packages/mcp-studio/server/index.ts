@@ -1,0 +1,251 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import {
+  CallToolRequestSchema,
+  ErrorCode,
+  ListResourcesRequestSchema,
+  ListToolsRequestSchema,
+  McpError,
+  ReadResourceRequestSchema,
+} from '@modelcontextprotocol/sdk/types.js';
+import {
+  ActionSchema,
+  ConfigPatchSchema,
+  getSnapshot,
+  triggerAction,
+  updateConfig,
+} from './config-store.js';
+
+const APP_URI = 'ui://ad-astra/studio.html';
+const SERVER_INFO = { name: 'ad-astra-studio', version: '3.0.0' };
+
+const META_PANE = {
+  ui: { resourceUri: APP_URI },
+  'com.google.antigravity/ui': {
+    entrypoints: [
+      { type: 'aux_pane', title: 'Ad Astra Studio' },
+      { type: 'global', title: 'Ad Astra Studio' },
+    ],
+  },
+};
+
+const META_APP_ONLY = {
+  ui: { visibility: ['app'] },
+};
+
+const TOOLS = [
+  {
+    name: 'open_flight_control',
+    title: 'Ad Astra Studio',
+    description:
+      'Open the Ad Astra // LONE TRAIL Flight Control Studio panel (Side Pane or Global View) to inspect and configure Lone Trail phases, schedule, motion medallions, layout density, and custom epigraphs.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        focusSection: {
+          type: 'string',
+          enum: ['phases', 'medallions', 'schedule', 'epigraph', 'status'],
+          description: 'Optional studio section to highlight on open.',
+        },
+      },
+      additionalProperties: false,
+    },
+    _meta: META_PANE,
+  },
+  {
+    name: 'ad_astra_get_status',
+    title: 'Ad Astra Status',
+    description:
+      'Read the current Ad Astra configuration (active phase, ONLINE/BYPASS state, schedule, density, motion) and Track A deployment status.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'ad_astra_get_config',
+    title: 'Get Ad Astra Config (App Only)',
+    description: 'App-only tool that returns the full Ad Astra config snapshot.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
+    _meta: META_APP_ONLY,
+  },
+  {
+    name: 'ad_astra_update_config',
+    title: 'Update Ad Astra Config (App Only)',
+    description: 'App-only tool that atomically updates config.json and increments revision.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        enabled: { type: 'boolean' },
+        preset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis'] },
+        motion: { type: 'boolean' },
+        bootOnStart: { type: 'boolean' },
+        sound: { type: 'boolean' },
+        density: { type: 'string', enum: ['compact', 'standard', 'spacious'] },
+        constellation: { type: 'boolean' },
+        schedule: {
+          type: 'object',
+          properties: {
+            enabled: { type: 'boolean' },
+            dayPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis'] },
+            nightPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis'] },
+            dayStartHour: { type: 'number' },
+            nightStartHour: { type: 'number' },
+          },
+        },
+        customEpigraphs: {
+          type: 'object',
+          additionalProperties: { type: 'string' },
+        },
+      },
+      additionalProperties: false,
+    },
+    _meta: META_APP_ONLY,
+  },
+  {
+    name: 'ad_astra_trigger_action',
+    title: 'Trigger Ad Astra Action (App Only)',
+    description: 'App-only tool to trigger replay_boot, test_shockwave, or reset_defaults.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['replay_boot', 'test_shockwave', 'reset_defaults'] },
+      },
+      required: ['action'],
+      additionalProperties: false,
+    },
+    _meta: META_APP_ONLY,
+  },
+];
+
+function resolveStudioHtmlPath(): string {
+  const envHtml = process.env.AD_ASTRA_STUDIO_HTML?.trim();
+  if (envHtml && fs.existsSync(envHtml)) {
+    return path.resolve(envHtml);
+  }
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const sibling = path.join(here, 'studio.html');
+  if (fs.existsSync(sibling)) return sibling;
+  return path.resolve(here, '..', 'dist', 'studio.html');
+}
+
+function formatSummaryText(snapshot: ReturnType<typeof getSnapshot>): string {
+  const { config, runtimeStatus } = snapshot;
+  return [
+    `Ad Astra Studio Status (rev #${config.revision}):`,
+    `- Engine: ${config.enabled ? 'ONLINE' : 'BYPASS'}`,
+    `- Phase: ${config.preset}`,
+    `- Schedule: ${config.schedule.enabled ? `ON (${config.schedule.dayStartHour}:00 ${config.schedule.dayPreset} / ${config.schedule.nightStartHour}:00 ${config.schedule.nightPreset})` : 'OFF'}`,
+    `- Motion: ${config.motion ? 'ON' : 'OFF'} | Boot: ${config.bootOnStart ? 'ON' : 'OFF'} | Sound: ${config.sound ? 'ON' : 'OFF'}`,
+    `- Density: ${config.density} | Constellation: ${config.constellation ? 'ON' : 'OFF'}`,
+    `- Track A Deploy Synced: ${runtimeStatus.deploySynced} | ASAR Patched: ${runtimeStatus.asarPatched} (${runtimeStatus.antigravityVersion})`,
+  ].join('\n');
+}
+
+const server = new Server(SERVER_INFO, {
+  capabilities: {
+    tools: {},
+    resources: {},
+  },
+});
+
+server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+  resources: [
+    {
+      uri: APP_URI,
+      name: 'Ad Astra Flight Control Studio',
+      description: 'Interactive NASA-Punk Flight Control Studio UI for Ad Astra // LONE TRAIL',
+      mimeType: 'text/html;profile=mcp-app',
+      _meta: {
+        ui: {
+          prefersBorder: false,
+        },
+      },
+    },
+  ],
+}));
+
+server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  if (request.params.uri !== APP_URI) {
+    throw new McpError(ErrorCode.InvalidParams, `Unknown resource URI: ${request.params.uri}`);
+  }
+  const htmlPath = resolveStudioHtmlPath();
+  if (!fs.existsSync(htmlPath)) {
+    throw new McpError(
+      ErrorCode.InternalError,
+      `Studio HTML bundle not found at ${htmlPath}. Build @ad-astra/mcp-studio first.`
+    );
+  }
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  return {
+    contents: [
+      {
+        uri: APP_URI,
+        mimeType: 'text/html;profile=mcp-app',
+        text: html,
+        _meta: {
+          ui: {
+            prefersBorder: false,
+          },
+        },
+      },
+    ],
+  };
+});
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: TOOLS,
+}));
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: rawArgs } = request.params;
+  const args = (rawArgs && typeof rawArgs === 'object' ? rawArgs : {}) as Record<string, unknown>;
+
+  if (name === 'open_flight_control' || name === 'ad_astra_get_status' || name === 'ad_astra_get_config') {
+    const snapshot = getSnapshot();
+    return {
+      content: [{ type: 'text', text: formatSummaryText(snapshot) }],
+      structuredContent: {
+        ...snapshot,
+        focusSection: typeof args.focusSection === 'string' ? args.focusSection : undefined,
+      },
+    };
+  }
+
+  if (name === 'ad_astra_update_config') {
+    const parsed = ConfigPatchSchema.safeParse(args);
+    if (!parsed.success) {
+      throw new McpError(ErrorCode.InvalidParams, `Invalid config patch: ${parsed.error.message}`);
+    }
+    const snapshot = updateConfig(parsed.data);
+    return {
+      content: [{ type: 'text', text: formatSummaryText(snapshot) }],
+      structuredContent: snapshot,
+    };
+  }
+
+  if (name === 'ad_astra_trigger_action') {
+    const parsed = ActionSchema.safeParse(args.action);
+    if (!parsed.success) {
+      throw new McpError(ErrorCode.InvalidParams, `Invalid action: ${parsed.error.message}`);
+    }
+    const snapshot = triggerAction(parsed.data);
+    return {
+      content: [{ type: 'text', text: `Triggered ${parsed.data} (rev #${snapshot.config.revision}).` }],
+      structuredContent: snapshot,
+    };
+  }
+
+  throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
+});
+
+const transport = new StdioServerTransport();
+await server.connect(transport);

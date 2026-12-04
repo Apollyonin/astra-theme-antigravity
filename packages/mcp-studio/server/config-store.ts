@@ -1,0 +1,270 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  DEFAULT_ASTRA_CONFIG,
+  PRESETS,
+  type AstraConfig,
+  type PhasePreset,
+} from '@ad-astra/design-tokens';
+import { z } from 'zod';
+
+export const PhaseIdSchema = z.enum(['lunar', 'starfield', 'rhine', 'stasis']);
+export const DensityIdSchema = z.enum(['compact', 'standard', 'spacious']);
+
+export const SchedulePatchSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    dayPreset: PhaseIdSchema.optional(),
+    nightPreset: PhaseIdSchema.optional(),
+    dayStartHour: z.number().int().min(0).max(23).optional(),
+    nightStartHour: z.number().int().min(0).max(23).optional(),
+  })
+  .strict();
+
+export const ConfigPatchSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    preset: PhaseIdSchema.optional(),
+    schedule: SchedulePatchSchema.optional(),
+    motion: z.boolean().optional(),
+    bootOnStart: z.boolean().optional(),
+    sound: z.boolean().optional(),
+    density: DensityIdSchema.optional(),
+    constellation: z.boolean().optional(),
+    customEpigraphs: z.record(PhaseIdSchema, z.string().max(240)).optional(),
+  })
+  .strict();
+
+export type ConfigPatch = z.infer<typeof ConfigPatchSchema>;
+
+export const ActionSchema = z.enum(['replay_boot', 'test_shockwave', 'reset_defaults']);
+export type StudioAction = z.infer<typeof ActionSchema>;
+
+export interface RuntimeStatus {
+  homeDir: string;
+  configPath: string;
+  deploySynced: boolean;
+  overlayDistDir: string;
+  asarPatched: boolean;
+  antigravityVersion: string;
+  updatedAt: string;
+}
+
+export interface StudioSnapshot {
+  config: AstraConfig;
+  presets: readonly PhasePreset[];
+  runtimeStatus: RuntimeStatus;
+}
+
+export function getAdAstraHome(): string {
+  const override = process.env.AD_ASTRA_HOME?.trim();
+  if (override) return path.resolve(override);
+  return path.join(os.homedir(), '.gemini', 'antigravity', 'ad-astra');
+}
+
+function getConfigPath(): string {
+  return path.join(getAdAstraHome(), 'config.json');
+}
+
+function readJsonSafe(filePath: string): Record<string, unknown> | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    if (!raw.trim()) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeJsonAtomic(filePath: string, payload: unknown): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmp = `${filePath}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmp, filePath);
+}
+
+export function readConfig(): AstraConfig {
+  const raw = readJsonSafe(getConfigPath());
+  if (!raw) {
+    return {
+      ...DEFAULT_ASTRA_CONFIG,
+      schedule: { ...DEFAULT_ASTRA_CONFIG.schedule },
+      customEpigraphs: {},
+    };
+  }
+
+  const parsedSchedule = raw.schedule && typeof raw.schedule === 'object'
+    ? (raw.schedule as Partial<AstraConfig['schedule']>)
+    : {};
+  const parsedEpigraphs = raw.customEpigraphs && typeof raw.customEpigraphs === 'object'
+    ? (raw.customEpigraphs as AstraConfig['customEpigraphs'])
+    : {};
+
+  return {
+    schemaVersion: 1,
+    revision: typeof raw.revision === 'number' && raw.revision >= 1 ? raw.revision : 1,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : DEFAULT_ASTRA_CONFIG.updatedAt,
+    enabled: typeof raw.enabled === 'boolean' ? raw.enabled : DEFAULT_ASTRA_CONFIG.enabled,
+    preset: PhaseIdSchema.safeParse(raw.preset).success
+      ? (raw.preset as AstraConfig['preset'])
+      : DEFAULT_ASTRA_CONFIG.preset,
+    schedule: {
+      enabled:
+        typeof parsedSchedule.enabled === 'boolean'
+          ? parsedSchedule.enabled
+          : DEFAULT_ASTRA_CONFIG.schedule.enabled,
+      dayPreset: PhaseIdSchema.safeParse(parsedSchedule.dayPreset).success
+        ? parsedSchedule.dayPreset!
+        : DEFAULT_ASTRA_CONFIG.schedule.dayPreset,
+      nightPreset: PhaseIdSchema.safeParse(parsedSchedule.nightPreset).success
+        ? parsedSchedule.nightPreset!
+        : DEFAULT_ASTRA_CONFIG.schedule.nightPreset,
+      dayStartHour:
+        typeof parsedSchedule.dayStartHour === 'number'
+          ? parsedSchedule.dayStartHour
+          : DEFAULT_ASTRA_CONFIG.schedule.dayStartHour,
+      nightStartHour:
+        typeof parsedSchedule.nightStartHour === 'number'
+          ? parsedSchedule.nightStartHour
+          : DEFAULT_ASTRA_CONFIG.schedule.nightStartHour,
+    },
+    motion: typeof raw.motion === 'boolean' ? raw.motion : DEFAULT_ASTRA_CONFIG.motion,
+    bootOnStart:
+      typeof raw.bootOnStart === 'boolean' ? raw.bootOnStart : DEFAULT_ASTRA_CONFIG.bootOnStart,
+    sound: typeof raw.sound === 'boolean' ? raw.sound : DEFAULT_ASTRA_CONFIG.sound,
+    density: DensityIdSchema.safeParse(raw.density).success
+      ? (raw.density as AstraConfig['density'])
+      : DEFAULT_ASTRA_CONFIG.density,
+    constellation:
+      typeof raw.constellation === 'boolean'
+        ? raw.constellation
+        : DEFAULT_ASTRA_CONFIG.constellation,
+    customEpigraphs: { ...parsedEpigraphs },
+    pendingCommand:
+      raw.pendingCommand && typeof raw.pendingCommand === 'object'
+        ? (raw.pendingCommand as AstraConfig['pendingCommand'])
+        : null,
+  };
+}
+
+export function readRuntimeStatus(): RuntimeStatus {
+  const homeDir = getAdAstraHome();
+  const deploy = readJsonSafe(path.join(homeDir, 'deploy.json'));
+  const state = readJsonSafe(path.join(homeDir, 'state.json'));
+
+  return {
+    homeDir,
+    configPath: getConfigPath(),
+    deploySynced: Boolean(deploy && typeof deploy.overlayDistDir === 'string'),
+    overlayDistDir:
+      deploy && typeof deploy.overlayDistDir === 'string' ? deploy.overlayDistDir : '',
+    asarPatched: Boolean(state && typeof state.patched_sha256 === 'string'),
+    antigravityVersion:
+      state && typeof state.version === 'string' ? state.version : 'unknown',
+    updatedAt:
+      (state && typeof state.updated_at === 'string' && state.updated_at) ||
+      (deploy && typeof deploy.updatedAt === 'string' && deploy.updatedAt) ||
+      '',
+  };
+}
+
+export function getSnapshot(): StudioSnapshot {
+  return {
+    config: readConfig(),
+    presets: PRESETS,
+    runtimeStatus: readRuntimeStatus(),
+  };
+}
+
+export function updateConfig(patch: ConfigPatch): StudioSnapshot {
+  const current = readConfig();
+  const nextEpigraphs: AstraConfig['customEpigraphs'] = { ...current.customEpigraphs };
+
+  if (patch.customEpigraphs) {
+    for (const [k, v] of Object.entries(patch.customEpigraphs)) {
+      const phase = k as keyof AstraConfig['customEpigraphs'];
+      const trimmed = typeof v === 'string' ? v.trim() : '';
+      if (trimmed) {
+        nextEpigraphs[phase] = trimmed;
+      } else {
+        delete nextEpigraphs[phase];
+      }
+    }
+  }
+
+  const next: AstraConfig = {
+    ...current,
+    ...patch,
+    schemaVersion: 1,
+    revision: current.revision + 1,
+    updatedAt: new Date().toISOString(),
+    schedule: {
+      ...current.schedule,
+      ...(patch.schedule ?? {}),
+    },
+    customEpigraphs: nextEpigraphs,
+    pendingCommand: null,
+  };
+
+  writeJsonAtomic(getConfigPath(), next);
+  return {
+    config: next,
+    presets: PRESETS,
+    runtimeStatus: readRuntimeStatus(),
+  };
+}
+
+export function triggerAction(action: StudioAction): StudioSnapshot {
+  const current = readConfig();
+  if (action === 'reset_defaults') {
+    const next: AstraConfig = {
+      ...DEFAULT_ASTRA_CONFIG,
+      revision: current.revision + 1,
+      updatedAt: new Date().toISOString(),
+      schedule: { ...DEFAULT_ASTRA_CONFIG.schedule },
+      customEpigraphs: {},
+      pendingCommand: null,
+    };
+    writeJsonAtomic(getConfigPath(), next);
+    return {
+      config: next,
+      presets: PRESETS,
+      runtimeStatus: readRuntimeStatus(),
+    };
+  }
+
+  const cmdType = action === 'replay_boot' ? 'replay_boot' : 'replay_boot';
+  const next: AstraConfig = {
+    ...current,
+    revision: current.revision + 1,
+    updatedAt: new Date().toISOString(),
+    pendingCommand: {
+      id: `cmd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      type: cmdType,
+      issuedAt: Date.now(),
+    },
+  };
+
+  // Preserve test_shockwave marker via dedicated property if needed by host bridge
+  const payloadToWrite =
+    action === 'test_shockwave'
+      ? {
+          ...next,
+          pendingCommand: {
+            id: `cmd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            type: 'test_shockwave',
+            issuedAt: Date.now(),
+          },
+        }
+      : next;
+
+  writeJsonAtomic(getConfigPath(), payloadToWrite);
+  return {
+    config: payloadToWrite as AstraConfig,
+    presets: PRESETS,
+    runtimeStatus: readRuntimeStatus(),
+  };
+}

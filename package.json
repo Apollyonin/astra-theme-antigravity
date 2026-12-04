@@ -10,12 +10,15 @@
     "build:tokens": "npm -w @ad-astra/design-tokens run build",
     "build:playground": "npm -w @ad-astra/host-overlay run build:playground",
     "build:overlay": "npm -w @ad-astra/host-overlay run build:overlay",
-    "build": "npm run build:tokens && npm run build:overlay && npm run build:playground",
+    "build:studio": "npm -w @ad-astra/mcp-studio run build",
+    "build": "npm run build:tokens && npm run build:overlay && npm run build:playground && npm run build:studio",
     "dev:playground": "npm -w @ad-astra/host-overlay run dev",
-    "typecheck": "npm run build:tokens && npm -w @ad-astra/host-overlay run typecheck",
+    "typecheck": "npm run build:tokens && npm -w @ad-astra/host-overlay run typecheck && npm -w @ad-astra/mcp-studio run typecheck",
     "check:asar": "python packages/deployer/patch_asar.py --check",
     "dry-run:asar": "python packages/deployer/patch_asar.py --dry-run",
-    "sync:overlay": "npm run build:tokens && npm run build:overlay && python packages/deployer/patch_asar.py --sync-assets"
+    "sync:overlay": "npm run build:tokens && npm run build:overlay && python packages/deployer/patch_asar.py --sync-assets",
+    "sync:plugin": "npm run build:tokens && npm run build:studio && python packages/deployer/sync_plugin.py --sync",
+    "sync:all": "npm run build && python packages/deployer/patch_asar.py --sync-assets && python packages/deployer/sync_plugin.py --sync"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
