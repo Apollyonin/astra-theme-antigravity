@@ -101,7 +101,7 @@ export function mapHostVarToPalette(name: string, pal: PhasePalette, isDark = fa
   if (/sidebar/.test(k)) return pal.side;
   if (/popover|dialog|modal|tooltip|menu/.test(k) && !/foreground|text|border/.test(k)) return pal.pop;
   if (/card|elevated|elev/.test(k) && !/foreground|text|border/.test(k)) return pal.elev;
-  if (/primary|brand|accent/.test(k) && /foreground|text|on-/.test(k)) return accentInk;
+  if (/primary|brand|accent/.test(k) && /foreground|text|ink|fg|on-/.test(k)) return accentInk;
   if (/primary|brand|accent/.test(k)) return pal.accent;
   if (/secondary|muted/.test(k) && /foreground|text|ink/.test(k)) return pal.ink2;
   if (/secondary|muted/.test(k)) return pal.bg2;

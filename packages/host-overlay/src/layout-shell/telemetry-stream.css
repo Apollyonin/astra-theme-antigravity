@@ -243,8 +243,8 @@ html[data-astra-engine="on"] [data-testid="planner-response-text"] {
   background: transparent !important;
 }
 
-html[data-astra-engine="on"] a[href^="http"] { color: var(--astra-accent) !important; }
-html[data-astra-engine="on"] a[href^="http"]:hover { color: var(--astra-accent-hover) !important; }
+html[data-astra-engine="on"] a[href^="http"]:not(.bg-primary):not(.text-primary-foreground):not([role="button"]):not([data-astra-login-btn]) { color: var(--astra-accent) !important; }
+html[data-astra-engine="on"] a[href^="http"]:not(.bg-primary):not(.text-primary-foreground):not([role="button"]):not([data-astra-login-btn]):hover { color: var(--astra-accent-hover) !important; }
 
 html[data-astra-engine="on"] .markdown-body h1,
 html[data-astra-engine="on"] .markdown-body h2 {

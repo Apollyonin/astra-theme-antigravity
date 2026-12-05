@@ -1,6 +1,6 @@
 'use strict';
 
-// AD ASTRA OVERLAY v4.4.0 (Electron Main Process Mount Module)
+// AD ASTRA OVERLAY v4.4.1 (Electron Main Process Mount Module)
 // Injected into app.asar/dist/ad-astra-main.js by packages/deployer/patch_asar.py.
 // Zero resident daemons; watches ~/.gemini/antigravity/ad-astra/ only while the window lives.
 
@@ -154,7 +154,7 @@ exports.attach = function attach(wc) {
     const bootstrapPayload = JSON.stringify({
       config: initialConfig || undefined,
       deployMeta: {
-        version: '4.4.0',
+        version: '4.4.1',
         overlayDistDir: deployMeta.overlayDistDir || '',
         injectedAt: deployMeta.updatedAt || '',
       },

@@ -3,6 +3,7 @@ import { HOST_SELECTORS, queryFirst } from '../dom-adapters/selectors';
 
 const COMMAND_DECK_HOST_ID = 'adastra-command-deck-host';
 const UTILITY_POD_HOST_ID = 'adastra-utility-pod-host';
+const LOGIN_HUD_HOST_ID = 'adastra-login-hud-host';
 
 export interface VintageDecksCallbacks {
   onCyclePhase: () => void;
@@ -24,6 +25,8 @@ let lastDeckSignature = '';
 let lastPodSignature = '';
 let lastDeckThemeId = '';
 let lastPodThemeId = '';
+let lastLoginHudThemeId = '';
+let lastLoginHudPhaseText = '';
 let lastDeckStreamState = '';
 let lastDeckPhaseText = '';
 let lastDeckBackState = '';
@@ -1188,6 +1191,183 @@ function mountCommandDeck(
   updateRailOverflow(rail, railWrap);
   if (typeof requestAnimationFrame === 'function') {
     requestAnimationFrame(() => updateRailOverflow(rail, railWrap));
+  }
+}
+
+export function syncLoginHud(
+  enabled: boolean,
+  preset: PhasePreset,
+  callbacks: Pick<VintageDecksCallbacks, 'onCyclePhase' | 'onTogglePolarity' | 'onToggleEnabled'>
+): void {
+  const isLoginView = document.documentElement.getAttribute('data-astra-view') === 'login';
+  if (!enabled || !isLoginView || !document.body) {
+    document.getElementById(LOGIN_HUD_HOST_ID)?.remove();
+    lastLoginHudThemeId = '';
+    lastLoginHudPhaseText = '';
+    return;
+  }
+
+  let host = document.getElementById(LOGIN_HUD_HOST_ID);
+  let shadow: ShadowRoot;
+
+  if (!host) {
+    host = document.createElement('div');
+    host.id = LOGIN_HUD_HOST_ID;
+    host.className = 'notranslate';
+    host.style.cssText = [
+      'position:fixed',
+      'top:14px',
+      'left:16px',
+      'z-index:25',
+      'display:block',
+      '-webkit-app-region:no-drag',
+    ].join(';');
+
+    shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = `
+      <style>
+        :host {
+          display: block;
+          font-family: 'Space Grotesk', 'Archivo', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif;
+          -webkit-app-region: no-drag;
+          user-select: none;
+        }
+        .login-hud {
+          position: relative;
+          height: 44px;
+          box-sizing: border-box;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 4px 10px 0;
+          border-radius: var(--deck-radius, 12px);
+          border: 1.5px solid var(--deck-line, #c6c1b3);
+          background: var(--deck-bg, #e6e3d8);
+          color: var(--deck-ink, #181a1f);
+          box-shadow:
+            inset 0 1px 0 var(--deck-specular, rgba(255, 255, 255, 0.55)),
+            inset 0 -1px 0 var(--deck-inset-bot, rgba(22, 24, 28, 0.14)),
+            var(--deck-shadow, 0 6px 18px rgba(14, 16, 20, 0.09));
+          overflow: hidden;
+        }
+        .login-hud::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background: var(--deck-stripe, linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%));
+        }
+        .crest {
+          width: 24px;
+          height: 24px;
+          border-radius: var(--deck-keycap-radius, 7px);
+          background: var(--deck-launch-bg, var(--deck-chrome, #16181c));
+          color: var(--deck-chrome-ink, #f4f2ea);
+          border: 1px solid var(--deck-launch-border, rgba(244, 242, 234, 0.16));
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 3px;
+          box-sizing: border-box;
+        }
+        .crest svg {
+          width: 100%;
+          height: 100%;
+        }
+        .hud-btn {
+          -webkit-app-region: no-drag;
+          height: 29px;
+          padding: 0 9px;
+          border-radius: var(--deck-keycap-radius, 8px);
+          border: 1px solid var(--deck-line-soft, #d1cdc0);
+          border-bottom: 2px solid var(--deck-line, #c6c1b3);
+          background: var(--deck-elev, #faf9f3);
+          color: var(--deck-ink, #181a1f);
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 700;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .hud-btn:hover {
+          border-color: var(--deck-accent);
+          border-bottom-color: var(--deck-accent);
+        }
+        .hud-btn.phase {
+          border-bottom-color: var(--deck-ochre, #e59a38);
+        }
+        .hud-btn.polarity {
+          border-bottom-color: var(--deck-accent, #b93a32);
+          font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+          font-size: 10.5px;
+        }
+        .hud-btn.bypass {
+          background: var(--deck-bypass-bg, var(--deck-chrome, #16181c));
+          color: var(--deck-chrome-ink, #f4f2ea);
+          border-color: var(--deck-bypass-border, rgba(244, 242, 234, 0.2));
+          border-bottom-color: var(--deck-accent);
+          font-family: 'Share Tech Mono', 'IBM Plex Mono', monospace;
+          font-size: 9.5px;
+        }
+      </style>
+      <div class="login-hud">
+        <div class="crest" title="Rhine Lab // Ad Astra">${RHINE_INFINITY_SVG}</div>
+        <button type="button" class="hud-btn phase" id="login-phase-btn" title="切换孤星阶段 (Alt+Shift+P)">
+          <span id="login-phase-label">RL-01 · 特里蒙</span>
+        </button>
+        <button type="button" class="hud-btn polarity" id="login-polarity-btn" title="一键切换深浅模式 (Alt+Shift+T)">
+          <span id="login-polarity-label">☾ 深色</span>
+        </button>
+        <button type="button" class="hud-btn bypass" id="login-bypass-btn" title="一键还原原版视图 (Alt+Shift+A)">
+          <span>BYPASS</span>
+        </button>
+      </div>
+    `;
+
+    shadow.getElementById('login-phase-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      callbacks.onCyclePhase();
+    });
+    shadow.getElementById('login-polarity-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (callbacks.onTogglePolarity) {
+        callbacks.onTogglePolarity();
+      } else {
+        callbacks.onCyclePhase();
+      }
+    });
+    shadow.getElementById('login-bypass-btn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      callbacks.onToggleEnabled();
+    });
+
+    document.body.appendChild(host);
+    lastLoginHudThemeId = '';
+    lastLoginHudPhaseText = '';
+  } else {
+    shadow = host.shadowRoot!;
+  }
+
+  if (lastLoginHudThemeId !== preset.id) {
+    lastLoginHudThemeId = preset.id;
+    applyDeckThemeVars(host, preset);
+  }
+
+  const nextText = `${preset.code.split(' ')[0]} · ${preset.short}`;
+  if (nextText !== lastLoginHudPhaseText) {
+    lastLoginHudPhaseText = nextText;
+    const phaseLabel = shadow.getElementById('login-phase-label');
+    if (phaseLabel) phaseLabel.textContent = nextText;
+    const polLabel = shadow.getElementById('login-polarity-label');
+    if (polLabel) polLabel.textContent = preset.polarity === 'dark' ? '☀ 浅色' : '☾ 深色';
   }
 }
 

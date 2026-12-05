@@ -6,6 +6,9 @@ const MODULE_ATTR = 'data-astra-module';
 const CRT_MODE_ATTR = 'data-astra-crt-mode';
 const SEND_BTN_ATTR = 'data-astra-send-btn';
 const USER_BUBBLE_ATTR = 'data-astra-user-bubble';
+const LOGIN_BTN_ATTR = 'data-astra-login-btn';
+const LOGIN_TITLE_ATTR = 'data-astra-login-title';
+const LOGIN_HELP_ATTR = 'data-astra-login-help';
 
 const COMPOSER_SEND_SELECTOR =
   'button[data-testid="input-send-button"]:not([aria-haspopup]), button[type="submit"]:not([aria-haspopup]), button[aria-label*="Send"]:not([aria-haspopup]), button[aria-label*="发送"]:not([aria-haspopup]), button[aria-label*="Submit"]:not([aria-haspopup]), button[aria-label*="提交"]:not([aria-haspopup])';
@@ -57,6 +60,10 @@ function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
   document.querySelectorAll(`[${CRT_MODE_ATTR}]`).forEach((el) => el.removeAttribute(CRT_MODE_ATTR));
+  document.querySelectorAll(`[${LOGIN_BTN_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_BTN_ATTR));
+  document.querySelectorAll(`[${LOGIN_TITLE_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_TITLE_ATTR));
+  document.querySelectorAll(`[${LOGIN_HELP_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_HELP_ATTR));
+  document.documentElement.removeAttribute('data-astra-view');
   document.documentElement.removeAttribute('data-astra-has-aux');
   removeRootVar('--astra-deck-top');
   removeRootVar('--astra-content-top');
@@ -734,6 +741,155 @@ function tagAppShellAndTopChrome(
   }
 }
 
+function isAdAstraOwnElement(el: HTMLElement): boolean {
+  if (el.id && el.id.startsWith('adastra-')) return true;
+  if (typeof el.closest === 'function') {
+    if (el.closest('#adastra-stage-layer, #adastra-splash-root, #adastra-crt-wipe, #adastra-command-deck-host, #adastra-utility-pod-host, #adastra-login-hud-host, #adastra-badge-host')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function detectAndTagLoginScreen(): boolean {
+  if (document.querySelector('.surface-composer') || getSidebarNav()) {
+    return false;
+  }
+
+  const root = document.getElementById('root') || document.body;
+  if (!root) return false;
+
+  const titleCandidates = root.querySelectorAll('h1, h2, h3, div, p, span');
+  const titleRx = /欢迎使用\s*antigravity|welcome\s+to\s+antigravity|sign\s+in\s+to\s+antigravity/i;
+  let titleEl: HTMLElement | null = null;
+  for (let i = 0; i < titleCandidates.length; i += 1) {
+    const el = titleCandidates[i];
+    if (!(el instanceof HTMLElement)) continue;
+    if (isAdAstraOwnElement(el)) continue;
+    if (el.closest('button, a')) continue;
+    if (el.querySelector('button, a')) continue;
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text || text.length > 48) continue;
+    if (titleRx.test(text)) {
+      const hasChildMatch = Array.from(el.children).some((child) => {
+        const cText = (child.textContent || '').replace(/\s+/g, ' ').trim();
+        return titleRx.test(cText);
+      });
+      if (!hasChildMatch) {
+        titleEl = el;
+        break;
+      }
+      if (!titleEl) titleEl = el;
+    }
+  }
+
+  const actionEls = root.querySelectorAll('button, a, [role="button"]');
+  let primaryBtn: HTMLElement | null = null;
+  let secondaryBtn: HTMLElement | null = null;
+  let helpEl: HTMLElement | null = null;
+
+  for (let i = 0; i < actionEls.length; i += 1) {
+    const el = actionEls[i];
+    if (!(el instanceof HTMLElement)) continue;
+    if (isAdAstraOwnElement(el)) continue;
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text || text.length > 64) continue;
+    if (!primaryBtn && /continue\s+with\s+google|使用\s*google|google\s*账号|sign\s+in\s+with\s+google/i.test(text)) {
+      primaryBtn = el;
+      continue;
+    }
+    if (!secondaryBtn && /enterprise|企业账号|use\s+enterprise|sso|organization/i.test(text)) {
+      secondaryBtn = el;
+      continue;
+    }
+    if (!helpEl && /登录遇到问题|trouble\s+signing\s+in|having\s+trouble|need\s+help/i.test(text)) {
+      helpEl = el;
+    }
+  }
+
+  if (!primaryBtn && titleEl) {
+    for (let i = 0; i < actionEls.length; i += 1) {
+      const el = actionEls[i];
+      if (!(el instanceof HTMLElement) || isAdAstraOwnElement(el)) continue;
+      if (typeof el.className === 'string' && /\bbg-primary\b/.test(el.className)) {
+        primaryBtn = el;
+        break;
+      }
+    }
+  }
+
+  if (!primaryBtn && !titleEl) {
+    return false;
+  }
+
+  let loginCard: HTMLElement | null = null;
+  if (primaryBtn && secondaryBtn) {
+    const lca = findLowestCommonAncestor(primaryBtn, secondaryBtn);
+    if (lca && lca !== document.body && lca !== document.documentElement) {
+      let cur: HTMLElement | null = lca;
+      loginCard = lca;
+      for (let step = 0; step < 2 && cur && cur !== root && cur !== document.body; step += 1) {
+        if (titleEl && cur.contains(titleEl)) break;
+        const r = cur.getBoundingClientRect();
+        if (r.width >= 200 && r.width <= 720) {
+          loginCard = cur;
+          const cls = typeof cur.className === 'string' ? cur.className : '';
+          if (/\b(?:rounded|border|bg-)/.test(cls)) break;
+        }
+        cur = cur.parentElement;
+      }
+    }
+  } else if (primaryBtn) {
+    let cur = primaryBtn.parentElement;
+    while (cur && cur !== root && cur !== document.body) {
+      if (titleEl && cur.contains(titleEl)) break;
+      const r = cur.getBoundingClientRect();
+      if (r.width >= 200 && r.width <= 720) {
+        loginCard = cur;
+        const cls = typeof cur.className === 'string' ? cur.className : '';
+        if (/\b(?:rounded|border|bg-)/.test(cls)) break;
+      }
+      cur = cur.parentElement;
+    }
+  }
+
+  let loginStage: HTMLElement | null = null;
+  if (loginCard && titleEl) {
+    const stageCandidate = findLowestCommonAncestor(loginCard, titleEl);
+    if (stageCandidate && stageCandidate !== document.body && stageCandidate !== document.documentElement && stageCandidate !== root) {
+      loginStage = stageCandidate;
+    }
+  }
+
+  const desiredShells = new Map<HTMLElement, string>();
+  const desiredModules = new Map<HTMLElement, string>();
+  const desiredLoginBtns = new Map<HTMLElement, string>();
+  const desiredLoginTitles = new Map<HTMLElement, string>();
+  const desiredLoginHelps = new Map<HTMLElement, string>();
+
+  const shellRoot = document.getElementById('root') || (document.body.firstElementChild instanceof HTMLElement ? document.body.firstElementChild : document.body);
+  desiredShells.set(shellRoot, 'login-screen');
+  if (loginStage && loginStage !== shellRoot) {
+    desiredModules.set(loginStage, 'login-stage');
+  }
+  if (loginCard) {
+    desiredModules.set(loginCard, 'login-card');
+  }
+  if (primaryBtn) desiredLoginBtns.set(primaryBtn, 'primary');
+  if (secondaryBtn) desiredLoginBtns.set(secondaryBtn, 'secondary');
+  if (titleEl) desiredLoginTitles.set(titleEl, '1');
+  if (helpEl) desiredLoginHelps.set(helpEl, '1');
+
+  reconcileAttribute(SHELL_ATTR, desiredShells);
+  reconcileAttribute(MODULE_ATTR, desiredModules);
+  reconcileAttribute(CRT_MODE_ATTR, new Map());
+  reconcileAttribute(LOGIN_BTN_ATTR, desiredLoginBtns);
+  reconcileAttribute(LOGIN_TITLE_ATTR, desiredLoginTitles);
+  reconcileAttribute(LOGIN_HELP_ATTR, desiredLoginHelps);
+  document.documentElement.setAttribute('data-astra-view', 'login');
+  return true;
+}
+
 export function tagHostModules(enabled: boolean): void {
   if (!enabled || !document.body) {
     clearAllTags();
@@ -746,15 +902,22 @@ export function tagHostModules(enabled: boolean): void {
 
   const nav = getSidebarNav();
   if (!nav) {
+    if (detectAndTagLoginScreen()) return;
     clearShellAndModuleTags();
     return;
   }
 
   const navRect = nav.getBoundingClientRect();
   if (navRect.width < 60 || navRect.height < 60) {
+    if (detectAndTagLoginScreen()) return;
     clearShellAndModuleTags();
     return;
   }
+
+  document.documentElement.removeAttribute('data-astra-view');
+  reconcileAttribute(LOGIN_BTN_ATTR, new Map());
+  reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
+  reconcileAttribute(LOGIN_HELP_ATTR, new Map());
 
   const { split, navCol, mainCol } = resolveSplitAndColumns(nav);
   if (!split || !navCol || !mainCol) {

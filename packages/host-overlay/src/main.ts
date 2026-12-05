@@ -23,7 +23,7 @@ import { ScheduleWatcher } from './theme-engine/schedule-watcher';
 import { AstraStateStore, type ActivityOverride } from './theme-engine/state';
 import { refreshStageClock, syncEmptyHero, syncSidebarCrest, syncStageLayer } from './widgets/stage-and-chrome';
 import { mountOrUpdateTopbarBadge, resetTopbarBadgeCache } from './widgets/topbar-badge';
-import { syncVintageDecks } from './widgets/vintage-decks';
+import { syncLoginHud, syncVintageDecks } from './widgets/vintage-decks';
 
 function recordAstraError(label: string, err: unknown): void {
   try {
@@ -165,6 +165,7 @@ class AdAstraRuntime {
     safeRun('hostTagger', () => tagHostModules(cfg.enabled));
     safeRun('sidebarCrest', () => syncSidebarCrest(cfg.enabled));
     safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
+    safeRun('loginHud', () => this.syncLoginHudState(cfg.enabled, preset));
     safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
@@ -199,6 +200,27 @@ class AdAstraRuntime {
     mountOrUpdateTopbarBadge(enabled, streaming, preset, {
       onCyclePhase: () => {
         this.store.cyclePreset();
+        playRelaySound(this.store.getConfig().sound, 'phase');
+        this.sync(true);
+      },
+      onToggleEnabled: () => {
+        const next = !this.store.getConfig().enabled;
+        this.store.patchLocal({ enabled: next });
+        playRelaySound(this.store.getConfig().sound, next ? 'on' : 'off');
+        this.sync(next);
+      },
+    });
+  }
+
+  private syncLoginHudState(enabled: boolean, preset: PhasePreset): void {
+    syncLoginHud(enabled, preset, {
+      onCyclePhase: () => {
+        this.store.cyclePreset();
+        playRelaySound(this.store.getConfig().sound, 'phase');
+        this.sync(true);
+      },
+      onTogglePolarity: () => {
+        this.store.togglePolarity();
         playRelaySound(this.store.getConfig().sound, 'phase');
         this.sync(true);
       },
@@ -268,7 +290,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '4.4.0',
+      version: '4.4.1',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
