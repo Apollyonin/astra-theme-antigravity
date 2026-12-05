@@ -345,10 +345,63 @@ html[data-astra-engine="on"] [role="radio"] {
 html[data-astra-engine="on"] [role="checkbox"][data-state="checked"],
 html[data-astra-engine="on"] [role="checkbox"][aria-checked="true"],
 html[data-astra-engine="on"] [role="radio"][data-state="checked"],
-html[data-astra-engine="on"] [role="radio"][aria-checked="true"] {
+html[data-astra-engine="on"] [role="radio"][aria-checked="true"],
+html[data-astra-engine="on"] [role="radiogroup"] [data-selected="true"] {
+  --foreground: var(--astra-accent-ink, #f4f2ea) !important;
+  --color-foreground: var(--astra-accent-ink, #f4f2ea) !important;
+  --muted-foreground: var(--astra-accent-ink, #f4f2ea) !important;
+  --card-foreground: var(--astra-accent-ink, #f4f2ea) !important;
   background-color: var(--astra-accent) !important;
   border-color: var(--astra-accent-strong) !important;
   color: var(--astra-accent-ink, #f4f2ea) !important;
+}
+
+html[data-astra-engine="on"] [role="checkbox"][data-state="checked"] *,
+html[data-astra-engine="on"] [role="checkbox"][aria-checked="true"] *,
+html[data-astra-engine="on"] [role="radio"][data-state="checked"] *,
+html[data-astra-engine="on"] [role="radio"][aria-checked="true"] *,
+html[data-astra-engine="on"] [role="radiogroup"] [data-selected="true"] * {
+  color: var(--astra-accent-ink, #f4f2ea) !important;
+}
+
+html[data-astra-engine="on"] [role="radio"][data-state="checked"] .text-muted-foreground,
+html[data-astra-engine="on"] [role="radio"][aria-checked="true"] .text-muted-foreground,
+html[data-astra-engine="on"] [role="radiogroup"] [data-selected="true"] .text-muted-foreground {
+  color: var(--astra-accent-ink, #f4f2ea) !important;
+  opacity: 0.84 !important;
+}
+
+/* RL-05 Monochrome & RL-06 Cathode Layout Radio Card Contrast Calibration */
+html[data-astra-engine="on"][data-astra-preset="monochrome"] [role="radio"][data-state="checked"],
+html[data-astra-engine="on"][data-astra-preset="monochrome"] [role="radio"][aria-checked="true"],
+html[data-astra-engine="on"][data-astra-preset="monochrome"] [role="radiogroup"] [data-selected="true"] {
+  --foreground: #ffffff !important;
+  --muted-foreground: #e6e6e6 !important;
+  background-color: #181818 !important;
+  border: 2px solid #121212 !important;
+  color: #ffffff !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="monochrome"] [role="radio"][data-state="checked"] *,
+html[data-astra-engine="on"][data-astra-preset="monochrome"] [role="radio"][aria-checked="true"] *,
+html[data-astra-engine="on"][data-astra-preset="monochrome"] [role="radiogroup"] [data-selected="true"] * {
+  color: #ffffff !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="radio"][data-state="checked"],
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="radio"][aria-checked="true"],
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="radiogroup"] [data-selected="true"] {
+  --foreground: #111317 !important;
+  --muted-foreground: #262626 !important;
+  background-color: #ededed !important;
+  border: 2px solid #ffffff !important;
+  color: #111317 !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="radio"][data-state="checked"] *,
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="radio"][aria-checked="true"] *,
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="radiogroup"] [data-selected="true"] * {
+  color: #111317 !important;
 }
 
 /* Secondary / Outline / Select / Tablist & Toggle Buttons Clarity */
@@ -405,6 +458,22 @@ html[data-astra-engine="on"][data-astra-dark="1"] button[data-state="on"] *,
 html[data-astra-engine="on"][data-astra-dark="1"] [role="tablist"] button[aria-selected="true"] *,
 html[data-astra-engine="on"][data-astra-dark="1"] [role="tablist"] button[data-state="active"] * {
   color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="cathode"] button[aria-pressed="true"],
+html[data-astra-engine="on"][data-astra-preset="cathode"] button[data-state="on"],
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="tablist"] button[aria-selected="true"],
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="tablist"] button[data-state="active"] {
+  background-color: #2e2e2e !important;
+  border: 1.5px solid #e6e6e6 !important;
+  color: #ffffff !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="cathode"] button[aria-pressed="true"] *,
+html[data-astra-engine="on"][data-astra-preset="cathode"] button[data-state="on"] *,
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="tablist"] button[aria-selected="true"] *,
+html[data-astra-engine="on"][data-astra-preset="cathode"] [role="tablist"] button[data-state="active"] * {
+  color: #ffffff !important;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] [role="dialog"]:not(#adastra-splash-root) input:not([type="checkbox"]):not([type="radio"]):focus,
