@@ -52,7 +52,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '4.3.0',
+  studioVersion: '4.3.1',
   updatedAt: '',
 };
 
@@ -129,7 +129,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.3.0' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.3.1' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -262,8 +262,8 @@ export function useFlightControl() {
     if (!app || !connectedRef.current) {
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.3.0',
-        latestVersion: status.studioVersion || '4.3.0',
+        currentVersion: status.studioVersion || '4.3.1',
+        latestVersion: status.studioVersion || '4.3.1',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',
@@ -303,8 +303,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.3.0',
-        latestVersion: status.studioVersion || '4.3.0',
+        currentVersion: status.studioVersion || '4.3.1',
+        latestVersion: status.studioVersion || '4.3.1',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',

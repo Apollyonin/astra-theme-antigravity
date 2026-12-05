@@ -210,8 +210,9 @@ export class CanvasFxController {
         if (dark) {
           const isStasis = pid === 'stasis';
           const isAccent = i % 7 === 0;
+          const isTealParticle = i % 11 === 0;
           ctx.fillStyle = isStasis
-            ? `${isAccent ? 'rgba(62, 230, 216, ' : 'rgba(53, 162, 255, '}${alpha.toFixed(2)})`
+            ? `${isAccent ? 'rgba(235, 118, 38, ' : isTealParticle ? 'rgba(120, 172, 162, ' : 'rgba(173, 166, 154, '}${alpha.toFixed(2)})`
             : `${isAccent ? 'rgba(235, 176, 76, ' : 'rgba(244, 242, 234, '}${alpha.toFixed(2)})`;
           ctx.beginPath();
           if (isStasis && i % 4 === 0) {
@@ -222,15 +223,15 @@ export class CanvasFxController {
           ctx.fill();
           if (isAccent && (this.streamFactor > 1.15 || isStasis)) {
             ctx.fillStyle = isStasis
-              ? `rgba(62, 230, 216, ${(alpha * 0.24).toFixed(2)})`
+              ? `rgba(235, 118, 38, ${(alpha * 0.24).toFixed(2)})`
               : `rgba(235, 176, 76, ${(alpha * 0.22).toFixed(2)})`;
             ctx.beginPath();
             ctx.arc(px, py, p.r * 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
         } else if (pid === 'rhine') {
-          ctx.strokeStyle = `${i % 4 === 0 ? 'rgba(201, 123, 30, ' : 'rgba(15, 110, 107, '}${(alpha * 0.60).toFixed(2)})`;
-          ctx.fillStyle = `rgba(241, 246, 245, ${(alpha * 0.56).toFixed(2)})`;
+          ctx.strokeStyle = `${i % 4 === 0 ? 'rgba(227, 107, 34, ' : i % 7 === 0 ? 'rgba(122, 169, 159, ' : 'rgba(99, 92, 82, '}${(alpha * 0.56).toFixed(2)})`;
+          ctx.fillStyle = `rgba(242, 236, 223, ${(alpha * 0.58).toFixed(2)})`;
           ctx.lineWidth = 0.95;
           const sz = p.r * 1.45;
           ctx.strokeRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
@@ -274,35 +275,66 @@ export class CanvasFxController {
     );
     ctx.strokeStyle =
       this.presetId === 'stasis'
-        ? `rgba(62, 230, 216, ${Math.min(0.42, 0.25 * glowBoost).toFixed(3)})`
+        ? `rgba(235, 118, 38, ${Math.min(0.36, 0.22 * glowBoost).toFixed(3)})`
         : this.presetId === 'rhine'
-          ? `rgba(15, 110, 107, ${Math.min(0.28, 0.17 * glowBoost).toFixed(3)})`
+          ? `rgba(227, 107, 34, ${Math.min(0.30, 0.18 * glowBoost).toFixed(3)})`
           : dark
             ? `rgba(126, 197, 186, ${Math.min(0.36, 0.20 * glowBoost).toFixed(3)})`
             : `rgba(22, 24, 28, ${Math.min(0.24, 0.145 * glowBoost).toFixed(3)})`;
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // Cryo horizontal sonar scan band specifically for RL-04 Stasis
-    if (this.presetId === 'stasis') {
-      const scanY = ((this.sweepAngle / (Math.PI * 2)) * h) % h;
-      const g = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 18);
-      g.addColorStop(0, 'rgba(62, 230, 216, 0)');
-      g.addColorStop(0.5, 'rgba(62, 230, 216, 0.08)');
-      g.addColorStop(1, 'rgba(53, 162, 255, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, scanY - 18, w, 36);
-    }
-
-    // Off-center celestial focus radar
+    // Multi-concentric Rhine Survey rings for RL-03 Rhine & RL-04 Stasis
     const fx = w * 0.82 + this.smoothMouseX * 22;
     const fy = h * 0.25 + this.smoothMouseY * 16;
     const fr = Math.max(110, Math.min(w, h) * 0.26);
+    const isSurveyPreset = this.presetId === 'rhine' || this.presetId === 'stasis';
 
+    if (isSurveyPreset) {
+      const orangeRgb = this.presetId === 'stasis' ? '235, 118, 38' : '227, 107, 34';
+      const vermilionRgb = this.presetId === 'stasis' ? '217, 77, 44' : '212, 76, 46';
+      const grayRgb = this.presetId === 'stasis' ? '173, 166, 154' : '99, 92, 82';
+      const tealRgb = this.presetId === 'stasis' ? '120, 172, 162' : '122, 169, 159';
+
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr * 1.14, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${vermilionRgb}, 0.20)`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.setLineDash([42, 12, 26, 10]);
+      ctx.arc(fx, fy, fr * 0.92, this.sweepAngle * 0.5, this.sweepAngle * 0.5 + Math.PI * 1.85);
+      ctx.strokeStyle = `rgba(${tealRgb}, 0.24)`;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr * 0.52, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${grayRgb}, 0.18)`;
+      ctx.lineWidth = 6.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr * 0.34, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${orangeRgb}, 0.24)`;
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+    }
+
+    // Off-center celestial focus radar
     ctx.beginPath();
     ctx.setLineDash([4, 8]);
     ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-    ctx.strokeStyle = dark ? 'rgba(126, 197, 186, 0.15)' : 'rgba(22, 24, 28, 0.115)';
+    ctx.strokeStyle =
+      this.presetId === 'stasis'
+        ? 'rgba(235, 118, 38, 0.20)'
+        : this.presetId === 'rhine'
+          ? 'rgba(99, 92, 82, 0.16)'
+          : dark
+            ? 'rgba(126, 197, 186, 0.15)'
+            : 'rgba(22, 24, 28, 0.115)';
     ctx.lineWidth = 0.85;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -497,11 +529,11 @@ export class CanvasFxController {
           const isStasis = this.presetId === 'stasis';
           const warm = i % 7 === 0 || j % 7 === 0;
           ctx.strokeStyle = isStasis
-            ? `${warm ? 'rgba(62, 230, 216, ' : 'rgba(53, 162, 255, '}${lineAlpha.toFixed(3)})`
+            ? `${warm ? 'rgba(235, 118, 38, ' : 'rgba(173, 166, 154, '}${lineAlpha.toFixed(3)})`
             : `${warm ? 'rgba(235, 176, 76, ' : 'rgba(126, 197, 186, '}${lineAlpha.toFixed(3)})`;
         } else if (this.presetId === 'rhine') {
-          const brass = i % 5 === 0 || j % 5 === 0;
-          ctx.strokeStyle = `${brass ? 'rgba(201, 123, 30, ' : 'rgba(15, 110, 107, '}${lineAlpha.toFixed(3)})`;
+          const orange = i % 5 === 0 || j % 5 === 0;
+          ctx.strokeStyle = `${orange ? 'rgba(227, 107, 34, ' : 'rgba(99, 92, 82, '}${lineAlpha.toFixed(3)})`;
         } else {
           const vermilion = i % 5 === 0 || j % 5 === 0;
           ctx.strokeStyle = `${vermilion ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${lineAlpha.toFixed(3)})`;

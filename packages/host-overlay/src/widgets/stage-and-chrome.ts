@@ -181,6 +181,45 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
         '<path d="M160 84 L176 68 H266" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.5"/>' +
         '<text x="178" y="63" fill="currentColor" fill-opacity="0.72" font-family="monospace" font-size="7.6" letter-spacing="1.2">SAT-09 // RELAY</text>' +
         '<text x="178" y="78" fill="var(--astra-teal, #74b8ae)" fill-opacity="0.74" font-family="monospace" font-size="6.8" letter-spacing="1.1">RA 14h28m · +22°</text>' +
+      '</svg>' +
+      '<svg class="adastra-stage-medallion" viewBox="0 0 420 420" fill="none">' +
+        '<defs>' +
+          '<path id="adastra-ring-text-arc" d="M 80 210 A 130 130 0 1 1 340 210 A 130 130 0 1 1 80 210"/>' +
+        '</defs>' +
+        '<circle cx="210" cy="210" r="184" stroke="var(--astra-ochre, #d44c2e)" stroke-width="2.4" stroke-opacity="0.90"/>' +
+        '<circle cx="210" cy="210" r="166" stroke="var(--astra-teal, #7aa99f)" stroke-width="1.8" stroke-dasharray="235 38 190 36 160 44" stroke-opacity="0.86"/>' +
+        '<circle cx="210" cy="210" r="134" stroke="var(--astra-chrome, #22201e)" stroke-width="40" stroke-dasharray="560 46 210 26" stroke-opacity="0.90"/>' +
+        '<text font-family="monospace" font-size="13.5" font-weight="700" letter-spacing="3.1" fill="var(--astra-chrome-ink, #f7f2e6)" fill-opacity="0.92">' +
+          '<textPath href="#adastra-ring-text-arc" startOffset="12%">RHINE LAB.LCC · SPECIAL SURVEY · LONE TRAIL</textPath>' +
+        '</text>' +
+        '<circle cx="210" cy="210" r="102" stroke="var(--astra-ink, #1e1c1a)" stroke-width="14" stroke-opacity="0.26"/>' +
+        '<circle cx="210" cy="210" r="84" fill="var(--astra-accent, #e36b22)" fill-opacity="0.94"/>' +
+        '<g class="adastra-medallion-emblem" transform="translate(178 192) scale(1.78)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M10 18c-3.3 0-6-2.7-6-6s2.7-6 6-6c4.2 0 7.2 4.2 10 6 2.8 1.8 5.8 6 10 6 3.3 0 6-2.7 6-6s-2.7-6-6-6c-4.2 0-7.2 4.2-10 6-2.8 1.8-5.8 6-10 6z"/>' +
+          '<line x1="7.5" y1="12" x2="12.5" y2="12" stroke-width="1.4"/>' +
+          '<line x1="10" y1="9.5" x2="10" y2="14.5" stroke-width="1.4"/>' +
+          '<line x1="27.5" y1="12" x2="32.5" y2="12" stroke-width="1.4"/>' +
+        '</g>' +
+        '<line x1="78" y1="126" x2="176" y2="206" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.86"/>' +
+        '<line x1="306" y1="118" x2="394" y2="38" stroke="var(--astra-ochre, #d44c2e)" stroke-width="1.5" stroke-opacity="0.82"/>' +
+        '<line x1="122" y1="302" x2="88" y2="352" stroke="var(--astra-ochre, #d44c2e)" stroke-width="1.3" stroke-opacity="0.72"/>' +
+        '<circle cx="382" cy="26" r="2.6" fill="var(--astra-accent, #e36b22)"/>' +
+        '<circle cx="394" cy="26" r="2.6" fill="var(--astra-ochre, #d44c2e)"/>' +
+        '<circle cx="382" cy="38" r="2.6" fill="var(--astra-ochre, #d44c2e)"/>' +
+        '<circle cx="394" cy="38" r="2.6" fill="var(--astra-accent, #e36b22)"/>' +
+      '</svg>' +
+      '<svg class="adastra-stage-counter-ring" viewBox="0 0 220 220" fill="none">' +
+        '<defs>' +
+          '<clipPath id="adastra-hatch-circle"><circle cx="110" cy="110" r="56"/></clipPath>' +
+        '</defs>' +
+        '<circle cx="110" cy="110" r="94" stroke="var(--astra-teal, #7aa99f)" stroke-width="1.1" stroke-dasharray="14 8 4 8" stroke-opacity="0.62"/>' +
+        '<circle cx="110" cy="110" r="78" stroke="var(--astra-accent, #e36b22)" stroke-width="1.5" stroke-dasharray="165 24 85 20" stroke-opacity="0.72"/>' +
+        '<circle cx="110" cy="110" r="64" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.34"/>' +
+        '<g clip-path="url(#adastra-hatch-circle)">' +
+          '<path d="M58 52V168 M66 52V168 M74 52V168 M82 52V168 M90 52V168 M98 52V168 M106 52V168 M114 52V168 M122 52V168 M130 52V168 M138 52V168 M146 52V168 M154 52V168 M162 52V168" stroke="var(--astra-accent, #e36b22)" stroke-width="3.2" stroke-opacity="0.28"/>' +
+        '</g>' +
+        '<path d="M174 106 L181 110 L174 114 M181 106 L188 110 L181 114" stroke="var(--astra-accent, #e36b22)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.78"/>' +
+        '<text x="110" y="198" text-anchor="middle" fill="currentColor" fill-opacity="0.54" font-family="monospace" font-size="7.5" letter-spacing="1.6">02 // SURVEY RING</text>' +
       '</svg>';
     document.body.appendChild(stage);
   }

@@ -31,7 +31,7 @@ DEFAULT_PLUGIN_DIR = Path.home() / ".gemini" / "config" / "plugins" / "ad-astra-
 PLUGIN_JSON = {
     "name": "ad-astra-studio",
     "displayName": "Ad Astra Studio",
-    "version": "4.3.0",
+    "version": "4.3.1",
     "description": "Ad Astra // LONE TRAIL Flight Control Studio MCP App for Antigravity: switch four orbital phases, circadian schedules, medallion FX, layout density, and custom epigraphs (Official Safe Mode, zero proxy).",
     "logo": "assets/logo.svg",
     "suggestedPrompts": [
@@ -81,7 +81,7 @@ description: Open the Ad Astra // LONE TRAIL Flight Control Studio MCP App or in
 
 PLUGIN_README = """# Ad Astra Studio (Official MCP App Plugin)
 
-Track B Flight Control Studio for **Ad Astra // LONE TRAIL v4.3.0**.
+Track B Flight Control Studio for **Ad Astra // LONE TRAIL v4.3.1**.
 
 - Entrypoints: `aux_pane` (Side Pane `+`) and `global` (Left Sidebar)
 - Shared Config: `~/.gemini/antigravity/ad-astra/config.json`

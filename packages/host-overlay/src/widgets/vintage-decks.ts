@@ -53,12 +53,20 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   host.style.setProperty(
     '--deck-shadow',
     preset.id === 'rhine'
-      ? '4px 4px 0 rgba(18, 39, 44, 0.16)'
+      ? '4px 4px 0 rgba(34, 32, 30, 0.16)'
       : preset.id === 'stasis'
-        ? '0 0 0 1px rgba(62, 230, 216, 0.26), 0 0 20px rgba(62, 230, 216, 0.14), 0 10px 26px rgba(0, 0, 0, 0.58)'
+        ? '0 0 0 1px rgba(235, 118, 38, 0.28), 0 8px 24px rgba(0, 0, 0, 0.54)'
         : isDark
           ? '0 10px 26px rgba(0, 0, 0, 0.52)'
           : '0 6px 18px rgba(14, 16, 20, 0.09)'
+  );
+  host.style.setProperty(
+    '--deck-stripe',
+    preset.id === 'rhine'
+      ? 'linear-gradient(90deg, #e36b22 0 58%, #22201e 58% 84%, #7aa99f 84% 100%)'
+      : preset.id === 'stasis'
+        ? 'linear-gradient(90deg, #eb7626 0 56%, #45403a 56% 84%, #78aca2 84% 100%)'
+        : 'linear-gradient(90deg, #82b5a8 0 25%, #e5b24d 25% 50%, #e6782e 50% 75%, #c6412d 75% 100%)'
   );
   host.style.setProperty(
     '--deck-radius',
@@ -340,7 +348,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           right: 0;
           height: 3px;
           border-radius: 0;
-          background: linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%);
+          background: var(--deck-stripe, linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%));
         }
         .logo-well {
           position: relative;
@@ -543,7 +551,7 @@ function mountCommandDeck(
           right: 0;
           height: 3px;
           border-radius: 0;
-          background: linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%);
+          background: var(--deck-stripe, linear-gradient(90deg, var(--deck-accent) 0 34%, var(--deck-ochre) 34% 67%, var(--deck-teal) 67% 100%));
         }
         .deck::after {
           content: "";
