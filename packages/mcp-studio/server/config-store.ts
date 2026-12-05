@@ -89,6 +89,12 @@ function writeJsonAtomic(filePath: string, payload: unknown): void {
   const tmp = `${filePath}.tmp.${process.pid}`;
   fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', 'utf8');
   fs.renameSync(tmp, filePath);
+  try {
+    const now = new Date();
+    fs.utimesSync(filePath, now, now);
+  } catch {
+    // Ignore utimes failure on virtual/read-only filesystems
+  }
 }
 
 export function readConfig(): AstraConfig {
@@ -204,16 +210,21 @@ export function updateConfig(patch: ConfigPatch): StudioSnapshot {
     }
   }
 
+  const nextSchedule = {
+    ...current.schedule,
+    ...(patch.schedule ?? {}),
+  };
+  if (patch.preset && patch.schedule?.enabled !== true) {
+    nextSchedule.enabled = false;
+  }
+
   const next: AstraConfig = {
     ...current,
     ...patch,
     schemaVersion: 1,
     revision: current.revision + 1,
     updatedAt: new Date().toISOString(),
-    schedule: {
-      ...current.schedule,
-      ...(patch.schedule ?? {}),
-    },
+    schedule: nextSchedule,
     customEpigraphs: nextEpigraphs,
     pendingCommand: null,
   };

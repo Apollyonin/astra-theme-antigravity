@@ -119,7 +119,7 @@ exports.attach = function attach(wc) {
     try {
       fs.mkdirSync(AD_ASTRA_HOME, { recursive: true });
       watcher = fs.watch(AD_ASTRA_HOME, (_eventType, filename) => {
-        if (filename && String(filename) !== 'config.json') return;
+        if (filename && !String(filename).toLowerCase().startsWith('config.json')) return;
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
           debounceTimer = null;

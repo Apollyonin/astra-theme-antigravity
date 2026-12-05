@@ -63,7 +63,14 @@ export function App() {
           locale={locale}
           t={t}
           onSelectPhase={(p) =>
-            void updatePatch({ preset: p.id, enabled: true }, locale === 'zh' ? p.name : p.english)
+            void updatePatch(
+              {
+                preset: p.id,
+                enabled: true,
+                ...(config.schedule.enabled ? { schedule: { ...config.schedule, enabled: false } } : {}),
+              },
+              locale === 'zh' ? p.name : p.english
+            )
           }
         />
 

@@ -91,8 +91,18 @@ export function useFlightControl() {
   stringsRef.current = t;
 
   const activePreset = useMemo(() => {
-    return presets.find((p) => p.id === config.preset) || presets[0];
-  }, [presets, config.preset]);
+    let effectiveId = config.preset;
+    if (config.schedule?.enabled) {
+      const hour = new Date().getHours();
+      const { dayStartHour, nightStartHour, dayPreset, nightPreset } = config.schedule;
+      const isDay =
+        dayStartHour <= nightStartHour
+          ? hour >= dayStartHour && hour < nightStartHour
+          : hour >= dayStartHour || hour < nightStartHour;
+      effectiveId = isDay ? dayPreset : nightPreset;
+    }
+    return presets.find((p) => p.id === effectiveId) || presets[0];
+  }, [presets, config.preset, config.schedule]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-astra-preset', activePreset.id);

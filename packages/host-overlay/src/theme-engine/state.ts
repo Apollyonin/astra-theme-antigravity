@@ -65,6 +65,7 @@ export function saveLocalOverrides(overrides: LocalOverrides | null): void {
 
 export class AstraStateStore {
   private baseConfig: AstraConfig = { ...DEFAULT_ASTRA_CONFIG };
+  private hasHydrated = false;
   private overrides: LocalOverrides | null = loadLocalOverrides();
   private activityOverride: ActivityOverride = null;
   private listeners = new Set<() => void>();
@@ -125,6 +126,11 @@ export class AstraStateStore {
 
   public applyExternalConfig(next: Partial<AstraConfig>): void {
     const prevRev = this.baseConfig.revision;
+    const prevPreset = this.baseConfig.preset;
+    const prevSchedule = this.baseConfig.schedule;
+    const wasHydrated = this.hasHydrated;
+    this.hasHydrated = true;
+
     this.baseConfig = {
       ...DEFAULT_ASTRA_CONFIG,
       ...next,
@@ -137,8 +143,31 @@ export class AstraStateStore {
       },
     };
     if (this.baseConfig.revision !== prevRev) {
-      this.overrides = null;
-      saveLocalOverrides(null);
+      const scheduleChanged =
+        this.baseConfig.schedule.enabled !== prevSchedule.enabled ||
+        this.baseConfig.schedule.dayPreset !== prevSchedule.dayPreset ||
+        this.baseConfig.schedule.nightPreset !== prevSchedule.nightPreset ||
+        this.baseConfig.schedule.dayStartHour !== prevSchedule.dayStartHour ||
+        this.baseConfig.schedule.nightStartHour !== prevSchedule.nightStartHour;
+
+      if (
+        wasHydrated &&
+        !scheduleChanged &&
+        prevSchedule.enabled &&
+        this.baseConfig.schedule.enabled &&
+        next.preset &&
+        next.preset !== prevPreset
+      ) {
+        this.overrides = {
+          baseRevision: this.baseConfig.revision,
+          preset: next.preset,
+          enabled: true,
+        };
+        saveLocalOverrides(this.overrides);
+      } else {
+        this.overrides = null;
+        saveLocalOverrides(null);
+      }
     }
     this.notify();
   }
