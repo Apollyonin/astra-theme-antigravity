@@ -56,9 +56,11 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
       ? '4px 4px 0 rgba(34, 32, 30, 0.16)'
       : preset.id === 'stasis'
         ? '0 0 0 1px rgba(235, 118, 38, 0.28), 0 8px 24px rgba(0, 0, 0, 0.54)'
-        : isDark
-          ? '0 10px 26px rgba(0, 0, 0, 0.52)'
-          : '0 6px 18px rgba(14, 16, 20, 0.09)'
+        : preset.id === 'monochrome'
+          ? '0 6px 18px rgba(0, 0, 0, 0.08)'
+          : isDark
+            ? '0 10px 26px rgba(0, 0, 0, 0.52)'
+            : '0 6px 18px rgba(14, 16, 20, 0.09)'
   );
   host.style.setProperty(
     '--deck-stripe',
@@ -66,7 +68,9 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
       ? 'linear-gradient(90deg, #e36b22 0 58%, #22201e 58% 84%, #7aa99f 84% 100%)'
       : preset.id === 'stasis'
         ? 'linear-gradient(90deg, #eb7626 0 56%, #45403a 56% 84%, #78aca2 84% 100%)'
-        : 'linear-gradient(90deg, #82b5a8 0 25%, #e5b24d 25% 50%, #e6782e 50% 75%, #c6412d 75% 100%)'
+        : preset.id === 'monochrome'
+          ? 'linear-gradient(90deg, #bdbdbd 0 25%, #808080 25% 50%, #3d3d3d 50% 75%, #0d0d0d 75% 100%)'
+          : 'linear-gradient(90deg, #82b5a8 0 25%, #e5b24d 25% 50%, #e6782e 50% 75%, #c6412d 75% 100%)'
   );
   host.style.setProperty(
     '--deck-radius',

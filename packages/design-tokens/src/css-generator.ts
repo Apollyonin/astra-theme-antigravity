@@ -13,7 +13,7 @@ function renderPresetVars(preset: PhasePreset): string {
   const p = preset.palette;
   const triH = buildTriStripe(p.accent, p.ochre, p.teal, '90deg');
   const triV = buildTriStripe(p.accent, p.ochre, p.teal, '180deg');
-  const accentInk = preset.id === 'stasis' ? '#0e1217' : '#f4f2ea';
+  const accentInk = preset.id === 'stasis' ? '#0e1217' : preset.id === 'monochrome' ? '#ffffff' : '#f4f2ea';
 
   const lines = [
     `  color-scheme: ${preset.polarity} !important;`,
@@ -91,6 +91,11 @@ function renderPresetVars(preset: PhasePreset): string {
       `  --astra-shadow-popover: 0 0 0 1px rgba(235, 118, 38, 0.30), 0 16px 38px rgba(0, 0, 0, 0.64);`,
       `  --astra-chassis-shadow: 0 0 0 1px rgba(235, 118, 38, 0.24), 0 12px 32px rgba(0, 0, 0, 0.56);`,
       `  --astra-ambient: radial-gradient(ellipse 92% 46% at 68% 12%, rgba(235, 118, 38, 0.09) 0%, transparent 66%), radial-gradient(circle at 18% 82%, rgba(120, 172, 162, 0.05) 0%, transparent 52%), radial-gradient(circle at 86% 86%, rgba(14, 14, 13, 0.50) 0%, transparent 60%), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), repeating-linear-gradient(0deg, rgba(235, 118, 38, 0.020) 0 1px, transparent 1px 6px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px);`
+    );
+  } else if (preset.id === 'monochrome') {
+    lines.push(
+      `  --astra-quad-stripe-cols: linear-gradient(90deg, #bdbdbd 0 25%, #808080 25% 50%, #3d3d3d 50% 75%, #0d0d0d 75% 100%);`,
+      `  --astra-ambient: radial-gradient(ellipse 90% 48% at 74% 8%, rgba(0, 0, 0, 0.045) 0%, transparent 66%), radial-gradient(circle at 14% 88%, rgba(0, 0, 0, 0.03) 0%, transparent 50%), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);`
     );
   }
 

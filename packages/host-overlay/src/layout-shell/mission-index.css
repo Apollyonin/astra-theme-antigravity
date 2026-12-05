@@ -149,12 +149,12 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:not([da
   transform: translateX(2px);
 }
 
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]):hover {
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]):hover {
   padding-left: 16px !important;
   box-shadow: none !important;
 }
 
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]):hover::before {
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]):hover::before {
   content: "" !important;
   position: absolute !important;
   left: 0 !important;
@@ -200,21 +200,21 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][aria-se
   display: block !important;
 }
 
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][data-selected="true"],
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary,
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][aria-selected="true"],
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"][data-selected="true"],
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary,
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"][aria-selected="true"] {
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][data-selected="true"],
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary,
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][aria-selected="true"],
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"][data-selected="true"],
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary,
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"][aria-selected="true"] {
   padding-left: 20px !important;
 }
 
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][data-selected="true"]::before,
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary::before,
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]::before,
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"][data-selected="true"]::before,
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary::before,
-html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"]) div[data-testid="conversation-row-sidebar"][aria-selected="true"]::before {
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][data-selected="true"]::before,
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary::before,
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[role="navigation"] div[data-testid="conversation-row-sidebar"][aria-selected="true"]::before,
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"][data-selected="true"]::before,
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary::before,
+html[data-astra-engine="on"]:is([data-astra-preset="lunar"], [data-astra-preset="starfield"], [data-astra-preset="monochrome"]) div[data-testid="conversation-row-sidebar"][aria-selected="true"]::before {
   width: 12px !important;
   border-radius: var(--astra-radius-sm) 0 0 var(--astra-radius-sm) !important;
   background: var(--astra-quad-stripe-cols) !important;

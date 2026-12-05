@@ -87,7 +87,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         enabled: { type: 'boolean' },
-        preset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis'] },
+        preset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis', 'monochrome'] },
         motion: { type: 'boolean' },
         bootOnStart: { type: 'boolean' },
         sound: { type: 'boolean' },
@@ -98,8 +98,8 @@ const TOOLS = [
           type: 'object',
           properties: {
             enabled: { type: 'boolean' },
-            dayPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis'] },
-            nightPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis'] },
+            dayPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis', 'monochrome'] },
+            nightPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis', 'monochrome'] },
             dayStartHour: { type: 'number' },
             nightStartHour: { type: 'number' },
           },

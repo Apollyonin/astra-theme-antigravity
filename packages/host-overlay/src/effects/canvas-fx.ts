@@ -235,6 +235,14 @@ export class CanvasFxController {
           ctx.lineWidth = 0.95;
           const sz = p.r * 1.45;
           ctx.strokeRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+        } else if (pid === 'monochrome') {
+          ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(0, 0, 0, ' : 'rgba(64, 64, 64, '}${(alpha * 0.52).toFixed(2)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.62).toFixed(2)})`;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
         } else {
           ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${(alpha * 0.52).toFixed(2)})`;
           ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.56).toFixed(2)})`;
@@ -355,12 +363,16 @@ export class CanvasFxController {
       ctx.moveTo(fx + Math.cos(ang) * innerR, fy + Math.sin(ang) * innerR);
       ctx.lineTo(fx + Math.cos(ang) * fr, fy + Math.sin(ang) * fr);
       ctx.strokeStyle = major
-        ? dark
-          ? 'rgba(235, 176, 76, 0.22)'
-          : 'rgba(185, 58, 50, 0.18)'
-        : dark
-          ? 'rgba(126, 197, 186, 0.14)'
-          : 'rgba(22, 24, 28, 0.11)';
+        ? this.presetId === 'monochrome'
+          ? 'rgba(0, 0, 0, 0.20)'
+          : dark
+            ? 'rgba(235, 176, 76, 0.22)'
+            : 'rgba(185, 58, 50, 0.18)'
+        : this.presetId === 'monochrome'
+          ? 'rgba(0, 0, 0, 0.11)'
+          : dark
+            ? 'rgba(126, 197, 186, 0.14)'
+            : 'rgba(22, 24, 28, 0.11)';
       ctx.lineWidth = major ? 1 : 0.7;
       ctx.stroke();
     }
@@ -378,9 +390,12 @@ export class CanvasFxController {
       if (segAlpha <= 0) continue;
       ctx.beginPath();
       ctx.arc(fx, fy, fr * 0.84, startA, endA);
-      ctx.strokeStyle = dark
-        ? `rgba(126, 197, 186, ${segAlpha.toFixed(3)})`
-        : `rgba(88, 156, 148, ${segAlpha.toFixed(3)})`;
+      ctx.strokeStyle =
+        this.presetId === 'monochrome'
+          ? `rgba(0, 0, 0, ${segAlpha.toFixed(3)})`
+          : dark
+            ? `rgba(126, 197, 186, ${segAlpha.toFixed(3)})`
+            : `rgba(88, 156, 148, ${segAlpha.toFixed(3)})`;
       ctx.lineWidth = 1.6;
       ctx.stroke();
     }
@@ -391,9 +406,12 @@ export class CanvasFxController {
     ctx.beginPath();
     ctx.moveTo(fx + Math.cos(this.sweepAngle) * (fr * 0.24), fy + Math.sin(this.sweepAngle) * (fr * 0.24));
     ctx.lineTo(leadX, leadY);
-    ctx.strokeStyle = dark
-      ? `rgba(126, 197, 186, ${Math.min(0.25, 0.155 * glowBoost).toFixed(3)})`
-      : `rgba(185, 58, 50, ${Math.min(0.19, 0.125 * glowBoost).toFixed(3)})`;
+    ctx.strokeStyle =
+      this.presetId === 'monochrome'
+        ? `rgba(0, 0, 0, ${Math.min(0.20, 0.13 * glowBoost).toFixed(3)})`
+        : dark
+          ? `rgba(126, 197, 186, ${Math.min(0.25, 0.155 * glowBoost).toFixed(3)})`
+          : `rgba(185, 58, 50, ${Math.min(0.19, 0.125 * glowBoost).toFixed(3)})`;
     ctx.lineWidth = 0.85;
     ctx.stroke();
 
@@ -434,9 +452,12 @@ export class CanvasFxController {
     const satAng = this.sweepAngle * 0.7;
     const sx = cx + Math.cos(satAng) * rx * Math.cos(-0.26) - Math.sin(satAng) * (rx * 0.44) * Math.sin(-0.26);
     const sy = cy + Math.cos(satAng) * rx * Math.sin(-0.26) + Math.sin(satAng) * (rx * 0.44) * Math.cos(-0.26);
-    ctx.fillStyle = dark
-      ? `rgba(235, 176, 76, ${Math.min(0.62, 0.42 * glowBoost).toFixed(3)})`
-      : `rgba(185, 58, 50, ${Math.min(0.52, 0.34 * glowBoost).toFixed(3)})`;
+    ctx.fillStyle =
+      this.presetId === 'monochrome'
+        ? `rgba(0, 0, 0, ${Math.min(0.52, 0.34 * glowBoost).toFixed(3)})`
+        : dark
+          ? `rgba(235, 176, 76, ${Math.min(0.62, 0.42 * glowBoost).toFixed(3)})`
+          : `rgba(185, 58, 50, ${Math.min(0.52, 0.34 * glowBoost).toFixed(3)})`;
     ctx.beginPath();
     ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
     ctx.fill();
@@ -471,6 +492,11 @@ export class CanvasFxController {
           m.kind === 'diamond'
             ? `rgba(235, 176, 76, ${baseAlpha.toFixed(3)})`
             : `rgba(126, 197, 186, ${baseAlpha.toFixed(3)})`;
+      } else if (this.presetId === 'monochrome') {
+        ctx.strokeStyle =
+          m.kind === 'diamond'
+            ? `rgba(0, 0, 0, ${baseAlpha.toFixed(3)})`
+            : `rgba(64, 64, 64, ${baseAlpha.toFixed(3)})`;
       } else {
         ctx.strokeStyle =
           m.kind === 'diamond'
@@ -534,6 +560,9 @@ export class CanvasFxController {
         } else if (this.presetId === 'rhine') {
           const orange = i % 5 === 0 || j % 5 === 0;
           ctx.strokeStyle = `${orange ? 'rgba(227, 107, 34, ' : 'rgba(99, 92, 82, '}${lineAlpha.toFixed(3)})`;
+        } else if (this.presetId === 'monochrome') {
+          const heavy = i % 5 === 0 || j % 5 === 0;
+          ctx.strokeStyle = `${heavy ? 'rgba(0, 0, 0, ' : 'rgba(82, 82, 82, '}${lineAlpha.toFixed(3)})`;
         } else {
           const vermilion = i % 5 === 0 || j % 5 === 0;
           ctx.strokeStyle = `${vermilion ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${lineAlpha.toFixed(3)})`;
@@ -578,9 +607,13 @@ export class CanvasFxController {
         ? mt.colorKind === 'primary'
           ? '235, 176, 76'
           : '126, 197, 186'
-        : mt.colorKind === 'primary'
-          ? '185, 58, 50'
-          : '220, 144, 44';
+        : this.presetId === 'monochrome'
+          ? mt.colorKind === 'primary'
+            ? '17, 17, 17'
+            : '110, 110, 110'
+          : mt.colorKind === 'primary'
+            ? '185, 58, 50'
+            : '220, 144, 44';
 
       const headAlpha = Math.min(dark ? 0.68 : 0.42, mt.life * (dark ? 0.52 : 0.34) * glowBoost);
       const grad = ctx.createLinearGradient(tailX, tailY, mt.x, mt.y);

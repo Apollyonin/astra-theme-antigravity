@@ -2,7 +2,7 @@ import type { DensityId, PhaseId } from '@ad-astra/design-tokens';
 
 export interface PhaseMetaCard {
   readonly id: PhaseId;
-  readonly spanClass: 'span-7' | 'span-5';
+  readonly spanClass: 'span-7' | 'span-5' | 'span-12';
   readonly tierLabel: string;
   readonly swatchTag: string;
   readonly polarityTag: 'LIGHT' | 'DARK';
@@ -27,7 +27,7 @@ export const PHASE_META_CARDS: readonly PhaseMetaCard[] = [
     id: 'rhine',
     spanClass: 'span-5',
     tierLabel: 'PHASE 03 // ARCHIVAL',
-    swatchTag: 'TEAL // ARCHIVE',
+    swatchTag: 'ORANGE // SURVEY',
     polarityTag: 'LIGHT',
   },
   {
@@ -36,6 +36,13 @@ export const PHASE_META_CARDS: readonly PhaseMetaCard[] = [
     tierLabel: 'PHASE 04 // TELEMETRY',
     swatchTag: 'STASIS // LOCK',
     polarityTag: 'DARK',
+  },
+  {
+    id: 'monochrome',
+    spanClass: 'span-12',
+    tierLabel: 'PHASE 05 // MONOCHROME',
+    swatchTag: 'INK // PURE B&W',
+    polarityTag: 'LIGHT',
   },
 ];
 
