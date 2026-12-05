@@ -245,6 +245,9 @@ html[data-astra-engine="on"] .text-primary-foreground {
 html[data-astra-engine="on"] a.bg-primary,
 html[data-astra-engine="on"] button.bg-primary,
 html[data-astra-engine="on"] button.bg-primary.border {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
   background-color: var(--astra-accent) !important;
   border: 1.5px solid var(--astra-accent-strong) !important;
   border-bottom-width: 2.5px !important;
@@ -337,6 +340,8 @@ html[data-astra-engine="on"][data-astra-preset="cathode"] [role="switch"][aria-c
 /* Checkboxes & Radios */
 html[data-astra-engine="on"] [role="checkbox"],
 html[data-astra-engine="on"] [role="radio"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
   background-color: var(--astra-side-elev) !important;
   border: 1.5px solid var(--astra-ink-3) !important;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08) !important;
@@ -410,6 +415,9 @@ html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) button[ro
 html[data-astra-engine="on"] main button[role="combobox"],
 html[data-astra-engine="on"] [role="tablist"] button,
 html[data-astra-engine="on"] button[aria-pressed] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
   background-color: var(--astra-side-elev) !important;
   color: var(--astra-ink) !important;
   border: 1.5px solid var(--astra-side-border) !important;

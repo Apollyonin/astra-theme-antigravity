@@ -30,6 +30,28 @@ import { refreshStageClock, syncEmptyHero, syncSidebarCrest, syncStageLayer } fr
 import { mountOrUpdateTopbarBadge, resetTopbarBadgeCache } from './widgets/topbar-badge';
 import { syncLoginHud, syncVintageDecks } from './widgets/vintage-decks';
 
+const AUTH_HANDOFF_KEY = 'adastra-engine:auth-handoff:v1';
+
+function markAuthHandoff(): void {
+  try {
+    window.sessionStorage?.setItem(AUTH_HANDOFF_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage restriction
+  }
+}
+
+function consumeRecentAuthHandoff(): boolean {
+  try {
+    const raw = window.sessionStorage?.getItem(AUTH_HANDOFF_KEY);
+    if (!raw) return false;
+    window.sessionStorage?.setItem(AUTH_HANDOFF_KEY, '');
+    const ts = Number(raw);
+    return Number.isFinite(ts) && ts > 0 && Date.now() - ts < 60000;
+  } catch {
+    return false;
+  }
+}
+
 function recordAstraError(label: string, err: unknown): void {
   try {
     const win = window as unknown as { __AD_ASTRA_ERRORS__?: string[] };
@@ -222,16 +244,22 @@ class AdAstraRuntime {
     this.lastViewMode = nextMode;
 
     if (nextMode === 'login') {
+      markAuthHandoff();
       const splashActive = document.documentElement.classList.contains('adastra-booting');
       if (!splashActive) {
         playLoginTransition('login-enter', preset, enabled, motion);
       }
     } else if (nextMode === 'loading') {
+      markAuthHandoff();
       playLoginTransition('loading-enter', preset, enabled, motion);
-    } else if (nextMode === 'workstation' && (prevMode === 'login' || prevMode === 'loading')) {
-      document.documentElement.removeAttribute('data-astra-login-state');
-      playLoginTransition('workstation-enter', preset, enabled, motion);
-      playRelaySound(sound, 'phase');
+    } else if (nextMode === 'workstation') {
+      const fromRecentAuth = consumeRecentAuthHandoff();
+      const splashActive = document.documentElement.classList.contains('adastra-booting');
+      if ((prevMode === 'login' || prevMode === 'loading' || fromRecentAuth) && !splashActive) {
+        document.documentElement.removeAttribute('data-astra-login-state');
+        playLoginTransition('workstation-enter', preset, enabled, motion);
+        playRelaySound(sound, 'phase');
+      }
     }
   }
 
@@ -342,7 +370,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '4.4.3',
+      version: '4.4.4',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -533,6 +561,7 @@ class AdAstraRuntime {
         } else if (target.closest('button[data-testid="settings-button"]')) {
           playCrtViewTransition(cfg.enabled, cfg.motion, 'settings');
         } else if (target.closest('[data-astra-login-btn]')) {
+          markAuthHandoff();
           document.documentElement.setAttribute('data-astra-login-state', 'authenticating');
           if (this.authStateTimer) {
             window.clearTimeout(this.authStateTimer);
@@ -583,7 +612,7 @@ class AdAstraRuntime {
   }
 
   private startWatchers(): void {
-    this.domObserver.start(() => {
+    const syncHostUiNow = (): void => {
       const cfg = this.store.getConfig();
       const preset = this.store.getActivePreset();
       const streaming = this.resolveStreamingState();
@@ -596,7 +625,24 @@ class AdAstraRuntime {
       safeRun('obsViewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
       safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
-    });
+    };
+
+    const handleUrgentViewSwitch = (): boolean => {
+      const cfg = this.store.getConfig();
+      if (!cfg.enabled) return false;
+      const hasWorkstationDom = Boolean(
+        document.querySelector('[data-testid="sidebar-split"], div[role="navigation"].bg-sidebar, .surface-composer')
+      );
+      const currentView = document.documentElement.getAttribute('data-astra-view');
+      const loginGone = currentView === 'login' && !document.querySelector('[data-astra-login-btn]');
+      if (!hasWorkstationDom && !loginGone) {
+        return false;
+      }
+      syncHostUiNow();
+      return true;
+    };
+
+    this.domObserver.start(syncHostUiNow, handleUrgentViewSwitch);
 
     this.scheduleWatcher.start(this.store, () => {
       playRelaySound(this.store.getConfig().sound, 'phase');

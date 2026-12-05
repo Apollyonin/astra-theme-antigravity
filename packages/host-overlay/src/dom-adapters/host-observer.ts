@@ -51,7 +51,7 @@ export class HostDomObserver {
   private rafId = 0;
   private lastRunTs = 0;
 
-  public start(onBatch: () => void): void {
+  public start(onBatch: () => void, onUrgentViewSwitch?: () => boolean): void {
     if (this.observer || !document.body) return;
 
     const flush = (): void => {
@@ -72,6 +72,12 @@ export class HostDomObserver {
     };
 
     this.observer = new MutationObserver((records) => {
+      const activeView = document.documentElement.getAttribute('data-astra-view');
+      if ((activeView === 'login' || activeView === 'loading') && onUrgentViewSwitch) {
+        if (onUrgentViewSwitch()) {
+          return;
+        }
+      }
       // Check at most the first 24 records per batch to stay O(1) on giant conversation mounts
       const limit = Math.min(records.length, 24);
       for (let i = 0; i < limit; i += 1) {

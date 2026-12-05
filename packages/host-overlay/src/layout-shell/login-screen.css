@@ -127,19 +127,43 @@ html[data-astra-engine="on"][data-astra-login-state="authenticating"] [data-astr
   animation: adastraAuthSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Primary & Secondary Login Action Buttons (Higher Specificity Than Generic Tailwind .border) */
+/* Primary & Secondary Login Action Buttons (Chromium user-origin MUST disable native UA button painting!) */
+html[data-astra-engine="on"] [data-astra-module="login-card"] button:not([data-astra-login-btn="primary"]):not([data-astra-login-btn="secondary"]),
+html[data-astra-engine="on"] [data-astra-shell="login-screen"] [data-astra-module="login-card"] a[role="button"]:not([data-astra-login-btn="primary"]):not([data-astra-login-btn="secondary"]) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+  color: var(--astra-ink) !important;
+}
+
 html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"],
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:disabled,
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"][aria-disabled="true"],
 html[data-astra-engine="on"] button[data-astra-login-btn="primary"],
+html[data-astra-engine="on"] button[data-astra-login-btn="primary"]:disabled,
+html[data-astra-engine="on"] button[data-astra-login-btn="primary"][aria-disabled="true"],
 html[data-astra-engine="on"] a[data-astra-login-btn="primary"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
   background: var(--astra-accent) !important;
   background-color: var(--astra-accent) !important;
+  background-image: none !important;
   color: var(--astra-accent-ink, #f4f2ea) !important;
   border: 1.5px solid var(--astra-accent-strong) !important;
   border-bottom-width: 3px !important;
   border-radius: var(--astra-radius-sm) !important;
   font-weight: 700 !important;
+  opacity: 1 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
   transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:disabled,
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"][aria-disabled="true"],
+html[data-astra-engine="on"] button[data-astra-login-btn="primary"]:disabled,
+html[data-astra-engine="on"] button[data-astra-login-btn="primary"][aria-disabled="true"] {
+  opacity: 0.90 !important;
+  cursor: wait !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"] *,
@@ -148,32 +172,40 @@ html[data-astra-engine="on"] a[data-astra-login-btn="primary"] *,
 html[data-astra-engine="on"] [data-astra-login-btn="primary"] svg,
 html[data-astra-engine="on"] [data-astra-login-btn="primary"] span {
   color: var(--astra-accent-ink, #f4f2ea) !important;
+  opacity: 1 !important;
 }
 
-html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:hover,
-html[data-astra-engine="on"] button[data-astra-login-btn="primary"]:hover,
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:not(:disabled):not([aria-disabled="true"]):hover,
+html[data-astra-engine="on"] button[data-astra-login-btn="primary"]:not(:disabled):not([aria-disabled="true"]):hover,
 html[data-astra-engine="on"] a[data-astra-login-btn="primary"]:hover {
   background-color: var(--astra-accent-hover) !important;
   transform: translateY(-1px);
 }
 
-html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:active,
-html[data-astra-engine="on"] button[data-astra-login-btn="primary"]:active,
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:not(:disabled):not([aria-disabled="true"]):active,
+html[data-astra-engine="on"] button[data-astra-login-btn="primary"]:not(:disabled):not([aria-disabled="true"]):active,
 html[data-astra-engine="on"] a[data-astra-login-btn="primary"]:active {
   transform: translateY(1px);
   border-bottom-width: 1.5px !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"],
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"]:disabled,
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"][aria-disabled="true"],
 html[data-astra-engine="on"] button[data-astra-login-btn="secondary"],
+html[data-astra-engine="on"] button[data-astra-login-btn="secondary"]:disabled,
 html[data-astra-engine="on"] a[data-astra-login-btn="secondary"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
   background: var(--astra-bg-2) !important;
   background-color: var(--astra-bg-2) !important;
+  background-image: none !important;
   color: var(--astra-ink) !important;
   border: 1.5px solid var(--astra-side-border) !important;
   border-bottom-width: 2.5px !important;
   border-radius: var(--astra-radius-sm) !important;
   font-weight: 600 !important;
+  opacity: 1 !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
   transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease !important;
 }
@@ -182,10 +214,11 @@ html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-
 html[data-astra-engine="on"] button[data-astra-login-btn="secondary"] *,
 html[data-astra-engine="on"] a[data-astra-login-btn="secondary"] * {
   color: var(--astra-ink) !important;
+  opacity: 1 !important;
 }
 
-html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"]:hover,
-html[data-astra-engine="on"] button[data-astra-login-btn="secondary"]:hover,
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"]:not(:disabled):hover,
+html[data-astra-engine="on"] button[data-astra-login-btn="secondary"]:not(:disabled):hover,
 html[data-astra-engine="on"] a[data-astra-login-btn="secondary"]:hover {
   border-color: var(--astra-accent) !important;
   background-color: var(--astra-side) !important;
@@ -584,8 +617,8 @@ html[data-astra-engine="on"][data-astra-login-anim="enter"] [data-astra-login-he
 }
 
 @keyframes adastraCurtainVeilHeavy {
-  0% { opacity: 0.97; }
-  74% { opacity: 0.93; }
+  0% { opacity: 0.99; }
+  74% { opacity: 0.95; }
   100% { opacity: 0; }
 }
 
