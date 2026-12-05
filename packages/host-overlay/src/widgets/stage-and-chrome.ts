@@ -217,14 +217,14 @@ function buildSurveyRingsMarkup(): string {
       '<circle cx="340" cy="0" r="180" stroke="currentColor" stroke-width="10" stroke-dasharray="90 22 44 18" stroke-opacity="0.16"/>' +
       '<circle cx="340" cy="0" r="132" stroke="var(--astra-teal, #b8421a)" stroke-width="1.4" stroke-opacity="0.48"/>' +
       '<path d="M96 98 L108 110 M108 98 L96 110" stroke="var(--astra-accent, #e0641e)" stroke-width="1.1" stroke-opacity="0.54"/>' +
-      '<text x="134" y="142" fill="currentColor" fill-opacity="0.48" font-family="monospace" font-size="7.5" letter-spacing="1.6">RING-ARRAY // SEC-03</text>' +
+      '<text x="134" y="142" fill="currentColor" fill-opacity="0.48" font-family="monospace" font-size="7.5" letter-spacing="1.6">PIONEER // SURVEY RING</text>' +
     '</svg>'
   );
 }
 
 function buildVintageTvStageMarkup(isDark: boolean): string {
-  const osd = isDark ? 'CH 06 · NOIR CRT · 60Hz' : 'CH 05 · B/W MONITOR · 60Hz';
-  const tag = isDark ? 'CH-06 // NOIR-CRT · 525i' : 'CH-05 // MONO-CRT · 525i';
+  const osd = isDark ? 'CH 06 · FRISTON · 60Hz' : 'CH 05 · PRESERVER · 60Hz';
+  const tag = isDark ? 'CH-06 // FRISTON · 525i' : 'CH-05 // PRESERVER · 525i';
   const bars = isDark
     ? ['#242424', '#4d4d4d', '#828282', '#b5b5b5', '#e6e6e6']
     : ['#d4d4d4', '#a0a0a0', '#6b6b6b', '#3a3a3a', '#181818'];
@@ -334,7 +334,7 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
     ribbon.innerHTML =
       '<span class="adastra-rib-left">' +
         '<span class="adastra-rib-beacon"></span>' +
-        '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">LUNAR WHITE</span></span>' +
+        '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">TRIMOUNT DOME</span></span>' +
       '</span>' +
       '<span class="adastra-rib-mid">' +
         '<span class="adastra-rib-eq"><i></i><i></i><i></i></span>' +
