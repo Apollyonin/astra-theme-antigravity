@@ -1,4 +1,4 @@
-export const STUDIO_VERSION = '4.3.8';
+export const STUDIO_VERSION = '4.4.0';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 
@@ -12,8 +12,33 @@ export interface UpdateCheckResult {
   releaseUrl: string;
   repoUrl: string;
   checkedAt: string;
+  bundleAssetName?: string;
+  bundleAssetUrl?: string;
+  bundleAssetSize?: number;
+  manifestAssetUrl?: string;
+  canDirectInstall?: boolean;
   errorCode?: 'NETWORK_ERROR' | 'RATE_LIMITED' | 'TIMEOUT';
   errorMessage?: string;
+}
+
+const ALLOWED_DOWNLOAD_HOSTS = new Set([
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+  'github-releases.githubusercontent.com',
+]);
+
+export function isAllowedGithubDownloadUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'github.com') {
+      return parsed.pathname.startsWith(`/${GITHUB_REPO}/releases/download/`);
+    }
+    return ALLOWED_DOWNLOAD_HOSTS.has(host);
+  } catch {
+    return false;
+  }
 }
 
 const REQUEST_HEADERS = {
@@ -81,12 +106,21 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
     let releaseTag = '';
     let releaseUrl = REPO_URL;
     let releasePublished = '';
+    let bundleAssetName: string | undefined;
+    let bundleAssetUrl: string | undefined;
+    let bundleAssetSize: number | undefined;
+    let manifestAssetUrl: string | undefined;
 
     if (relRes.ok) {
       const relJson = (await relRes.json()) as {
         tag_name?: string;
         html_url?: string;
         published_at?: string;
+        assets?: Array<{
+          name?: string;
+          browser_download_url?: string;
+          size?: number;
+        }>;
       };
       releaseTag = typeof relJson.tag_name === 'string' ? relJson.tag_name : '';
       if (typeof relJson.html_url === 'string' && relJson.html_url) {
@@ -94,6 +128,20 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
       }
       if (typeof relJson.published_at === 'string') {
         releasePublished = relJson.published_at;
+      }
+      if (Array.isArray(relJson.assets)) {
+        for (const asset of relJson.assets) {
+          const name = typeof asset?.name === 'string' ? asset.name : '';
+          const url = typeof asset?.browser_download_url === 'string' ? asset.browser_download_url : '';
+          if (!name || !url || !isAllowedGithubDownloadUrl(url)) continue;
+          if (/^ad-astra-runtime-v[\d.]+\.json\.gz$/i.test(name)) {
+            bundleAssetName = name;
+            bundleAssetUrl = url;
+            bundleAssetSize = typeof asset.size === 'number' ? asset.size : undefined;
+          } else if (/^ad-astra-manifest\.json$/i.test(name)) {
+            manifestAssetUrl = url;
+          }
+        }
       }
     } else if (relRes.status !== 404 && !commitRes.ok) {
       return {
@@ -179,6 +227,11 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
       releaseUrl,
       repoUrl: REPO_URL,
       checkedAt,
+      bundleAssetName,
+      bundleAssetUrl,
+      bundleAssetSize,
+      manifestAssetUrl,
+      canDirectInstall: Boolean(bundleAssetUrl && manifestAssetUrl),
     };
   } catch (err) {
     const isTimeout =

@@ -19,6 +19,8 @@ export function App() {
     saving,
     checkingUpdate,
     updateResult,
+    installingUpdate,
+    installResult,
     copiedRepo,
     notice,
     met,
@@ -29,6 +31,8 @@ export function App() {
     runAction,
     refreshConfig,
     checkUpdates,
+    installUpdate,
+    askAiToDeployUpdate,
     copyRepoUrl,
     sendSummaryToChat,
   } = useFlightControl();
@@ -132,9 +136,13 @@ export function App() {
         saving={saving}
         checkingUpdate={checkingUpdate}
         updateResult={updateResult}
+        installingUpdate={installingUpdate}
+        installResult={installResult}
         copiedRepo={copiedRepo}
         t={t}
         onCheckUpdates={() => void checkUpdates()}
+        onInstallUpdate={() => void installUpdate()}
+        onAskAiDeploy={() => void askAiToDeployUpdate()}
         onCopyRepoUrl={() => void copyRepoUrl()}
         onRefresh={() => void refreshConfig()}
         onResetDefaults={() => void runAction('reset_defaults', t.noticeResetDefaultsLabel)}

@@ -20,6 +20,7 @@ import {
   updateConfig,
 } from './config-store.js';
 import { checkForUpdates, STUDIO_VERSION } from './update-checker.js';
+import { installLatestUpdate } from './updater.js';
 
 const APP_URI = 'ui://ad-astra/studio.html';
 const SERVER_INFO = { name: 'ad-astra-studio', version: STUDIO_VERSION };
@@ -134,6 +135,20 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {},
+      additionalProperties: false,
+    },
+    _meta: META_APP_ONLY,
+  },
+  {
+    name: 'ad_astra_install_update',
+    title: 'Install Ad Astra Update (App Only)',
+    description:
+      'App-only tool that downloads the verified prebuilt runtime bundle from GitHub Releases, checks SHA-256 integrity, backs up existing files, and atomically deploys overlay assets and the Studio plugin.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        force: { type: 'boolean' },
+      },
       additionalProperties: false,
     },
     _meta: META_APP_ONLY,
@@ -260,6 +275,20 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   if (name === 'ad_astra_check_updates') {
     const result = await checkForUpdates(readRuntimeStatus().updatedAt);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(result),
+        },
+      ],
+      structuredContent: result,
+    };
+  }
+
+  if (name === 'ad_astra_install_update') {
+    const force = typeof args.force === 'boolean' ? args.force : false;
+    const result = await installLatestUpdate({ force });
     return {
       content: [
         {

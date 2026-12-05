@@ -25,6 +25,12 @@ export interface StudioStrings {
   noticeUpdateAvailable: string;
   noticeUpdateFailed: string;
   noticeLocalOnlyUpdate: string;
+  noticeInstallingUpdate: string;
+  noticeUpdateInstalled: string;
+  noticeUpdateInstalledNeedsAsar: string;
+  noticeUpdateInstallFailed: string;
+  noticeUpdatePromptSent: string;
+  updatePromptHeader: string;
   noticeReplayBootLabel: string;
   noticeShockwaveLabel: string;
   noticeResetDefaultsLabel: string;
@@ -94,6 +100,12 @@ export interface StudioStrings {
   updateAvailable: string;
   updateError: string;
   updateCheckBtn: string;
+  updateInstallBtn: string;
+  updateInstalling: string;
+  updateInstalledBadge: string;
+  updateInstallErrorBadge: string;
+  updateAskAiBtn: string;
+  updateAskAiPatchBtn: string;
   updateCopyRepoBtn: string;
   updateCopiedRepoBtn: string;
   reloadConfigBtn: string;
@@ -127,6 +139,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeUpdateAvailable: '发现可用更新',
     noticeUpdateFailed: '检查更新失败',
     noticeLocalOnlyUpdate: '当前为独立预览模式，请在 Antigravity 中检查更新',
+    noticeInstallingUpdate: '正在下载预编译包并校验 SHA-256...',
+    noticeUpdateInstalled: '已部署最新版本（已自动备份旧版），重载或重启 Antigravity 即可生效',
+    noticeUpdateInstalledNeedsAsar: '已更新外置资源与插件；检测到 ASAR 尚未注入，可点击「交由 AI 修复补丁」完成注入',
+    noticeUpdateInstallFailed: '本地直装失败，可点击「交由 AI 协助部署」继续',
+    noticeUpdatePromptSent: '部署更新指令已发送至 AI 对话',
+    updatePromptHeader: 'Ad Astra 一键更新部署请求',
     noticeReplayBootLabel: '重播 5 阶段序幕',
     noticeShockwaveLabel: '触发冲击波自检',
     noticeResetDefaultsLabel: '恢复默认设置',
@@ -209,6 +227,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateAvailable: '发现新版本',
     updateError: '检查失败',
     updateCheckBtn: '检查更新',
+    updateInstallBtn: '一键下载更新',
+    updateInstalling: '正在下载并部署...',
+    updateInstalledBadge: '已部署 · 重启生效',
+    updateInstallErrorBadge: '自动更新失败',
+    updateAskAiBtn: '交由 AI 协助部署',
+    updateAskAiPatchBtn: '交由 AI 修复补丁',
     updateCopyRepoBtn: '复制仓库链接',
     updateCopiedRepoBtn: '已复制链接',
     reloadConfigBtn: '重载配置',
@@ -239,6 +263,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeUpdateAvailable: 'UPDATE AVAILABLE',
     noticeUpdateFailed: 'UPDATE CHECK FAILED',
     noticeLocalOnlyUpdate: 'Standalone preview mode — check updates inside Antigravity',
+    noticeInstallingUpdate: 'DOWNLOADING PREBUILT BUNDLE & VERIFYING SHA-256...',
+    noticeUpdateInstalled: 'UPDATE DEPLOYED (BACKUP SAVED) — RELOAD OR RESTART ANTIGRAVITY',
+    noticeUpdateInstalledNeedsAsar: 'ASSETS & PLUGIN UPDATED — ASAR NOT PATCHED YET; CLICK "ASK AI TO PATCH"',
+    noticeUpdateInstallFailed: 'DIRECT INSTALL FAILED — USE "ASK AI TO DEPLOY" AS FALLBACK',
+    noticeUpdatePromptSent: 'UPDATE DEPLOYMENT PROMPT SENT TO AI',
+    updatePromptHeader: 'Ad Astra Update & Deploy Request',
     noticeReplayBootLabel: 'Replay 5-Stage Liftoff',
     noticeShockwaveLabel: 'Trigger Shockwave',
     noticeResetDefaultsLabel: 'Reset Defaults',
@@ -321,6 +351,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateAvailable: 'UPDATE AVAILABLE',
     updateError: 'CHECK FAILED',
     updateCheckBtn: 'Check Updates',
+    updateInstallBtn: 'INSTALL UPDATE',
+    updateInstalling: 'INSTALLING...',
+    updateInstalledBadge: 'INSTALLED · RESTART',
+    updateInstallErrorBadge: 'INSTALL FAILED',
+    updateAskAiBtn: 'ASK AI TO DEPLOY',
+    updateAskAiPatchBtn: 'ASK AI TO PATCH',
     updateCopyRepoBtn: 'COPY REPO URL',
     updateCopiedRepoBtn: 'COPIED',
     reloadConfigBtn: 'RELOAD CONFIG',

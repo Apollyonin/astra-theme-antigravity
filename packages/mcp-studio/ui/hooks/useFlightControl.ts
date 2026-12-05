@@ -41,7 +41,34 @@ export interface UpdateCheckResult {
   releaseUrl: string;
   repoUrl: string;
   checkedAt: string;
+  bundleAssetName?: string;
+  bundleAssetUrl?: string;
+  bundleAssetSize?: number;
+  manifestAssetUrl?: string;
+  canDirectInstall?: boolean;
   errorCode?: 'NETWORK_ERROR' | 'RATE_LIMITED' | 'TIMEOUT';
+  errorMessage?: string;
+}
+
+export interface InstallUpdateResult {
+  ok: boolean;
+  previousVersion: string;
+  installedVersion: string;
+  overlayUpdated: boolean;
+  pluginUpdated: boolean;
+  asarPatched: boolean;
+  needsAsarPatch: boolean;
+  restartRequired: boolean;
+  backupDir: string;
+  releaseUrl: string;
+  message: string;
+  errorCode?:
+    | 'NO_BUNDLE_ASSET'
+    | 'UNTRUSTED_URL'
+    | 'DOWNLOAD_FAILED'
+    | 'CHECKSUM_MISMATCH'
+    | 'INVALID_BUNDLE'
+    | 'WRITE_FAILED';
   errorMessage?: string;
 }
 
@@ -52,7 +79,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '4.3.8',
+  studioVersion: '4.4.0',
   updatedAt: '',
 };
 
@@ -92,6 +119,8 @@ export function useFlightControl() {
   const [saving, setSaving] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [installResult, setInstallResult] = useState<InstallUpdateResult | null>(null);
   const [copiedRepo, setCopiedRepo] = useState(false);
   const [notice, setNotice] = useState<string>(STUDIO_STRINGS.zh.noticeInitializing);
   const [met, setMet] = useState('T+00:00:00');
@@ -141,7 +170,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.3.8' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.4.0' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -274,8 +303,8 @@ export function useFlightControl() {
     if (!app || !connectedRef.current) {
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.3.8',
-        latestVersion: status.studioVersion || '4.3.8',
+        currentVersion: status.studioVersion || '4.4.0',
+        latestVersion: status.studioVersion || '4.4.0',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',
@@ -290,6 +319,7 @@ export function useFlightControl() {
     }
 
     setCheckingUpdate(true);
+    setInstallResult(null);
     setNotice(stringsRef.current.noticeCheckingUpdates);
     try {
       const res = await app.callServerTool({
@@ -315,8 +345,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.3.8',
-        latestVersion: status.studioVersion || '4.3.8',
+        currentVersion: status.studioVersion || '4.4.0',
+        latestVersion: status.studioVersion || '4.4.0',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',
@@ -331,6 +361,112 @@ export function useFlightControl() {
       setCheckingUpdate(false);
     }
   }, [status.studioVersion]);
+
+  const installUpdate = useCallback(async () => {
+    const app = appRef.current;
+    if (!app || !connectedRef.current) {
+      setNotice(stringsRef.current.noticeLocalOnlyUpdate);
+      return;
+    }
+
+    setInstallingUpdate(true);
+    setNotice(stringsRef.current.noticeInstallingUpdate);
+    try {
+      const res = await app.callServerTool({
+        name: 'ad_astra_install_update',
+        arguments: { force: false },
+      });
+      const parsed = res.structuredContent as InstallUpdateResult | undefined;
+      if (parsed && typeof parsed === 'object') {
+        setInstallResult(parsed);
+        if (parsed.ok) {
+          const snapRes = await app.callServerTool({
+            name: 'ad_astra_get_config',
+            arguments: {},
+          });
+          applySnapshot(snapRes.structuredContent);
+          setNotice(
+            parsed.needsAsarPatch
+              ? stringsRef.current.noticeUpdateInstalledNeedsAsar
+              : `${stringsRef.current.noticeUpdateInstalled} (v${parsed.installedVersion})`
+          );
+        } else {
+          setNotice(
+            `${stringsRef.current.noticeUpdateInstallFailed}: ${parsed.errorMessage || parsed.errorCode || 'UNKNOWN'}`
+          );
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setInstallResult({
+        ok: false,
+        previousVersion: status.studioVersion || '4.4.0',
+        installedVersion: status.studioVersion || '4.4.0',
+        overlayUpdated: false,
+        pluginUpdated: false,
+        asarPatched: status.asarPatched,
+        needsAsarPatch: !status.asarPatched,
+        restartRequired: false,
+        backupDir: '',
+        releaseUrl: updateResult?.releaseUrl || REPO_FALLBACK_URL,
+        message: msg,
+        errorCode: 'DOWNLOAD_FAILED',
+        errorMessage: msg,
+      });
+      setNotice(`${stringsRef.current.noticeUpdateInstallFailed}: ${msg}`);
+    } finally {
+      setInstallingUpdate(false);
+    }
+  }, [applySnapshot, status.asarPatched, status.studioVersion, updateResult?.releaseUrl]);
+
+  const askAiToDeployUpdate = useCallback(async () => {
+    const app = appRef.current;
+    if (!app || !canMessage) return;
+
+    const currentVer = status.studioVersion || '4.4.0';
+    const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
+    const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
+    const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
+    const errLine =
+      installResult && !installResult.ok
+        ? locale === 'zh'
+          ? `直装失败详情: [${installResult.errorCode || 'ERR'}] ${installResult.errorMessage || ''}`
+          : `Direct install error: [${installResult.errorCode || 'ERR'}] ${installResult.errorMessage || ''}`
+        : '';
+
+    const text =
+      locale === 'zh'
+        ? [
+            `[${stringsRef.current.updatePromptHeader}]`,
+            `请帮我把本地 Ad Astra // LONE TRAIL 从 v${currentVer} 更新/部署至最新版 v${targetVer}：`,
+            `- GitHub Release / 仓库地址: ${relUrl}`,
+            `- 本地数据目录 (AD_ASTRA_HOME): ${status.homeDir}`,
+            `- 配置路径: ${status.configPath}`,
+            `- ASAR 注入状态: ${status.asarPatched ? '已注入' : '未注入'} (Antigravity: ${status.antigravityVersion})`,
+            ...(errLine ? [`- ${errLine}`] : []),
+            needsPatch
+              ? '请检查 ~/.gemini/antigravity/ad-astra/assets 与 ~/.gemini/config/plugins/ad-astra-studio 是否已同步到最新版；若 app.asar 尚未注入，切勿直接修改正在运行的 app.asar，请指导我退出 Antigravity 或提供安全补丁命令完成注入。'
+              : '请从官方仓库或 Release 同步最新 overlay.js / overlay.css 至 ~/.gemini/antigravity/ad-astra/assets（并更新 deploy.json），以及同步 ad-astra-studio 插件至 ~/.gemini/config/plugins/ad-astra-studio 后校验文件完整性。',
+          ].join('\n')
+        : [
+            `[${stringsRef.current.updatePromptHeader}]`,
+            `Please update/deploy local Ad Astra // LONE TRAIL from v${currentVer} to v${targetVer}:`,
+            `- GitHub Release / Repo URL: ${relUrl}`,
+            `- Local Home (AD_ASTRA_HOME): ${status.homeDir}`,
+            `- Config Path: ${status.configPath}`,
+            `- ASAR Status: ${status.asarPatched ? 'Patched' : 'Not Patched'} (Antigravity: ${status.antigravityVersion})`,
+            ...(errLine ? [`- ${errLine}`] : []),
+            needsPatch
+              ? 'Please verify ~/.gemini/antigravity/ad-astra/assets and ~/.gemini/config/plugins/ad-astra-studio are up to date, and since app.asar is not patched yet (never edit a live running app.asar), guide me to close Antigravity and run patch_asar.py safely.'
+              : 'Please sync the latest overlay.js / overlay.css into ~/.gemini/antigravity/ad-astra/assets (updating deploy.json) and sync the ad-astra-studio plugin into ~/.gemini/config/plugins/ad-astra-studio, then verify checksums/files.',
+          ].join('\n');
+
+    await app.sendMessage({
+      role: 'user',
+      content: [{ type: 'text', text }],
+    });
+    setNotice(stringsRef.current.noticeUpdatePromptSent);
+  }, [canMessage, installResult, locale, status, updateResult]);
 
   const copyRepoUrl = useCallback(async () => {
     const url = updateResult?.releaseUrl || updateResult?.repoUrl || REPO_FALLBACK_URL;
@@ -377,6 +513,8 @@ export function useFlightControl() {
     saving,
     checkingUpdate,
     updateResult,
+    installingUpdate,
+    installResult,
     copiedRepo,
     notice,
     met,
@@ -387,6 +525,8 @@ export function useFlightControl() {
     runAction,
     refreshConfig,
     checkUpdates,
+    installUpdate,
+    askAiToDeployUpdate,
     copyRepoUrl,
     sendSummaryToChat,
   };

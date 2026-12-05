@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import argparse
 import base64
+import gzip
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -28,6 +30,7 @@ from pathlib import Path
 
 DEPLOYER_DIR = Path(__file__).resolve().parent
 REPO_ROOT = DEPLOYER_DIR.parent.parent
+RELEASE_DIR = REPO_ROOT / "release"
 GITHUB_REPO = "Apollyonin/astra-theme-antigravity"
 
 EXCLUDE_DIRS = {
@@ -207,7 +210,104 @@ def run_step(cmd: list[str]) -> None:
         raise SystemExit(f"Command failed ({res.returncode}): {' '.join(cmd)}")
 
 
-def run_build_and_sync() -> None:
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_sync_plugin_module():
+    spec = importlib.util.spec_from_file_location("_ad_astra_sync_plugin", DEPLOYER_DIR / "sync_plugin.py")
+    if spec is None or spec.loader is None:
+        raise SystemExit("Failed to load packages/deployer/sync_plugin.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def build_runtime_release_assets(version: str) -> tuple[Path, Path]:
+    sync_mod = load_sync_plugin_module()
+    plugin_json = {**sync_mod.PLUGIN_JSON, "version": version}
+
+    overlay_sources: dict[str, Path] = {
+        "overlay.js": REPO_ROOT / "packages" / "host-overlay" / "dist" / "overlay.js",
+        "overlay.css": REPO_ROOT / "packages" / "host-overlay" / "dist" / "overlay.css",
+    }
+    for rel, src in overlay_sources.items():
+        if not src.exists():
+            raise SystemExit(f"Missing built overlay asset for release bundle: {src}")
+
+    server_mjs = REPO_ROOT / "packages" / "mcp-studio" / "dist" / "server.mjs"
+    studio_html = REPO_ROOT / "packages" / "mcp-studio" / "dist" / "studio.html"
+    for src in (server_mjs, studio_html):
+        if not src.exists():
+            raise SystemExit(f"Missing built studio asset for release bundle: {src}")
+
+    plugin_raw_map: dict[str, bytes] = {
+        "plugin.json": (json.dumps(plugin_json, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
+        "mcp_config.json": (json.dumps(sync_mod.MCP_CONFIG_JSON, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
+        "README.md": str(sync_mod.PLUGIN_README).encode("utf-8"),
+        "assets/logo.svg": str(sync_mod.LOGO_SVG).encode("utf-8"),
+        "skills/ad-astra/SKILL.md": str(sync_mod.SKILL_MD).encode("utf-8"),
+        "dist/server.mjs": server_mjs.read_bytes(),
+        "dist/studio.html": studio_html.read_bytes(),
+    }
+
+    generated_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    overlay_entries: dict[str, dict[str, object]] = {}
+    plugin_entries: dict[str, dict[str, object]] = {}
+    manifest_files: dict[str, str] = {}
+
+    for rel, src in overlay_sources.items():
+        raw = src.read_bytes()
+        digest = sha256_bytes(raw)
+        overlay_entries[rel] = {
+            "sha256": digest,
+            "size": len(raw),
+            "base64": base64.b64encode(raw).decode("ascii"),
+        }
+        manifest_files[f"overlay/{rel}"] = digest
+
+    for rel, raw in plugin_raw_map.items():
+        digest = sha256_bytes(raw)
+        plugin_entries[rel] = {
+            "sha256": digest,
+            "size": len(raw),
+            "base64": base64.b64encode(raw).decode("ascii"),
+        }
+        manifest_files[f"plugin/{rel}"] = digest
+
+    bundle_payload = {
+        "schemaVersion": 1,
+        "version": version,
+        "generatedAt": generated_at,
+        "files": {
+            "overlay": overlay_entries,
+            "plugin": plugin_entries,
+        },
+    }
+    bundle_json = json.dumps(bundle_payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    bundle_bytes = gzip.compress(bundle_json, compresslevel=9)
+
+    RELEASE_DIR.mkdir(parents=True, exist_ok=True)
+    bundle_path = RELEASE_DIR / f"ad-astra-runtime-v{version}.json.gz"
+    manifest_path = RELEASE_DIR / "ad-astra-manifest.json"
+    bundle_sha = sha256_bytes(bundle_bytes)
+
+    bundle_path.write_bytes(bundle_bytes)
+    manifest_payload = {
+        "schemaVersion": 1,
+        "version": version,
+        "generatedAt": generated_at,
+        "bundleName": bundle_path.name,
+        "bundleSha256": bundle_sha,
+        "bundleSize": len(bundle_bytes),
+        "files": manifest_files,
+    }
+    manifest_path.write_text(json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[release-bundle] built {bundle_path.name} ({len(bundle_bytes)} bytes, sha256={bundle_sha[:12]}) + ad-astra-manifest.json")
+    return bundle_path, manifest_path
+
+
+def run_build_and_sync(version: str) -> None:
     run_step(["npm", "run", "typecheck"])
     run_step(["npm", "run", "build"])
     run_step(["node", "--check", "packages/host-overlay/dist/overlay.js"])
@@ -216,6 +316,7 @@ def run_build_and_sync() -> None:
     run_step([sys.executable, "packages/deployer/patch_asar.py", "--dry-run"])
     run_step([sys.executable, "packages/deployer/sync_plugin.py", "--sync"])
     run_step([sys.executable, "packages/deployer/sync_plugin.py", "--check"])
+    build_runtime_release_assets(version)
 
 
 def gh_api(endpoint: str, method: str = "GET", payload: dict | None = None, retries: int = 3) -> dict:
@@ -267,6 +368,30 @@ def collect_workspace_files() -> list[tuple[str, bytes, str]]:
             items.append((rel.as_posix(), data, git_blob_sha(data)))
     items.sort(key=lambda x: x[0])
     return items
+
+
+def upload_release_assets(tag: str, asset_paths: list[Path], retries: int = 3) -> None:
+    cmd = [
+        "gh",
+        "release",
+        "upload",
+        tag,
+        *[str(p) for p in asset_paths],
+        "--repo",
+        GITHUB_REPO,
+        "--clobber",
+    ]
+    last_err = ""
+    for attempt in range(1, retries + 1):
+        res = subprocess.run(cmd, capture_output=True)
+        if res.returncode == 0:
+            names = ", ".join(p.name for p in asset_paths)
+            print(f"[release] uploaded assets: {names}")
+            return
+        last_err = res.stderr.decode("utf-8", errors="replace").strip() or res.stdout.decode("utf-8", errors="replace").strip()
+        if attempt < retries:
+            time.sleep(attempt * 1.5)
+    raise SystemExit(f"gh release upload {tag} failed: {last_err}")
 
 
 def push_and_release(version: str, commit_msg: str, release_notes: str | None) -> tuple[str, str]:
@@ -370,6 +495,8 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
 
     release_url = str(rel_out.get("html_url", f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}"))
     print(f"[release] published {tag} -> {release_url}")
+    bundle_path, manifest_path = build_runtime_release_assets(version)
+    upload_release_assets(tag, [bundle_path, manifest_path])
     return new_sha, release_url
 
 
@@ -404,7 +531,7 @@ def main() -> int:
         return 0
 
     if args.build:
-        run_build_and_sync()
+        run_build_and_sync(target_ver)
 
     if args.push:
         msg = args.message or f"release(v{target_ver}): bump version to v{target_ver} and publish build"

@@ -1,4 +1,4 @@
-import type { RuntimeStatus, UpdateCheckResult } from '../hooks/useFlightControl';
+import type { InstallUpdateResult, RuntimeStatus, UpdateCheckResult } from '../hooks/useFlightControl';
 import type { StudioStrings } from '../i18n/translations';
 
 export interface TelemetryFooterProps {
@@ -8,13 +8,23 @@ export interface TelemetryFooterProps {
   readonly saving: boolean;
   readonly checkingUpdate: boolean;
   readonly updateResult: UpdateCheckResult | null;
+  readonly installingUpdate: boolean;
+  readonly installResult: InstallUpdateResult | null;
   readonly copiedRepo: boolean;
   readonly t: StudioStrings;
   readonly onCheckUpdates: () => void;
+  readonly onInstallUpdate: () => void;
+  readonly onAskAiDeploy: () => void;
   readonly onCopyRepoUrl: () => void;
   readonly onRefresh: () => void;
   readonly onResetDefaults: () => void;
   readonly onSendSummary: () => void;
+}
+
+function formatBytesMb(bytes?: number): string {
+  if (!bytes || bytes <= 0) return '';
+  const mb = bytes / (1024 * 1024);
+  return mb >= 0.1 ? ` (${mb.toFixed(1)} MB)` : ` (${Math.max(1, Math.round(bytes / 1024))} KB)`;
 }
 
 export function TelemetryFooter({
@@ -24,18 +34,30 @@ export function TelemetryFooter({
   saving,
   checkingUpdate,
   updateResult,
+  installingUpdate,
+  installResult,
   copiedRepo,
   t,
   onCheckUpdates,
+  onInstallUpdate,
+  onAskAiDeploy,
   onCopyRepoUrl,
   onRefresh,
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '4.3.8';
+  const studioVer = status.studioVersion || '4.4.0';
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
-  if (checkingUpdate) {
+  if (installingUpdate) {
+    pillText = t.updateInstalling;
+  } else if (installResult?.ok) {
+    pillClass = 'update-pill ok';
+    pillText = `v${installResult.installedVersion} · ${t.updateInstalledBadge}`;
+  } else if (installResult && !installResult.ok) {
+    pillClass = 'update-pill err';
+    pillText = `${t.updateInstallErrorBadge}${installResult.errorCode ? ` [${installResult.errorCode}]` : ''}`;
+  } else if (checkingUpdate) {
     pillText = t.updateChecking;
   } else if (updateResult) {
     if (updateResult.status === 'up_to_date') {
@@ -49,6 +71,16 @@ export function TelemetryFooter({
       pillText = `${t.updateError}${updateResult.errorCode ? ` [${updateResult.errorCode}]` : ''}`;
     }
   }
+
+  const showDirectInstallBtn =
+    Boolean(updateResult?.status === 'update_available' && updateResult.canDirectInstall && !installResult?.ok);
+  const needsAsarPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
+  const showAskAiBtn =
+    canMessage &&
+    (updateResult?.status === 'update_available' ||
+      updateResult?.status === 'error' ||
+      Boolean(installResult && (!installResult.ok || installResult.needsAsarPatch)) ||
+      !status.asarPatched);
 
   return (
     <footer className={`telemetry-footer ${highlighted ? 'highlighted' : ''}`}>
@@ -77,8 +109,35 @@ export function TelemetryFooter({
                 {updateResult.latestCommitMessage}
               </span>
             )}
-            {updateResult && updateResult.status === 'error' && updateResult.errorMessage && (
+            {installResult && !installResult.ok && installResult.errorMessage && (
+              <span className="update-commit" title={installResult.errorMessage}>
+                {installResult.errorMessage}
+              </span>
+            )}
+            {!installResult?.errorMessage && updateResult && updateResult.status === 'error' && updateResult.errorMessage && (
               <span className="update-commit">{updateResult.errorMessage}</span>
+            )}
+            {showDirectInstallBtn && (
+              <button
+                type="button"
+                className="update-action-btn primary"
+                disabled={saving || checkingUpdate || installingUpdate}
+                onClick={onInstallUpdate}
+              >
+                {installingUpdate
+                  ? t.updateInstalling
+                  : `${t.updateInstallBtn}${formatBytesMb(updateResult?.bundleAssetSize)}`}
+              </button>
+            )}
+            {showAskAiBtn && (
+              <button
+                type="button"
+                className="update-action-btn ai"
+                disabled={saving || installingUpdate}
+                onClick={onAskAiDeploy}
+              >
+                {needsAsarPatch ? t.updateAskAiPatchBtn : t.updateAskAiBtn}
+              </button>
             )}
             <button
               type="button"
@@ -94,7 +153,7 @@ export function TelemetryFooter({
           <button
             type="button"
             className="foot-btn teal"
-            disabled={saving || checkingUpdate}
+            disabled={saving || checkingUpdate || installingUpdate}
             onClick={onCheckUpdates}
           >
             {checkingUpdate ? t.updateChecking : t.updateCheckBtn}
