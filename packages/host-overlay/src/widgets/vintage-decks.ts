@@ -31,6 +31,27 @@ let subviewEntered = false;
 let wasInHostSubview = false;
 let lastConvEl: HTMLElement | null = null;
 let lastConvLabel = '';
+let suppressRailClickUntil = 0;
+let commandDeckCleanup: (() => void) | null = null;
+
+function setClassFlag(el: Element | null, cls: string, active: boolean): void {
+  if (!el) return;
+  if (active) {
+    el.classList.add(cls);
+  } else {
+    el.classList.remove(cls);
+  }
+}
+
+function updateRailOverflow(rail: HTMLElement | null, railWrap: HTMLElement | null): void {
+  if (!rail) return;
+  const maxScroll = Math.max(0, (rail.scrollWidth || 0) - (rail.clientWidth || 0));
+  const canScroll = maxScroll > 2;
+  const scrollLeft = rail.scrollLeft || 0;
+  setClassFlag(rail, 'can-scroll', canScroll);
+  setClassFlag(railWrap, 'has-overflow-left', canScroll && scrollLeft > 2);
+  setClassFlag(railWrap, 'has-overflow-right', canScroll && scrollLeft < maxScroll - 2);
+}
 
 function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   const p = preset.palette;
@@ -572,6 +593,36 @@ function mountCommandDeck(
           opacity: 0.42;
           pointer-events: none;
         }
+        .keycap-rail-wrap {
+          flex: 1;
+          min-width: 0;
+          position: relative;
+          display: flex;
+          align-items: center;
+          overflow: hidden;
+        }
+        .rail-fade {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 24px;
+          pointer-events: none;
+          opacity: 0;
+          transition: opacity 150ms ease;
+          z-index: 2;
+        }
+        .rail-fade-left {
+          left: 0;
+          background: linear-gradient(90deg, var(--deck-bg) 0%, var(--deck-bg) 30%, transparent 100%);
+        }
+        .rail-fade-right {
+          right: 0;
+          background: linear-gradient(270deg, var(--deck-bg) 0%, var(--deck-bg) 30%, transparent 100%);
+        }
+        .keycap-rail-wrap.has-overflow-left .rail-fade-left,
+        .keycap-rail-wrap.has-overflow-right .rail-fade-right {
+          opacity: 1;
+        }
         .keycap-rail {
           flex: 1;
           min-width: 0;
@@ -581,9 +632,23 @@ function mountCommandDeck(
           overflow-x: auto;
           overflow-y: hidden;
           scrollbar-width: none;
-          padding: 2px 0;
+          padding: 2px 2px;
+          touch-action: pan-x;
+          -webkit-user-drag: none;
         }
         .keycap-rail::-webkit-scrollbar { display: none; }
+        .keycap-rail.can-scroll {
+          cursor: grab;
+        }
+        .keycap-rail.dragging {
+          cursor: grabbing !important;
+          user-select: none;
+          -webkit-user-select: none;
+          scroll-behavior: auto;
+        }
+        .keycap-rail.dragging .keycap {
+          cursor: grabbing !important;
+        }
         .keycap {
           -webkit-app-region: no-drag;
           position: relative;
@@ -807,7 +872,11 @@ function mountCommandDeck(
             <span>返回</span>
           </button>
         </div>
-        <div class="keycap-rail" id="keycap-rail"></div>
+        <div class="keycap-rail-wrap" id="keycap-rail-wrap">
+          <div class="rail-fade rail-fade-left" aria-hidden="true"></div>
+          <div class="keycap-rail" id="keycap-rail"></div>
+          <div class="rail-fade rail-fade-right" aria-hidden="true"></div>
+        </div>
         <div class="utility-cluster">
           <div class="stream-led" id="stream-led" title="Telemetry Link"></div>
           <button type="button" class="util-btn phase" id="deck-phase-btn" title="切换孤星阶段 (Alt+Shift+P)">
@@ -859,6 +928,141 @@ function mountCommandDeck(
       e.stopPropagation();
       callbacks.onToggleEnabled();
     });
+
+    const railEl = shadow.getElementById('keycap-rail');
+    const railWrapEl = shadow.getElementById('keycap-rail-wrap');
+    if (railEl) {
+      commandDeckCleanup?.();
+      commandDeckCleanup = null;
+
+      let isDragging = false;
+      let didDrag = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let touchDragging = false;
+      let touchDidDrag = false;
+      let touchStartX = 0;
+      let touchStartScrollLeft = 0;
+
+      const onMouseDown = (e: MouseEvent) => {
+        if (typeof e.button === 'number' && e.button !== 0) return;
+        isDragging = true;
+        didDrag = false;
+        startX = e.clientX || 0;
+        startScrollLeft = railEl.scrollLeft || 0;
+      };
+
+      const onMouseMove = (e: MouseEvent) => {
+        if (!isDragging) return;
+        const dx = (e.clientX || 0) - startX;
+        if (!didDrag && Math.abs(dx) > 5) {
+          didDrag = true;
+          railEl.classList.add('dragging');
+        }
+        if (didDrag) {
+          e.preventDefault?.();
+          const maxScroll = Math.max(0, (railEl.scrollWidth || 0) - (railEl.clientWidth || 0));
+          const nextLeft = startScrollLeft - dx;
+          railEl.scrollLeft = maxScroll > 0 ? Math.max(0, Math.min(maxScroll, nextLeft)) : Math.max(0, nextLeft);
+          updateRailOverflow(railEl, railWrapEl);
+        }
+      };
+
+      const onMouseUp = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        railEl.classList.remove('dragging');
+        if (didDrag) {
+          suppressRailClickUntil = Date.now() + 200;
+          didDrag = false;
+        }
+      };
+
+      const onDragStart = (e: Event) => {
+        e.preventDefault?.();
+      };
+
+      const onTouchStart = (e: TouchEvent) => {
+        const t = e.touches?.[0];
+        if (!t) return;
+        touchDragging = true;
+        touchDidDrag = false;
+        touchStartX = t.clientX || 0;
+        touchStartScrollLeft = railEl.scrollLeft || 0;
+      };
+
+      const onTouchMove = (e: TouchEvent) => {
+        if (!touchDragging) return;
+        const t = e.touches?.[0];
+        if (!t) return;
+        const dx = (t.clientX || 0) - touchStartX;
+        if (!touchDidDrag && Math.abs(dx) > 5) {
+          touchDidDrag = true;
+          railEl.classList.add('dragging');
+        }
+        if (touchDidDrag) {
+          const maxScroll = Math.max(0, (railEl.scrollWidth || 0) - (railEl.clientWidth || 0));
+          const nextLeft = touchStartScrollLeft - dx;
+          railEl.scrollLeft = maxScroll > 0 ? Math.max(0, Math.min(maxScroll, nextLeft)) : Math.max(0, nextLeft);
+          updateRailOverflow(railEl, railWrapEl);
+        }
+      };
+
+      const onTouchEnd = () => {
+        if (!touchDragging) return;
+        touchDragging = false;
+        railEl.classList.remove('dragging');
+        if (touchDidDrag) {
+          suppressRailClickUntil = Date.now() + 200;
+          touchDidDrag = false;
+        }
+      };
+
+      const onWheel = (e: WheelEvent) => {
+        const maxScroll = Math.max(0, (railEl.scrollWidth || 0) - (railEl.clientWidth || 0));
+        if (maxScroll <= 1) return;
+        const dx = e.deltaX || 0;
+        const dy = e.deltaY || 0;
+        const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+        if (delta !== 0) {
+          e.preventDefault?.();
+          railEl.scrollLeft = Math.max(0, Math.min(maxScroll, (railEl.scrollLeft || 0) + delta));
+          updateRailOverflow(railEl, railWrapEl);
+        }
+      };
+
+      const onSyncOverflow = () => {
+        updateRailOverflow(railEl, railWrapEl);
+      };
+
+      railEl.addEventListener('mousedown', onMouseDown);
+      railEl.addEventListener('dragstart', onDragStart);
+      railEl.addEventListener('touchstart', onTouchStart, { passive: true });
+      railEl.addEventListener('touchmove', onTouchMove, { passive: true });
+      railEl.addEventListener('touchend', onTouchEnd);
+      railEl.addEventListener('touchcancel', onTouchEnd);
+      railEl.addEventListener('wheel', onWheel, { passive: false });
+      railEl.addEventListener('scroll', onSyncOverflow, { passive: true });
+
+      window.addEventListener?.('mousemove', onMouseMove);
+      window.addEventListener?.('mouseup', onMouseUp);
+      window.addEventListener?.('blur', onMouseUp);
+      window.addEventListener?.('resize', onSyncOverflow);
+
+      const resizeObs =
+        typeof ResizeObserver !== 'undefined'
+          ? new ResizeObserver(() => updateRailOverflow(railEl, railWrapEl))
+          : null;
+      resizeObs?.observe(railEl);
+
+      commandDeckCleanup = () => {
+        window.removeEventListener?.('mousemove', onMouseMove);
+        window.removeEventListener?.('mouseup', onMouseUp);
+        window.removeEventListener?.('blur', onMouseUp);
+        window.removeEventListener?.('resize', onSyncOverflow);
+        resizeObs?.disconnect();
+      };
+    }
 
     document.body.appendChild(host);
     lastDeckSignature = '';
@@ -914,12 +1118,17 @@ function mountCommandDeck(
     }
   }
 
+  const rail = shadow.getElementById('keycap-rail');
+  const railWrap = shadow.getElementById('keycap-rail-wrap');
   const sig = `${preset.id}:${items.map((x) => `${x.isActive ? '1' : '0'}:${x.label}`).join('|')}`;
-  if (sig === lastDeckSignature) return;
+  if (sig === lastDeckSignature) {
+    updateRailOverflow(rail, railWrap);
+    return;
+  }
   lastDeckSignature = sig;
 
-  const rail = shadow.getElementById('keycap-rail');
   if (!rail) return;
+  const prevScrollLeft = rail.scrollLeft || 0;
   rail.textContent = '';
 
   items.forEach((item, idx) => {
@@ -927,6 +1136,7 @@ function mountCommandDeck(
     btn.type = 'button';
     btn.className = 'keycap' + (item.isActive ? ' active' : '');
     btn.title = item.label;
+    btn.setAttribute('draggable', 'false');
 
     const fnSpan = document.createElement('span');
     fnSpan.className = 'fn-code';
@@ -953,6 +1163,11 @@ function mountCommandDeck(
     btn.appendChild(txtSpan);
 
     btn.addEventListener('click', (e) => {
+      if (Date.now() < suppressRailClickUntil) {
+        e?.preventDefault?.();
+        e?.stopPropagation?.();
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       rememberActiveConversation();
@@ -968,6 +1183,12 @@ function mountCommandDeck(
 
     rail.appendChild(btn);
   });
+
+  rail.scrollLeft = prevScrollLeft;
+  updateRailOverflow(rail, railWrap);
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => updateRailOverflow(rail, railWrap));
+  }
 }
 
 export function syncVintageDecks(
@@ -978,6 +1199,9 @@ export function syncVintageDecks(
 ): void {
   const hasWorkstation = Boolean(document.querySelector('[data-astra-shell="workstation"]'));
   if (!enabled || !hasWorkstation || !document.body) {
+    commandDeckCleanup?.();
+    commandDeckCleanup = null;
+    suppressRailClickUntil = 0;
     document.getElementById(COMMAND_DECK_HOST_ID)?.remove();
     document.getElementById(UTILITY_POD_HOST_ID)?.remove();
     lastDeckSignature = '';
