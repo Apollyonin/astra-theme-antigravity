@@ -47,17 +47,17 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   host.style.setProperty('--deck-accent', p.accent);
   host.style.setProperty('--deck-ochre', p.ochre);
   host.style.setProperty('--deck-teal', p.teal);
-  host.style.setProperty('--deck-led-idle', preset.id === 'stasis' ? p.accent : p.teal);
+  host.style.setProperty('--deck-led-idle', preset.id === 'stasis' ? p.accent : preset.id === 'monochrome' ? '#161616' : p.teal);
   host.style.setProperty('--deck-specular', isDark ? 'rgba(244, 242, 234, 0.08)' : 'rgba(255, 255, 255, 0.55)');
   host.style.setProperty('--deck-inset-bot', isDark ? 'rgba(0, 0, 0, 0.48)' : 'rgba(22, 24, 28, 0.14)');
   host.style.setProperty(
     '--deck-shadow',
     preset.id === 'rhine'
-      ? '4px 4px 0 rgba(34, 32, 30, 0.16)'
+      ? '4px 4px 0 rgba(30, 28, 26, 0.16)'
       : preset.id === 'stasis'
         ? '0 0 0 1px rgba(235, 118, 38, 0.28), 0 8px 24px rgba(0, 0, 0, 0.54)'
         : preset.id === 'monochrome'
-          ? '0 6px 18px rgba(0, 0, 0, 0.08)'
+          ? '0 6px 18px rgba(20, 20, 20, 0.09)'
           : isDark
             ? '0 10px 26px rgba(0, 0, 0, 0.52)'
             : '0 6px 18px rgba(14, 16, 20, 0.09)'
@@ -65,11 +65,11 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   host.style.setProperty(
     '--deck-stripe',
     preset.id === 'rhine'
-      ? 'linear-gradient(90deg, #e36b22 0 58%, #22201e 58% 84%, #7aa99f 84% 100%)'
+      ? 'linear-gradient(90deg, #f5b971 0 25%, #eb8a34 25% 50%, #e0641e 50% 75%, #b53f18 75% 100%)'
       : preset.id === 'stasis'
-        ? 'linear-gradient(90deg, #eb7626 0 56%, #45403a 56% 84%, #78aca2 84% 100%)'
+        ? 'linear-gradient(90deg, #f7bf78 0 25%, #f0953c 25% 50%, #eb7626 50% 75%, #b8421a 75% 100%)'
         : preset.id === 'monochrome'
-          ? 'linear-gradient(90deg, #bdbdbd 0 25%, #808080 25% 50%, #3d3d3d 50% 75%, #0d0d0d 75% 100%)'
+          ? 'linear-gradient(90deg, #c2c2c2 0 25%, #8a8a8a 25% 50%, #4d4d4d 50% 75%, #161616 75% 100%)'
           : 'linear-gradient(90deg, #82b5a8 0 25%, #e5b24d 25% 50%, #e6782e 50% 75%, #c6412d 75% 100%)'
   );
   host.style.setProperty(

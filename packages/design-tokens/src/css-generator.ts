@@ -74,11 +74,12 @@ function renderPresetVars(preset: PhasePreset): string {
       `  --astra-radius-sm: 4px;`,
       `  --astra-radius-md: 6px;`,
       `  --astra-radius-lg: 6px;`,
-      `  --astra-shadow-card: 4px 4px 0 rgba(34, 32, 30, 0.12), 0 2px 10px rgba(34, 32, 30, 0.06);`,
-      `  --astra-shadow-composer: 4px 4px 0 rgba(34, 32, 30, 0.14), 0 8px 22px rgba(34, 32, 30, 0.08);`,
-      `  --astra-shadow-popover: 6px 6px 0 rgba(34, 32, 30, 0.16), 0 10px 26px rgba(34, 32, 30, 0.10);`,
-      `  --astra-chassis-shadow: 4px 4px 0 rgba(34, 32, 30, 0.14);`,
-      `  --astra-ambient: radial-gradient(ellipse 88% 52% at 78% 10%, rgba(227, 107, 34, 0.08) 0%, transparent 66%), radial-gradient(circle at 12% 88%, rgba(122, 169, 159, 0.06) 0%, transparent 52%), radial-gradient(circle at 86% 84%, rgba(34, 32, 30, 0.04) 0%, transparent 48%), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), repeating-linear-gradient(-45deg, rgba(227, 107, 34, 0.025) 0 1px, transparent 1px 16px), linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);`
+      `  --astra-quad-stripe-cols: linear-gradient(90deg, #f5b971 0 25%, #eb8a34 25% 50%, #e0641e 50% 75%, #b53f18 75% 100%);`,
+      `  --astra-shadow-card: 4px 4px 0 rgba(30, 28, 26, 0.12), 0 2px 10px rgba(30, 28, 26, 0.06);`,
+      `  --astra-shadow-composer: 4px 4px 0 rgba(30, 28, 26, 0.14), 0 8px 22px rgba(30, 28, 26, 0.08);`,
+      `  --astra-shadow-popover: 6px 6px 0 rgba(30, 28, 26, 0.16), 0 10px 26px rgba(30, 28, 26, 0.10);`,
+      `  --astra-chassis-shadow: 4px 4px 0 rgba(30, 28, 26, 0.14);`,
+      `  --astra-ambient: radial-gradient(ellipse 88% 52% at 78% 10%, rgba(224, 100, 30, 0.09) 0%, transparent 66%), radial-gradient(circle at 12% 88%, rgba(240, 156, 70, 0.07) 0%, transparent 52%), radial-gradient(circle at 86% 84%, rgba(30, 28, 26, 0.04) 0%, transparent 48%), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), repeating-linear-gradient(-45deg, rgba(224, 100, 30, 0.025) 0 1px, transparent 1px 16px), linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);`
     );
   } else if (preset.id === 'stasis') {
     lines.push(
@@ -86,16 +87,17 @@ function renderPresetVars(preset: PhasePreset): string {
       `  --astra-radius-sm: 3px;`,
       `  --astra-radius-md: 4px;`,
       `  --astra-radius-lg: 4px;`,
+      `  --astra-quad-stripe-cols: linear-gradient(90deg, #f7bf78 0 25%, #f0953c 25% 50%, #eb7626 50% 75%, #b8421a 75% 100%);`,
       `  --astra-shadow-card: 0 0 0 1px rgba(235, 118, 38, 0.22), 0 10px 26px rgba(0, 0, 0, 0.52);`,
       `  --astra-shadow-composer: 0 0 0 1px rgba(235, 118, 38, 0.30), 0 16px 38px rgba(0, 0, 0, 0.60);`,
       `  --astra-shadow-popover: 0 0 0 1px rgba(235, 118, 38, 0.30), 0 16px 38px rgba(0, 0, 0, 0.64);`,
       `  --astra-chassis-shadow: 0 0 0 1px rgba(235, 118, 38, 0.24), 0 12px 32px rgba(0, 0, 0, 0.56);`,
-      `  --astra-ambient: radial-gradient(ellipse 92% 46% at 68% 12%, rgba(235, 118, 38, 0.09) 0%, transparent 66%), radial-gradient(circle at 18% 82%, rgba(120, 172, 162, 0.05) 0%, transparent 52%), radial-gradient(circle at 86% 86%, rgba(14, 14, 13, 0.50) 0%, transparent 60%), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), repeating-linear-gradient(0deg, rgba(235, 118, 38, 0.020) 0 1px, transparent 1px 6px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px);`
+      `  --astra-ambient: radial-gradient(ellipse 92% 46% at 68% 12%, rgba(235, 118, 38, 0.09) 0%, transparent 66%), radial-gradient(circle at 18% 82%, rgba(244, 168, 83, 0.06) 0%, transparent 52%), radial-gradient(circle at 86% 86%, rgba(14, 14, 13, 0.50) 0%, transparent 60%), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), repeating-linear-gradient(0deg, rgba(235, 118, 38, 0.020) 0 1px, transparent 1px 6px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px);`
     );
   } else if (preset.id === 'monochrome') {
     lines.push(
-      `  --astra-quad-stripe-cols: linear-gradient(90deg, #bdbdbd 0 25%, #808080 25% 50%, #3d3d3d 50% 75%, #0d0d0d 75% 100%);`,
-      `  --astra-ambient: radial-gradient(ellipse 90% 48% at 74% 8%, rgba(0, 0, 0, 0.045) 0%, transparent 66%), radial-gradient(circle at 14% 88%, rgba(0, 0, 0, 0.03) 0%, transparent 50%), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);`
+      `  --astra-quad-stripe-cols: linear-gradient(90deg, #c2c2c2 0 25%, #8a8a8a 25% 50%, #4d4d4d 50% 75%, #161616 75% 100%);`,
+      `  --astra-ambient: radial-gradient(ellipse 96% 64% at 50% 48%, transparent 54%, rgba(20, 20, 20, 0.065) 100%), repeating-linear-gradient(0deg, rgba(20, 20, 20, 0.032) 0 1px, transparent 1px 3px), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);`
     );
   }
 

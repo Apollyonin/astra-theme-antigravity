@@ -125,7 +125,9 @@
 }
 
 .adastra-stage-medallion,
-.adastra-stage-counter-ring {
+.adastra-stage-counter-ring,
+.adastra-stage-survey-arc,
+.adastra-tv-testcard {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
@@ -135,6 +137,15 @@
   will-change: transform;
   color: var(--astra-ink);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.adastra-tv-scanlines,
+.adastra-tv-vignette,
+.adastra-tv-rollbar,
+.adastra-tv-osd {
+  display: none !important;
+  position: absolute;
+  pointer-events: none;
 }
 
 .adastra-stage-medallion .adastra-medallion-emblem {
@@ -151,12 +162,12 @@ html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset=
   bottom: -48px !important;
   width: min(320px, 26vw) !important;
   height: auto !important;
-  opacity: 0.24 !important;
+  opacity: 0.26 !important;
   transform: translate3d(calc(var(--astra-mx, 0) * -18px), calc(var(--astra-my, 0) * -14px), 0);
 }
 
 html[data-astra-engine="on"][data-astra-preset="stasis"] .adastra-stage-medallion {
-  opacity: 0.28 !important;
+  opacity: 0.30 !important;
 }
 
 html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset="stasis"]) .adastra-stage-counter-ring {
@@ -165,12 +176,71 @@ html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset=
   top: 72px !important;
   width: min(176px, 15vw) !important;
   height: auto !important;
-  opacity: 0.22 !important;
+  opacity: 0.24 !important;
   transform: translate3d(calc(var(--astra-mx, 0) * 14px), calc(var(--astra-my, 0) * 12px), 0);
 }
 
 html[data-astra-engine="on"][data-astra-preset="stasis"] .adastra-stage-counter-ring {
-  opacity: 0.20 !important;
+  opacity: 0.22 !important;
+}
+
+html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset="stasis"]) .adastra-stage-survey-arc {
+  display: block !important;
+  right: 0 !important;
+  top: 32px !important;
+  width: min(300px, 24vw) !important;
+  height: auto !important;
+  opacity: 0.26 !important;
+  transform: translate3d(calc(var(--astra-mx, 0) * 12px), calc(var(--astra-my, 0) * -10px), 0);
+}
+
+html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-scanlines {
+  display: block !important;
+  inset: 0 !important;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(20, 20, 20, 0.055) 0 1px,
+    rgba(255, 255, 255, 0.03) 1px 2px,
+    transparent 2px 3px
+  ) !important;
+  opacity: 0.9 !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-vignette {
+  display: block !important;
+  inset: 0 !important;
+  background: radial-gradient(ellipse 88% 82% at 50% 48%, transparent 56%, rgba(20, 20, 20, 0.14) 100%) !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-rollbar {
+  display: block !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  height: 36px !important;
+  background: linear-gradient(180deg, transparent 0%, rgba(20, 20, 20, 0.055) 50%, transparent 100%) !important;
+  will-change: transform;
+  animation: adastraTvRoll 9s linear infinite;
+}
+
+html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-osd {
+  display: block !important;
+  top: 46px !important;
+  right: 22px !important;
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: rgba(20, 20, 20, 0.42);
+}
+
+html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-testcard {
+  display: block !important;
+  right: 26px !important;
+  bottom: 42px !important;
+  width: min(210px, 18vw) !important;
+  height: auto !important;
+  opacity: 0.24 !important;
+  transform: translate3d(calc(var(--astra-mx, 0) * -10px), calc(var(--astra-my, 0) * -8px), 0);
 }
 
 html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset="stasis"]) .adastra-stage-ripples,
@@ -316,6 +386,7 @@ html.adastra-paused .adastra-stage-scanline,
 html.adastra-paused .adastra-cm-accent,
 html.adastra-paused .adastra-rib-beacon,
 html.adastra-paused .adastra-rib-eq i,
+html.adastra-paused .adastra-tv-rollbar,
 html.adastra-booting .adastra-stage-ripples .adastra-spin-slow,
 html.adastra-booting .adastra-stage-ripples .adastra-spin-rev,
 html.adastra-booting .adastra-stage-compass .adastra-compass-outer,
@@ -323,7 +394,8 @@ html.adastra-booting .adastra-stage-compass .adastra-compass-inner,
 html.adastra-booting .adastra-stage-scanline,
 html.adastra-booting .adastra-cm-accent,
 html.adastra-booting .adastra-rib-beacon,
-html.adastra-booting .adastra-rib-eq i {
+html.adastra-booting .adastra-rib-eq i,
+html.adastra-booting .adastra-tv-rollbar {
   animation-play-state: paused !important;
 }
 
@@ -1129,7 +1201,13 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   100% { opacity: 0; }
 }
 
+@keyframes adastraTvRoll {
+  0% { transform: translate3d(0, -40px, 0); }
+  100% { transform: translate3d(0, 100vh, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .adastra-tv-rollbar,
   .adastra-stage-ripples,
   .adastra-stage-compass,
   .adastra-stage-horizon,

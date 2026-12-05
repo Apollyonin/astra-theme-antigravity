@@ -173,6 +173,16 @@ export class CanvasFxController {
 
       ctx.clearRect(0, 0, w, h);
 
+      if (pid === 'rhine' || pid === 'stasis') {
+        this.drawConcentricSurveyCanvas(ctx, w, h, pid === 'stasis', speedScale, glowBoost);
+        return;
+      }
+
+      if (pid === 'monochrome') {
+        this.drawVintageTvCanvas(ctx, w, h, speedScale, glowBoost);
+        return;
+      }
+
       // Horizon arc + off-center architectural orbital radar sweep with delicate degree ticks
       this.drawOrbitalRadar(ctx, w, h, dark, speedScale, glowBoost);
 
@@ -208,41 +218,17 @@ export class CanvasFxController {
         const alpha = Math.min(0.88, p.a * (0.65 + 0.35 * Math.sin(p.phase)) * glowBoost);
 
         if (dark) {
-          const isStasis = pid === 'stasis';
           const isAccent = i % 7 === 0;
-          const isTealParticle = i % 11 === 0;
-          ctx.fillStyle = isStasis
-            ? `${isAccent ? 'rgba(235, 118, 38, ' : isTealParticle ? 'rgba(120, 172, 162, ' : 'rgba(173, 166, 154, '}${alpha.toFixed(2)})`
-            : `${isAccent ? 'rgba(235, 176, 76, ' : 'rgba(244, 242, 234, '}${alpha.toFixed(2)})`;
+          ctx.fillStyle = `${isAccent ? 'rgba(235, 176, 76, ' : 'rgba(244, 242, 234, '}${alpha.toFixed(2)})`;
           ctx.beginPath();
-          if (isStasis && i % 4 === 0) {
-            ctx.rect(px - p.r, py - p.r, p.r * 2, p.r * 2);
-          } else {
-            ctx.arc(px, py, p.r, 0, Math.PI * 2);
-          }
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
           ctx.fill();
-          if (isAccent && (this.streamFactor > 1.15 || isStasis)) {
-            ctx.fillStyle = isStasis
-              ? `rgba(235, 118, 38, ${(alpha * 0.24).toFixed(2)})`
-              : `rgba(235, 176, 76, ${(alpha * 0.22).toFixed(2)})`;
+          if (isAccent && this.streamFactor > 1.15) {
+            ctx.fillStyle = `rgba(235, 176, 76, ${(alpha * 0.22).toFixed(2)})`;
             ctx.beginPath();
             ctx.arc(px, py, p.r * 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
-        } else if (pid === 'rhine') {
-          ctx.strokeStyle = `${i % 4 === 0 ? 'rgba(227, 107, 34, ' : i % 7 === 0 ? 'rgba(122, 169, 159, ' : 'rgba(99, 92, 82, '}${(alpha * 0.56).toFixed(2)})`;
-          ctx.fillStyle = `rgba(242, 236, 223, ${(alpha * 0.58).toFixed(2)})`;
-          ctx.lineWidth = 0.95;
-          const sz = p.r * 1.45;
-          ctx.strokeRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
-        } else if (pid === 'monochrome') {
-          ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(0, 0, 0, ' : 'rgba(64, 64, 64, '}${(alpha * 0.52).toFixed(2)})`;
-          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.62).toFixed(2)})`;
-          ctx.lineWidth = 0.9;
-          ctx.beginPath();
-          ctx.arc(px, py, p.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
         } else {
           ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${(alpha * 0.52).toFixed(2)})`;
           ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.56).toFixed(2)})`;
@@ -639,5 +625,123 @@ export class CanvasFxController {
       mt.life -= 0.034 * (0.85 + 0.15 * speedScale);
       if (mt.life <= 0) this.meteors.splice(m, 1);
     }
+  }
+
+  private drawConcentricSurveyCanvas(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    isDark: boolean,
+    speedScale: number,
+    glowBoost: number
+  ): void {
+    this.sweepAngle = (this.sweepAngle + 0.0038 * speedScale) % (Math.PI * 2);
+    const orangePrimary = isDark ? '235, 118, 38' : '224, 100, 30';
+    const orangeLight = isDark ? '244, 168, 83' : '240, 156, 70';
+    const orangeDeep = isDark ? '194, 73, 29' : '184, 66, 26';
+    const stoneGray = isDark ? '173, 166, 154' : '94, 87, 78';
+
+    ctx.save();
+    const cx = w * 0.80 - this.smoothMouseX * 16;
+    const cy = h * 0.76 - this.smoothMouseY * 12;
+    const baseR = Math.max(150, Math.min(w, h) * 0.30);
+
+    const rings: Array<[number, string, number, number[]]> = [
+      [baseR * 1.18, orangeDeep, 1.3, []],
+      [baseR * 1.02, orangeLight, 1.4, [48, 14, 24, 12]],
+      [baseR * 0.84, stoneGray, 1.1, []],
+      [baseR * 0.66, orangePrimary, 1.5, [86, 18, 36, 14]],
+      [baseR * 0.42, orangeLight, 1.0, [4, 8]],
+    ];
+
+    for (let idx = 0; idx < rings.length; idx += 1) {
+      const [rad, rgb, lw, dash] = rings[idx];
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      const rot = idx % 2 === 0 ? this.sweepAngle * 0.28 : -this.sweepAngle * 0.22;
+      ctx.arc(cx, cy, rad, rot, rot + Math.PI * 2);
+      ctx.strokeStyle = `rgba(${rgb}, ${Math.min(0.24, (isDark ? 0.16 : 0.14) * glowBoost).toFixed(3)})`;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Degree tick belt around outer survey ring
+    const ticks = 36;
+    for (let t = 0; t < ticks; t += 1) {
+      const a = (t / ticks) * Math.PI * 2 + this.sweepAngle * 0.18;
+      const major = t % 3 === 0;
+      const rIn = baseR * (major ? 0.94 : 0.98);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+      ctx.lineTo(cx + Math.cos(a) * (baseR * 1.02), cy + Math.sin(a) * (baseR * 1.02));
+      ctx.strokeStyle = `rgba(${major ? orangePrimary : stoneGray}, ${major ? 0.22 : 0.12})`;
+      ctx.lineWidth = major ? 1.1 : 0.7;
+      ctx.stroke();
+    }
+
+    // Secondary counter-ring focal anchor upper-left
+    const sx = w * 0.28 + this.smoothMouseX * 14;
+    const sy = h * 0.22 + this.smoothMouseY * 12;
+    const sr = Math.max(72, Math.min(w, h) * 0.13);
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${orangePrimary}, 0.15)`;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.setLineDash([16, 10]);
+    ctx.arc(sx, sy, sr * 1.24, -this.sweepAngle * 0.3, -this.sweepAngle * 0.3 + Math.PI * 1.65);
+    ctx.strokeStyle = `rgba(${orangeDeep}, 0.16)`;
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  private drawVintageTvCanvas(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    speedScale: number,
+    glowBoost: number
+  ): void {
+    this.sweepAngle = (this.sweepAngle + 0.005 * speedScale) % (Math.PI * 2);
+    ctx.save();
+
+    // Subtle monochrome CRT phosphorus snow flecks (strictly grayscale, low opacity)
+    const count = Math.min(28, this.particles.length);
+    for (let i = 0; i < count; i += 1) {
+      const p = this.particles[i];
+      p.phase += 0.08 * speedScale;
+      const gx = ((p.x + Math.sin(p.phase) * 14 + w) % w);
+      const gy = ((p.y + Math.cos(p.phase * 0.7) * 6 + h) % h);
+      const a = Math.min(0.085, (0.03 + 0.04 * (0.5 + 0.5 * Math.sin(p.phase * 2.1))) * glowBoost);
+      ctx.fillStyle = `rgba(20, 20, 20, ${a.toFixed(3)})`;
+      ctx.fillRect(gx, gy, i % 3 === 0 ? 3 : 2, 1);
+    }
+
+    // Two subtle horizontal CRT vertical-hold sync hairlines
+    const syncY1 = ((this.sweepAngle / (Math.PI * 2)) * h) % h;
+    const syncY2 = (syncY1 + h * 0.5) % h;
+    ctx.strokeStyle = 'rgba(20, 20, 20, 0.065)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, syncY1);
+    ctx.lineTo(w, syncY1);
+    ctx.moveTo(0, syncY2);
+    ctx.lineTo(w, syncY2);
+    ctx.stroke();
+
+    // Gentle monochrome broadcast deflection target corner ticks
+    const tx = w * 0.84 - this.smoothMouseX * 8;
+    const ty = h * 0.80 - this.smoothMouseY * 8;
+    ctx.strokeStyle = 'rgba(20, 20, 20, 0.09)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 74, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 }
