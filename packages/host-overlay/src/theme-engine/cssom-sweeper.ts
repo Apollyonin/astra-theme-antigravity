@@ -81,7 +81,8 @@ export function mapHostVarToPalette(name: string, pal: PhasePalette, isDark = fa
     return mapDiffLineVar(name, isDark);
   }
   const k = name.toLowerCase();
-  const accentInk = pal.accent.toLowerCase() === '#74b8ae' ? '#0e1217' : '#f4f2ea';
+  const accentLower = pal.accent.toLowerCase();
+  const accentInk = accentLower === '#74b8ae' || accentLower === '#3ee6d8' ? '#0e1217' : '#f4f2ea';
   if (/ring|focus/.test(k)) return `${pal.accent}55`;
   if (/hover/.test(k)) return isDark ? `${pal.accent}24` : `${pal.accent}1a`;
   if (/selected|active/.test(k) && !/foreground|text|ink/.test(k)) {

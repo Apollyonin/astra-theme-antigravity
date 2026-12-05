@@ -66,6 +66,7 @@ export class CanvasFxController {
   private particles: Particle[] = [];
   private meteors: Meteor[] = [];
   private mode: '' | 'light' | 'dark' = '';
+  private presetId: PhasePreset['id'] | '' = '';
   private mouseX = 0;
   private mouseY = 0;
   private smoothMouseX = 0;
@@ -153,6 +154,8 @@ export class CanvasFxController {
       const { w, h } = resize();
       const cur = getPreset();
       const dark = cur.polarity === 'dark';
+      const pid = cur.id;
+      this.presetId = pid;
       if (this.mode !== cur.polarity) {
         this.mode = cur.polarity;
         seed(w, h, dark);
@@ -205,17 +208,32 @@ export class CanvasFxController {
         const alpha = Math.min(0.88, p.a * (0.65 + 0.35 * Math.sin(p.phase)) * glowBoost);
 
         if (dark) {
-          const isAmber = i % 7 === 0;
-          ctx.fillStyle = `${isAmber ? 'rgba(235, 176, 76, ' : 'rgba(244, 242, 234, '}${alpha.toFixed(2)})`;
+          const isStasis = pid === 'stasis';
+          const isAccent = i % 7 === 0;
+          ctx.fillStyle = isStasis
+            ? `${isAccent ? 'rgba(62, 230, 216, ' : 'rgba(53, 162, 255, '}${alpha.toFixed(2)})`
+            : `${isAccent ? 'rgba(235, 176, 76, ' : 'rgba(244, 242, 234, '}${alpha.toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          if (isStasis && i % 4 === 0) {
+            ctx.rect(px - p.r, py - p.r, p.r * 2, p.r * 2);
+          } else {
+            ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          }
           ctx.fill();
-          if (isAmber && this.streamFactor > 1.15) {
-            ctx.fillStyle = `rgba(235, 176, 76, ${(alpha * 0.22).toFixed(2)})`;
+          if (isAccent && (this.streamFactor > 1.15 || isStasis)) {
+            ctx.fillStyle = isStasis
+              ? `rgba(62, 230, 216, ${(alpha * 0.24).toFixed(2)})`
+              : `rgba(235, 176, 76, ${(alpha * 0.22).toFixed(2)})`;
             ctx.beginPath();
-            ctx.arc(px, py, p.r * 2.4, 0, Math.PI * 2);
+            ctx.arc(px, py, p.r * 2.5, 0, Math.PI * 2);
             ctx.fill();
           }
+        } else if (pid === 'rhine') {
+          ctx.strokeStyle = `${i % 4 === 0 ? 'rgba(201, 123, 30, ' : 'rgba(15, 110, 107, '}${(alpha * 0.60).toFixed(2)})`;
+          ctx.fillStyle = `rgba(241, 246, 245, ${(alpha * 0.56).toFixed(2)})`;
+          ctx.lineWidth = 0.95;
+          const sz = p.r * 1.45;
+          ctx.strokeRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
         } else {
           ctx.strokeStyle = `${i % 5 === 0 ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${(alpha * 0.52).toFixed(2)})`;
           ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.56).toFixed(2)})`;
@@ -254,11 +272,27 @@ export class CanvasFxController {
       Math.PI * 1.08,
       Math.PI * 1.92
     );
-    ctx.strokeStyle = dark
-      ? `rgba(126, 197, 186, ${Math.min(0.36, 0.20 * glowBoost).toFixed(3)})`
-      : `rgba(22, 24, 28, ${Math.min(0.24, 0.145 * glowBoost).toFixed(3)})`;
+    ctx.strokeStyle =
+      this.presetId === 'stasis'
+        ? `rgba(62, 230, 216, ${Math.min(0.42, 0.25 * glowBoost).toFixed(3)})`
+        : this.presetId === 'rhine'
+          ? `rgba(15, 110, 107, ${Math.min(0.28, 0.17 * glowBoost).toFixed(3)})`
+          : dark
+            ? `rgba(126, 197, 186, ${Math.min(0.36, 0.20 * glowBoost).toFixed(3)})`
+            : `rgba(22, 24, 28, ${Math.min(0.24, 0.145 * glowBoost).toFixed(3)})`;
     ctx.lineWidth = 1.25;
     ctx.stroke();
+
+    // Cryo horizontal sonar scan band specifically for RL-04 Stasis
+    if (this.presetId === 'stasis') {
+      const scanY = ((this.sweepAngle / (Math.PI * 2)) * h) % h;
+      const g = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 18);
+      g.addColorStop(0, 'rgba(62, 230, 216, 0)');
+      g.addColorStop(0.5, 'rgba(62, 230, 216, 0.08)');
+      g.addColorStop(1, 'rgba(53, 162, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, scanY - 18, w, 36);
+    }
 
     // Off-center celestial focus radar
     const fx = w * 0.82 + this.smoothMouseX * 22;
@@ -460,8 +494,14 @@ export class CanvasFxController {
         if (lineAlpha < 0.012) continue;
 
         if (dark) {
+          const isStasis = this.presetId === 'stasis';
           const warm = i % 7 === 0 || j % 7 === 0;
-          ctx.strokeStyle = `${warm ? 'rgba(235, 176, 76, ' : 'rgba(126, 197, 186, '}${lineAlpha.toFixed(3)})`;
+          ctx.strokeStyle = isStasis
+            ? `${warm ? 'rgba(62, 230, 216, ' : 'rgba(53, 162, 255, '}${lineAlpha.toFixed(3)})`
+            : `${warm ? 'rgba(235, 176, 76, ' : 'rgba(126, 197, 186, '}${lineAlpha.toFixed(3)})`;
+        } else if (this.presetId === 'rhine') {
+          const brass = i % 5 === 0 || j % 5 === 0;
+          ctx.strokeStyle = `${brass ? 'rgba(201, 123, 30, ' : 'rgba(15, 110, 107, '}${lineAlpha.toFixed(3)})`;
         } else {
           const vermilion = i % 5 === 0 || j % 5 === 0;
           ctx.strokeStyle = `${vermilion ? 'rgba(185, 58, 50, ' : 'rgba(22, 24, 28, '}${lineAlpha.toFixed(3)})`;

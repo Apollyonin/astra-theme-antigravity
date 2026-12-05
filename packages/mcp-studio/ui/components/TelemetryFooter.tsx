@@ -32,7 +32,7 @@ export function TelemetryFooter({
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '4.2.2';
+  const studioVer = status.studioVersion || '4.3.0';
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
   if (checkingUpdate) {

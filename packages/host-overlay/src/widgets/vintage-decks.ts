@@ -52,7 +52,21 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   host.style.setProperty('--deck-inset-bot', isDark ? 'rgba(0, 0, 0, 0.48)' : 'rgba(22, 24, 28, 0.14)');
   host.style.setProperty(
     '--deck-shadow',
-    isDark ? '0 10px 26px rgba(0, 0, 0, 0.52)' : '0 6px 18px rgba(14, 16, 20, 0.09)'
+    preset.id === 'rhine'
+      ? '4px 4px 0 rgba(18, 39, 44, 0.16)'
+      : preset.id === 'stasis'
+        ? '0 0 0 1px rgba(62, 230, 216, 0.26), 0 0 20px rgba(62, 230, 216, 0.14), 0 10px 26px rgba(0, 0, 0, 0.58)'
+        : isDark
+          ? '0 10px 26px rgba(0, 0, 0, 0.52)'
+          : '0 6px 18px rgba(14, 16, 20, 0.09)'
+  );
+  host.style.setProperty(
+    '--deck-radius',
+    preset.id === 'rhine' ? '6px' : preset.id === 'stasis' ? '4px' : '14px'
+  );
+  host.style.setProperty(
+    '--deck-keycap-radius',
+    preset.id === 'rhine' ? '4px' : preset.id === 'stasis' ? '3px' : '9px'
   );
   host.style.setProperty('--deck-keycap-rim', isDark ? 'rgba(244, 242, 234, 0.08)' : 'rgba(255, 255, 255, 0.5)');
   host.style.setProperty('--deck-launch-bg', isDark ? p.elev : p.chrome);
@@ -307,7 +321,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           align-items: center;
           gap: 8px;
           padding: 4px 8px 0;
-          border-radius: 14px;
+          border-radius: var(--deck-radius, 14px);
           border: 1.5px solid var(--deck-line, #c6c1b3);
           background: var(--deck-bg, #e6e3d8);
           color: var(--deck-ink, #181a1f);
@@ -332,7 +346,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           position: relative;
           width: 32px;
           height: 32px;
-          border-radius: 9px;
+          border-radius: var(--deck-keycap-radius, 9px);
           background: var(--deck-launch-bg, var(--deck-chrome, #16181c));
           color: var(--deck-chrome-ink, #f4f2ea);
           border: 1px solid var(--deck-launch-border, rgba(244, 242, 234, 0.12));
@@ -376,7 +390,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           min-width: 0;
           height: 34px;
           padding: 0 10px;
-          border-radius: 9px;
+          border-radius: var(--deck-keycap-radius, 9px);
           border: 1px solid var(--deck-launch-border, rgba(244, 242, 234, 0.2));
           border-bottom: 3px solid var(--deck-accent, #b93a32);
           background: var(--deck-launch-bg, var(--deck-chrome, #16181c));
@@ -510,7 +524,7 @@ function mountCommandDeck(
           justify-content: space-between;
           gap: 10px;
           padding: 4px 10px 0;
-          border-radius: 14px;
+          border-radius: var(--deck-radius, 14px);
           border: 1.5px solid var(--deck-line, #c6c1b3);
           background: var(--deck-bg, #e6e3d8);
           color: var(--deck-ink, #181a1f);
@@ -562,7 +576,7 @@ function mountCommandDeck(
           gap: 6px;
           height: 33px;
           padding: 0 12px;
-          border-radius: 9px;
+          border-radius: var(--deck-keycap-radius, 9px);
           border: 1px solid var(--deck-line-soft, #d1cdc0);
           border-bottom: 2.5px solid var(--deck-line, #c6c1b3);
           background: var(--deck-elev, #faf9f3);
@@ -636,7 +650,7 @@ function mountCommandDeck(
           -webkit-app-region: no-drag;
           height: 33px;
           padding: 0 11px;
-          border-radius: 9px;
+          border-radius: var(--deck-keycap-radius, 9px);
           border: 1px solid var(--deck-line-soft, #d1cdc0);
           border-bottom: 2.5px solid var(--deck-line, #c6c1b3);
           background: var(--deck-elev, #faf9f3);
@@ -691,7 +705,7 @@ function mountCommandDeck(
         .util-btn {
           -webkit-app-region: no-drag;
           height: 33px;
-          border-radius: 9px;
+          border-radius: var(--deck-keycap-radius, 9px);
           border: 1px solid var(--deck-line-soft, #d1cdc0);
           border-bottom: 2.5px solid var(--deck-line, #c6c1b3);
           background: var(--deck-elev, #faf9f3);
