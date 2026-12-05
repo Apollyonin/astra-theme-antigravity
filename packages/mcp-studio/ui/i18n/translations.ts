@@ -147,6 +147,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
       rhine: '阶段 03 // 档案检索',
       stasis: '阶段 04 // 静止遥测',
       monochrome: '阶段 05 // 黑白显像管',
+      cathode: '阶段 06 // 暗屏显像管',
     },
     phaseSwatchTags: {
       lunar: '24px // 游标网格',
@@ -154,6 +155,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
       rhine: '橙米白 // 同心环',
       stasis: '橙深灰 // 能源井',
       monochrome: '电视 // 525i',
+      cathode: '暗屏 // 525i',
     },
     polarityLight: '浅色',
     polarityDark: '深色',
@@ -257,6 +259,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
       rhine: 'PHASE 03 // ARCHIVAL',
       stasis: 'PHASE 04 // TELEMETRY',
       monochrome: 'PHASE 05 // B&W CRT',
+      cathode: 'PHASE 06 // NOIR CRT',
     },
     phaseSwatchTags: {
       lunar: '24px // CALIPER',
@@ -264,6 +267,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
       rhine: 'ORANGE // CREAM',
       stasis: 'ORANGE // CHARCOAL',
       monochrome: 'CRT // 525i',
+      cathode: 'NOIR // 525i',
     },
     polarityLight: 'LIGHT',
     polarityDark: 'DARK',

@@ -13,7 +13,12 @@ function renderPresetVars(preset: PhasePreset): string {
   const p = preset.palette;
   const triH = buildTriStripe(p.accent, p.ochre, p.teal, '90deg');
   const triV = buildTriStripe(p.accent, p.ochre, p.teal, '180deg');
-  const accentInk = preset.id === 'stasis' ? '#0e1217' : preset.id === 'monochrome' ? '#ffffff' : '#f4f2ea';
+  const accentInk =
+    preset.id === 'stasis' || preset.id === 'cathode'
+      ? '#0e1217'
+      : preset.id === 'monochrome'
+        ? '#ffffff'
+        : '#f4f2ea';
 
   const lines = [
     `  color-scheme: ${preset.polarity} !important;`,
@@ -98,6 +103,14 @@ function renderPresetVars(preset: PhasePreset): string {
     lines.push(
       `  --astra-quad-stripe-cols: linear-gradient(90deg, #c2c2c2 0 25%, #8a8a8a 25% 50%, #4d4d4d 50% 75%, #161616 75% 100%);`,
       `  --astra-ambient: radial-gradient(ellipse 96% 64% at 50% 48%, transparent 54%, rgba(20, 20, 20, 0.065) 100%), repeating-linear-gradient(0deg, rgba(20, 20, 20, 0.032) 0 1px, transparent 1px 3px), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);`
+    );
+  } else if (preset.id === 'cathode') {
+    lines.push(
+      `  --astra-quad-stripe-cols: linear-gradient(90deg, #474747 0 25%, #787878 25% 50%, #b5b5b5 50% 75%, #ededed 75% 100%);`,
+      `  --astra-shadow-card: 0 0 0 1px rgba(240, 240, 240, 0.14), 0 10px 26px rgba(0, 0, 0, 0.56);`,
+      `  --astra-shadow-composer: 0 0 0 1px rgba(240, 240, 240, 0.20), 0 16px 38px rgba(0, 0, 0, 0.64);`,
+      `  --astra-chassis-shadow: 0 0 0 1px rgba(240, 240, 240, 0.16), 0 12px 32px rgba(0, 0, 0, 0.60);`,
+      `  --astra-ambient: radial-gradient(ellipse 92% 62% at 50% 48%, rgba(240, 240, 240, 0.04) 0%, transparent 56%, rgba(0, 0, 0, 0.42) 100%), repeating-linear-gradient(0deg, rgba(240, 240, 240, 0.028) 0 1px, transparent 1px 3px), linear-gradient(to right, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-major) 1px, transparent 1px), linear-gradient(to right, var(--astra-grid-minor) 1px, transparent 1px), linear-gradient(to bottom, var(--astra-grid-minor) 1px, transparent 1px);`
     );
   }
 

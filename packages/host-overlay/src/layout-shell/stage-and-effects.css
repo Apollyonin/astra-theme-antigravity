@@ -194,7 +194,7 @@ html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset=
   transform: translate3d(calc(var(--astra-mx, 0) * 12px), calc(var(--astra-my, 0) * -10px), 0);
 }
 
-html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-scanlines {
+html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-preset="cathode"]) .adastra-tv-scanlines {
   display: block !important;
   inset: 0 !important;
   background-image: repeating-linear-gradient(
@@ -206,13 +206,26 @@ html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-scanlin
   opacity: 0.9 !important;
 }
 
-html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-vignette {
+html[data-astra-engine="on"][data-astra-preset="cathode"] .adastra-tv-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(240, 240, 240, 0.042) 0 1px,
+    rgba(0, 0, 0, 0.16) 1px 2px,
+    transparent 2px 3px
+  ) !important;
+}
+
+html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-preset="cathode"]) .adastra-tv-vignette {
   display: block !important;
   inset: 0 !important;
   background: radial-gradient(ellipse 88% 82% at 50% 48%, transparent 56%, rgba(20, 20, 20, 0.14) 100%) !important;
 }
 
-html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-rollbar {
+html[data-astra-engine="on"][data-astra-preset="cathode"] .adastra-tv-vignette {
+  background: radial-gradient(ellipse 88% 82% at 50% 48%, transparent 52%, rgba(0, 0, 0, 0.56) 100%) !important;
+}
+
+html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-preset="cathode"]) .adastra-tv-rollbar {
   display: block !important;
   left: 0 !important;
   right: 0 !important;
@@ -223,7 +236,11 @@ html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-rollbar
   animation: adastraTvRoll 9s linear infinite;
 }
 
-html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-osd {
+html[data-astra-engine="on"][data-astra-preset="cathode"] .adastra-tv-rollbar {
+  background: linear-gradient(180deg, transparent 0%, rgba(240, 240, 240, 0.055) 50%, transparent 100%) !important;
+}
+
+html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-preset="cathode"]) .adastra-tv-osd {
   display: block !important;
   top: 46px !important;
   right: 22px !important;
@@ -233,7 +250,11 @@ html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-osd {
   color: rgba(20, 20, 20, 0.42);
 }
 
-html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-testcard {
+html[data-astra-engine="on"][data-astra-preset="cathode"] .adastra-tv-osd {
+  color: rgba(240, 240, 240, 0.46);
+}
+
+html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-preset="cathode"]) .adastra-tv-testcard {
   display: block !important;
   right: 26px !important;
   bottom: 42px !important;
@@ -241,6 +262,10 @@ html[data-astra-engine="on"][data-astra-preset="monochrome"] .adastra-tv-testcar
   height: auto !important;
   opacity: 0.24 !important;
   transform: translate3d(calc(var(--astra-mx, 0) * -10px), calc(var(--astra-my, 0) * -8px), 0);
+}
+
+html[data-astra-engine="on"][data-astra-preset="cathode"] .adastra-tv-testcard {
+  opacity: 0.28 !important;
 }
 
 html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset="stasis"]) .adastra-stage-ripples,

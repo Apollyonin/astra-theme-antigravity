@@ -47,7 +47,7 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   host.style.setProperty('--deck-accent', p.accent);
   host.style.setProperty('--deck-ochre', p.ochre);
   host.style.setProperty('--deck-teal', p.teal);
-  host.style.setProperty('--deck-led-idle', preset.id === 'stasis' ? p.accent : preset.id === 'monochrome' ? '#161616' : p.teal);
+  host.style.setProperty('--deck-led-idle', preset.id === 'stasis' || preset.id === 'cathode' ? p.accent : preset.id === 'monochrome' ? '#161616' : p.teal);
   host.style.setProperty('--deck-specular', isDark ? 'rgba(244, 242, 234, 0.08)' : 'rgba(255, 255, 255, 0.55)');
   host.style.setProperty('--deck-inset-bot', isDark ? 'rgba(0, 0, 0, 0.48)' : 'rgba(22, 24, 28, 0.14)');
   host.style.setProperty(
@@ -58,9 +58,11 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
         ? '0 0 0 1px rgba(235, 118, 38, 0.28), 0 8px 24px rgba(0, 0, 0, 0.54)'
         : preset.id === 'monochrome'
           ? '0 6px 18px rgba(20, 20, 20, 0.09)'
-          : isDark
-            ? '0 10px 26px rgba(0, 0, 0, 0.52)'
-            : '0 6px 18px rgba(14, 16, 20, 0.09)'
+          : preset.id === 'cathode'
+            ? '0 0 0 1px rgba(240, 240, 240, 0.18), 0 10px 26px rgba(0, 0, 0, 0.60)'
+            : isDark
+              ? '0 10px 26px rgba(0, 0, 0, 0.52)'
+              : '0 6px 18px rgba(14, 16, 20, 0.09)'
   );
   host.style.setProperty(
     '--deck-stripe',
@@ -70,7 +72,9 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
         ? 'linear-gradient(90deg, #f7bf78 0 25%, #f0953c 25% 50%, #eb7626 50% 75%, #b8421a 75% 100%)'
         : preset.id === 'monochrome'
           ? 'linear-gradient(90deg, #c2c2c2 0 25%, #8a8a8a 25% 50%, #4d4d4d 50% 75%, #161616 75% 100%)'
-          : 'linear-gradient(90deg, #82b5a8 0 25%, #e5b24d 25% 50%, #e6782e 50% 75%, #c6412d 75% 100%)'
+          : preset.id === 'cathode'
+            ? 'linear-gradient(90deg, #474747 0 25%, #787878 25% 50%, #b5b5b5 50% 75%, #ededed 75% 100%)'
+            : 'linear-gradient(90deg, #82b5a8 0 25%, #e5b24d 25% 50%, #e6782e 50% 75%, #c6412d 75% 100%)'
   );
   host.style.setProperty(
     '--deck-radius',

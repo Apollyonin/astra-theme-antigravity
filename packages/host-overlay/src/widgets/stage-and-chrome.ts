@@ -222,12 +222,17 @@ function buildSurveyRingsMarkup(): string {
   );
 }
 
-function buildVintageTvStageMarkup(): string {
+function buildVintageTvStageMarkup(isDark: boolean): string {
+  const osd = isDark ? 'CH 06 · NOIR CRT · 60Hz' : 'CH 05 · B/W MONITOR · 60Hz';
+  const tag = isDark ? 'CH-06 // NOIR-CRT · 525i' : 'CH-05 // MONO-CRT · 525i';
+  const bars = isDark
+    ? ['#242424', '#4d4d4d', '#828282', '#b5b5b5', '#e6e6e6']
+    : ['#d4d4d4', '#a0a0a0', '#6b6b6b', '#3a3a3a', '#181818'];
   return (
     '<div class="adastra-tv-scanlines"></div>' +
     '<div class="adastra-tv-vignette"></div>' +
     '<div class="adastra-tv-rollbar"></div>' +
-    '<div class="adastra-tv-osd">CH 05 · B/W MONITOR · 60Hz</div>' +
+    `<div class="adastra-tv-osd">${osd}</div>` +
     '<svg class="adastra-tv-testcard" viewBox="0 0 280 280" fill="none">' +
       '<circle cx="140" cy="140" r="122" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.42"/>' +
       '<circle cx="140" cy="140" r="96" stroke="currentColor" stroke-width="1.4" stroke-dasharray="10 6" stroke-opacity="0.48"/>' +
@@ -235,13 +240,13 @@ function buildVintageTvStageMarkup(): string {
       '<circle cx="140" cy="140" r="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.42"/>' +
       '<line x1="10" y1="140" x2="270" y2="140" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.36"/>' +
       '<line x1="140" y1="10" x2="140" y2="270" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.36"/>' +
-      '<rect x="65" y="196" width="30" height="10" fill="#d4d4d4" fill-opacity="0.65"/>' +
-      '<rect x="95" y="196" width="30" height="10" fill="#a0a0a0" fill-opacity="0.65"/>' +
-      '<rect x="125" y="196" width="30" height="10" fill="#6b6b6b" fill-opacity="0.65"/>' +
-      '<rect x="155" y="196" width="30" height="10" fill="#3a3a3a" fill-opacity="0.65"/>' +
-      '<rect x="185" y="196" width="30" height="10" fill="#181818" fill-opacity="0.65"/>' +
+      `<rect x="65" y="196" width="30" height="10" fill="${bars[0]}" fill-opacity="0.65"/>` +
+      `<rect x="95" y="196" width="30" height="10" fill="${bars[1]}" fill-opacity="0.65"/>` +
+      `<rect x="125" y="196" width="30" height="10" fill="${bars[2]}" fill-opacity="0.65"/>` +
+      `<rect x="155" y="196" width="30" height="10" fill="${bars[3]}" fill-opacity="0.65"/>` +
+      `<rect x="185" y="196" width="30" height="10" fill="${bars[4]}" fill-opacity="0.65"/>` +
       '<path d="M52 140H62 M218 140H228 M140 52V62 M140 218V228" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.56"/>' +
-      '<text x="140" y="256" text-anchor="middle" fill="currentColor" fill-opacity="0.54" font-family="monospace" font-size="8" letter-spacing="1.6">CH-05 // MONO-CRT · 525i</text>' +
+      `<text x="140" y="256" text-anchor="middle" fill="currentColor" fill-opacity="0.54" font-family="monospace" font-size="8" letter-spacing="1.6">${tag}</text>` +
     '</svg>'
   );
 }
@@ -272,7 +277,7 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
   const stageKind =
     preset.id === 'rhine' || preset.id === 'stasis'
       ? 'survey'
-      : preset.id === 'monochrome'
+      : preset.id === 'monochrome' || preset.id === 'cathode'
         ? 'tv'
         : 'orbital';
 
@@ -303,13 +308,18 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
   }
 
   let tvStage = document.getElementById('adastra-crt-tv-stage');
+  const tvMode = preset.id === 'cathode' ? 'dark' : 'light';
   if (stageKind === 'tv') {
     if (!tvStage) {
       tvStage = document.createElement('div');
       tvStage.id = 'adastra-crt-tv-stage';
       tvStage.setAttribute('aria-hidden', 'true');
-      tvStage.innerHTML = buildVintageTvStageMarkup();
+      tvStage.setAttribute('data-tv-mode', tvMode);
+      tvStage.innerHTML = buildVintageTvStageMarkup(tvMode === 'dark');
       stage.appendChild(tvStage);
+    } else if (tvStage.getAttribute('data-tv-mode') !== tvMode) {
+      tvStage.setAttribute('data-tv-mode', tvMode);
+      tvStage.innerHTML = buildVintageTvStageMarkup(tvMode === 'dark');
     }
   } else {
     tvStage?.remove();

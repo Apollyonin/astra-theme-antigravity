@@ -83,7 +83,10 @@ export function mapHostVarToPalette(name: string, pal: PhasePalette, isDark = fa
   const k = name.toLowerCase();
   const accentLower = pal.accent.toLowerCase();
   const accentInk =
-    accentLower === '#74b8ae' || accentLower === '#3ee6d8' || accentLower === '#eb7626'
+    accentLower === '#74b8ae' ||
+    accentLower === '#3ee6d8' ||
+    accentLower === '#eb7626' ||
+    accentLower === '#e6e6e6'
       ? '#0e1217'
       : '#f4f2ea';
   if (/ring|focus/.test(k)) return `${pal.accent}55`;

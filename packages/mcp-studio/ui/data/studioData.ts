@@ -39,10 +39,17 @@ export const PHASE_META_CARDS: readonly PhaseMetaCard[] = [
   },
   {
     id: 'monochrome',
-    spanClass: 'span-12',
+    spanClass: 'span-7',
     tierLabel: 'PHASE 05 // B&W CRT',
     swatchTag: 'CRT // 525i',
     polarityTag: 'LIGHT',
+  },
+  {
+    id: 'cathode',
+    spanClass: 'span-5',
+    tierLabel: 'PHASE 06 // NOIR CRT',
+    swatchTag: 'NOIR // 525i',
+    polarityTag: 'DARK',
   },
 ];
 

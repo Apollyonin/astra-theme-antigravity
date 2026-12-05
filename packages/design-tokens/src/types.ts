@@ -1,4 +1,4 @@
-export type PhaseId = 'lunar' | 'starfield' | 'rhine' | 'stasis' | 'monochrome';
+export type PhaseId = 'lunar' | 'starfield' | 'rhine' | 'stasis' | 'monochrome' | 'cathode';
 
 export type Polarity = 'light' | 'dark';
 

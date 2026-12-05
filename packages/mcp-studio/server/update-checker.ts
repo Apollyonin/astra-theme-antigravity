@@ -1,4 +1,4 @@
-export const STUDIO_VERSION = '4.3.3';
+export const STUDIO_VERSION = '4.3.4';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 

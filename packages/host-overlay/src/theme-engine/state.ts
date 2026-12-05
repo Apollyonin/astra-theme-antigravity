@@ -197,7 +197,8 @@ export class AstraStateStore {
       starfield: 'lunar',
       rhine: 'stasis',
       stasis: 'rhine',
-      monochrome: 'starfield',
+      monochrome: 'cathode',
+      cathode: 'monochrome',
     };
     const next = pairMap[current] || 'starfield';
     this.patchLocal({ preset: next, enabled: true });

@@ -11,7 +11,7 @@ import {
 import { z } from 'zod';
 import { STUDIO_VERSION } from './update-checker.js';
 
-export const PhaseIdSchema = z.enum(['lunar', 'starfield', 'rhine', 'stasis', 'monochrome']);
+export const PhaseIdSchema = z.enum(['lunar', 'starfield', 'rhine', 'stasis', 'monochrome', 'cathode']);
 export const DensityIdSchema = z.enum(['compact', 'standard', 'spacious']);
 export const LocaleSchema = z.enum(['zh', 'en']);
 

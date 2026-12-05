@@ -178,8 +178,8 @@ export class CanvasFxController {
         return;
       }
 
-      if (pid === 'monochrome') {
-        this.drawVintageTvCanvas(ctx, w, h, speedScale, glowBoost);
+      if (pid === 'monochrome' || pid === 'cathode') {
+        this.drawVintageTvCanvas(ctx, w, h, pid === 'cathode', speedScale, glowBoost);
         return;
       }
 
@@ -704,11 +704,13 @@ export class CanvasFxController {
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
+    isDark: boolean,
     speedScale: number,
     glowBoost: number
   ): void {
     this.sweepAngle = (this.sweepAngle + 0.005 * speedScale) % (Math.PI * 2);
     ctx.save();
+    const inkRgb = isDark ? '240, 240, 240' : '20, 20, 20';
 
     // Subtle monochrome CRT phosphorus snow flecks (strictly grayscale, low opacity)
     const count = Math.min(28, this.particles.length);
@@ -717,15 +719,15 @@ export class CanvasFxController {
       p.phase += 0.08 * speedScale;
       const gx = ((p.x + Math.sin(p.phase) * 14 + w) % w);
       const gy = ((p.y + Math.cos(p.phase * 0.7) * 6 + h) % h);
-      const a = Math.min(0.085, (0.03 + 0.04 * (0.5 + 0.5 * Math.sin(p.phase * 2.1))) * glowBoost);
-      ctx.fillStyle = `rgba(20, 20, 20, ${a.toFixed(3)})`;
+      const a = Math.min(isDark ? 0.095 : 0.085, (0.03 + 0.04 * (0.5 + 0.5 * Math.sin(p.phase * 2.1))) * glowBoost);
+      ctx.fillStyle = `rgba(${inkRgb}, ${a.toFixed(3)})`;
       ctx.fillRect(gx, gy, i % 3 === 0 ? 3 : 2, 1);
     }
 
     // Two subtle horizontal CRT vertical-hold sync hairlines
     const syncY1 = ((this.sweepAngle / (Math.PI * 2)) * h) % h;
     const syncY2 = (syncY1 + h * 0.5) % h;
-    ctx.strokeStyle = 'rgba(20, 20, 20, 0.065)';
+    ctx.strokeStyle = `rgba(${inkRgb}, ${isDark ? 0.075 : 0.065})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, syncY1);
@@ -737,7 +739,7 @@ export class CanvasFxController {
     // Gentle monochrome broadcast deflection target corner ticks
     const tx = w * 0.84 - this.smoothMouseX * 8;
     const ty = h * 0.80 - this.smoothMouseY * 8;
-    ctx.strokeStyle = 'rgba(20, 20, 20, 0.09)';
+    ctx.strokeStyle = `rgba(${inkRgb}, ${isDark ? 0.11 : 0.09})`;
     ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.arc(tx, ty, 74, 0, Math.PI * 2);
