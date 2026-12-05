@@ -245,13 +245,11 @@ class AdAstraRuntime {
 
     if (nextMode === 'login') {
       markAuthHandoff();
-      const splashActive = document.documentElement.classList.contains('adastra-booting');
-      if (!splashActive) {
-        playLoginTransition('login-enter', preset, enabled, motion);
-      }
     } else if (nextMode === 'loading') {
       markAuthHandoff();
-      playLoginTransition('loading-enter', preset, enabled, motion);
+      if (prevMode === 'login') {
+        playLoginTransition('loading-enter', preset, enabled, motion);
+      }
     } else if (nextMode === 'workstation') {
       const fromRecentAuth = consumeRecentAuthHandoff();
       const splashActive = document.documentElement.classList.contains('adastra-booting');
@@ -370,7 +368,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '4.4.4',
+      version: '4.4.5',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -435,7 +433,7 @@ class AdAstraRuntime {
         const cfg = this.store.getConfig();
         playCrtViewTransition(cfg.enabled, cfg.motion, kind);
       },
-      triggerLoginTransition: (phase: LoginTransitionPhase = 'login-enter') => {
+      triggerLoginTransition: (phase: LoginTransitionPhase = 'workstation-enter') => {
         const cfg = this.store.getConfig();
         playLoginTransition(phase, this.store.getActivePreset(), cfg.enabled, cfg.motion);
       },
@@ -570,7 +568,6 @@ class AdAstraRuntime {
             this.authStateTimer = 0;
             document.documentElement.removeAttribute('data-astra-login-state');
           }, 12000);
-          playLoginTransition('auth-prepare', this.store.getActivePreset(), cfg.enabled, cfg.motion);
           playRelaySound(cfg.sound, 'phase');
         }
       },
