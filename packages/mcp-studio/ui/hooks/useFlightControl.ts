@@ -52,11 +52,23 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '4.3.5',
+  studioVersion: '4.3.6',
   updatedAt: '',
 };
 
 const REPO_FALLBACK_URL = 'https://github.com/Apollyonin/astra-theme-antigravity';
+
+function mergePresets(remote?: readonly PhasePreset[]): PhasePreset[] {
+  const base = PRESETS.map((p) => ({ ...p, palette: { ...p.palette } }));
+  if (!remote || remote.length === 0) return base;
+  const knownIds = new Set(base.map((p) => p.id));
+  for (const item of remote) {
+    if (item && !knownIds.has(item.id)) {
+      base.push(item);
+    }
+  }
+  return base;
+}
 
 function formatMet(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -123,13 +135,13 @@ export function useFlightControl() {
     if (!data || typeof data !== 'object') return;
     const snap = data as Partial<StudioSnapshot>;
     if (snap.config) setConfig(snap.config);
-    if (Array.isArray(snap.presets) && snap.presets.length > 0) setPresets(snap.presets);
+    if (Array.isArray(snap.presets) && snap.presets.length > 0) setPresets(mergePresets(snap.presets));
     if (snap.runtimeStatus) setStatus(snap.runtimeStatus);
     if (typeof snap.focusSection === 'string') setFocusSection(snap.focusSection);
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.3.5' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.3.6' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -262,8 +274,8 @@ export function useFlightControl() {
     if (!app || !connectedRef.current) {
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.3.5',
-        latestVersion: status.studioVersion || '4.3.5',
+        currentVersion: status.studioVersion || '4.3.6',
+        latestVersion: status.studioVersion || '4.3.6',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',
@@ -303,8 +315,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.3.5',
-        latestVersion: status.studioVersion || '4.3.5',
+        currentVersion: status.studioVersion || '4.3.6',
+        latestVersion: status.studioVersion || '4.3.6',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',

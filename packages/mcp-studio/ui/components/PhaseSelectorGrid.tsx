@@ -1,5 +1,6 @@
 import {
   buildTriStripe,
+  PRESETS,
   type PhaseId,
   type PhasePreset,
   type StudioLocale,
@@ -40,7 +41,10 @@ export function PhaseSelectorGrid({
 
       <div className="phase-grid-12">
         {PHASE_META_CARDS.map((meta) => {
-          const preset = presets.find((p) => p.id === meta.id) || presets[0];
+          const preset =
+            presets.find((p) => p.id === meta.id) ||
+            PRESETS.find((p) => p.id === meta.id) ||
+            presets[0];
           const isActive = preset.id === activePresetId;
           const tri = buildTriStripe(
             preset.palette.accent,

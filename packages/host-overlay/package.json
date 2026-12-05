@@ -1,6 +1,6 @@
 {
   "name": "@ad-astra/host-overlay",
-  "version": "4.3.5",
+  "version": "4.3.6",
   "type": "module",
   "main": "./src/main.ts",
   "exports": {
