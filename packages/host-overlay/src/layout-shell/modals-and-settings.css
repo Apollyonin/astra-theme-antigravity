@@ -243,7 +243,8 @@ html[data-astra-engine="on"] .text-primary-foreground {
 }
 
 html[data-astra-engine="on"] a.bg-primary,
-html[data-astra-engine="on"] button.bg-primary {
+html[data-astra-engine="on"] button.bg-primary,
+html[data-astra-engine="on"] button.bg-primary.border {
   background-color: var(--astra-accent) !important;
   border: 1.5px solid var(--astra-accent-strong) !important;
   border-bottom-width: 2.5px !important;
@@ -253,7 +254,8 @@ html[data-astra-engine="on"] button.bg-primary {
 }
 
 html[data-astra-engine="on"] a.bg-primary:hover,
-html[data-astra-engine="on"] button.bg-primary:hover {
+html[data-astra-engine="on"] button.bg-primary:hover,
+html[data-astra-engine="on"] button.bg-primary.border:hover {
   background-color: var(--astra-accent-hover) !important;
 }
 
@@ -350,9 +352,7 @@ html[data-astra-engine="on"] [role="radio"][aria-checked="true"] {
 }
 
 /* Secondary / Outline / Select / Tablist & Toggle Buttons Clarity */
-html[data-astra-engine="on"] button.bg-secondary:not([role="switch"]):not([data-astra-send-btn="1"]),
-html[data-astra-engine="on"] button.bg-muted:not([role="switch"]):not([data-astra-send-btn="1"]),
-html[data-astra-engine="on"] button.border:not([role="switch"]):not([data-astra-send-btn="1"]):not([data-testid="conversation-row-sidebar"]),
+html[data-astra-engine="on"] :where(button.bg-secondary, button.bg-muted, button.border):not(.bg-primary):not([role="switch"]):not([data-astra-send-btn="1"]):not([data-astra-login-btn]):not([data-testid="conversation-row-sidebar"]),
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) button[role="combobox"],
 html[data-astra-engine="on"] main button[role="combobox"],
 html[data-astra-engine="on"] [role="tablist"] button,
@@ -365,9 +365,7 @@ html[data-astra-engine="on"] button[aria-pressed] {
   transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
 }
 
-html[data-astra-engine="on"] button.bg-secondary:not([role="switch"]):not([data-astra-send-btn="1"]):hover,
-html[data-astra-engine="on"] button.bg-muted:not([role="switch"]):not([data-astra-send-btn="1"]):hover,
-html[data-astra-engine="on"] button.border:not([role="switch"]):not([data-astra-send-btn="1"]):not([data-testid="conversation-row-sidebar"]):hover,
+html[data-astra-engine="on"] :where(button.bg-secondary, button.bg-muted, button.border):not(.bg-primary):not([role="switch"]):not([data-astra-send-btn="1"]):not([data-astra-login-btn]):not([data-testid="conversation-row-sidebar"]):hover,
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) button[role="combobox"]:hover,
 html[data-astra-engine="on"] main button[role="combobox"]:hover,
 html[data-astra-engine="on"] [role="tablist"] button:hover,

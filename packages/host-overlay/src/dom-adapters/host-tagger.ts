@@ -744,7 +744,7 @@ function tagAppShellAndTopChrome(
 function isAdAstraOwnElement(el: HTMLElement): boolean {
   if (el.id && el.id.startsWith('adastra-')) return true;
   if (typeof el.closest === 'function') {
-    if (el.closest('#adastra-stage-layer, #adastra-splash-root, #adastra-crt-wipe, #adastra-command-deck-host, #adastra-utility-pod-host, #adastra-login-hud-host, #adastra-badge-host')) {
+    if (el.closest('#adastra-stage-layer, #adastra-splash-root, #adastra-crt-wipe, #adastra-login-curtain, #adastra-command-deck-host, #adastra-utility-pod-host, #adastra-login-hud-host, #adastra-badge-host')) {
       return true;
     }
   }
@@ -890,6 +890,45 @@ function detectAndTagLoginScreen(): boolean {
   return true;
 }
 
+function detectAndTagLoadingScreen(): boolean {
+  if (document.querySelector('.surface-composer') || getSidebarNav()) {
+    return false;
+  }
+
+  const root = document.getElementById('root') || document.body;
+  if (!root) return false;
+
+  const hasProgress = Boolean(
+    root.querySelector('[role="progressbar"], .animate-spin, [data-testid*="loading"], [data-testid*="spinner"]')
+  );
+  const rawText = (root.textContent || '').replace(/\s+/g, ' ').trim();
+  const hasLoadingCopy =
+    rawText.length > 0 &&
+    rawText.length <= 120 &&
+    /(loading|signing\s+in|authenticating|initializing|preparing|setting\s+up|正在加载|正在登录|初始化|正在连接|准备中)/i.test(
+      rawText
+    );
+
+  if (!hasProgress && !hasLoadingCopy) {
+    return false;
+  }
+
+  const desiredShells = new Map<HTMLElement, string>();
+  const shellRoot =
+    document.getElementById('root') ||
+    (document.body.firstElementChild instanceof HTMLElement ? document.body.firstElementChild : document.body);
+  desiredShells.set(shellRoot, 'loading-screen');
+
+  reconcileAttribute(SHELL_ATTR, desiredShells);
+  reconcileAttribute(MODULE_ATTR, new Map());
+  reconcileAttribute(CRT_MODE_ATTR, new Map());
+  reconcileAttribute(LOGIN_BTN_ATTR, new Map());
+  reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
+  reconcileAttribute(LOGIN_HELP_ATTR, new Map());
+  document.documentElement.setAttribute('data-astra-view', 'loading');
+  return true;
+}
+
 export function tagHostModules(enabled: boolean): void {
   if (!enabled || !document.body) {
     clearAllTags();
@@ -903,6 +942,7 @@ export function tagHostModules(enabled: boolean): void {
   const nav = getSidebarNav();
   if (!nav) {
     if (detectAndTagLoginScreen()) return;
+    if (detectAndTagLoadingScreen()) return;
     clearShellAndModuleTags();
     return;
   }
@@ -910,11 +950,13 @@ export function tagHostModules(enabled: boolean): void {
   const navRect = nav.getBoundingClientRect();
   if (navRect.width < 60 || navRect.height < 60) {
     if (detectAndTagLoginScreen()) return;
+    if (detectAndTagLoadingScreen()) return;
     clearShellAndModuleTags();
     return;
   }
 
   document.documentElement.removeAttribute('data-astra-view');
+  document.documentElement.removeAttribute('data-astra-login-state');
   reconcileAttribute(LOGIN_BTN_ATTR, new Map());
   reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
   reconcileAttribute(LOGIN_HELP_ATTR, new Map());

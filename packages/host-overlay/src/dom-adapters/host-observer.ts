@@ -9,6 +9,9 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-empty-hero',
   'adastra-phase-wave',
   'adastra-splash-root',
+  'adastra-login-hud-host',
+  'adastra-login-curtain',
+  'adastra-crt-wipe',
   'adastra-host-override',
   'adastra-snap-toast',
 ]);

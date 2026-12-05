@@ -16,6 +16,11 @@ import {
   playCrtViewTransition,
   type CrtTransitionKind,
 } from './effects/crt-transition';
+import {
+  clearLoginTransition,
+  playLoginTransition,
+  type LoginTransitionPhase,
+} from './effects/login-transition';
 import { clearPhaseWave, playPhaseWave } from './effects/shockwave';
 import { ConfigBridge, type DeployBootstrapMeta } from './theme-engine/config-bridge';
 import { scanAndOverrideHostVars, type CssomSweepReport } from './theme-engine/cssom-sweeper';
@@ -63,6 +68,7 @@ export interface AdAstraPublicApi {
   replayBoot: () => void;
   dismissBoot: () => void;
   triggerCrtTransition?: (kind?: CrtTransitionKind) => void;
+  triggerLoginTransition?: (phase?: LoginTransitionPhase) => void;
   setActivityState: (state: ActivityOverride) => void;
   getState: () => AstraConfig;
   listPresets: () => PhasePreset[];
@@ -86,6 +92,8 @@ class AdAstraRuntime {
   };
   private clockTimer = 0;
   private hydrationTimer = 0;
+  private authStateTimer = 0;
+  private lastViewMode: 'none' | 'login' | 'loading' | 'workstation' = 'none';
   private eventsBound = false;
   private eventAbort: AbortController | null = null;
 
@@ -94,6 +102,12 @@ class AdAstraRuntime {
     this.canvasFx.stop();
     this.scheduleWatcher.stop();
     clearCrtTransition();
+    clearLoginTransition();
+    if (this.authStateTimer) {
+      window.clearTimeout(this.authStateTimer);
+      this.authStateTimer = 0;
+    }
+    document.documentElement.removeAttribute('data-astra-login-state');
     if (this.clockTimer) {
       window.clearInterval(this.clockTimer);
       this.clockTimer = 0;
@@ -166,6 +180,7 @@ class AdAstraRuntime {
     safeRun('sidebarCrest', () => syncSidebarCrest(cfg.enabled));
     safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
     safeRun('loginHud', () => this.syncLoginHudState(cfg.enabled, preset));
+    safeRun('viewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
     safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
@@ -179,7 +194,44 @@ class AdAstraRuntime {
         dismissBootSplash(true, cfg.motion);
         clearPhaseWave();
         clearCrtTransition();
+        clearLoginTransition();
+        document.documentElement.removeAttribute('data-astra-login-state');
       });
+    }
+  }
+
+  private syncViewTransitions(
+    enabled: boolean,
+    motion: boolean,
+    sound: boolean,
+    preset: PhasePreset
+  ): void {
+    if (!enabled) {
+      this.lastViewMode = 'none';
+      clearLoginTransition();
+      return;
+    }
+
+    const viewAttr = document.documentElement.getAttribute('data-astra-view');
+    const hasWs = Boolean(document.querySelector('[data-astra-shell="workstation"]'));
+    const nextMode: 'none' | 'login' | 'loading' | 'workstation' =
+      viewAttr === 'login' ? 'login' : viewAttr === 'loading' ? 'loading' : hasWs ? 'workstation' : 'none';
+
+    if (nextMode === this.lastViewMode) return;
+    const prevMode = this.lastViewMode;
+    this.lastViewMode = nextMode;
+
+    if (nextMode === 'login') {
+      const splashActive = document.documentElement.classList.contains('adastra-booting');
+      if (!splashActive) {
+        playLoginTransition('login-enter', preset, enabled, motion);
+      }
+    } else if (nextMode === 'loading') {
+      playLoginTransition('loading-enter', preset, enabled, motion);
+    } else if (nextMode === 'workstation' && (prevMode === 'login' || prevMode === 'loading')) {
+      document.documentElement.removeAttribute('data-astra-login-state');
+      playLoginTransition('workstation-enter', preset, enabled, motion);
+      playRelaySound(sound, 'phase');
     }
   }
 
@@ -290,7 +342,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '4.4.1',
+      version: '4.4.2',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -354,6 +406,10 @@ class AdAstraRuntime {
       triggerCrtTransition: (kind: CrtTransitionKind = 'chat') => {
         const cfg = this.store.getConfig();
         playCrtViewTransition(cfg.enabled, cfg.motion, kind);
+      },
+      triggerLoginTransition: (phase: LoginTransitionPhase = 'login-enter') => {
+        const cfg = this.store.getConfig();
+        playLoginTransition(phase, this.store.getActivePreset(), cfg.enabled, cfg.motion);
       },
       setActivityState: (state: ActivityOverride) => {
         this.store.setActivityOverride(state);
@@ -476,6 +532,17 @@ class AdAstraRuntime {
           playCrtViewTransition(cfg.enabled, cfg.motion, 'subview');
         } else if (target.closest('button[data-testid="settings-button"]')) {
           playCrtViewTransition(cfg.enabled, cfg.motion, 'settings');
+        } else if (target.closest('[data-astra-login-btn]')) {
+          document.documentElement.setAttribute('data-astra-login-state', 'authenticating');
+          if (this.authStateTimer) {
+            window.clearTimeout(this.authStateTimer);
+          }
+          this.authStateTimer = window.setTimeout(() => {
+            this.authStateTimer = 0;
+            document.documentElement.removeAttribute('data-astra-login-state');
+          }, 12000);
+          playLoginTransition('auth-prepare', this.store.getActivePreset(), cfg.enabled, cfg.motion);
+          playRelaySound(cfg.sound, 'phase');
         }
       },
       { capture: true, signal }
@@ -525,6 +592,8 @@ class AdAstraRuntime {
       safeRun('obsTagger', () => tagHostModules(cfg.enabled));
       safeRun('obsSidebar', () => syncSidebarCrest(cfg.enabled));
       safeRun('obsDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
+      safeRun('obsLoginHud', () => this.syncLoginHudState(cfg.enabled, preset));
+      safeRun('obsViewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
       safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     });
