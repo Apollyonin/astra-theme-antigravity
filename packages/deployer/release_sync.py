@@ -307,6 +307,25 @@ def build_runtime_release_assets(version: str) -> tuple[Path, Path]:
     return bundle_path, manifest_path
 
 
+def build_market_release_tarball() -> Path:
+    agy_market_path = REPO_ROOT / "agy-market.json"
+    asset_name = "ad-astra-studio.tar.gz"
+    if agy_market_path.exists():
+        agy_meta = json.loads(agy_market_path.read_text(encoding="utf-8"))
+        configured = str(agy_meta.get("releaseAsset", "")).strip()
+        if configured:
+            asset_name = configured
+
+    run_step(["npm", "run", "pack:release"])
+    tarball_path = RELEASE_DIR / asset_name
+    if not tarball_path.exists():
+        raise SystemExit(f"Expected AGY Market release tarball not found: {tarball_path}")
+    tarball_bytes = tarball_path.read_bytes()
+    tarball_sha = sha256_bytes(tarball_bytes)
+    print(f"[release-tarball] built {tarball_path.name} ({len(tarball_bytes)} bytes, sha256={tarball_sha[:12]})")
+    return tarball_path
+
+
 def run_build_and_sync(version: str) -> None:
     run_step(["npm", "run", "typecheck"])
     run_step(["npm", "run", "build"])
@@ -317,6 +336,7 @@ def run_build_and_sync(version: str) -> None:
     run_step([sys.executable, "packages/deployer/sync_plugin.py", "--sync"])
     run_step([sys.executable, "packages/deployer/sync_plugin.py", "--check"])
     build_runtime_release_assets(version)
+    build_market_release_tarball()
 
 
 def gh_api(endpoint: str, method: str = "GET", payload: dict | None = None, retries: int = 3) -> dict:
@@ -496,7 +516,8 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
     release_url = str(rel_out.get("html_url", f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}"))
     print(f"[release] published {tag} -> {release_url}")
     bundle_path, manifest_path = build_runtime_release_assets(version)
-    upload_release_assets(tag, [bundle_path, manifest_path])
+    tarball_path = build_market_release_tarball()
+    upload_release_assets(tag, [bundle_path, manifest_path, tarball_path])
     return new_sha, release_url
 
 
