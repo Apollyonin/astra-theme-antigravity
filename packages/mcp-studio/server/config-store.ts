@@ -180,8 +180,8 @@ export function readRuntimeStatus(): RuntimeStatus {
       state && typeof state.version === 'string' ? state.version : 'unknown',
     studioVersion: STUDIO_VERSION,
     updatedAt:
-      (state && typeof state.updated_at === 'string' && state.updated_at) ||
       (deploy && typeof deploy.updatedAt === 'string' && deploy.updatedAt) ||
+      (state && typeof state.updated_at === 'string' && state.updated_at) ||
       '',
   };
 }

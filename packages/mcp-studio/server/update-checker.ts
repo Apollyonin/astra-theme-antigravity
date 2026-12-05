@@ -1,4 +1,4 @@
-export const STUDIO_VERSION = '4.4.5';
+export const STUDIO_VERSION = '4.4.6';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 
@@ -204,15 +204,10 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
       }
     }
 
-    if (!updateAvailable && localUpdatedAt && commitDate) {
+    if (!updateAvailable && !relSemver && !msgSemver && localUpdatedAt && commitDate) {
       const localMs = Date.parse(localUpdatedAt);
       const remoteMs = Date.parse(commitDate);
-      if (
-        Number.isFinite(localMs) &&
-        Number.isFinite(remoteMs) &&
-        remoteMs - localMs > 120_000 &&
-        !/v4\.2/i.test(commitMsg)
-      ) {
+      if (Number.isFinite(localMs) && Number.isFinite(remoteMs) && remoteMs - localMs > 120_000) {
         updateAvailable = true;
       }
     }
