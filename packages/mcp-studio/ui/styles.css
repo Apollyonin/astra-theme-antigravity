@@ -964,6 +964,42 @@ body,
   background: rgba(116, 184, 174, 0.28);
   border-color: #9ce0d5;
 }
+.update-star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(229, 154, 56, 0.54);
+  background: rgba(229, 154, 56, 0.14);
+  color: #f6cf8a;
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.update-star-icon {
+  flex-shrink: 0;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring);
+}
+.update-star-btn:hover {
+  background: rgba(229, 154, 56, 0.26);
+  border-color: var(--astra-ochre, #e59a38);
+  color: #fff4dc;
+  transform: translate3d(0, -1px, 0);
+}
+.update-star-btn:hover .update-star-icon {
+  transform: scale(1.12) rotate(12deg);
+}
+.update-star-btn:hover .update-star-icon path {
+  fill: currentColor;
+}
+.update-star-btn:active {
+  transform: translate3d(0, 1px, 0) scale(0.97);
+  transition-duration: var(--astra-dur-instant, 90ms);
+}
 
 .studio-shell button:focus-visible,
 .studio-shell input:focus-visible,
@@ -1012,6 +1048,10 @@ body,
   transition: none !important;
 }
 
+:root[data-astra-motion="off"] .update-star-btn:hover .update-star-icon {
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faceplate-orbit-bg svg,
   .medallion-card:hover .medallion-orbit,
@@ -1022,6 +1062,10 @@ body,
   .deck-card.highlighted,
   .telemetry-footer.highlighted {
     animation: none !important;
+  }
+
+  .update-star-btn:hover .update-star-icon {
+    transform: none !important;
   }
 
   .studio-shell *,

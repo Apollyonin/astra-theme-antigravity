@@ -17,6 +17,7 @@ export interface TelemetryFooterProps {
   readonly onInstallUpdate: () => void;
   readonly onAskAiDeploy: () => void;
   readonly onCopyRepoUrl: () => void;
+  readonly onStarRepo: () => void;
   readonly onRefresh: () => void;
   readonly onResetDefaults: () => void;
   readonly onSendSummary: () => void;
@@ -43,11 +44,12 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   onInstallUpdate,
   onAskAiDeploy,
   onCopyRepoUrl,
+  onStarRepo,
   onRefresh,
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '1.0.2';
+  const studioVer = status.studioVersion || '1.0.3';
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
   if (installingUpdate) {
@@ -146,6 +148,30 @@ export const TelemetryFooter = memo(function TelemetryFooter({
               onClick={onCopyRepoUrl}
             >
               {copiedRepo ? t.updateCopiedRepoBtn : t.updateCopyRepoBtn}
+            </button>
+            <button
+              type="button"
+              className="update-star-btn"
+              title={t.starRepoTitle}
+              aria-label={t.starRepoTitle}
+              onClick={onStarRepo}
+            >
+              <svg
+                className="update-star-icon"
+                width="11"
+                height="11"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 1.35L9.92 5.42L14.4 6.02L11.12 9.14L11.94 13.58L8 11.44L4.06 13.58L4.88 9.14L1.6 6.02L6.08 5.42L8 1.35Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinejoin="miter"
+                />
+              </svg>
+              <span>{t.starRepoBtn}</span>
             </button>
           </div>
         </div>

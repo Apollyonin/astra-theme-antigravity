@@ -33,6 +33,7 @@ export function App() {
     installUpdate,
     askAiToDeployUpdate,
     copyRepoUrl,
+    openRepoToStar,
     sendSummaryToChat,
   } = useFlightControl();
 
@@ -142,6 +143,7 @@ export function App() {
         onInstallUpdate={() => void installUpdate()}
         onAskAiDeploy={() => void askAiToDeployUpdate()}
         onCopyRepoUrl={() => void copyRepoUrl()}
+        onStarRepo={() => void openRepoToStar()}
         onRefresh={() => void refreshConfig()}
         onResetDefaults={() => void runAction('reset_defaults', t.noticeResetDefaultsLabel)}
         onSendSummary={() => void sendSummaryToChat()}

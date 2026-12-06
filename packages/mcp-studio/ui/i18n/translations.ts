@@ -108,6 +108,10 @@ export interface StudioStrings {
   updateAskAiPatchBtn: string;
   updateCopyRepoBtn: string;
   updateCopiedRepoBtn: string;
+  starRepoBtn: string;
+  starRepoTitle: string;
+  noticeStarOpened: string;
+  noticeStarCopiedFallback: string;
   reloadConfigBtn: string;
   resetDefaultsBtn: string;
   sendSummaryBtn: string;
@@ -235,6 +239,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateAskAiPatchBtn: '交由 AI 修复补丁',
     updateCopyRepoBtn: '复制仓库链接',
     updateCopiedRepoBtn: '已复制链接',
+    starRepoBtn: '若喜欢请点 Star',
+    starRepoTitle: '前往 GitHub 仓库为 Ad Astra 点亮 Star',
+    noticeStarOpened: '已打开 GitHub 仓库 // 感谢点亮 Star 支持',
+    noticeStarCopiedFallback: '已复制 GitHub 仓库链接 // 欢迎前往点亮 Star',
     reloadConfigBtn: '重载配置',
     resetDefaultsBtn: '恢复默认',
     sendSummaryBtn: '发送状态至对话',
@@ -359,6 +367,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateAskAiPatchBtn: 'ASK AI TO PATCH',
     updateCopyRepoBtn: 'COPY REPO URL',
     updateCopiedRepoBtn: 'COPIED',
+    starRepoBtn: 'LIKE IT? STAR ON GITHUB',
+    starRepoTitle: 'Open GitHub repository to star Ad Astra',
+    noticeStarOpened: 'OPENED GITHUB REPO // THANK YOU FOR STARRING',
+    noticeStarCopiedFallback: 'COPIED GITHUB REPO URL // STAR ON GITHUB',
     reloadConfigBtn: 'RELOAD CONFIG',
     resetDefaultsBtn: 'RESET DEFAULTS',
     sendSummaryBtn: 'SEND TELEMETRY SUMMARY',
