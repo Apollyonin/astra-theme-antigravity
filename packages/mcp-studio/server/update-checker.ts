@@ -1,11 +1,17 @@
-export const STUDIO_VERSION = '1.0.3';
+import type { UpdateChannel } from '@ad-astra/design-tokens';
+
+export type { UpdateChannel };
+export const STUDIO_VERSION = '1.0.4';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 
 export interface UpdateCheckResult {
   status: 'up_to_date' | 'update_available' | 'error';
+  channel: UpdateChannel;
   currentVersion: string;
   latestVersion: string;
+  releaseTag?: string;
+  isPrerelease?: boolean;
   latestCommitSha: string;
   latestCommitMessage: string;
   publishedAt: string;
@@ -19,6 +25,22 @@ export interface UpdateCheckResult {
   canDirectInstall?: boolean;
   errorCode?: 'NETWORK_ERROR' | 'RATE_LIMITED' | 'TIMEOUT';
   errorMessage?: string;
+}
+
+interface GithubReleaseAsset {
+  name?: string;
+  browser_download_url?: string;
+  size?: number;
+}
+
+interface GithubReleasePayload {
+  tag_name?: string;
+  html_url?: string;
+  published_at?: string;
+  created_at?: string;
+  prerelease?: boolean;
+  draft?: boolean;
+  assets?: GithubReleaseAsset[];
 }
 
 const ALLOWED_DOWNLOAD_HOSTS = new Set([
@@ -68,10 +90,114 @@ function normalizeVersionLabel(raw: string): string {
   return `${parsed[0]}.${parsed[1]}.${parsed[2]}`;
 }
 
-export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCheckResult> {
+function selectReleaseForChannel(
+  relPayload: unknown,
+  channel: UpdateChannel
+): GithubReleasePayload | null {
+  if (channel === 'stable') {
+    return relPayload && typeof relPayload === 'object' && !Array.isArray(relPayload)
+      ? (relPayload as GithubReleasePayload)
+      : null;
+  }
+  if (!Array.isArray(relPayload)) return null;
+
+  const published = (relPayload as GithubReleasePayload[])
+    .filter((r) => r && typeof r === 'object' && r.draft !== true)
+    .sort((a, b) => {
+      const ta = Date.parse(a.published_at || a.created_at || '') || 0;
+      const tb = Date.parse(b.published_at || b.created_at || '') || 0;
+      return tb - ta;
+    });
+
+  const latestBeta = published.find(
+    (r) =>
+      (r.prerelease === true || /-beta\b/i.test(r.tag_name || '')) &&
+      Boolean(parseSemver(r.tag_name || ''))
+  );
+  const newestAny = published.find((r) => Boolean(parseSemver(r.tag_name || '')));
+
+  if (!latestBeta) return newestAny ?? null;
+
+  const betaSemver = parseSemver(latestBeta.tag_name || '')!;
+  const anySemver = newestAny ? parseSemver(newestAny.tag_name || '') : null;
+  if (
+    newestAny &&
+    newestAny !== latestBeta &&
+    !newestAny.prerelease &&
+    anySemver &&
+    compareSemver(anySemver, betaSemver) > 0
+  ) {
+    return newestAny;
+  }
+  return latestBeta;
+}
+
+function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
+  releaseTag: string;
+  releaseUrl: string;
+  releasePublished: string;
+  isPrerelease: boolean;
+  bundleAssetName?: string;
+  bundleAssetUrl?: string;
+  bundleAssetSize?: number;
+  manifestAssetUrl?: string;
+} {
+  let releaseTag = '';
+  let releaseUrl = REPO_URL;
+  let releasePublished = '';
+  let isPrerelease = false;
+  let bundleAssetName: string | undefined;
+  let bundleAssetUrl: string | undefined;
+  let bundleAssetSize: number | undefined;
+  let manifestAssetUrl: string | undefined;
+
+  if (!relObj) {
+    return { releaseTag, releaseUrl, releasePublished, isPrerelease };
+  }
+
+  releaseTag = typeof relObj.tag_name === 'string' ? relObj.tag_name : '';
+  isPrerelease = Boolean(relObj.prerelease);
+  if (typeof relObj.html_url === 'string' && relObj.html_url) {
+    releaseUrl = relObj.html_url;
+  }
+  if (typeof relObj.published_at === 'string') {
+    releasePublished = relObj.published_at;
+  }
+  if (Array.isArray(relObj.assets)) {
+    for (const asset of relObj.assets) {
+      const name = typeof asset?.name === 'string' ? asset.name : '';
+      const url = typeof asset?.browser_download_url === 'string' ? asset.browser_download_url : '';
+      if (!name || !url || !isAllowedGithubDownloadUrl(url)) continue;
+      if (/^ad-astra-runtime-v[\d.]+\.json\.gz$/i.test(name)) {
+        bundleAssetName = name;
+        bundleAssetUrl = url;
+        bundleAssetSize = typeof asset.size === 'number' ? asset.size : undefined;
+      } else if (/^ad-astra-manifest\.json$/i.test(name)) {
+        manifestAssetUrl = url;
+      }
+    }
+  }
+
+  return {
+    releaseTag,
+    releaseUrl,
+    releasePublished,
+    isPrerelease,
+    bundleAssetName,
+    bundleAssetUrl,
+    bundleAssetSize,
+    manifestAssetUrl,
+  };
+}
+
+export async function checkForUpdates(
+  localUpdatedAt?: string,
+  channel: UpdateChannel = 'stable'
+): Promise<UpdateCheckResult> {
   const checkedAt = new Date().toISOString();
   const baseResult: UpdateCheckResult = {
     status: 'up_to_date',
+    channel,
     currentVersion: STUDIO_VERSION,
     latestVersion: STUDIO_VERSION,
     latestCommitSha: '',
@@ -82,13 +208,22 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
     checkedAt,
   };
 
+  const releaseEndpoint =
+    channel === 'beta'
+      ? `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=20`
+      : `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+  const commitEndpoint =
+    channel === 'beta'
+      ? `https://api.github.com/repos/${GITHUB_REPO}/commits/beta`
+      : `https://api.github.com/repos/${GITHUB_REPO}/commits/main`;
+
   try {
     const [relRes, commitRes] = await Promise.all([
-      fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
+      fetch(releaseEndpoint, {
         headers: REQUEST_HEADERS,
         signal: AbortSignal.timeout(8000),
       }),
-      fetch(`https://api.github.com/repos/${GITHUB_REPO}/commits/main`, {
+      fetch(commitEndpoint, {
         headers: REQUEST_HEADERS,
         signal: AbortSignal.timeout(8000),
       }),
@@ -103,46 +238,11 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
       };
     }
 
-    let releaseTag = '';
-    let releaseUrl = REPO_URL;
-    let releasePublished = '';
-    let bundleAssetName: string | undefined;
-    let bundleAssetUrl: string | undefined;
-    let bundleAssetSize: number | undefined;
-    let manifestAssetUrl: string | undefined;
-
+    let releaseMeta = extractReleaseMetadata(null);
     if (relRes.ok) {
-      const relJson = (await relRes.json()) as {
-        tag_name?: string;
-        html_url?: string;
-        published_at?: string;
-        assets?: Array<{
-          name?: string;
-          browser_download_url?: string;
-          size?: number;
-        }>;
-      };
-      releaseTag = typeof relJson.tag_name === 'string' ? relJson.tag_name : '';
-      if (typeof relJson.html_url === 'string' && relJson.html_url) {
-        releaseUrl = relJson.html_url;
-      }
-      if (typeof relJson.published_at === 'string') {
-        releasePublished = relJson.published_at;
-      }
-      if (Array.isArray(relJson.assets)) {
-        for (const asset of relJson.assets) {
-          const name = typeof asset?.name === 'string' ? asset.name : '';
-          const url = typeof asset?.browser_download_url === 'string' ? asset.browser_download_url : '';
-          if (!name || !url || !isAllowedGithubDownloadUrl(url)) continue;
-          if (/^ad-astra-runtime-v[\d.]+\.json\.gz$/i.test(name)) {
-            bundleAssetName = name;
-            bundleAssetUrl = url;
-            bundleAssetSize = typeof asset.size === 'number' ? asset.size : undefined;
-          } else if (/^ad-astra-manifest\.json$/i.test(name)) {
-            manifestAssetUrl = url;
-          }
-        }
-      }
+      const relJson = (await relRes.json()) as unknown;
+      const selectedRel = selectReleaseForChannel(relJson, channel);
+      releaseMeta = extractReleaseMetadata(selectedRel);
     } else if (relRes.status !== 404 && !commitRes.ok) {
       return {
         ...baseResult,
@@ -155,6 +255,7 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
     let commitSha = '';
     let commitMsg = '';
     let commitDate = '';
+    let releaseUrl = releaseMeta.releaseUrl;
     if (commitRes.ok) {
       const commitJson = (await commitRes.json()) as {
         sha?: string;
@@ -185,7 +286,7 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
     }
 
     const currentSemver = parseSemver(STUDIO_VERSION)!;
-    const relSemver = releaseTag ? parseSemver(releaseTag) : null;
+    const relSemver = releaseMeta.releaseTag ? parseSemver(releaseMeta.releaseTag) : null;
     const msgVerMatch = commitMsg.match(/v\d+\.\d+(?:\.\d+)?/i);
     const msgSemver = msgVerMatch ? parseSemver(msgVerMatch[0]) : null;
 
@@ -193,7 +294,7 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
     let updateAvailable = false;
 
     if (relSemver) {
-      latestVersion = normalizeVersionLabel(releaseTag);
+      latestVersion = normalizeVersionLabel(releaseMeta.releaseTag);
       if (compareSemver(relSemver, currentSemver) > 0) {
         updateAvailable = true;
       }
@@ -214,19 +315,22 @@ export async function checkForUpdates(localUpdatedAt?: string): Promise<UpdateCh
 
     return {
       status: updateAvailable ? 'update_available' : 'up_to_date',
+      channel,
       currentVersion: STUDIO_VERSION,
       latestVersion,
+      releaseTag: releaseMeta.releaseTag || undefined,
+      isPrerelease: releaseMeta.isPrerelease,
       latestCommitSha: commitSha,
       latestCommitMessage: commitMsg,
-      publishedAt: releasePublished || commitDate,
+      publishedAt: releaseMeta.releasePublished || commitDate,
       releaseUrl,
       repoUrl: REPO_URL,
       checkedAt,
-      bundleAssetName,
-      bundleAssetUrl,
-      bundleAssetSize,
-      manifestAssetUrl,
-      canDirectInstall: Boolean(bundleAssetUrl && manifestAssetUrl),
+      bundleAssetName: releaseMeta.bundleAssetName,
+      bundleAssetUrl: releaseMeta.bundleAssetUrl,
+      bundleAssetSize: releaseMeta.bundleAssetSize,
+      manifestAssetUrl: releaseMeta.manifestAssetUrl,
+      canDirectInstall: Boolean(releaseMeta.bundleAssetUrl && releaseMeta.manifestAssetUrl),
     };
   } catch (err) {
     const isTimeout =

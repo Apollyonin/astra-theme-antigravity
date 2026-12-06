@@ -108,6 +108,10 @@ export interface StudioStrings {
   updateAskAiPatchBtn: string;
   updateCopyRepoBtn: string;
   updateCopiedRepoBtn: string;
+  updateChannelAriaLabel: string;
+  updateChannelStable: string;
+  updateChannelBeta: string;
+  noticeUpdateChannelLabel: string;
   starRepoBtn: string;
   starRepoTitle: string;
   noticeStarOpened: string;
@@ -239,6 +243,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateAskAiPatchBtn: '交由 AI 修复补丁',
     updateCopyRepoBtn: '复制仓库链接',
     updateCopiedRepoBtn: '已复制链接',
+    updateChannelAriaLabel: '更新通道切换',
+    updateChannelStable: '正式版',
+    updateChannelBeta: '测试版',
+    noticeUpdateChannelLabel: '更新通道',
     starRepoBtn: '若喜欢请点 Star',
     starRepoTitle: '前往 GitHub 仓库为 Ad Astra 点亮 Star',
     noticeStarOpened: '已打开 GitHub 仓库 // 感谢点亮 Star 支持',
@@ -367,6 +375,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateAskAiPatchBtn: 'ASK AI TO PATCH',
     updateCopyRepoBtn: 'COPY REPO URL',
     updateCopiedRepoBtn: 'COPIED',
+    updateChannelAriaLabel: 'Update Channel',
+    updateChannelStable: 'STABLE',
+    updateChannelBeta: 'BETA',
+    noticeUpdateChannelLabel: 'Update Channel',
     starRepoBtn: 'LIKE IT? STAR ON GITHUB',
     starRepoTitle: 'Open GitHub repository to star Ad Astra',
     noticeStarOpened: 'OPENED GITHUB REPO // THANK YOU FOR STARRING',

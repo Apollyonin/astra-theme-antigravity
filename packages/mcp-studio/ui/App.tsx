@@ -34,6 +34,8 @@ export function App() {
     askAiToDeployUpdate,
     copyRepoUrl,
     openRepoToStar,
+    updateChannel,
+    setUpdateChannel,
     sendSummaryToChat,
   } = useFlightControl();
 
@@ -130,6 +132,7 @@ export function App() {
 
       <TelemetryFooter
         status={status}
+        updateChannel={updateChannel}
         highlighted={focusSection === 'status'}
         canMessage={canMessage}
         saving={saving}
@@ -139,6 +142,7 @@ export function App() {
         installResult={installResult}
         copiedRepo={copiedRepo}
         t={t}
+        onSelectUpdateChannel={(ch) => void setUpdateChannel(ch)}
         onCheckUpdates={() => void checkUpdates()}
         onInstallUpdate={() => void installUpdate()}
         onAskAiDeploy={() => void askAiToDeployUpdate()}

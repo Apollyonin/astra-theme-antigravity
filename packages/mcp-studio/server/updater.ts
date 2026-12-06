@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { getAdAstraHome, readRuntimeStatus } from './config-store.js';
+import type { UpdateChannel } from '@ad-astra/design-tokens';
+import { getAdAstraHome, readConfig, readRuntimeStatus } from './config-store.js';
 import {
   checkForUpdates,
   isAllowedGithubDownloadUrl,
@@ -419,8 +420,15 @@ export function applyVerifiedBundle(
   };
 }
 
-export async function installLatestUpdate(options?: { force?: boolean }): Promise<InstallUpdateResult> {
+export async function installLatestUpdate(options?: {
+  force?: boolean;
+  channel?: UpdateChannel;
+}): Promise<InstallUpdateResult> {
   const runtime = readRuntimeStatus();
+  const channel: UpdateChannel =
+    options?.channel === 'beta' || options?.channel === 'stable'
+      ? options.channel
+      : (readConfig().updateChannel ?? 'stable');
   const baseFail: Omit<InstallUpdateResult, 'errorCode' | 'errorMessage' | 'message'> = {
     ok: false,
     previousVersion: STUDIO_VERSION,
@@ -466,7 +474,7 @@ export async function installLatestUpdate(options?: { force?: boolean }): Promis
     return applyVerifiedBundle(manifestBuf, bundleBuf, REPO_URL);
   }
 
-  const check = await checkForUpdates(runtime.updatedAt);
+  const check = await checkForUpdates(runtime.updatedAt, channel);
   if (check.status === 'error') {
     return {
       ...baseFail,

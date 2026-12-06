@@ -4,6 +4,7 @@ import {
   type AstraConfig,
   type PhasePreset,
   type StudioLocale,
+  type UpdateChannel,
 } from '@ad-astra/design-tokens';
 import {
   App as McpApp,
@@ -33,8 +34,11 @@ export interface StudioSnapshot {
 
 export interface UpdateCheckResult {
   status: 'up_to_date' | 'update_available' | 'error';
+  channel?: UpdateChannel;
   currentVersion: string;
   latestVersion: string;
+  releaseTag?: string;
+  isPrerelease?: boolean;
   latestCommitSha: string;
   latestCommitMessage: string;
   publishedAt: string;
@@ -79,7 +83,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '1.0.3',
+  studioVersion: '1.0.4',
   updatedAt: '',
 };
 
@@ -160,7 +164,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.0.3' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.0.4' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -288,69 +292,110 @@ export function useFlightControl() {
     }
   }, [applySnapshot]);
 
-  const checkUpdates = useCallback(async () => {
-    const app = appRef.current;
-    if (!app || !connectedRef.current) {
-      setUpdateResult({
-        status: 'error',
-        currentVersion: status.studioVersion || '1.0.3',
-        latestVersion: status.studioVersion || '1.0.3',
-        latestCommitSha: '',
-        latestCommitMessage: '',
-        publishedAt: '',
-        releaseUrl: REPO_FALLBACK_URL,
-        repoUrl: REPO_FALLBACK_URL,
-        checkedAt: new Date().toISOString(),
-        errorCode: 'NETWORK_ERROR',
-        errorMessage: stringsRef.current.noticeLocalOnlyUpdate,
-      });
-      setNotice(stringsRef.current.noticeLocalOnlyUpdate);
-      return;
-    }
+  const updateChannel: UpdateChannel = config.updateChannel === 'beta' ? 'beta' : 'stable';
 
-    setCheckingUpdate(true);
-    setInstallResult(null);
-    setNotice(stringsRef.current.noticeCheckingUpdates);
-    try {
-      const res = await app.callServerTool({
-        name: 'ad_astra_check_updates',
-        arguments: {},
-      });
-      const parsed = res.structuredContent as UpdateCheckResult | undefined;
-      if (parsed && typeof parsed === 'object') {
-        setUpdateResult(parsed);
-        if (parsed.status === 'up_to_date') {
-          setNotice(`${stringsRef.current.noticeUpToDate} (v${parsed.latestVersion})`);
-        } else if (parsed.status === 'update_available') {
-          setNotice(
-            `${stringsRef.current.noticeUpdateAvailable}: v${parsed.latestVersion}${parsed.latestCommitSha ? ` (${parsed.latestCommitSha})` : ''}`
-          );
-        } else {
-          setNotice(
-            `${stringsRef.current.noticeUpdateFailed}: ${parsed.errorMessage || parsed.errorCode || 'UNKNOWN'}`
-          );
-        }
+  const checkUpdates = useCallback(
+    async (channelOverride?: UpdateChannel) => {
+      const targetChannel: UpdateChannel = channelOverride ?? updateChannel;
+      const chLabel =
+        targetChannel === 'beta'
+          ? stringsRef.current.updateChannelBeta
+          : stringsRef.current.updateChannelStable;
+      const app = appRef.current;
+      if (!app || !connectedRef.current) {
+        setUpdateResult({
+          status: 'error',
+          channel: targetChannel,
+          currentVersion: status.studioVersion || '1.0.4',
+          latestVersion: status.studioVersion || '1.0.4',
+          latestCommitSha: '',
+          latestCommitMessage: '',
+          publishedAt: '',
+          releaseUrl: REPO_FALLBACK_URL,
+          repoUrl: REPO_FALLBACK_URL,
+          checkedAt: new Date().toISOString(),
+          errorCode: 'NETWORK_ERROR',
+          errorMessage: stringsRef.current.noticeLocalOnlyUpdate,
+        });
+        setNotice(`${chLabel} · ${stringsRef.current.noticeLocalOnlyUpdate}`);
+        return;
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setUpdateResult({
-        status: 'error',
-        currentVersion: status.studioVersion || '1.0.3',
-        latestVersion: status.studioVersion || '1.0.3',
-        latestCommitSha: '',
-        latestCommitMessage: '',
-        publishedAt: '',
-        releaseUrl: REPO_FALLBACK_URL,
-        repoUrl: REPO_FALLBACK_URL,
-        checkedAt: new Date().toISOString(),
-        errorCode: 'NETWORK_ERROR',
-        errorMessage: msg,
-      });
-      setNotice(`${stringsRef.current.noticeUpdateFailed}: ${msg}`);
-    } finally {
-      setCheckingUpdate(false);
-    }
-  }, [status.studioVersion]);
+
+      setCheckingUpdate(true);
+      setInstallResult(null);
+      setNotice(`${chLabel} · ${stringsRef.current.noticeCheckingUpdates}`);
+      try {
+        const res = await app.callServerTool({
+          name: 'ad_astra_check_updates',
+          arguments: { channel: targetChannel },
+        });
+        const parsed = res.structuredContent as UpdateCheckResult | undefined;
+        if (parsed && typeof parsed === 'object') {
+          const resultNormalized: UpdateCheckResult = {
+            ...parsed,
+            channel: parsed.channel ?? targetChannel,
+          };
+          const parsedChLabel =
+            resultNormalized.channel === 'beta'
+              ? stringsRef.current.updateChannelBeta
+              : stringsRef.current.updateChannelStable;
+          const verLabel = resultNormalized.releaseTag || `v${resultNormalized.latestVersion}`;
+          setUpdateResult(resultNormalized);
+          if (resultNormalized.status === 'up_to_date') {
+            setNotice(`${parsedChLabel} · ${stringsRef.current.noticeUpToDate} (${verLabel})`);
+          } else if (resultNormalized.status === 'update_available') {
+            setNotice(
+              `${parsedChLabel} · ${stringsRef.current.noticeUpdateAvailable}: ${verLabel}${resultNormalized.latestCommitSha ? ` (${resultNormalized.latestCommitSha})` : ''}`
+            );
+          } else {
+            setNotice(
+              `${parsedChLabel} · ${stringsRef.current.noticeUpdateFailed}: ${resultNormalized.errorMessage || resultNormalized.errorCode || 'UNKNOWN'}`
+            );
+          }
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setUpdateResult({
+          status: 'error',
+          channel: targetChannel,
+          currentVersion: status.studioVersion || '1.0.4',
+          latestVersion: status.studioVersion || '1.0.4',
+          latestCommitSha: '',
+          latestCommitMessage: '',
+          publishedAt: '',
+          releaseUrl: REPO_FALLBACK_URL,
+          repoUrl: REPO_FALLBACK_URL,
+          checkedAt: new Date().toISOString(),
+          errorCode: 'NETWORK_ERROR',
+          errorMessage: msg,
+        });
+        setNotice(`${chLabel} · ${stringsRef.current.noticeUpdateFailed}: ${msg}`);
+      } finally {
+        setCheckingUpdate(false);
+      }
+    },
+    [status.studioVersion, updateChannel]
+  );
+
+  const setUpdateChannel = useCallback(
+    async (nextChannel: UpdateChannel) => {
+      setConfig((prev) => ({ ...prev, updateChannel: nextChannel }));
+      setUpdateResult(null);
+      setInstallResult(null);
+      const chLabel =
+        nextChannel === 'beta'
+          ? stringsRef.current.updateChannelBeta
+          : stringsRef.current.updateChannelStable;
+      const label = `${stringsRef.current.noticeUpdateChannelLabel}: ${chLabel}`;
+      if (connectedRef.current) {
+        await updatePatch({ updateChannel: nextChannel }, label);
+        await checkUpdates(nextChannel);
+      } else {
+        setNotice(`${stringsRef.current.noticeApplied} // ${label}`);
+      }
+    },
+    [checkUpdates, updatePatch]
+  );
 
   const installUpdate = useCallback(async () => {
     const app = appRef.current;
@@ -364,7 +409,7 @@ export function useFlightControl() {
     try {
       const res = await app.callServerTool({
         name: 'ad_astra_install_update',
-        arguments: { force: false },
+        arguments: { force: false, channel: updateChannel },
       });
       const parsed = res.structuredContent as InstallUpdateResult | undefined;
       if (parsed && typeof parsed === 'object') {
@@ -390,8 +435,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '1.0.3',
-        installedVersion: status.studioVersion || '1.0.3',
+        previousVersion: status.studioVersion || '1.0.4',
+        installedVersion: status.studioVersion || '1.0.4',
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -413,7 +458,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '1.0.3';
+    const currentVer = status.studioVersion || '1.0.4';
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
@@ -423,12 +468,14 @@ export function useFlightControl() {
           ? `直装失败详情: [${installResult.errorCode || 'ERR'}] ${installResult.errorMessage || ''}`
           : `Direct install error: [${installResult.errorCode || 'ERR'}] ${installResult.errorMessage || ''}`
         : '';
+    const chTag = updateChannel === 'beta' ? '测试版 (Beta)' : '正式版 (Stable)';
 
     const text =
       locale === 'zh'
         ? [
             `[${stringsRef.current.updatePromptHeader}]`,
-            `请帮我把本地 Ad Astra // LONE TRAIL 从 v${currentVer} 更新/部署至最新版 v${targetVer}：`,
+            `请帮我把本地 Ad Astra // LONE TRAIL 从 v${currentVer} 更新/部署至${chTag}最新版 v${targetVer}：`,
+            `- 更新通道: ${chTag}`,
             `- GitHub Release / 仓库地址: ${relUrl}`,
             `- 本地数据目录 (AD_ASTRA_HOME): ${status.homeDir}`,
             `- 配置路径: ${status.configPath}`,
@@ -551,6 +598,8 @@ export function useFlightControl() {
     askAiToDeployUpdate,
     copyRepoUrl,
     openRepoToStar,
+    updateChannel,
+    setUpdateChannel,
     sendSummaryToChat,
   };
 }

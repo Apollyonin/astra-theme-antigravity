@@ -873,6 +873,44 @@ body,
   color: rgba(244, 242, 234, 0.88);
   font-weight: 700;
 }
+.update-channel-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px;
+  border-radius: 5px;
+  border: 1px solid rgba(244, 242, 234, 0.22);
+  background: rgba(12, 14, 18, 0.6);
+}
+.update-channel-btn {
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: rgba(244, 242, 234, 0.64);
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.update-channel-btn:hover:not(:disabled):not(.active) {
+  color: rgba(244, 242, 234, 0.9);
+}
+.update-channel-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.update-channel-btn.stable.active {
+  background: rgba(116, 184, 174, 0.22);
+  border-color: rgba(116, 184, 174, 0.58);
+  color: #d8f5f0;
+}
+.update-channel-btn.beta.active {
+  background: rgba(229, 154, 56, 0.22);
+  border-color: rgba(229, 154, 56, 0.64);
+  color: #ffd591;
+}
 .update-pill {
   padding: 2px 7px;
   border-radius: 999px;
