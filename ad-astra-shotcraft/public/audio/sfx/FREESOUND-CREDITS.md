@@ -82,3 +82,31 @@ https://freesound.org/people/SignatureSoundsOrg/sounds/876012/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
 Edits: None recorded; update if edited.
 ~~~
+
+~~~text
+fs-879272.mp3 — Low Thud by Qvantor
+https://freesound.org/people/Qvantor/sounds/879272/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-794196.mp3 — kicks bass impacts subs by CVLTIV8R 99.wav by CVLTIV8R
+https://freesound.org/people/CVLTIV8R/sounds/794196/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-657945.mp3 — SciFi Inspect Sound, UI, or In-Game Notification 01.wav by LilMati
+https://freesound.org/people/LilMati/sounds/657945/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-702805.mp3 — Futuristic Inspect Sound, UI, or In-Game Notification.wav by LilMati
+https://freesound.org/people/LilMati/sounds/702805/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "studio": "remotion studio src/index.ts",
+    "studio": "remotion studio src/index.tsx",
     "render:bili": "remotion render BilibiliPromo out/bilibili-promo.mp4",
     "render:bili-nobgm": "remotion render BilibiliPromo out/bilibili-promo-nobgm.mp4 --props=props-nobgm.json",
     "render:douyin": "remotion render DouyinPromo out/douyin-promo.mp4",
