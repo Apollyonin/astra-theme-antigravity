@@ -23,7 +23,6 @@ export function App() {
     installResult,
     copiedRepo,
     notice,
-    met,
     epigraphDraft,
     setEpigraphDraft,
     setLocale,
@@ -42,7 +41,6 @@ export function App() {
       <FaceplateHeader
         enabled={config.enabled}
         revision={config.revision}
-        met={met}
         saving={saving}
         locale={locale}
         t={t}

@@ -77,7 +77,6 @@
   color: var(--astra-ripple-ink);
   opacity: 0.62;
   pointer-events: none;
-  will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * 18px), calc(var(--astra-my, 0) * 12px), 0);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -91,7 +90,6 @@
   color: var(--astra-ripple-ink);
   opacity: 0.58;
   pointer-events: none;
-  will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * -16px), calc(var(--astra-my, 0) * 14px), 0);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -105,7 +103,6 @@
   color: var(--astra-ripple-ink);
   opacity: 0.66;
   pointer-events: none;
-  will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * 16px), calc(var(--astra-my, 0) * -12px), 0);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -119,7 +116,6 @@
   color: var(--astra-ripple-ink);
   opacity: 0.62;
   pointer-events: none;
-  will-change: transform;
   transform: translate3d(calc(var(--astra-mx, 0) * -14px), calc(var(--astra-my, 0) * -12px), 0);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -134,7 +130,6 @@
   opacity: 0 !important;
   position: absolute;
   pointer-events: none;
-  will-change: transform;
   color: var(--astra-ink);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
@@ -294,6 +289,7 @@ html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset=
   bottom: 0;
   height: 26px;
   z-index: 15;
+  contain: layout style;
   pointer-events: none;
   display: flex;
   align-items: center;
@@ -1316,6 +1312,7 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
 @keyframes adastraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes adastraSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 @keyframes adastraStripeFlow { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+@keyframes adastraStripeSlide { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
 @keyframes adastraVertFlow { 0% { background-position: 0% 0%; } 100% { background-position: 0% 180%; } }
 @keyframes adastraBeaconPulse { from { opacity: 0.42; transform: scale(0.88); } to { opacity: 1; transform: scale(1.12); } }
 @keyframes adastraRibEq { from { transform: scaleY(0.24); opacity: 0.55; } to { transform: scaleY(1); opacity: 1; } }

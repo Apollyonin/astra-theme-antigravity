@@ -334,7 +334,6 @@ body,
   gap: 12px;
   color: var(--astra-ink);
   cursor: pointer;
-  will-change: transform, opacity;
   animation: studioRevealUp var(--astra-dur-base, 240ms) var(--astra-ease-out) calc(var(--stagger-i, 0) * var(--astra-stagger-step, 36ms)) both;
   transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
@@ -457,7 +456,6 @@ body,
   gap: 8px;
   color: var(--astra-ink);
   cursor: pointer;
-  will-change: transform, opacity;
   animation: studioRevealUp var(--astra-dur-base, 240ms) var(--astra-ease-out) calc(var(--stagger-i, 0) * var(--astra-stagger-step, 36ms)) both;
   transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }

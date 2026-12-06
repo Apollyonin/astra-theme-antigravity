@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { PhasePreset } from '@ad-astra/design-tokens';
 import type { StudioStrings } from '../i18n/translations';
 
@@ -12,7 +13,7 @@ export interface EpigraphWorkshopProps {
   readonly onRestoreDefault: () => void;
 }
 
-export function EpigraphWorkshop({
+export const EpigraphWorkshop = memo(function EpigraphWorkshop({
   activePreset,
   epigraphDraft,
   highlighted,
@@ -53,4 +54,4 @@ export function EpigraphWorkshop({
       </div>
     </section>
   );
-}
+});

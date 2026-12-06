@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type {
   AstraConfig,
   DensityId,
@@ -21,7 +22,7 @@ export interface ScheduleAndDensityDeckProps {
   readonly onTriggerShockwave: () => void;
 }
 
-export function ScheduleAndDensityDeck({
+export const ScheduleAndDensityDeck = memo(function ScheduleAndDensityDeck({
   config,
   presets,
   scheduleHighlighted,
@@ -188,4 +189,4 @@ export function ScheduleAndDensityDeck({
       </section>
     </div>
   );
-}
+});

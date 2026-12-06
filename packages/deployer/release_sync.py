@@ -497,6 +497,7 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
                 "body": body_text,
                 "draft": False,
                 "prerelease": False,
+                "make_latest": "true",
             },
         )
     else:
@@ -510,6 +511,7 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
                 "body": body_text,
                 "draft": False,
                 "prerelease": False,
+                "make_latest": "true",
             },
         )
 

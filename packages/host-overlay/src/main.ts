@@ -368,7 +368,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '4.5.0',
+      version: '1.0.0',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -464,6 +464,8 @@ class AdAstraRuntime {
     let mouseRaf = 0;
     let lastMouseX = 0;
     let lastMouseY = 0;
+    let prevStageMx = Number.NaN;
+    let prevStageMy = Number.NaN;
     window.addEventListener(
       'mousemove',
       (e) => {
@@ -481,12 +483,19 @@ class AdAstraRuntime {
           if (!stage) return;
           const mx = Math.max(-1, Math.min(1, lastMouseX * 2));
           const my = Math.max(-1, Math.min(1, lastMouseY * 2));
-          stage.style.setProperty('--astra-mx', mx.toFixed(3));
-          stage.style.setProperty('--astra-my', my.toFixed(3));
+          if (Math.abs(mx - prevStageMx) >= 0.008 || Math.abs(my - prevStageMy) >= 0.008) {
+            prevStageMx = mx;
+            prevStageMy = my;
+            stage.style.setProperty('--astra-mx', mx.toFixed(3));
+            stage.style.setProperty('--astra-my', my.toFixed(3));
+          }
         });
       },
       { passive: true, signal }
     );
+
+    window.addEventListener('focus', () => this.canvasFx.setWindowFocused(true), { signal });
+    window.addEventListener('blur', () => this.canvasFx.setWindowFocused(false), { signal });
 
     document.addEventListener(
       'keydown',
@@ -609,13 +618,15 @@ class AdAstraRuntime {
   }
 
   private startWatchers(): void {
-    const syncHostUiNow = (): void => {
+    const syncHostUiNow = (fromObserver: boolean): void => {
       const cfg = this.store.getConfig();
       const preset = this.store.getActivePreset();
       const streaming = this.resolveStreamingState();
 
       safeRun('obsStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
-      safeRun('obsTagger', () => tagHostModules(cfg.enabled));
+      safeRun('obsTagger', () =>
+        tagHostModules(cfg.enabled, { skipUnchangedGeometry: fromObserver })
+      );
       safeRun('obsSidebar', () => syncSidebarCrest(cfg.enabled));
       safeRun('obsDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
       safeRun('obsLoginHud', () => this.syncLoginHudState(cfg.enabled, preset));
@@ -635,11 +646,11 @@ class AdAstraRuntime {
       if (!hasWorkstationDom && !loginGone) {
         return false;
       }
-      syncHostUiNow();
+      syncHostUiNow(false);
       return true;
     };
 
-    this.domObserver.start(syncHostUiNow, handleUrgentViewSwitch);
+    this.domObserver.start(() => syncHostUiNow(true), handleUrgentViewSwitch);
 
     this.scheduleWatcher.start(this.store, () => {
       playRelaySound(this.store.getConfig().sound, 'phase');

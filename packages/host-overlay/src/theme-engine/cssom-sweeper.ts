@@ -20,6 +20,12 @@ const COLOR_VALUE_RX =
 
 const OVERRIDE_STYLE_ID = 'adastra-host-override';
 
+let cachedSheetSig = '';
+let cachedScannedSheets = 0;
+let cachedDiscovered: string[] = [];
+let cachedSkipped: string[] = [];
+let lastOverrideCss = '';
+
 function isColorLikeValue(rawValue: string): boolean {
   const trimmed = rawValue.trim();
   if (!trimmed) return false;
@@ -181,25 +187,56 @@ export function scanAndOverrideHostVars(
   const existing = document.getElementById(OVERRIDE_STYLE_ID);
   if (!enabled) {
     existing?.remove();
+    lastOverrideCss = '';
     return { scannedSheets: 0, overriddenVars: [], skippedNonColorVars: [] };
   }
 
   let scannedSheets = 0;
-  const discovered = new Set<string>();
-  const skipped = new Set<string>();
+  let discoveredList = cachedDiscovered;
+  let skippedList = cachedSkipped;
 
   try {
     const sheets = document.styleSheets;
+    const lengths: number[] = [];
     for (let i = 0; i < sheets.length; i += 1) {
-      let rules: CSSRuleList;
-      try {
-        rules = sheets[i].cssRules;
-      } catch {
+      const sheet = sheets[i] as CSSStyleSheet & { ownerNode?: Element | null };
+      if (sheet?.ownerNode && (sheet.ownerNode as Element).id === OVERRIDE_STYLE_ID) {
         continue;
       }
-      if (!rules) continue;
-      scannedSheets += 1;
-      walkRuleList(rules, discovered, skipped, 0);
+      try {
+        const rules = sheet.cssRules;
+        if (rules) lengths.push(rules.length);
+      } catch {
+        // Ignore restricted cross-origin stylesheets
+      }
+    }
+    const sheetSig = `${sheets.length}:${lengths.join(',')}`;
+    if (sheetSig !== cachedSheetSig || cachedDiscovered.length === 0) {
+      const discovered = new Set<string>();
+      const skipped = new Set<string>();
+      for (let i = 0; i < sheets.length; i += 1) {
+        const sheet = sheets[i] as CSSStyleSheet & { ownerNode?: Element | null };
+        if (sheet?.ownerNode && (sheet.ownerNode as Element).id === OVERRIDE_STYLE_ID) {
+          continue;
+        }
+        let rules: CSSRuleList;
+        try {
+          rules = sheet.cssRules;
+        } catch {
+          continue;
+        }
+        if (!rules) continue;
+        scannedSheets += 1;
+        walkRuleList(rules, discovered, skipped, 0);
+      }
+      cachedSheetSig = sheetSig;
+      cachedScannedSheets = scannedSheets;
+      cachedDiscovered = Array.from(discovered);
+      cachedSkipped = Array.from(skipped);
+      discoveredList = cachedDiscovered;
+      skippedList = cachedSkipped;
+    } else {
+      scannedSheets = cachedScannedSheets;
     }
   } catch {
     // Silent fallback
@@ -208,41 +245,47 @@ export function scanAndOverrideHostVars(
   const decls: string[] = [];
   const overriddenVars: string[] = [];
 
-  discovered.forEach((prop) => {
+  for (let i = 0; i < discoveredList.length; i += 1) {
+    const prop = discoveredList[i];
     const val = mapHostVarToPalette(prop, palette, isDark);
     if (val) {
       decls.push(`  ${prop}: ${val} !important;`);
       overriddenVars.push(prop);
     }
-  });
+  }
 
   let styleEl = existing as HTMLStyleElement | null;
   if (!styleEl) {
     styleEl = document.createElement('style');
     styleEl.id = OVERRIDE_STYLE_ID;
     (document.head || document.documentElement).appendChild(styleEl);
+    lastOverrideCss = '';
   }
 
-  if (decls.length === 0) {
-    styleEl.textContent = '';
-  } else {
-    styleEl.textContent = [
-      'html[data-astra-engine="on"],',
-      'html[data-astra-engine="on"] body,',
-      'html[data-astra-engine="on"] #root,',
-      'html[data-astra-engine="on"] .dark,',
-      'html[data-astra-engine="on"] .light,',
-      'html[data-astra-engine="on"] .theme-dark,',
-      'html[data-astra-engine="on"] .theme-light,',
-      'html[data-astra-engine="on"] [data-theme] {',
-      ...decls,
-      '}',
-    ].join('\n');
+  const nextCss =
+    decls.length === 0
+      ? ''
+      : [
+          'html[data-astra-engine="on"],',
+          'html[data-astra-engine="on"] body,',
+          'html[data-astra-engine="on"] #root,',
+          'html[data-astra-engine="on"] .dark,',
+          'html[data-astra-engine="on"] .light,',
+          'html[data-astra-engine="on"] .theme-dark,',
+          'html[data-astra-engine="on"] .theme-light,',
+          'html[data-astra-engine="on"] [data-theme] {',
+          ...decls,
+          '}',
+        ].join('\n');
+
+  if (nextCss !== lastOverrideCss) {
+    lastOverrideCss = nextCss;
+    styleEl.textContent = nextCss;
   }
 
   return {
     scannedSheets,
     overriddenVars,
-    skippedNonColorVars: Array.from(skipped),
+    skippedNonColorVars: [...skippedList],
   };
 }

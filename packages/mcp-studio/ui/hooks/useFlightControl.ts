@@ -79,7 +79,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '4.5.0',
+  studioVersion: '1.0.0',
   updatedAt: '',
 };
 
@@ -97,18 +97,9 @@ function mergePresets(remote?: readonly PhasePreset[]): PhasePreset[] {
   return base;
 }
 
-function formatMet(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = String(Math.floor(total / 3600)).padStart(2, '0');
-  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
-  const s = String(total % 60).padStart(2, '0');
-  return `T+${h}:${m}:${s}`;
-}
-
 export function useFlightControl() {
   const appRef = useRef<McpApp | null>(null);
   const connectedRef = useRef(false);
-  const startTsRef = useRef<number>(Date.now());
   const copyTimerRef = useRef<number | null>(null);
 
   const [config, setConfig] = useState<AstraConfig>(DEFAULT_ASTRA_CONFIG);
@@ -123,7 +114,6 @@ export function useFlightControl() {
   const [installResult, setInstallResult] = useState<InstallUpdateResult | null>(null);
   const [copiedRepo, setCopiedRepo] = useState(false);
   const [notice, setNotice] = useState<string>(STUDIO_STRINGS.zh.noticeInitializing);
-  const [met, setMet] = useState('T+00:00:00');
   const [epigraphDraft, setEpigraphDraft] = useState('');
 
   const locale: StudioLocale = config.locale === 'en' ? 'en' : 'zh';
@@ -155,11 +145,7 @@ export function useFlightControl() {
   }, [config.motion]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setMet(formatMet(Date.now() - startTsRef.current));
-    }, 1000);
     return () => {
-      window.clearInterval(timer);
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
     };
   }, []);
@@ -174,7 +160,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '4.5.0' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.0.0' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -307,8 +293,8 @@ export function useFlightControl() {
     if (!app || !connectedRef.current) {
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.5.0',
-        latestVersion: status.studioVersion || '4.5.0',
+        currentVersion: status.studioVersion || '1.0.0',
+        latestVersion: status.studioVersion || '1.0.0',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',
@@ -349,8 +335,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setUpdateResult({
         status: 'error',
-        currentVersion: status.studioVersion || '4.5.0',
-        latestVersion: status.studioVersion || '4.5.0',
+        currentVersion: status.studioVersion || '1.0.0',
+        latestVersion: status.studioVersion || '1.0.0',
         latestCommitSha: '',
         latestCommitMessage: '',
         publishedAt: '',
@@ -404,8 +390,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '4.5.0',
-        installedVersion: status.studioVersion || '4.5.0',
+        previousVersion: status.studioVersion || '1.0.0',
+        installedVersion: status.studioVersion || '1.0.0',
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -427,7 +413,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '4.5.0';
+    const currentVer = status.studioVersion || '1.0.0';
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
@@ -521,7 +507,6 @@ export function useFlightControl() {
     installResult,
     copiedRepo,
     notice,
-    met,
     epigraphDraft,
     setEpigraphDraft,
     setLocale,

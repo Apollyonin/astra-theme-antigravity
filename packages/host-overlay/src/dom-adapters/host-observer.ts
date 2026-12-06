@@ -16,7 +16,8 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-snap-toast',
 ]);
 
-const THROTTLE_MS = 160;
+const THROTTLE_IDLE_MS = 160;
+const THROTTLE_STREAMING_MS = 280;
 
 function isOwnNode(node: Node | null): boolean {
   let cur: Node | null = node;
@@ -32,6 +33,14 @@ function isOwnNode(node: Node | null): boolean {
 function isRelevantMutation(record: MutationRecord): boolean {
   if (isOwnNode(record.target)) return false;
   if (record.type === 'childList') {
+    const targetEl = record.target instanceof Element ? record.target : record.target.parentElement;
+    if (
+      targetEl &&
+      typeof targetEl.closest === 'function' &&
+      targetEl.closest('[data-testid="planner-response-text"], .markdown-body')
+    ) {
+      return false;
+    }
     const addedLen = Math.min(record.addedNodes.length, 8);
     for (let i = 0; i < addedLen; i += 1) {
       if (!isOwnNode(record.addedNodes[i])) return true;
@@ -66,8 +75,12 @@ export class HostDomObserver {
 
     const scheduleBatch = (): void => {
       if (this.timerId || this.rafId) return;
+      const throttle =
+        document.documentElement.getAttribute('data-astra-streaming') === '1'
+          ? THROTTLE_STREAMING_MS
+          : THROTTLE_IDLE_MS;
       const elapsed = Date.now() - this.lastRunTs;
-      const delay = elapsed >= THROTTLE_MS ? 24 : THROTTLE_MS - elapsed;
+      const delay = elapsed >= throttle ? 24 : throttle - elapsed;
       this.timerId = window.setTimeout(flush, delay);
     };
 

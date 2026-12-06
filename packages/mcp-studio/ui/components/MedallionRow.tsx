@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import type { AstraConfig } from '@ad-astra/design-tokens';
 import { MEDALLION_CHANNELS } from '../data/studioData';
 import type { StudioStrings } from '../i18n/translations';
@@ -12,7 +12,7 @@ export interface MedallionRowProps {
   readonly onReplayBoot: () => void;
 }
 
-export function MedallionRow({
+export const MedallionRow = memo(function MedallionRow({
   config,
   highlighted,
   saving,
@@ -65,4 +65,4 @@ export function MedallionRow({
       </div>
     </section>
   );
-}
+});

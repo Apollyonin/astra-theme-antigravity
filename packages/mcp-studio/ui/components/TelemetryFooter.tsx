@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { InstallUpdateResult, RuntimeStatus, UpdateCheckResult } from '../hooks/useFlightControl';
 import type { StudioStrings } from '../i18n/translations';
 
@@ -27,7 +28,7 @@ function formatBytesMb(bytes?: number): string {
   return mb >= 0.1 ? ` (${mb.toFixed(1)} MB)` : ` (${Math.max(1, Math.round(bytes / 1024))} KB)`;
 }
 
-export function TelemetryFooter({
+export const TelemetryFooter = memo(function TelemetryFooter({
   status,
   highlighted,
   canMessage,
@@ -46,7 +47,7 @@ export function TelemetryFooter({
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '4.5.0';
+  const studioVer = status.studioVersion || '1.0.0';
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
   if (installingUpdate) {
@@ -178,4 +179,4 @@ export function TelemetryFooter({
       </div>
     </footer>
   );
-}
+});

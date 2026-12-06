@@ -10,8 +10,13 @@ export interface TopbarBadgeCallbacks {
 
 let lastRenderKey = '';
 let lastPositionKey = '';
+let lastMeasuredBarKey = '';
 
 function positionBadgeHost(host: HTMLElement, bar: HTMLElement | null): void {
+  const barKey = `${window.innerWidth}:${bar ? bar.children?.length ?? 0 : 0}`;
+  if (barKey === lastMeasuredBarKey && lastPositionKey) return;
+  lastMeasuredBarKey = barKey;
+
   let lastRight = 252;
 
   if (bar) {
@@ -50,6 +55,7 @@ function positionBadgeHost(host: HTMLElement, bar: HTMLElement | null): void {
 export function resetTopbarBadgeCache(): void {
   lastRenderKey = '';
   lastPositionKey = '';
+  lastMeasuredBarKey = '';
 }
 
 export function mountOrUpdateTopbarBadge(

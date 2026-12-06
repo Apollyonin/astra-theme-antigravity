@@ -38,7 +38,7 @@ html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(90deg, transparent, var(--astra-line) 20%, var(--astra-line) 80%, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23181a1f' fill-opacity='0.30'%3ECRT-01 // AD ASTRA · 4.5.0%3C/text%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23181a1f' fill-opacity='0.30'%3ECRT-01 // AD ASTRA · 1.0.0%3C/text%3E%3C/svg%3E") !important;
   background-size:
     16px 1.5px, 1.5px 16px,
     16px 1.5px, 1.5px 16px,
@@ -67,7 +67,7 @@ html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-module="crt-monito
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(90deg, transparent, var(--astra-line) 20%, var(--astra-line) 80%, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23f4f2ea' fill-opacity='0.28'%3ECRT-01 // AD ASTRA · 4.5.0%3C/text%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23f4f2ea' fill-opacity='0.28'%3ECRT-01 // AD ASTRA · 1.0.0%3C/text%3E%3C/svg%3E") !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="archive-drive"] {

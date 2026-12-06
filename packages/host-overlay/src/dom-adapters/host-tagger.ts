@@ -14,9 +14,16 @@ const COMPOSER_SEND_SELECTOR =
   'button[data-testid="input-send-button"]:not([aria-haspopup]), button[type="submit"]:not([aria-haspopup]), button[aria-label*="Send"]:not([aria-haspopup]), button[aria-label*="发送"]:not([aria-haspopup]), button[aria-label*="Submit"]:not([aria-haspopup]), button[aria-label*="提交"]:not([aria-haspopup])';
 
 const lastRootVars: Record<string, string> = {};
+const userBubbleCache = new WeakMap<HTMLElement, HTMLElement>();
 let lastAuxSig = '';
 let lastMonitorSig = '';
 let pendingAuxResize = false;
+let hadLoginTags = false;
+let lastGeomTs = 0;
+let lastGeomKey = '';
+let lastNavRef: HTMLElement | null = null;
+let lastSplitRef: HTMLElement | null = null;
+let lastMonitorRef: HTMLElement | null = null;
 
 function scheduleAuxResizePulse(): void {
   if (pendingAuxResize) return;
@@ -75,6 +82,12 @@ function clearShellAndModuleTags(): void {
   removeRootVar('--astra-aux-header');
   lastAuxSig = '';
   lastMonitorSig = '';
+  hadLoginTags = false;
+  lastGeomTs = 0;
+  lastGeomKey = '';
+  lastNavRef = null;
+  lastSplitRef = null;
+  lastMonitorRef = null;
 }
 
 function clearAllTags(): void {
@@ -94,6 +107,12 @@ function collectUserMessageBubbles(): Map<HTMLElement, string> {
   for (let i = 0; i < messages.length; i += 1) {
     const msg = messages[i];
     if (!(msg instanceof HTMLElement)) continue;
+
+    const cached = userBubbleCache.get(msg);
+    if (cached && cached.isConnected && msg.contains(cached)) {
+      desired.set(cached, '1');
+      continue;
+    }
 
     const divs = msg.querySelectorAll('div');
     let noImgMatch: HTMLElement | null = null;
@@ -122,6 +141,7 @@ function collectUserMessageBubbles(): Map<HTMLElement, string> {
 
     const chosen = noImgMatch || fallbackMatch;
     if (chosen) {
+      userBubbleCache.set(msg, chosen);
       desired.set(chosen, '1');
     }
   }
@@ -886,6 +906,7 @@ function detectAndTagLoginScreen(): boolean {
   reconcileAttribute(LOGIN_BTN_ATTR, desiredLoginBtns);
   reconcileAttribute(LOGIN_TITLE_ATTR, desiredLoginTitles);
   reconcileAttribute(LOGIN_HELP_ATTR, desiredLoginHelps);
+  hadLoginTags = true;
   document.documentElement.setAttribute('data-astra-view', 'login');
   return true;
 }
@@ -929,7 +950,11 @@ function detectAndTagLoadingScreen(): boolean {
   return true;
 }
 
-export function tagHostModules(enabled: boolean): void {
+export interface TagHostModulesOptions {
+  skipUnchangedGeometry?: boolean;
+}
+
+export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions): void {
   if (!enabled || !document.body) {
     clearAllTags();
     return;
@@ -957,9 +982,12 @@ export function tagHostModules(enabled: boolean): void {
 
   document.documentElement.removeAttribute('data-astra-view');
   document.documentElement.removeAttribute('data-astra-login-state');
-  reconcileAttribute(LOGIN_BTN_ATTR, new Map());
-  reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
-  reconcileAttribute(LOGIN_HELP_ATTR, new Map());
+  if (hadLoginTags) {
+    reconcileAttribute(LOGIN_BTN_ATTR, new Map());
+    reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
+    reconcileAttribute(LOGIN_HELP_ATTR, new Map());
+    hadLoginTags = false;
+  }
 
   const { split, navCol, mainCol } = resolveSplitAndColumns(nav);
   if (!split || !navCol || !mainCol) {
@@ -1017,6 +1045,24 @@ export function tagHostModules(enabled: boolean): void {
   reconcileAttribute(SHELL_ATTR, desiredShells);
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
+
+  const geomKey = `${window.innerWidth}x${window.innerHeight}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}`;
+  const now = Date.now();
+  if (
+    options?.skipUnchangedGeometry &&
+    nav === lastNavRef &&
+    split === lastSplitRef &&
+    crtMonitor === lastMonitorRef &&
+    geomKey === lastGeomKey &&
+    now - lastGeomTs < 650
+  ) {
+    return;
+  }
+  lastGeomTs = now;
+  lastGeomKey = geomKey;
+  lastNavRef = nav;
+  lastSplitRef = split;
+  lastMonitorRef = crtMonitor;
 
   const deckTop = computeTopControlBottom();
   const deckEl = document.getElementById('adastra-command-deck-host');

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { memo, type CSSProperties } from 'react';
 import {
   buildTriStripe,
   PRESETS,
@@ -20,7 +20,7 @@ export interface PhaseSelectorGridProps {
   readonly onSelectPhase: (preset: PhasePreset) => void;
 }
 
-export function PhaseSelectorGrid({
+export const PhaseSelectorGrid = memo(function PhaseSelectorGrid({
   presets,
   activePresetId,
   activeCode,
@@ -108,4 +108,4 @@ export function PhaseSelectorGrid({
       </div>
     </section>
   );
-}
+});

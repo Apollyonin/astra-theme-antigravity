@@ -1,10 +1,32 @@
+import { memo, useEffect, useState } from 'react';
 import type { StudioLocale } from '@ad-astra/design-tokens';
 import type { StudioStrings } from '../i18n/translations';
+
+function formatMet(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(total / 3600)).padStart(2, '0');
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  const s = String(total % 60).padStart(2, '0');
+  return `T+${h}:${m}:${s}`;
+}
+
+function MissionClock() {
+  const [startTs] = useState(() => Date.now());
+  const [met, setMet] = useState('T+00:00:00');
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setMet(formatMet(Date.now() - startTs));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [startTs]);
+
+  return <>{met}</>;
+}
 
 export interface FaceplateHeaderProps {
   readonly enabled: boolean;
   readonly revision: number;
-  readonly met: string;
   readonly saving: boolean;
   readonly locale: StudioLocale;
   readonly t: StudioStrings;
@@ -12,10 +34,9 @@ export interface FaceplateHeaderProps {
   readonly onToggleEnabled: () => void;
 }
 
-export function FaceplateHeader({
+export const FaceplateHeader = memo(function FaceplateHeader({
   enabled,
   revision,
-  met,
   saving,
   locale,
   t,
@@ -81,7 +102,7 @@ export function FaceplateHeader({
 
           <div className="telemetry-pill">
             <span className="telemetry-dot" />
-            <span>REV #{revision} · {met}</span>
+            <span>REV #{revision} · <MissionClock /></span>
           </div>
           <button
             type="button"
@@ -104,4 +125,4 @@ export function FaceplateHeader({
       </div>
     </header>
   );
-}
+});
