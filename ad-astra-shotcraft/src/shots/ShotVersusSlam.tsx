@@ -61,7 +61,7 @@ const SidePanel: React.FC<{ side: 'L' | 'R'; f: number }> = ({ side, f }) => {
         }}
       >
         <span style={{ width: 16, height: 16, background: left ? alpha(PAPER, 0.72) : '#14161b', borderRadius: left ? 0 : 8 }} />
-        {left ? 'DEFAULT IDE THEME' : 'AD ASTRA // LONE TRAIL'}
+        {left ? 'DEFAULT IDE THEME' : 'AD ASTRA // v1.0'}
       </div>
 
       <div
@@ -207,10 +207,10 @@ export const ShotVersusSlam: React.FC<{ vertical?: boolean }> = ({ vertical = fa
               background: 'radial-gradient(ellipse 80% 70% at 50% 80%, #e75c4f 0%, #d6493f 55%, #a82e25 100%)',
             }}
           >
-            <div style={{ position: 'absolute', left: 80, right: 80, top: 1060 }}>
-              <div style={{ fontFamily: FONT_MONO, fontSize: 32, color: '#14161b', fontWeight: 700, letterSpacing: '0.12em' }}>AFTER · AD ASTRA v4.2</div>
-              <div style={{ fontSize: 102, fontWeight: 800, color: PAPER, marginTop: 14, lineHeight: 1.05 }}>孤星六相位</div>
-              <div style={{ fontSize: 56, fontWeight: 700, color: PAPER, marginTop: 22 }}>6.0s开屏 · 60fps CRT · 开源</div>
+            <div style={{ position: 'absolute', left: 80, right: 80, top: 1112 }}>
+              <div style={{ fontFamily: FONT_MONO, fontSize: 32, color: '#14161b', fontWeight: 700, letterSpacing: '0.12em' }}>AFTER · AD ASTRA v1.0</div>
+              <div style={{ fontSize: 100, fontWeight: 800, color: PAPER, marginTop: 14, lineHeight: 1.05 }}>孤星六相位</div>
+              <div style={{ fontSize: 56, fontWeight: 700, color: PAPER, marginTop: 22 }}>6.0s开屏 · CRT动效 · 开源</div>
             </div>
           </div>
 

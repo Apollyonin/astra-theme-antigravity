@@ -3,13 +3,13 @@ import { AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame } from 'remot
 import { PALETTE } from '../tokens';
 import { AstraMark, EASE, FONT_MONO, FONT_UI, Grain, HudCorners, StageBackdrop, alpha, mix, ramp } from '../lib/motion';
 
-export const LIVE_STUDIO_DURATION = 105;
-export const DOUYIN_LIVE_STUDIO_DURATION = 170;
+export const LIVE_STUDIO_DURATION = 103;
+export const DOUYIN_LIVE_STUDIO_DURATION = 162;
 
 const SPECS = [
-  { code: '01', title: '100% 原生 Zero Proxy', desc: '直连 Antigravity 原生指令集，无需本地代理与重签名', accent: PALETTE.crimson },
-  { code: '02', title: '昼夜节律自动换肤', desc: '随日升月落智能切换 TRIMOUNT / STARFIELD 相位', accent: PALETTE.ochre },
-  { code: '03', title: '4K 60FPS 硬件加速', desc: '全矢量 SVG 与 GPU 合成动效，流畅零掉帧', accent: PALETTE.teal },
+  { code: '01', title: '100% 原生 Zero Proxy', desc: '直连 Antigravity 原生接口，无需代理', accent: PALETTE.crimson },
+  { code: '02', title: '昼夜节律自动换肤', desc: '随昼夜自动切换孤星明暗相位', accent: PALETTE.ochre },
+  { code: '03', title: 'Canvas + CSS 合成', desc: '全矢量 SVG 与层叠光效高清呈现', accent: PALETTE.teal },
   { code: '04', title: '一键无损备份还原', desc: '完整快照留存，随时秒速退回原貌', accent: '#f4f2ea' },
 ];
 
@@ -20,31 +20,31 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
   const push = 1 + 0.015 * ramp(frame, 18, 84, EASE.smooth);
 
   if (vertical) {
-    // 9:16 1080x1920 Safe Zone (y = 248..1656): Top Studio Video + 2x2 Bento Feature Tiles
+    // 9:16 1080x1920 Safe Zone (y = 252..1656): Top Studio Video + 2x2 Bento Feature Tiles with comet edges
     const monW = 944;
     const monH = 531;
     const monLeft = (1080 - monW) / 2;
-    const monTop = 384;
+    const monTop = 402;
 
     return (
       <AbsoluteFill style={{ background: PALETTE.dark, fontFamily: FONT_UI, overflow: 'hidden' }}>
         <StageBackdrop tone="dark" accent={PALETTE.teal} vignette={0.58} />
 
         <AbsoluteFill style={{ transform: `scale(${push.toFixed(4)})` }}>
-          {/* Safe-zone Header */}
+          {/* Safe-zone Header y >= 252 */}
           <div
             style={{
               position: 'absolute',
               left: 68,
               right: 68,
-              top: 238,
+              top: 252,
               opacity: hdrIn,
               transform: `translateY(${((1 - hdrIn) * 16).toFixed(2)}px)`,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
               <AstraMark size={40} color={PALETTE.teal} ringColor={PALETTE.ochre} />
-              <span style={{ fontFamily: FONT_MONO, fontSize: 30, fontWeight: 700, letterSpacing: '0.14em', color: PALETTE.teal }}>
+              <span style={{ fontFamily: FONT_MONO, fontSize: 32, fontWeight: 700, letterSpacing: '0.12em', color: PALETTE.teal }}>
                 TRACK B // AD ASTRA STUDIO
               </span>
             </div>
@@ -76,69 +76,75 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
             <HudCorners color={PALETTE.teal} inset={14} />
-            <div
-              style={{
-                position: 'absolute',
-                left: 18,
-                bottom: 16,
-                padding: '6px 14px',
-                borderRadius: 8,
-                background: 'rgba(12,14,18,0.88)',
-                border: `1px solid ${alpha(PALETTE.teal, 0.5)}`,
-                fontFamily: FONT_MONO,
-                fontSize: 24,
-                fontWeight: 700,
-                color: PALETTE.teal,
-              }}
-            >
-              ● LIVE CONTROL DECK
-            </div>
           </div>
 
-          {/* 2x2 Sequential Lit Bento Spec Cards */}
+          {/* 2x2 Sequential Lit Bento Spec Cards with Comet SVG trace + >=32px text */}
           {SPECS.map((sp, i) => {
             const col = i % 2;
             const row = Math.floor(i / 2);
             const cw = 456;
-            const ch = 290;
+            const ch = 284;
             const cx = 68 + col * (cw + 32);
-            const cy = 956 + row * (ch + 28);
+            const cy = 972 + row * (ch + 26);
             const start = 14 + i * 11;
             const lit = ramp(frame, start, 12, EASE.snappy);
             const draw = ramp(frame, start - 2, 10, EASE.out);
+            const cometFade = 1 - ramp(frame, start + 10, 12, EASE.out);
             const opacity = mix(0.22, 1, lit);
             const ty = (1 - lit) * 18;
 
             return (
-              <div
-                key={sp.code}
-                style={{
-                  position: 'absolute',
-                  left: cx,
-                  top: cy,
-                  width: cw,
-                  height: ch,
-                  borderRadius: 16,
-                  padding: '24px 26px',
-                  boxSizing: 'border-box',
-                  background: '#171a20',
-                  border: `1.5px solid ${alpha(sp.accent, 0.35 * lit)}`,
-                  opacity,
-                  transform: `translateY(${ty.toFixed(2)}px)`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, color: sp.accent }}>{sp.code}</span>
-                  <span style={{ width: 12, height: 12, borderRadius: 6, background: sp.accent, opacity: lit }} />
+              <div key={sp.code} style={{ position: 'absolute', left: cx, top: cy, width: cw, height: ch }}>
+                <div
+                  style={{
+                    width: cw,
+                    height: ch,
+                    borderRadius: 16,
+                    padding: '22px 24px',
+                    boxSizing: 'border-box',
+                    background: '#171a20',
+                    border: `1.5px solid ${alpha(sp.accent, 0.35 * lit)}`,
+                    opacity,
+                    transform: `translateY(${ty.toFixed(2)}px)`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontFamily: FONT_MONO, fontSize: 32, fontWeight: 700, color: sp.accent }}>{sp.code}</span>
+                    <span style={{ width: 12, height: 12, borderRadius: 6, background: sp.accent, opacity: lit }} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 38, fontWeight: 800, color: PALETTE.cream, lineHeight: 1.15 }}>{sp.title}</div>
+                    <div style={{ fontSize: 32, fontWeight: 500, color: '#a8aeb8', marginTop: 8, lineHeight: 1.28 }}>{sp.desc}</div>
+                  </div>
+                  <div style={{ height: 3, width: `${(draw * 100).toFixed(1)}%`, borderRadius: 2, background: sp.accent }} />
                 </div>
-                <div>
-                  <div style={{ fontSize: 38, fontWeight: 800, color: PALETTE.cream, lineHeight: 1.15 }}>{sp.title}</div>
-                  <div style={{ fontSize: 28, fontWeight: 500, color: '#9ca3af', marginTop: 10, lineHeight: 1.3 }}>{sp.desc}</div>
-                </div>
-                <div style={{ height: 3, width: `${(draw * 100).toFixed(1)}%`, borderRadius: 2, background: sp.accent }} />
+
+                {cometFade > 0.01 && (
+                  <svg
+                    width={cw}
+                    height={ch}
+                    viewBox={`0 0 ${cw} ${ch}`}
+                    style={{ position: 'absolute', left: 0, top: ty, pointerEvents: 'none', opacity: cometFade }}
+                  >
+                    <rect
+                      x={1.5}
+                      y={1.5}
+                      width={cw - 3}
+                      height={ch - 3}
+                      rx={16}
+                      fill="none"
+                      stroke={sp.accent}
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                      pathLength={100}
+                      strokeDasharray="24 76"
+                      strokeDashoffset={24 - draw * 100}
+                    />
+                  </svg>
+                )}
               </div>
             );
           })}
@@ -148,9 +154,9 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
     );
   }
 
-  // 16:9 Bilibili Layout: Left large live Studio Deck + Right stacked 4 Telemetry Spec Modules
-  const leftW = 1220;
-  const leftH = 686;
+  // 16:9 Bilibili Layout
+  const leftW = 1200;
+  const leftH = 675;
 
   return (
     <AbsoluteFill style={{ background: PALETTE.dark, fontFamily: FONT_UI, overflow: 'hidden' }}>
@@ -173,8 +179,8 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             <AstraMark size={44} color={PALETTE.teal} ringColor={PALETTE.ochre} />
             <div>
-              <div style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, letterSpacing: '0.16em', color: PALETTE.teal }}>
-                TRACK B // AD ASTRA STUDIO FLIGHT CONTROL
+              <div style={{ fontFamily: FONT_MONO, fontSize: 32, fontWeight: 700, letterSpacing: '0.14em', color: PALETTE.teal }}>
+                TRACK B // AD ASTRA STUDIO
               </div>
               <div style={{ fontSize: 58, fontWeight: 800, color: PALETTE.cream, lineHeight: 1.08, marginTop: 4 }}>
                 独立可视化中控台 · 全项实时热切换
@@ -194,11 +200,11 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
               color: PALETTE.teal,
             }}
           >
-            ZERO-PROXY
+            ZERO-PROXY · LIVE
           </div>
         </div>
 
-        {/* Left Monitor: studio_live.mp4 */}
+        {/* Left Monitor: studio_live.mp4 (zero badge covering UI bars) */}
         <div
           style={{
             position: 'absolute',
@@ -221,28 +227,11 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
           <HudCorners color={PALETTE.teal} inset={16} />
-          <div
-            style={{
-              position: 'absolute',
-              left: 20,
-              bottom: 18,
-              padding: '6px 14px',
-              borderRadius: 8,
-              background: 'rgba(12,14,18,0.88)',
-              border: `1px solid ${alpha(PALETTE.teal, 0.55)}`,
-              fontFamily: FONT_MONO,
-              fontSize: 24,
-              fontWeight: 700,
-              color: PALETTE.teal,
-            }}
-          >
-            ● LIVE · 1440P→1080P CAPTURE
-          </div>
         </div>
 
-        {/* Right Stack: 4 Interactive Architecture Cards */}
+        {/* Right Stack: 4 Interactive Architecture Cards (>=32px legible labels/copy) */}
         {SPECS.map((sp, i) => {
-          const cardTop = 236 + i * (152 + 26);
+          const cardTop = 236 + i * (150 + 25);
           const start = 8 + i * 9;
           const lit = ramp(frame, start, 12, EASE.snappy);
           const ty = (1 - lit) * 18;
@@ -251,10 +240,10 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
               key={sp.code}
               style={{
                 position: 'absolute',
-                left: 1320,
+                left: 1300,
                 top: cardTop,
-                width: 536,
-                height: 152,
+                width: 556,
+                height: 150,
                 borderRadius: 16,
                 padding: '18px 24px',
                 boxSizing: 'border-box',
@@ -270,9 +259,9 @@ export const ShotLiveStudio: React.FC<{ vertical?: boolean }> = ({ vertical = fa
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 34, fontWeight: 800, color: PALETTE.cream }}>{sp.title}</span>
-                <span style={{ fontFamily: FONT_MONO, fontSize: 24, fontWeight: 700, color: sp.accent }}>{sp.code}</span>
+                <span style={{ fontFamily: FONT_MONO, fontSize: 30, fontWeight: 700, color: sp.accent }}>{sp.code}</span>
               </div>
-              <div style={{ fontSize: 24, fontWeight: 500, color: '#9ca3af' }}>{sp.desc}</div>
+              <div style={{ fontSize: 32, fontWeight: 500, color: '#a8aeb8', whiteSpace: 'nowrap', overflow: 'hidden' }}>{sp.desc}</div>
               <div style={{ height: 3, width: `${(lit * 100).toFixed(1)}%`, borderRadius: 2, background: sp.accent }} />
             </div>
           );

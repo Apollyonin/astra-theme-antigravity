@@ -45,7 +45,8 @@ export const DouyinMain: React.FC<PromoProps> = ({ bgm = true }) => {
         <ShotOutroLaunch vertical />
       </Sequence>
 
-      {[DOUYIN_SHOTS[1].from, DOUYIN_SHOTS[4].from, DOUYIN_SHOTS[6].from].map((at) => (
+      {/* Two optical FlashCuts >=16 beats apart (max 3 impacts total per R4) */}
+      {[DOUYIN_SHOTS[4].from, DOUYIN_SHOTS[6].from].map((at) => (
         <Sequence key={`dfc-${at}`} from={at - 3} durationInFrames={10}>
           <FlashCut duration={10} />
         </Sequence>

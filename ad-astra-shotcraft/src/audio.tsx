@@ -1,25 +1,24 @@
 import React from 'react';
 import { Audio, Sequence, staticFile } from 'remotion';
-import { BILI_SHOTS, DOUYIN_SHOTS } from './timeline';
+import { BEAT_F, BILI_SHOTS, DOUYIN_SHOTS } from './timeline';
 
+// Remotion Chromium mux pipeline empirical compensation
 export const OUTPUT_AUDIO_OFFSET_F = 1.28;
 
-// Measured 30fps peak sample times via ffmpeg waveform scan
+// Exact 30fps peak frame values verified from public/audio/sfx/audio-manifest.json (energy_peak_seconds * 30)
 export const PEAK_F: Record<string, number> = {
-  'audio/sfx/fs-877978.mp3': 9.3,   // Whoosh Fast Pass-By
-  'audio/sfx/fs-802119.mp3': 7.23,  // White-noise whoosh
-  'audio/sfx/fs-511593.mp3': 17.36, // Fast whoosh
-  'audio/sfx/fs-879272.mp3': 0.29,  // Low 49Hz thud
-  'audio/sfx/fs-794196.mp3': 0.42,  // Bass sub impact
-  'audio/sfx/fs-748236.mp3': 27.36, // Cinematic riser hit 078
-  'audio/sfx/fs-511874.mp3': 31.61, // Cinematic riser hit 031
-  'audio/sfx/fs-878599.mp3': 11.67, // Synth power-up riser
-  'audio/sfx/fs-657945.mp3': 6.2,   // Sci-Fi inspect chime
-  'audio/sfx/fs-702805.mp3': 2.51,  // Futuristic UI notif
-  'audio/sfx/fs-253168.mp3': 1.35,  // Crisp UI click A
-  'audio/sfx/fs-546974.mp3': 3.22,  // Crisp UI click B
-  'audio/sfx/fs-876011.mp3': 0.36,  // Starry sparkle A
-  'audio/sfx/fs-876012.mp3': 0.33,  // Starry sparkle B
+  'audio/sfx/fs-877978.mp3': 8.85,  // Whoosh Fast Pass-By (-2.46 dBFS)
+  'audio/sfx/fs-802119.mp3': 15.15, // White-noise whoosh (-0.14 dBFS)
+  'audio/sfx/fs-748236.mp3': 28.05, // Cinematic Riser Hit 078 (-0.09 dBFS)
+  'audio/sfx/fs-511874.mp3': 31.95, // Cinematic Riser Hit 031 (-0.17 dBFS)
+  'audio/sfx/fs-879272.mp3': 0.45,  // Low 49Hz thud (-2.10 dBFS)
+  'audio/sfx/fs-794196.mp3': 0.45,  // Bass sub impact (-0.27 dBFS)
+  'audio/sfx/fs-278204.mp3': 1.05,  // Tactile Switch Flip #2 (-0.95 dBFS)
+  'audio/sfx/fs-778444.mp3': 16.35, // Mechanical Metallic Click (-1.64 dBFS)
+  'audio/sfx/fs-270435.mp3': 2.55,  // Canon 5D Shutter Click (+0.05 dBFS)
+  'audio/sfx/fs-337231.mp3': 1.35,  // Pentax ME Shutter (-2.70 dBFS)
+  'audio/sfx/fs-546974.mp3': 0.45,  // Crisp Mechanical Click (-1.09 dBFS)
+  'audio/sfx/fs-333696.mp3': 1.35,  // Acoustic Thin Bell Ding (-0.44 dBFS)
 };
 
 export const sfxFrom = (targetPeakF: number, src: string): number =>
@@ -27,88 +26,88 @@ export const sfxFrom = (targetPeakF: number, src: string): number =>
 
 export type SfxEvent = { from: number; src: string; volume: number; label: string };
 
-const S1 = BILI_SHOTS[1].from; // 115 versus-slam
-const S2 = BILI_SHOTS[2].from; // 220 boot-matrix
-const S3 = BILI_SHOTS[3].from; // 400 spotlight
-const S4 = BILI_SHOTS[4].from; // 535 bento
-const S5 = BILI_SHOTS[5].from; // 645 studio
-const S6 = BILI_SHOTS[6].from; // 750 outro
+const S1 = BILI_SHOTS[1].from;
+const S2 = BILI_SHOTS[2].from;
+const S3 = BILI_SHOTS[3].from;
+const S4 = BILI_SHOTS[4].from;
+const S5 = BILI_SHOTS[5].from;
+const S6 = BILI_SHOTS[6].from;
 
 export const BILI_SFX: SfxEvent[] = [
-  // Shot 1: Orbit expand + crimson marker wipe
-  { from: sfxFrom(10, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.34, label: 'Orbit expand' },
-  { from: sfxFrom(44, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.38, label: 'Marker wipe' },
-  { from: sfxFrom(56, 'audio/sfx/fs-657945.mp3'), src: 'audio/sfx/fs-657945.mp3', volume: 0.28, label: 'Title chime' },
+  // Shot 1: Orbit expand + marker wipe + bell chime
+  { from: sfxFrom(BEAT_F(1), 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.48, label: 'Orbit expand' },
+  { from: sfxFrom(44, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.52, label: 'Marker wipe' },
+  { from: sfxFrom(56, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.46, label: 'Title ding' },
 
-  // Shot 2: Versus slam rush + f28 impact
-  { from: sfxFrom(S1 + 19, 'audio/sfx/fs-511593.mp3'), src: 'audio/sfx/fs-511593.mp3', volume: 0.4, label: 'Slam rush' },
-  { from: sfxFrom(S1 + 28, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.56, label: 'VS impact boom' },
-  { from: sfxFrom(S1 + 52, 'audio/sfx/fs-702805.mp3'), src: 'audio/sfx/fs-702805.mp3', volume: 0.28, label: 'Verdict badge' },
+  // Shot 2: Versus slam rush + f28 impact + shutter lock
+  { from: sfxFrom(S1 + 21, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.5, label: 'Slam rush' },
+  { from: sfxFrom(S1 + 28, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.65, label: 'VS impact boom' },
+  { from: sfxFrom(S1 + 52, 'audio/sfx/fs-278204.mp3'), src: 'audio/sfx/fs-278204.mp3', volume: 0.46, label: 'Verdict switch' },
 
-  // Shot 3: 6-style boot matrix cut & pulse
-  { from: sfxFrom(S2 + 3, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.32, label: 'Matrix cut' },
-  { from: sfxFrom(S2 + 24, 'audio/sfx/fs-253168.mp3'), src: 'audio/sfx/fs-253168.mp3', volume: 0.24, label: 'Grid lock click' },
-  { from: sfxFrom(S2 + 96, 'audio/sfx/fs-657945.mp3'), src: 'audio/sfx/fs-657945.mp3', volume: 0.3, label: 'Boot crests complete' },
+  // Shot 3: 6-style boot matrix shutters + resonance
+  { from: sfxFrom(S2 + 4, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.44, label: 'Matrix cut' },
+  { from: sfxFrom(S2 + 18, 'audio/sfx/fs-270435.mp3'), src: 'audio/sfx/fs-270435.mp3', volume: 0.44, label: 'Grid lock shutter' },
+  { from: sfxFrom(S2 + 94, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.42, label: 'Crests hold chime' },
 
-  // Shot 4: Spotlight lock + beam + reseat thud
-  { from: sfxFrom(S3 + 4, 'audio/sfx/fs-253168.mp3'), src: 'audio/sfx/fs-253168.mp3', volume: 0.26, label: 'Lamp switch' },
-  { from: sfxFrom(S3 + 34, 'audio/sfx/fs-878599.mp3'), src: 'audio/sfx/fs-878599.mp3', volume: 0.32, label: 'Target lock push' },
-  { from: sfxFrom(S3 + 64, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.3, label: 'Outline beam' },
-  { from: sfxFrom(S3 + 114, 'audio/sfx/fs-879272.mp3'), src: 'audio/sfx/fs-879272.mp3', volume: 0.42, label: 'Card reseat thud' },
+  // Shot 4: Spotlight lamp switch + push + beam + reseat thud
+  { from: sfxFrom(S3 + 4, 'audio/sfx/fs-278204.mp3'), src: 'audio/sfx/fs-278204.mp3', volume: 0.46, label: 'Lamp switch' },
+  { from: sfxFrom(S3 + 34, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.5, label: 'Target lock push' },
+  { from: sfxFrom(S3 + 64, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.44, label: 'Outline beam' },
+  { from: sfxFrom(S3 + 114, 'audio/sfx/fs-879272.mp3'), src: 'audio/sfx/fs-879272.mp3', volume: 0.58, label: 'Card reseat thud' },
 
-  // Shot 5: Bento wall sequential light-up (alternating clicks, <=3 spaced)
-  { from: sfxFrom(S4 + 18, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.26, label: 'Bento cell 1' },
-  { from: sfxFrom(S4 + 38, 'audio/sfx/fs-253168.mp3'), src: 'audio/sfx/fs-253168.mp3', volume: 0.26, label: 'Bento cell 3' },
-  { from: sfxFrom(S4 + 58, 'audio/sfx/fs-702805.mp3'), src: 'audio/sfx/fs-702805.mp3', volume: 0.28, label: 'Bento wall lit' },
+  // Shot 5: Bento wall sequential shutters (alternating physical shutters)
+  { from: sfxFrom(S4 + 14, 'audio/sfx/fs-337231.mp3'), src: 'audio/sfx/fs-337231.mp3', volume: 0.46, label: 'Bento shutter A' },
+  { from: sfxFrom(S4 + 32, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.46, label: 'Bento click B' },
+  { from: sfxFrom(S4 + 54, 'audio/sfx/fs-270435.mp3'), src: 'audio/sfx/fs-270435.mp3', volume: 0.46, label: 'Bento shutter C' },
 
-  // Shot 6: Live Studio deck
-  { from: sfxFrom(S5 + 4, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.32, label: 'Studio cut' },
-  { from: sfxFrom(S5 + 32, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.26, label: 'Sync switch' },
-  { from: sfxFrom(S5 + 62, 'audio/sfx/fs-748236.mp3'), src: 'audio/sfx/fs-748236.mp3', volume: 0.36, label: 'Pre-outro riser' },
+  // Shot 6: Live Studio deck -> Pre-outro riser
+  { from: sfxFrom(S5 + 4, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.45, label: 'Studio cut' },
+  { from: sfxFrom(S5 + 32, 'audio/sfx/fs-778444.mp3'), src: 'audio/sfx/fs-778444.mp3', volume: 0.45, label: 'Studio toggle switch' },
+  { from: sfxFrom(S5 + 78, 'audio/sfx/fs-748236.mp3'), src: 'audio/sfx/fs-748236.mp3', volume: 0.54, label: 'Pre-outro riser' },
 
-  // Shot 7: Outro triad (riser -> impact -> sparkle)
-  { from: sfxFrom(S6 + 8, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.34, label: 'Group photo fly' },
-  { from: sfxFrom(S6 + 44, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.45, label: 'Letterpress stamp' },
-  { from: sfxFrom(S6 + 52, 'audio/sfx/fs-876011.mp3'), src: 'audio/sfx/fs-876011.mp3', volume: 0.28, label: 'Gold sparkle' },
+  // Shot 7: Outro triad (whoosh -> impact -> acoustic bell shimmer)
+  { from: sfxFrom(S6 + 8, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.46, label: 'Group photo fly' },
+  { from: sfxFrom(S6 + 38, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.6, label: 'Wordmark press boom' },
+  { from: sfxFrom(S6 + 48, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.52, label: 'Outro bell resonance' },
 ];
 
-const D1 = DOUYIN_SHOTS[1].from; // 90 pair 1/2
-const D2 = DOUYIN_SHOTS[2].from; // 200 pair 3/4
-const D3 = DOUYIN_SHOTS[3].from; // 310 pair 5/6
-const D4 = DOUYIN_SHOTS[4].from; // 420 spotlight
-const D5 = DOUYIN_SHOTS[5].from; // 570 studio + bento
-const D6 = DOUYIN_SHOTS[6].from; // 740 outro
+const D1 = DOUYIN_SHOTS[1].from;
+const D2 = DOUYIN_SHOTS[2].from;
+const D3 = DOUYIN_SHOTS[3].from;
+const D4 = DOUYIN_SHOTS[4].from;
+const D5 = DOUYIN_SHOTS[5].from;
+const D6 = DOUYIN_SHOTS[6].from;
 
 export const DOUYIN_SFX: SfxEvent[] = [
-  // Shot 1: Vertical hook slam
-  { from: sfxFrom(14, 'audio/sfx/fs-511593.mp3'), src: 'audio/sfx/fs-511593.mp3', volume: 0.38, label: 'Hook rush' },
-  { from: sfxFrom(22, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.54, label: 'Hook VS slam' },
-  { from: sfxFrom(42, 'audio/sfx/fs-702805.mp3'), src: 'audio/sfx/fs-702805.mp3', volume: 0.28, label: 'Specs pill' },
+  // Shot 1: Vertical hook rush + impact
+  { from: sfxFrom(14, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.5, label: 'Hook rush' },
+  { from: sfxFrom(22, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.65, label: 'Hook VS slam' },
+  { from: sfxFrom(42, 'audio/sfx/fs-278204.mp3'), src: 'audio/sfx/fs-278204.mp3', volume: 0.46, label: 'Specs switch' },
 
   // Shots 2-4: Pairs 1/2, 3/4, 5/6
-  { from: sfxFrom(D1 + 4, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.32, label: 'Pair 1/2 sweep' },
-  { from: sfxFrom(D1 + 58, 'audio/sfx/fs-657945.mp3'), src: 'audio/sfx/fs-657945.mp3', volume: 0.26, label: 'Pair 1/2 crest' },
-  { from: sfxFrom(D2 + 4, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.32, label: 'Pair 3/4 sweep' },
-  { from: sfxFrom(D2 + 58, 'audio/sfx/fs-253168.mp3'), src: 'audio/sfx/fs-253168.mp3', volume: 0.25, label: 'Pair 3/4 crest' },
-  { from: sfxFrom(D3 + 4, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.32, label: 'Pair 5/6 sweep' },
-  { from: sfxFrom(D3 + 58, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.25, label: 'Pair 5/6 crest' },
+  { from: sfxFrom(D1 + 16, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.46, label: 'Pair 1/2 sweep' },
+  { from: sfxFrom(D1 + 58, 'audio/sfx/fs-270435.mp3'), src: 'audio/sfx/fs-270435.mp3', volume: 0.44, label: 'Pair 1/2 shutter' },
+  { from: sfxFrom(D2 + 12, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.46, label: 'Pair 3/4 sweep' },
+  { from: sfxFrom(D2 + 58, 'audio/sfx/fs-337231.mp3'), src: 'audio/sfx/fs-337231.mp3', volume: 0.46, label: 'Pair 3/4 shutter' },
+  { from: sfxFrom(D3 + 16, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.46, label: 'Pair 5/6 sweep' },
+  { from: sfxFrom(D3 + 58, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.46, label: 'Pair 5/6 click' },
 
   // Shot 5: Spotlight Hero
-  { from: sfxFrom(D4 + 4, 'audio/sfx/fs-253168.mp3'), src: 'audio/sfx/fs-253168.mp3', volume: 0.26, label: 'Lamp snap' },
-  { from: sfxFrom(D4 + 34, 'audio/sfx/fs-878599.mp3'), src: 'audio/sfx/fs-878599.mp3', volume: 0.34, label: 'Hero zoom' },
-  { from: sfxFrom(D4 + 66, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.3, label: 'Shockwave sweep' },
-  { from: sfxFrom(D4 + 124, 'audio/sfx/fs-879272.mp3'), src: 'audio/sfx/fs-879272.mp3', volume: 0.42, label: 'Hero reseat' },
+  { from: sfxFrom(D4 + 4, 'audio/sfx/fs-278204.mp3'), src: 'audio/sfx/fs-278204.mp3', volume: 0.46, label: 'Lamp snap' },
+  { from: sfxFrom(D4 + 34, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.5, label: 'Hero lock' },
+  { from: sfxFrom(D4 + 72, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.44, label: 'Shockwave sweep' },
+  { from: sfxFrom(D4 + 128, 'audio/sfx/fs-879272.mp3'), src: 'audio/sfx/fs-879272.mp3', volume: 0.56, label: 'Hero reseat' },
 
   // Shot 6: Track B Studio + 4-tile bento
-  { from: sfxFrom(D5 + 4, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.32, label: 'Studio sweep' },
-  { from: sfxFrom(D5 + 28, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.26, label: 'Tile chime A' },
-  { from: sfxFrom(D5 + 52, 'audio/sfx/fs-253168.mp3'), src: 'audio/sfx/fs-253168.mp3', volume: 0.26, label: 'Tile chime B' },
-  { from: sfxFrom(D5 + 132, 'audio/sfx/fs-511874.mp3'), src: 'audio/sfx/fs-511874.mp3', volume: 0.36, label: 'Outro riser' },
+  { from: sfxFrom(D5 + 10, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.46, label: 'Studio sweep' },
+  { from: sfxFrom(D5 + 26, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.46, label: 'Tile shutter A' },
+  { from: sfxFrom(D5 + 48, 'audio/sfx/fs-270435.mp3'), src: 'audio/sfx/fs-270435.mp3', volume: 0.46, label: 'Tile shutter B' },
+  { from: sfxFrom(D5 + 130, 'audio/sfx/fs-511874.mp3'), src: 'audio/sfx/fs-511874.mp3', volume: 0.54, label: 'Outro riser' },
 
   // Shot 7: Vertical Outro triad
-  { from: sfxFrom(D6 + 10, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.34, label: 'Collage fly' },
-  { from: sfxFrom(D6 + 44, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.44, label: 'Wordmark impact' },
-  { from: sfxFrom(D6 + 52, 'audio/sfx/fs-876012.mp3'), src: 'audio/sfx/fs-876012.mp3', volume: 0.28, label: 'Gold shimmer' },
+  { from: sfxFrom(D6 + 10, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.46, label: 'Collage fly' },
+  { from: sfxFrom(D6 + 38, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.6, label: 'Wordmark impact' },
+  { from: sfxFrom(D6 + 48, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.52, label: 'Outro bell chime' },
 ];
 
 export const AudioRack: React.FC<{
@@ -120,11 +119,11 @@ export const AudioRack: React.FC<{
     {bgmEnabled && (
       <Sequence from={0} durationInFrames={totalFrames}>
         <Audio
-          src={staticFile('audio/bgm/bgm-tech-house.mp3')}
+          src={staticFile('audio/bgm/house-vibez.mp3')}
           volume={(f) => {
             const fadeIn = Math.min(1, f / 18);
             const fadeOut = Math.min(1, Math.max(0, (totalFrames - f) / 28));
-            return 0.26 * fadeIn * fadeOut;
+            return 0.42 * fadeIn * fadeOut;
           }}
         />
       </Sequence>

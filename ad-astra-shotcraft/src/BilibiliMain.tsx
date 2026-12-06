@@ -50,12 +50,10 @@ export const BilibiliMain: React.FC<PromoProps> = ({ bgm = true }) => {
         <ShotOutroLaunch />
       </Sequence>
 
-      {/* Crisp optical FlashCuts at key polarity transitions */}
-      {[BILI_SHOTS[2].from, BILI_SHOTS[6].from].map((at) => (
-        <Sequence key={`fc-${at}`} from={at - 3} durationInFrames={10}>
-          <FlashCut duration={10} />
-        </Sequence>
-      ))}
+      {/* Single crisp optical FlashCut cleanly >16 beats after Shot 2 VS impact */}
+      <Sequence from={BILI_SHOTS[6].from - 3} durationInFrames={10}>
+        <FlashCut duration={10} />
+      </Sequence>
 
       <AudioRack bgmEnabled={bgm} totalFrames={BILI_TOTAL} events={BILI_SFX} />
     </AbsoluteFill>

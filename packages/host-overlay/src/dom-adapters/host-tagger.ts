@@ -24,6 +24,7 @@ let lastGeomKey = '';
 let lastNavRef: HTMLElement | null = null;
 let lastSplitRef: HTMLElement | null = null;
 let lastMonitorRef: HTMLElement | null = null;
+let lastAuxBayRef: HTMLElement | null = null;
 
 function scheduleAuxResizePulse(): void {
   if (pendingAuxResize) return;
@@ -88,6 +89,7 @@ function clearShellAndModuleTags(): void {
   lastNavRef = null;
   lastSplitRef = null;
   lastMonitorRef = null;
+  lastAuxBayRef = null;
 }
 
 function clearAllTags(): void {
@@ -487,6 +489,19 @@ function measureVerticalHeaderAnchor(
   return { naturalTop, parentTop };
 }
 
+function measureActualNaturalTop(el: HTMLElement, fallbackNaturalTop: number): number {
+  const r = el.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return fallbackNaturalTop;
+  let curMarginTop = 0;
+  try {
+    const parsed = parseFloat(window.getComputedStyle(el).marginTop || '0');
+    if (Number.isFinite(parsed)) curMarginTop = parsed;
+  } catch {
+    curMarginTop = 0;
+  }
+  return Math.round(r.top - curMarginTop);
+}
+
 interface AuxPanelMatch {
   auxRoot: HTMLElement;
   auxBay: HTMLElement;
@@ -524,14 +539,16 @@ function findRightSiblingAuxCandidate(
   return best;
 }
 
-function splitAuxHeaderAndBay(auxRoot: HTMLElement): AuxPanelMatch {
+function splitAuxHeaderAndBay(auxRoot: HTMLElement, deckTop: number): AuxPanelMatch {
   if (auxRoot.children.length >= 2) {
     const first = auxRoot.children[0];
     if (first instanceof HTMLElement) {
-      const fh = first.getBoundingClientRect().height;
+      const firstRect = first.getBoundingClientRect();
+      const fh = firstRect.height;
       const looksLikeTabs =
         fh >= 22 &&
         fh <= 64 &&
+        firstRect.bottom <= deckTop + 6 &&
         (Boolean(first.querySelector('[role="tablist"], nav, button')) || first.children.length >= 1);
       if (looksLikeTabs) {
         for (let i = 1; i < auxRoot.children.length; i += 1) {
@@ -553,7 +570,8 @@ function resolveAuxBay(
   navCol: HTMLElement,
   mainCol: HTMLElement,
   crtMonitor: HTMLElement,
-  breadcrumb: HTMLElement | null
+  breadcrumb: HTMLElement | null,
+  deckTop: number
 ): AuxPanelMatch | null {
   // Topology A: Direct 3rd column inside [data-testid="sidebar-split"]
   let auxRoot = findRightSiblingAuxCandidate(split, mainCol, navCol, breadcrumb);
@@ -574,7 +592,7 @@ function resolveAuxBay(
   }
 
   if (!auxRoot) return null;
-  return splitAuxHeaderAndBay(auxRoot);
+  return splitAuxHeaderAndBay(auxRoot, deckTop);
 }
 
 function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, string>): void {
@@ -1015,9 +1033,10 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   desiredModules.set(crtMonitor, 'crt-monitor');
   desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
+  const deckTop = computeTopControlBottom();
   const mainHeader = resolveMainHeader(mainCol, crtMonitor, breadcrumbEl);
 
-  const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, mainHeader);
+  const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, mainHeader, deckTop);
   if (auxMatch) {
     const { auxRoot, auxBay, auxHeader } = auxMatch;
     if (auxBay !== auxRoot) {
@@ -1046,6 +1065,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
 
+  const currentAuxBay = auxMatch ? auxMatch.auxBay : null;
   const geomKey = `${window.innerWidth}x${window.innerHeight}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}`;
   const now = Date.now();
   if (
@@ -1053,6 +1073,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
     nav === lastNavRef &&
     split === lastSplitRef &&
     crtMonitor === lastMonitorRef &&
+    currentAuxBay === lastAuxBayRef &&
     geomKey === lastGeomKey &&
     now - lastGeomTs < 650
   ) {
@@ -1063,8 +1084,8 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   lastNavRef = nav;
   lastSplitRef = split;
   lastMonitorRef = crtMonitor;
+  lastAuxBayRef = currentAuxBay;
 
-  const deckTop = computeTopControlBottom();
   const deckEl = document.getElementById('adastra-command-deck-host');
   const deckRect = deckEl ? deckEl.getBoundingClientRect() : null;
   const deckBottom =
@@ -1105,15 +1126,17 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
     const auxAnchor =
       auxBay === auxRoot
         ? {
-            naturalTop:
-              mainCol.contains(auxRoot) && mainHeader
-                ? mainHeader.getBoundingClientRect().bottom
-                : splitTop,
+            naturalTop: splitTop,
             parentTop: auxRoot.parentElement ? auxRoot.parentElement.getBoundingClientRect().top : splitTop,
           }
         : measureVerticalHeaderAnchor(auxBay, splitTop, deckBottom);
-    const auxTopGap = Math.max(16, Math.min(148, Math.round(targetContentTop - auxAnchor.naturalTop)));
-    const auxHeaderH = Math.max(0, Math.round(auxAnchor.naturalTop - auxAnchor.parentTop));
+    const actualNaturalTop = measureActualNaturalTop(auxBay, auxAnchor.naturalTop);
+    const effectiveAuxNaturalTop =
+      auxBay === auxRoot
+        ? actualNaturalTop
+        : Math.min(auxAnchor.naturalTop, actualNaturalTop);
+    const auxTopGap = Math.max(16, Math.min(180, Math.round(targetContentTop - effectiveAuxNaturalTop)));
+    const auxHeaderH = Math.max(0, Math.round(effectiveAuxNaturalTop - auxAnchor.parentTop));
     setRootVarIfChanged('--astra-aux-top', `${auxTopGap}px`);
     setRootVarIfChanged('--astra-aux-header', `${auxHeaderH}px`);
     document.documentElement.setAttribute('data-astra-has-aux', '1');

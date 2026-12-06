@@ -34,7 +34,7 @@ export const BilibiliCover: React.FC = () => (
         }}
       >
         <AstraMark size={30} color="#f4f2ea" ringColor={PALETTE.ochre} />
-        OPEN SOURCE · LONE TRAIL v4.2
+        OPEN SOURCE · LONE TRAIL v1.0
       </div>
 
       <div style={{ marginTop: 34, fontSize: 88, fontWeight: 800, color: PALETTE.cream, lineHeight: 1.12, letterSpacing: '-0.02em' }}>
@@ -46,7 +46,7 @@ export const BilibiliCover: React.FC = () => (
       <div style={{ marginTop: 32, fontSize: 48, fontWeight: 700, color: '#dad6ca', lineHeight: 1.25 }}>
         6套双极配色 · 6.0秒开机动画
         <br />
-        60fps CRT 冲击波 · 独立中控台
+        CRT 相位冲击波 · 独立中控台
       </div>
 
       {/* Bottom Trust & Zero-Proxy Badges */}
@@ -146,7 +146,7 @@ export const BilibiliCover: React.FC = () => (
 
     {/* Big Crisp Version Watermark Top-Right */}
     <div style={{ position: 'absolute', right: 112, top: 38, fontFamily: FONT_HEAD, fontSize: 32, fontWeight: 800, color: PALETTE.muted }}>
-      AD ASTRA // 6 PHASES · 60FPS
+      AD ASTRA // 6 PHASES · NATIVE UI
     </div>
     <Grain opacity={0.04} />
   </AbsoluteFill>

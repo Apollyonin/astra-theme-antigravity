@@ -40,8 +40,8 @@ export const ShotBootMatrix: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             <AstraMark size={46} color={PALETTE.ochre} ringColor={PALETTE.crimson} />
             <div>
-              <div style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, letterSpacing: '0.16em', color: PALETTE.ochre }}>
-                SIX TELEMETRY BOOT SPLASHES · 6.0S LIVE CAPTURE
+              <div style={{ fontFamily: FONT_MONO, fontSize: 32, fontWeight: 700, letterSpacing: '0.14em', color: PALETTE.ochre }}>
+                SIX TELEMETRY BOOT SPLASHES · 6.0S CAPTURE
               </div>
               <div style={{ fontSize: 58, fontWeight: 800, color: PALETTE.cream, letterSpacing: '-0.02em', lineHeight: 1.08, marginTop: 4 }}>
                 六大孤星相位 · 六套 6.0 秒开屏全开
@@ -123,7 +123,7 @@ export const ShotBootMatrix: React.FC = () => {
                   }}
                 >
                   <span style={{ width: 9, height: 9, borderRadius: 5, background: phase.stageAccent }} />
-                  <span style={{ fontFamily: FONT_MONO, fontSize: 22, fontWeight: 700, color: '#f4f2ea' }}>
+                  <span style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, color: '#f4f2ea' }}>
                     {phase.code} · {phase.polarity}
                   </span>
                 </div>

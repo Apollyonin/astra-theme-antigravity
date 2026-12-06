@@ -11,9 +11,9 @@
 ```text
 开源仓库：https://github.com/Apollyonin/astra-theme-antigravity
 
-把《明日方舟：孤星》视觉美学搬进你的 AI IDE（Ad Astra // LONE TRAIL v4.2）：
+把《明日方舟：孤星》视觉美学搬进你的 AI IDE（Ad Astra // LONE TRAIL v1.0）：
 1. 6套双极孤星配色与 6.0s 遥测开机画面（RL-01~RL-06 白昼/星穹双极切换，致敬 Dieter Rams × NASA-Punk）；
-2. 60fps 硬件加速视觉动效与全域 CRT 相位冲击波转场，零本地代理 100% 原生通信，支持一键无损还原；
+2. CRT 相位切换冲击波转场与 Canvas + CSS 合成视觉动效，零本地代理 100% 原生通信，支持一键无损还原；
 3. 独立交互控制中心 Ad Astra Studio，一键切换六大相位主题、昼夜节律与动效预设。
 
 开源免费 · 欢迎 Star 与二创 PR！
@@ -42,7 +42,7 @@
 ```text
 开源仓库：https://github.com/Apollyonin/astra-theme-antigravity
 
-6套《明日方舟：孤星》配色 + 6.0秒开机动画 + 60fps CRT冲击波 + 独立可视化中控台 Ad Astra Studio。
+6套《明日方舟：孤星》配色 + 6.0秒开机动画 + CRT相位冲击波 + 独立可视化中控台 Ad Astra Studio。
 100%原生零代理 · 昼夜节律自动换肤 · 一键无损还原，现已全部开源免费，欢迎 Star！
 ```
 

@@ -17,7 +17,7 @@ const PLAY_START = 22;
 const DEPTH_SCALE = 0.12;
 
 const LINE1 = '把《明日方舟：孤星》装进 AI IDE';
-const LINE2 = 'AD ASTRA v4.2';
+const LINE2 = 'AD ASTRA // 孤星';
 const KICKER = '6 PHASES · 6.0S BOOT · NATIVE STUDIO';
 
 const S1 = 58; // >=56px Q11
@@ -57,7 +57,7 @@ const OrbitCard: React.FC<{ item: (typeof CARD_SOURCES)[number] }> = ({ item }) 
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'linear-gradient(180deg, rgba(14,16,20,0.08) 0%, rgba(14,16,20,0.78) 100%)',
+          background: 'linear-gradient(180deg, rgba(14,16,20,0.02) 45%, rgba(14,16,20,0.68) 100%)',
         }}
       />
       <div

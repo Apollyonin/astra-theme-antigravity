@@ -26,7 +26,7 @@ export const DouyinCover: React.FC = () => (
         }}
       >
         <AstraMark size={32} color="#f4f2ea" ringColor={PALETTE.ochre} />
-        开源免费 · LONE TRAIL v4.2
+        开源免费 · LONE TRAIL v1.0
       </div>
 
       <div style={{ marginTop: 28, fontSize: 108, fontWeight: 800, color: PALETTE.cream, lineHeight: 1.06, letterSpacing: '-0.02em' }}>

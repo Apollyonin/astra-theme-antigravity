@@ -23,7 +23,7 @@ const COMPONENTS = [
 ];
 
 export const WORKBENCH = {
-  name: 'Ad Astra // LONE TRAIL v4.2',
+  name: 'Ad Astra // LONE TRAIL v1.0',
   fps: FPS,
   width: 1920,
   height: 1080,
@@ -40,7 +40,7 @@ export const WORKBENCH = {
     cardId: s.cardId,
     cardName: s.cardName,
   })),
-  transitions: [BILI_SHOTS[2].from, BILI_SHOTS[6].from].map((at, i) => ({
+  transitions: [BILI_SHOTS[6].from].map((at, i) => ({
     id: `flash-${i + 1}`,
     label: `FlashCut @${at}f`,
     from: at - 3,
@@ -62,8 +62,8 @@ export const WORKBENCH = {
     {
       from: 0,
       duration: BILI_TOTAL,
-      src: 'audio/bgm/bgm-tech-house.mp3',
-      volume: 0.26,
+      src: 'audio/bgm/house-vibez.mp3',
+      volume: 0.42,
     },
   ],
   order: ['transitions', 'captions', 'overlays'] as const,
