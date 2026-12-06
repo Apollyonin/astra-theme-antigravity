@@ -1,8 +1,8 @@
 {
   "name": "ad-astra-monorepo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "Ad Astra // LONE TRAIL v1.0.1 — Dual-track decoupled UI architecture for Google Antigravity",
+  "description": "Ad Astra // LONE TRAIL v1.0.2 — Dual-track decoupled UI architecture for Google Antigravity",
   "workspaces": [
     "packages/*"
   ],

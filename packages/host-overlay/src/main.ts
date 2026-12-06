@@ -6,7 +6,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
-import { tagHostModules } from './dom-adapters/host-tagger';
+import { syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -368,7 +368,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.0.1',
+      version: '1.0.2',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -650,7 +650,16 @@ class AdAstraRuntime {
       return true;
     };
 
-    this.domObserver.start(() => syncHostUiNow(true), handleUrgentViewSwitch);
+    this.domObserver.start(
+      () => syncHostUiNow(true),
+      handleUrgentViewSwitch,
+      () => {
+        const cfg = this.store.getConfig();
+        if (cfg.enabled) {
+          safeRun('obsSidebarTasks', () => syncSidebarTaskStatuses(true));
+        }
+      }
+    );
 
     this.scheduleWatcher.start(this.store, () => {
       playRelaySound(this.store.getConfig().sound, 'phase');

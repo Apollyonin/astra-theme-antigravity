@@ -126,8 +126,9 @@ export const ShotBentoDesign: React.FC = () => {
                         background: strokeClr,
                         color: '#111317',
                         fontFamily: FONT_MONO,
-                        fontSize: 26,
+                        fontSize: 22,
                         fontWeight: 700,
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {phase.code} // {phase.enName}

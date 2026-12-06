@@ -1,6 +1,6 @@
 {
   "name": "@ad-astra/playground",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "dependencies": {
     "@ad-astra/design-tokens": "*",

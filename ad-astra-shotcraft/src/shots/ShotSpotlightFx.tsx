@@ -79,11 +79,11 @@ export const ShotSpotlightFx: React.FC<{ vertical?: boolean }> = ({ vertical = f
   const coneW = poolRx * 0.62;
   const cone = `${sx - 24}px ${sy}px, ${sx + 24}px ${sy}px, ${px + coneW}px ${py}px, ${px - coneW}px ${py}px`;
 
-  // Hero card geometry
-  const cardW = vertical ? 880 : 940;
-  const cardH = vertical ? 495 : 529;
-  const cardX = vertical ? (1080 - cardW) / 2 : 760;
-  const cardY = vertical ? 700 : 275;
+  // Hero card geometry (left shifts clear right-of-note even at 1.22x 2.5D zoom)
+  const cardW = vertical ? 880 : 920;
+  const cardH = vertical ? 495 : 518;
+  const cardX = vertical ? (1080 - cardW) / 2 : 835;
+  const cardY = vertical ? 700 : 280;
   const shadow = `${-12 * lift}px ${14 * lift}px ${16 + 18 * lift}px rgba(8,8,10,${0.4 * lift}), ${-36 * lift}px ${50 * lift}px ${86 * lift}px rgba(8,8,10,${0.55 * lift})`;
 
   return (
@@ -170,14 +170,22 @@ export const ShotSpotlightFx: React.FC<{ vertical?: boolean }> = ({ vertical = f
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: frame < LOCK ? 1 : 0 }}
               />
               {!vertical ? (
-                <Sequence from={LOCK}>
-                  <OffthreadVideo
-                    src={staticFile('clips/fx_2.mp4')}
-                    muted
-                    loop
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                  />
-                </Sequence>
+                <>
+                  <Sequence from={LOCK} durationInFrames={65}>
+                    <OffthreadVideo
+                      src={staticFile('clips/fx_2.mp4')}
+                      muted
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  </Sequence>
+                  <Sequence from={LOCK + 65} durationInFrames={50}>
+                    <OffthreadVideo
+                      src={staticFile('clips/fx_4.mp4')}
+                      muted
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  </Sequence>
+                </>
               ) : (
                 <>
                   <Sequence from={LOCK} durationInFrames={62}>
@@ -267,49 +275,6 @@ export const ShotSpotlightFx: React.FC<{ vertical?: boolean }> = ({ vertical = f
               />
             )}
           </div>
-
-          {/* 3D Note inside exact same perspective camera space (C3 + Q11 >=56px) */}
-          {frame >= 56 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: vertical ? 96 : 116,
-                top: vertical ? 290 : 340,
-                width: vertical ? 888 : 660,
-                padding: '28px 34px',
-                borderRadius: 20,
-                background: 'radial-gradient(ellipse 95% 95% at 45% 50%, rgba(14,16,21,0.94) 0%, rgba(14,16,21,0.74) 74%, rgba(14,16,21,0) 100%)',
-                opacity: noteIn,
-                transform: `translateZ(${noteZ.toFixed(2)}px) translateY(${((1 - noteIn) * 24).toFixed(2)}px)`,
-                transformStyle: 'preserve-3d',
-                filter: noteIn < 0.99 ? `blur(${((1 - noteIn) * 4).toFixed(2)}px)` : undefined,
-                pointerEvents: 'none',
-              }}
-            >
-              <div style={{ fontFamily: FONT_MONO, fontSize: 32, fontWeight: 700, letterSpacing: '0.12em', color: GOLD, marginBottom: 14 }}>
-                CANVAS CRT · PHASE SHOCKWAVE
-              </div>
-              <div style={{ fontSize: vertical ? 72 : 66, fontWeight: 800, color: '#f4f2ea', lineHeight: 1.12 }}>
-                相位切换冲击波
-              </div>
-              <div style={{ position: 'relative', display: 'inline-block', marginTop: 12 }}>
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: -8,
-                    top: '8%',
-                    bottom: '4%',
-                    width: `calc(${hl.toFixed(4)} * (100% + 16px))`,
-                    background: '#d6493f',
-                    borderRadius: 8,
-                  }}
-                />
-                <div style={{ position: 'relative', fontSize: vertical ? 62 : 58, fontWeight: 800, color: '#f4f2ea', whiteSpace: 'nowrap' }}>
-                  全域荧光扫描 · 流畅过渡
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -353,6 +318,70 @@ export const ShotSpotlightFx: React.FC<{ vertical?: boolean }> = ({ vertical = f
           <DustMotes count={34} color="#fff1dc" opacityScale={0.75} seed={4} />
         </div>
       </AbsoluteFill>
+
+      {/* Self-Luminous 3D NoteCam Layer sharing exact 3D camera transform above theater dimming */}
+      {frame >= 56 && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            perspective: `${1400 * camZoom}px`,
+            perspectiveOrigin: `${W / 2}px ${H / 2}px`,
+            pointerEvents: 'none',
+          }}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              width: W,
+              height: H,
+              zoom: camZoom,
+              transformOrigin: `${W / 2}px ${H / 2}px`,
+              transformStyle: 'preserve-3d',
+              transform: `translate(${(W / 2 / camZoom - W / 2).toFixed(2)}px, ${(H / 2 / camZoom - H / 2).toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`,
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                left: vertical ? 96 : 306,
+                top: vertical ? 290 : 352,
+                width: vertical ? 888 : 530,
+                padding: '26px 32px',
+                borderRadius: 20,
+                background: 'radial-gradient(ellipse 95% 95% at 45% 50%, rgba(14,16,21,0.95) 0%, rgba(14,16,21,0.78) 74%, rgba(14,16,21,0) 100%)',
+                opacity: noteIn,
+                transform: `translateZ(${noteZ.toFixed(2)}px) translateY(${((1 - noteIn) * 24).toFixed(2)}px)`,
+                transformStyle: 'preserve-3d',
+                filter: noteIn < 0.99 ? `blur(${((1 - noteIn) * 4).toFixed(2)}px)` : undefined,
+              }}
+            >
+              <div style={{ fontFamily: FONT_MONO, fontSize: vertical ? 32 : 28, fontWeight: 700, letterSpacing: '0.1em', color: GOLD, marginBottom: 12 }}>
+                CANVAS CRT · PHASE SHOCKWAVE
+              </div>
+              <div style={{ fontSize: vertical ? 72 : 56, fontWeight: 800, color: '#f4f2ea', lineHeight: 1.12 }}>
+                相位切换冲击波
+              </div>
+              <div style={{ position: 'relative', display: 'inline-block', marginTop: 12 }}>
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: -8,
+                    top: '8%',
+                    bottom: '4%',
+                    width: `calc(${hl.toFixed(4)} * (100% + 16px))`,
+                    background: '#d6493f',
+                    borderRadius: 8,
+                  }}
+                />
+                <div style={{ position: 'relative', fontSize: vertical ? 62 : 48, fontWeight: 800, color: '#f4f2ea', whiteSpace: 'nowrap' }}>
+                  全域荧光扫描 · 流畅过渡
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Grain opacity={0.05} blend="soft-light" />
     </AbsoluteFill>

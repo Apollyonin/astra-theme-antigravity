@@ -9,6 +9,10 @@ const USER_BUBBLE_ATTR = 'data-astra-user-bubble';
 const LOGIN_BTN_ATTR = 'data-astra-login-btn';
 const LOGIN_TITLE_ATTR = 'data-astra-login-title';
 const LOGIN_HELP_ATTR = 'data-astra-login-help';
+const TASK_INDICATOR_ATTR = 'data-astra-task-indicator';
+const TASK_ROW_STATUS_ATTR = 'data-astra-row-status';
+const TASK_ROW_FALLBACK_ATTR = 'data-astra-row-badge-fallback';
+const TASK_SVG_HIDDEN_ATTR = 'data-astra-task-svg-hidden';
 
 const COMPOSER_SEND_SELECTOR =
   'button[data-testid="input-send-button"]:not([aria-haspopup]), button[type="submit"]:not([aria-haspopup]), button[aria-label*="Send"]:not([aria-haspopup]), button[aria-label*="发送"]:not([aria-haspopup]), button[aria-label*="Submit"]:not([aria-haspopup]), button[aria-label*="提交"]:not([aria-haspopup])';
@@ -64,6 +68,27 @@ function reconcileAttribute(attr: string, desired: Map<HTMLElement, string>): vo
   });
 }
 
+function reconcileElementAttribute(attr: string, desired: Map<Element, string>): void {
+  const existing = document.querySelectorAll(`[${attr}]`);
+  for (let i = 0; i < existing.length; i += 1) {
+    const el = existing[i];
+    if (!desired.has(el)) {
+      el.removeAttribute(attr);
+    }
+  }
+  desired.forEach((val, el) => {
+    if (el.getAttribute(attr) !== val) {
+      el.setAttribute(attr, val);
+    }
+  });
+}
+
+function getClassString(el: Element): string {
+  const raw = (el as { className?: unknown }).className;
+  if (typeof raw === 'string') return raw;
+  return el.getAttribute('class') || '';
+}
+
 function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
@@ -96,6 +121,312 @@ function clearAllTags(): void {
   clearShellAndModuleTags();
   document.querySelectorAll(`[${SEND_BTN_ATTR}]`).forEach((el) => el.removeAttribute(SEND_BTN_ATTR));
   document.querySelectorAll(`[${USER_BUBBLE_ATTR}]`).forEach((el) => el.removeAttribute(USER_BUBBLE_ATTR));
+  document.querySelectorAll(`[${TASK_INDICATOR_ATTR}]`).forEach((el) => el.removeAttribute(TASK_INDICATOR_ATTR));
+  document.querySelectorAll(`[${TASK_ROW_STATUS_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_STATUS_ATTR));
+  document.querySelectorAll(`[${TASK_ROW_FALLBACK_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_FALLBACK_ATTR));
+  document.querySelectorAll(`[${TASK_SVG_HIDDEN_ATTR}]`).forEach((el) => el.removeAttribute(TASK_SVG_HIDDEN_ATTR));
+}
+
+type TaskStatusKind = 'running' | 'scheduled' | 'waiting' | 'completed' | 'updated';
+
+const TASK_STATUS_PRIORITY: Record<TaskStatusKind, number> = {
+  running: 5,
+  scheduled: 4,
+  waiting: 3,
+  completed: 2,
+  updated: 1,
+};
+
+const TASK_EXCLUDED_META_RX =
+  /\b(git[-_ ]?branch|git[-_ ]?fork|git[-_ ]?merge|git[-_ ]?pull|worktree|branch|pin|pinned|folder|directory|archive|trash|delete|remove|pencil|edit|more[-_ ]?horizontal|ellipsis|chevron|close|menu|search|settings)\b/i;
+
+const TASK_RUNNING_RX =
+  /\b(animate-spin|animate-pulse|animate-ping|animate-bounce|loader|loader-2|loader-circle|spinner|running|streaming|in[-_ ]?progress|processing|thinking|working|active[-_ ]?task)\b|运行中|进行中|处理中|执行中|等待子智能体/i;
+
+const TASK_SCHEDULED_RX =
+  /\b(clock|clock-\d+|timer|alarm[-_ ]?clock|alarm|calendar[-_ ]?clock|calendar[-_ ]?sync|hourglass|schedule|scheduled|cron|automation|recurring|periodic|repeat)\b|定时|计划任务|调度|倒计时|周期/i;
+
+const TASK_WAITING_RX =
+  /\b(waiting|approval|permission|confirm|attention|alert|warning|needs[-_ ]?(input|review|approval)|pause|paused)\b|待确认|待审批|需要确认|暂停/i;
+
+const TASK_COMPLETED_RX =
+  /\b(check|check[-_ ]?circle|circle[-_ ]?check|check[-_ ]?circle-2|completed|finished|done|success)\b|已完成|任务完成/i;
+
+const TASK_UPDATED_RX =
+  /\b(unread|updated|bell|notification|circle[-_ ]?dot|status[-_ ]?dot|unread[-_ ]?dot|dot|badge|sparkle)\b|未读|已更新|新消息|更新/i;
+
+function getElementMetaText(el: Element): string {
+  const parts = [
+    getClassString(el),
+    el.getAttribute('data-lucide') || '',
+    el.getAttribute('data-testid') || '',
+    el.getAttribute('aria-label') || '',
+    el.getAttribute('title') || '',
+    el.getAttribute('data-status') || '',
+    el.getAttribute('data-state') || '',
+  ];
+  return parts.join(' ').trim();
+}
+
+function isDedicatedEmptyWrapper(el: Element, row: HTMLElement): boolean {
+  if (!(el instanceof HTMLElement) || el === row) return false;
+  if (el.tagName.toLowerCase() === 'svg') return false;
+  if ((el.textContent || '').trim().length > 0) return false;
+  if (el.querySelector('span.truncate')) return false;
+  if (el.querySelector('.agy-row-actions')) return false;
+  if (el.querySelector('button')) return false;
+  return true;
+}
+
+function isExcludedBadgeElement(el: Element, row: HTMLElement): boolean {
+  if (el.closest('.agy-row-actions')) return true;
+  const closestBtn = el.closest('button');
+  if (closestBtn && closestBtn !== row) return true;
+  if (el.tagName.toLowerCase() === 'span' && el.classList.contains('truncate')) return true;
+  const meta = getElementMetaText(el);
+  if (meta && TASK_EXCLUDED_META_RX.test(meta)) return true;
+  return false;
+}
+
+function collectSvgGeometrySig(svg: Element): {
+  ds: string[];
+  circles: Array<{ cx: string; cy: string; r: string }>;
+  polylines: string[];
+  rawHtml: string;
+} {
+  const ds: string[] = [];
+  const circles: Array<{ cx: string; cy: string; r: string }> = [];
+  const polylines: string[] = [];
+
+  const nodes = svg.querySelectorAll('path, circle, polyline, line');
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i];
+    const tag = node.tagName.toLowerCase();
+    if (tag === 'path') {
+      const d = node.getAttribute('d') || '';
+      if (d) ds.push(d);
+    } else if (tag === 'circle') {
+      circles.push({
+        cx: node.getAttribute('cx') || '',
+        cy: node.getAttribute('cy') || '',
+        r: node.getAttribute('r') || '',
+      });
+    } else if (tag === 'polyline') {
+      const pts = node.getAttribute('points') || '';
+      if (pts) polylines.push(pts);
+    }
+  }
+
+  const rawHtml = (svg as { innerHTML?: string }).innerHTML || '';
+  return { ds, circles, polylines, rawHtml };
+}
+
+function classifySvg(svg: Element, row: HTMLElement): TaskStatusKind | null {
+  if (isExcludedBadgeElement(svg, row)) return null;
+
+  const parent = svg.parentElement;
+  const parentMeta =
+    parent && parent !== row && !(parent.tagName.toLowerCase() === 'span' && parent.classList.contains('truncate'))
+      ? getElementMetaText(parent)
+      : '';
+  const combinedMeta = `${getElementMetaText(svg)} ${parentMeta}`.trim();
+  if (combinedMeta && TASK_EXCLUDED_META_RX.test(combinedMeta)) return null;
+
+  const geo = collectSvgGeometrySig(svg);
+  const allD = `${geo.ds.join(' ')} ${geo.rawHtml}`;
+  const allPts = `${geo.polylines.join(' ')} ${geo.rawHtml}`;
+
+  // Reject Lucide GitBranch / GitFork / Folder / Pin SVGs even without class names
+  const hasGitBranchCircle = geo.circles.some((c) => c.cx === '18' && c.cy === '6' && c.r === '3');
+  const hasGitBranchMarkup =
+    allD.includes('M6 3v12') ||
+    allD.includes('M18 9a9 9 0 0 1-9 9') ||
+    (hasGitBranchCircle || (geo.rawHtml.includes('cx="18"') && geo.rawHtml.includes('cy="6"') && geo.rawHtml.includes('r="3"')));
+  if (hasGitBranchMarkup) return null;
+
+  // Priority 1: running / spinning / loading
+  if (TASK_RUNNING_RX.test(combinedMeta)) return 'running';
+  if (
+    allD.includes('M21 12a9 9 0 1 1-6.219-8.56') ||
+    (allD.includes('M12 2v4') && allD.includes('16.2 7.8'))
+  ) {
+    return 'running';
+  }
+
+  // Priority 2: scheduled / clock / timer / hourglass
+  if (TASK_SCHEDULED_RX.test(combinedMeta)) return 'scheduled';
+  const hasClockFace =
+    geo.circles.some((c) => c.cx === '12' && c.cy === '12' && (c.r === '10' || c.r === '8')) ||
+    (geo.rawHtml.includes('cx="12"') && geo.rawHtml.includes('cy="12"') && (geo.rawHtml.includes('r="10"') || geo.rawHtml.includes('r="8"')));
+  if (hasClockFace && (allPts.includes('12 6 12 12') || allD.includes('M12 6v6'))) {
+    return 'scheduled';
+  }
+  if ((allD.includes('M10 2h4') && (hasClockFace || geo.rawHtml.includes('r="8"'))) || (allD.includes('M5 22h14') && allD.includes('M5 2h14'))) {
+    return 'scheduled';
+  }
+
+  // Priority 3: waiting / approval / pause
+  if (TASK_WAITING_RX.test(combinedMeta)) return 'waiting';
+
+  // Priority 4: completed / check
+  if (TASK_COMPLETED_RX.test(combinedMeta)) return 'completed';
+  if (allD.includes('m9 12 2 2 4-4') || allD.includes('M20 6 9 17l-5-5') || allD.includes('M22 11.08V12')) {
+    return 'completed';
+  }
+
+  // Priority 5: updated / unread / notification
+  if (TASK_UPDATED_RX.test(combinedMeta)) return 'updated';
+
+  return null;
+}
+
+function classifyNonSvgCandidate(
+  el: HTMLElement,
+  row: HTMLElement,
+  getRowRect: () => DOMRect
+): { status: TaskStatusKind; target: HTMLElement } | null {
+  if (!isDedicatedEmptyWrapper(el, row)) return null;
+  if (isExcludedBadgeElement(el, row)) return null;
+
+  const meta = getElementMetaText(el);
+
+  if (/\b(?:animate-spin|animate-pulse|animate-ping|animate-bounce)\b/i.test(meta) || TASK_RUNNING_RX.test(meta)) {
+    const parent = el.parentElement;
+    if (parent && isDedicatedEmptyWrapper(parent, row) && parent.children.length >= 2 && parent.children.length <= 4) {
+      return { status: 'running', target: parent };
+    }
+    return { status: 'running', target: el };
+  }
+
+  if (TASK_SCHEDULED_RX.test(meta)) return { status: 'scheduled', target: el };
+  if (TASK_WAITING_RX.test(meta)) return { status: 'waiting', target: el };
+  if (TASK_COMPLETED_RX.test(meta)) return { status: 'completed', target: el };
+  if (TASK_UPDATED_RX.test(meta)) return { status: 'updated', target: el };
+
+  // Compact leaf status dot (e.g. w-2 h-2 rounded-full bg-blue-500 / bg-primary / bg-amber-500)
+  if (el.children.length === 0 && /\brounded-full\b/i.test(meta)) {
+    const hasDotSizeOrBg = /\b(?:w-[1-3]|h-[1-3]|size-[1-3]|w-\[|h-\[|size-\[|bg-|border-)\b/i.test(meta);
+    const hasInlineBg = Boolean(el.style?.getPropertyValue('background-color') || el.style?.getPropertyValue('background'));
+    let isRightSideCompactDot = false;
+    if (!hasDotSizeOrBg && !hasInlineBg) {
+      const r = el.getBoundingClientRect();
+      const rowRect = getRowRect();
+      if (r.width >= 4 && r.width <= 16 && r.height >= 4 && r.height <= 16 && r.left >= rowRect.left + rowRect.width * 0.45) {
+        isRightSideCompactDot = true;
+      }
+    }
+    if (hasDotSizeOrBg || hasInlineBg || isRightSideCompactDot) {
+      if (/\b(?:amber|yellow|orange|warning|warn)\b/i.test(meta)) {
+        return { status: 'waiting', target: el };
+      }
+      return { status: 'updated', target: el };
+    }
+  }
+
+  return null;
+}
+
+function resolveIndicatorHost(el: Element, row: HTMLElement): HTMLElement | null {
+  if (el instanceof HTMLElement && el.tagName.toLowerCase() !== 'svg') {
+    if (isDedicatedEmptyWrapper(el, row)) return el;
+    return null;
+  }
+  let cur: HTMLElement | null = el.parentElement;
+  for (let step = 0; step < 2 && cur && cur !== row; step += 1) {
+    if (isDedicatedEmptyWrapper(cur, row)) return cur;
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+export function syncSidebarTaskStatuses(enabled: boolean, navOverride?: HTMLElement | null): void {
+  if (!enabled || !document.body) {
+    reconcileElementAttribute(TASK_INDICATOR_ATTR, new Map());
+    reconcileElementAttribute(TASK_ROW_STATUS_ATTR, new Map());
+    reconcileElementAttribute(TASK_ROW_FALLBACK_ATTR, new Map());
+    reconcileElementAttribute(TASK_SVG_HIDDEN_ATTR, new Map());
+    return;
+  }
+
+  const root: ParentNode = navOverride || getSidebarNav() || document;
+  const rows = root.querySelectorAll('div[data-testid="conversation-row-sidebar"]');
+
+  const desiredIndicator = new Map<Element, string>();
+  const desiredRowStatus = new Map<Element, string>();
+  const desiredRowFallback = new Map<Element, string>();
+  const desiredSvgHidden = new Map<Element, string>();
+
+  const isGlobalStreaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
+
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    if (!(row instanceof HTMLElement)) continue;
+
+    let cachedRowRect: DOMRect | null = null;
+    const getRowRect = (): DOMRect => {
+      if (!cachedRowRect) cachedRowRect = row.getBoundingClientRect();
+      return cachedRowRect;
+    };
+
+    let bestStatus: TaskStatusKind | null = null;
+    let bestElement: Element | null = null;
+    let bestIsSvg = false;
+
+    const considerMatch = (status: TaskStatusKind, el: Element, isSvg: boolean): void => {
+      if (!bestStatus || TASK_STATUS_PRIORITY[status] > TASK_STATUS_PRIORITY[bestStatus]) {
+        bestStatus = status;
+        bestElement = el;
+        bestIsSvg = isSvg;
+      }
+    };
+
+    const svgs = row.querySelectorAll('svg');
+    for (let s = 0; s < svgs.length; s += 1) {
+      const svg = svgs[s];
+      const status = classifySvg(svg, row);
+      if (status) {
+        considerMatch(status, svg, true);
+      }
+    }
+
+    const candidates = row.querySelectorAll('span, div, i');
+    for (let c = 0; c < candidates.length; c += 1) {
+      const cand = candidates[c];
+      if (!(cand instanceof HTMLElement)) continue;
+      const match = classifyNonSvgCandidate(cand, row, getRowRect);
+      if (match) {
+        considerMatch(match.status, match.target, false);
+      }
+    }
+
+    if (bestStatus && bestElement) {
+      desiredRowStatus.set(row, bestStatus);
+      const host = resolveIndicatorHost(bestElement, row);
+      if (host) {
+        desiredIndicator.set(host, bestStatus);
+      } else if (bestIsSvg) {
+        desiredSvgHidden.set(bestElement, '1');
+        desiredRowFallback.set(row, '1');
+      } else {
+        desiredRowFallback.set(row, '1');
+      }
+      continue;
+    }
+
+    const isSelected =
+      row.getAttribute('data-selected') === 'true' ||
+      row.getAttribute('aria-selected') === 'true' ||
+      row.classList.contains('bg-sidebar-secondary');
+    if (isSelected && isGlobalStreaming) {
+      desiredRowStatus.set(row, 'running');
+      desiredRowFallback.set(row, '1');
+    }
+  }
+
+  reconcileElementAttribute(TASK_INDICATOR_ATTR, desiredIndicator);
+  reconcileElementAttribute(TASK_ROW_STATUS_ATTR, desiredRowStatus);
+  reconcileElementAttribute(TASK_ROW_FALLBACK_ATTR, desiredRowFallback);
+  reconcileElementAttribute(TASK_SVG_HIDDEN_ATTR, desiredSvgHidden);
 }
 
 function hasNonEmptyText(el: HTMLElement): boolean {
@@ -1064,6 +1395,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   reconcileAttribute(SHELL_ATTR, desiredShells);
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
+  syncSidebarTaskStatuses(true, nav);
 
   const currentAuxBay = auxMatch ? auxMatch.auxBay : null;
   const geomKey = `${window.innerWidth}x${window.innerHeight}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}`;

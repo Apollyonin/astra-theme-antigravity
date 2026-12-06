@@ -14,16 +14,16 @@ codec_name=aac
 r_frame_rate=0/0
 [/STREAM]
 [FORMAT]
-duration=28.544000
-size=19951692
+duration=28.586667
+size=20185675
 [/FORMAT]
 
-[Parsed_volumedetect_0 @ 000002784ed72580] mean_volume: -22.9 dB
-[Parsed_volumedetect_0 @ 000002784ed72580] max_volume: -5.2 dB
+[Parsed_volumedetect_0 @ 0000019381dcbf80] mean_volume: -19.0 dB
+[Parsed_volumedetect_0 @ 0000019381dcbf80] max_volume: -1.6 dB
 
 
-    I:         -21.3 LUFS
-    LRA:         5.2 LU
+    I:         -18.1 LUFS
+    LRA:         5.0 LU
 
 
 --- out/bilibili-promo-nobgm.mp4 ---
@@ -40,16 +40,16 @@ codec_name=aac
 r_frame_rate=0/0
 [/STREAM]
 [FORMAT]
-duration=28.522667
-size=19886465
+duration=28.586667
+size=20168412
 [/FORMAT]
 
-[Parsed_volumedetect_0 @ 0000029513a19b00] mean_volume: -27.0 dB
-[Parsed_volumedetect_0 @ 0000029513a19b00] max_volume: -5.3 dB
+[Parsed_volumedetect_0 @ 000001f9b1b84300] mean_volume: -24.8 dB
+[Parsed_volumedetect_0 @ 000001f9b1b84300] max_volume: -2.9 dB
 
 
-    I:         -22.5 LUFS
-    LRA:         9.9 LU
+    I:         -19.8 LUFS
+    LRA:        16.4 LU
 
 
 --- out/douyin-promo.mp4 ---
@@ -67,15 +67,15 @@ r_frame_rate=0/0
 [/STREAM]
 [FORMAT]
 duration=30.058667
-size=17230271
+size=16657213
 [/FORMAT]
 
-[Parsed_volumedetect_0 @ 00000260e86232c0] mean_volume: -22.9 dB
-[Parsed_volumedetect_0 @ 00000260e86232c0] max_volume: -4.1 dB
+[Parsed_volumedetect_0 @ 0000016c50e40c00] mean_volume: -18.9 dB
+[Parsed_volumedetect_0 @ 0000016c50e40c00] max_volume: -1.3 dB
 
 
-    I:         -21.3 LUFS
-    LRA:         6.6 LU
+    I:         -18.0 LUFS
+    LRA:         4.7 LU
 
 
 --- out/douyin-promo-nobgm.mp4 ---
@@ -93,13 +93,13 @@ r_frame_rate=0/0
 [/STREAM]
 [FORMAT]
 duration=30.037333
-size=17214172
+size=16666963
 [/FORMAT]
 
-[Parsed_volumedetect_0 @ 000001e42885ee80] mean_volume: -27.2 dB
-[Parsed_volumedetect_0 @ 000001e42885ee80] max_volume: -5.6 dB
+[Parsed_volumedetect_0 @ 0000021b901390c0] mean_volume: -24.7 dB
+[Parsed_volumedetect_0 @ 0000021b901390c0] max_volume: -2.9 dB
 
 
-    I:         -22.5 LUFS
-    LRA:        10.9 LU
+    I:         -19.9 LUFS
+    LRA:        11.5 LU
 
