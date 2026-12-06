@@ -56,7 +56,16 @@ function updateRailOverflow(rail: HTMLElement | null, railWrap: HTMLElement | nu
   setClassFlag(railWrap, 'has-overflow-right', canScroll && scrollLeft < maxScroll - 2);
 }
 
+function syncHostMotionAttr(host: HTMLElement): void {
+  const motionAttr =
+    document.documentElement?.getAttribute('data-astra-motion') === 'off' ? 'off' : 'on';
+  if (host.getAttribute('data-motion') !== motionAttr) {
+    host.setAttribute('data-motion', motionAttr);
+  }
+}
+
 function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
+  syncHostMotionAttr(host);
   const p = preset.palette;
   const isDark = preset.polarity === 'dark';
   host.setAttribute('data-polarity', preset.polarity);
@@ -397,7 +406,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           box-sizing: border-box;
           flex-shrink: 0;
           box-shadow: inset 0 1px 0 var(--deck-keycap-rim, rgba(255, 255, 255, 0.16));
-          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1), box-shadow 150ms ease;
         }
         .logo-well::after {
           content: "";
@@ -414,7 +423,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
         .logo-well svg {
           width: 100%;
           height: 100%;
-          transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: transform 240ms cubic-bezier(0.34, 1.38, 0.64, 1);
         }
         .pod:hover .logo-well svg {
           transform: scale(1.08);
@@ -444,7 +453,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           gap: 6px;
           cursor: pointer;
           overflow: hidden;
-          transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease;
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1), border-color 150ms ease, box-shadow 150ms ease;
         }
         .launch-btn::after {
           content: "";
@@ -452,7 +461,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           inset: 0;
           background: linear-gradient(108deg, transparent 22%, rgba(229, 154, 56, 0.18) 50%, transparent 78%);
           transform: translateX(-120%);
-          transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
           pointer-events: none;
         }
         .launch-btn:hover {
@@ -463,8 +472,26 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
           transform: translateX(120%);
         }
         .launch-btn:active {
-          transform: translateY(1px);
+          transform: translateY(1px) scale(0.975);
           border-bottom-width: 1.5px;
+          transition-duration: 75ms;
+        }
+        .launch-btn:focus-visible {
+          outline: 2px solid var(--deck-accent, #b93a32);
+          outline-offset: 2px;
+        }
+        :host([data-motion="off"]) .logo-well::after {
+          animation: none !important;
+        }
+        :host([data-motion="off"]) .launch-btn,
+        :host([data-motion="off"]) .launch-btn::after,
+        :host([data-motion="off"]) .logo-well,
+        :host([data-motion="off"]) .logo-well svg {
+          transition: none !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .logo-well::after { animation: none !important; }
+          .launch-btn, .launch-btn::after, .logo-well, .logo-well svg { transition: none !important; }
         }
         .launch-left {
           display: inline-flex;
@@ -513,6 +540,7 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
     lastPodThemeId = '';
   }
 
+  syncHostMotionAttr(host);
   if (lastPodThemeId !== preset.id) {
     lastPodThemeId = preset.id;
     applyDeckThemeVars(host, preset);
@@ -673,7 +701,7 @@ function mountCommandDeck(
           cursor: pointer;
           overflow: hidden;
           box-shadow: inset 0 1px 0 var(--deck-keycap-rim, rgba(255, 255, 255, 0.5));
-          transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1), border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
         }
         .keycap::after {
           content: "";
@@ -681,7 +709,7 @@ function mountCommandDeck(
           inset: 0;
           background: linear-gradient(108deg, transparent 20%, rgba(229, 154, 56, 0.16) 50%, transparent 80%);
           transform: translateX(-120%);
-          transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+          transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
           pointer-events: none;
         }
         .keycap:hover {
@@ -693,8 +721,15 @@ function mountCommandDeck(
           transform: translateX(120%);
         }
         .keycap:active {
-          transform: translateY(1px);
+          transform: translateY(1px) scale(0.975);
           border-bottom-width: 1px;
+          transition-duration: 75ms;
+        }
+        .keycap:focus-visible,
+        .deck-back-btn:focus-visible,
+        .util-btn:focus-visible {
+          outline: 2px solid var(--deck-accent, #b93a32);
+          outline-offset: 2px;
         }
         .keycap.active {
           background: var(--deck-active-bg, var(--deck-elev, #faf9f3));
@@ -747,7 +782,7 @@ function mountCommandDeck(
           gap: 5px;
           cursor: pointer;
           white-space: nowrap;
-          transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1), border-color 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
         }
         .deck-back-btn.standby {
           opacity: 0.72;
@@ -770,13 +805,18 @@ function mountCommandDeck(
           border-bottom-color: var(--deck-accent, #b93a32);
         }
         .deck-back-btn:active {
-          transform: translateY(1px);
+          transform: translateY(1px) scale(0.975);
           border-bottom-width: 1px;
+          transition-duration: 75ms;
         }
         .deck-back-btn svg {
           width: 13px;
           height: 13px;
           flex-shrink: 0;
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1);
+        }
+        .deck-back-btn:hover svg {
+          transform: translateX(-2px);
         }
         .utility-cluster {
           display: flex;
@@ -803,12 +843,17 @@ function mountCommandDeck(
           padding: 0 10px;
           cursor: pointer;
           white-space: nowrap;
-          transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease;
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1), border-color 140ms ease, box-shadow 140ms ease;
         }
         .util-btn:hover {
           transform: translateY(-1px);
           border-color: var(--deck-accent);
           border-bottom-color: var(--deck-accent);
+        }
+        .util-btn:active {
+          transform: translateY(1px) scale(0.975);
+          border-bottom-width: 1px;
+          transition-duration: 75ms;
         }
         .util-btn.phase {
           border-bottom-color: var(--deck-ochre, #e59a38);
@@ -863,6 +908,21 @@ function mountCommandDeck(
         @keyframes deckHalo {
           0% { transform: scale(0.75); opacity: 0.72; }
           100% { transform: scale(1.85); opacity: 0; }
+        }
+        :host([data-motion="off"]) .stream-led,
+        :host([data-motion="off"]) .stream-led::after {
+          animation: none !important;
+        }
+        :host([data-motion="off"]) .keycap,
+        :host([data-motion="off"]) .keycap::after,
+        :host([data-motion="off"]) .deck-back-btn,
+        :host([data-motion="off"]) .deck-back-btn svg,
+        :host([data-motion="off"]) .util-btn {
+          transition: none !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .stream-led, .stream-led::after { animation: none !important; }
+          .keycap, .keycap::after, .deck-back-btn, .deck-back-btn svg, .util-btn { transition: none !important; }
         }
       </style>
       <div class="deck">
@@ -1077,6 +1137,7 @@ function mountCommandDeck(
     shadow = host.shadowRoot!;
   }
 
+  syncHostMotionAttr(host);
   if (lastDeckThemeId !== preset.id) {
     lastDeckThemeId = preset.id;
     applyDeckThemeVars(host, preset);
@@ -1293,10 +1354,27 @@ export function syncLoginHud(
           gap: 5px;
           cursor: pointer;
           white-space: nowrap;
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1), border-color 140ms ease, background-color 140ms ease;
         }
         .hud-btn:hover {
+          transform: translateY(-1px);
           border-color: var(--deck-accent);
           border-bottom-color: var(--deck-accent);
+        }
+        .hud-btn:active {
+          transform: translateY(1px) scale(0.975);
+          border-bottom-width: 1px;
+          transition-duration: 75ms;
+        }
+        .hud-btn:focus-visible {
+          outline: 2px solid var(--deck-accent, #b93a32);
+          outline-offset: 2px;
+        }
+        :host([data-motion="off"]) .hud-btn {
+          transition: none !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hud-btn { transition: none !important; }
         }
         .hud-btn.phase {
           border-bottom-color: var(--deck-ochre, #e59a38);
@@ -1356,6 +1434,7 @@ export function syncLoginHud(
     shadow = host.shadowRoot!;
   }
 
+  syncHostMotionAttr(host);
   if (lastLoginHudThemeId !== preset.id) {
     lastLoginHudThemeId = preset.id;
     applyDeckThemeVars(host, preset);

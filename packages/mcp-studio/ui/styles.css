@@ -48,6 +48,8 @@ body,
 .faceplate-orbit-bg svg {
   width: 680px;
   height: 680px;
+  will-change: transform;
+  animation: studioOrbitSlow 180s linear infinite;
 }
 
 .faceplate-inner {
@@ -144,7 +146,7 @@ body,
   font-weight: 700;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-instant, 90ms) var(--astra-ease-out);
 }
 
 .lang-btn + .lang-btn {
@@ -153,6 +155,10 @@ body,
 
 .lang-btn:hover {
   color: #f4f2ea;
+}
+
+.lang-btn:active {
+  transform: scale(0.96);
 }
 
 .lang-btn.active {
@@ -191,10 +197,14 @@ body,
   background: #1b1e24;
   color: #f4f2ea;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.rams-switch:hover {
+  border-color: var(--astra-ochre, #e59a38);
 }
 .rams-switch:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.975);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 .rams-switch .rams-prefix {
   font-family: var(--astra-font-mono);
@@ -215,6 +225,7 @@ body,
   border-radius: 50%;
   background: #71717a;
   border: 1px solid rgba(244, 242, 234, 0.6);
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring);
 }
 .rams-switch.on {
   background: var(--astra-accent, #b93a32);
@@ -223,6 +234,7 @@ body,
 .rams-switch.on .rams-led {
   background: var(--astra-teal, #74b8ae);
   border-color: #f4f2ea;
+  transform: scale(1.1);
 }
 
 .cassette-bar-3 {
@@ -259,6 +271,7 @@ body,
 .telemetry-footer.highlighted {
   outline: 2px solid var(--astra-accent);
   outline-offset: 2px;
+  animation: studioSectionFocus var(--astra-dur-slow, 420ms) var(--astra-ease-out);
 }
 
 .block-head {
@@ -321,7 +334,9 @@ body,
   gap: 12px;
   color: var(--astra-ink);
   cursor: pointer;
-  transition: border-color 0.14s ease, transform 0.12s ease;
+  will-change: transform, opacity;
+  animation: studioRevealUp var(--astra-dur-base, 240ms) var(--astra-ease-out) calc(var(--stagger-i, 0) * var(--astra-stagger-step, 36ms)) both;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 @media (min-width: 640px) {
   .phase-tile.span-7 { grid-column: span 7; }
@@ -330,12 +345,16 @@ body,
 }
 .phase-tile:hover {
   border-color: var(--astra-ink);
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
 }
 .phase-tile:active {
-  transform: translateY(1px);
+  transform: translate3d(0, 1px, 0) scale(0.985);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 .phase-tile.active {
   border: 2px solid var(--astra-ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .phase-tile-head {
@@ -369,6 +388,7 @@ body,
   font-family: var(--astra-font-mono);
   font-size: 9.5px;
   font-weight: 700;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .polarity-pill.active {
   background: var(--astra-row-active-bg);
@@ -437,13 +457,21 @@ body,
   gap: 8px;
   color: var(--astra-ink);
   cursor: pointer;
-  transition: border-color 0.14s ease, transform 0.12s ease;
+  will-change: transform, opacity;
+  animation: studioRevealUp var(--astra-dur-base, 240ms) var(--astra-ease-out) calc(var(--stagger-i, 0) * var(--astra-stagger-step, 36ms)) both;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .medallion-card:hover {
   border-color: var(--astra-accent);
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+.medallion-card:hover .medallion-disc {
+  transform: scale(1.06);
 }
 .medallion-card:active {
-  transform: translateY(1px);
+  transform: translate3d(0, 1px, 0) scale(0.97);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 .medallion-card.active {
   border: 1.5px solid var(--astra-ink);
@@ -460,6 +488,7 @@ body,
   align-items: center;
   justify-content: center;
   font-size: 16px;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 
 .medallion-card.active .medallion-disc {
@@ -583,13 +612,14 @@ body,
   align-items: center;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .pill-toggle .pill-knob {
   width: 18px;
   height: 18px;
   border-radius: 50%;
   background: var(--astra-ink-3);
-  transition: transform 0.16s ease, background-color 0.16s ease;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .pill-toggle.on {
   background: var(--astra-chrome);
@@ -630,6 +660,7 @@ body,
   border-radius: var(--astra-radius-xs, 6px);
   font-family: var(--astra-font-ui);
   font-size: 12px;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .astra-field.mono {
   font-family: var(--astra-font-mono);
@@ -652,9 +683,16 @@ body,
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-instant, 90ms) var(--astra-ease-out);
 }
 .density-btn + .density-btn {
   border-left: 1px solid var(--astra-line);
+}
+.density-btn:hover {
+  color: var(--astra-ink);
+}
+.density-btn:active {
+  transform: scale(0.97);
 }
 .density-btn.active {
   background: var(--astra-chrome);
@@ -674,9 +712,16 @@ body,
   font-weight: 700;
   letter-spacing: 0.12em;
   cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .shockwave-cta:hover {
   border-bottom-color: var(--astra-ochre);
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+.shockwave-cta:active {
+  transform: translate3d(0, 1px, 0) scale(0.985);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 
 /* 5. Epigraph Workshop */
@@ -691,6 +736,7 @@ body,
   font-family: var(--astra-font-serif);
   font-size: 13px;
   resize: vertical;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 
 .epigraph-actions {
@@ -710,9 +756,15 @@ body,
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .btn-outline:hover {
   border-color: var(--astra-accent);
+  transform: translate3d(0, -1px, 0);
+}
+.btn-outline:active {
+  transform: translate3d(0, 1px, 0) scale(0.98);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 
 .btn-charcoal {
@@ -726,6 +778,15 @@ body,
   font-size: 10.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.btn-charcoal:hover {
+  border-bottom-color: var(--astra-ochre);
+  transform: translate3d(0, -1px, 0);
+}
+.btn-charcoal:active {
+  transform: translate3d(0, 1px, 0) scale(0.98);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 
 /* 6. Telemetry Footer */
@@ -779,9 +840,15 @@ body,
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 .foot-btn:hover {
   border-color: var(--astra-ochre);
+  transform: translate3d(0, -1px, 0);
+}
+.foot-btn:active {
+  transform: translate3d(0, 1px, 0) scale(0.975);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 .foot-btn.vermilion {
   background: var(--astra-accent, #b93a32);
@@ -848,10 +915,14 @@ body,
   font-family: var(--astra-font-mono);
   font-size: 9.5px;
   cursor: pointer;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-instant, 90ms) var(--astra-ease-out);
 }
 .update-copy-link:hover {
   border-color: var(--astra-teal, #74b8ae);
   color: #f4f2ea;
+}
+.update-copy-link:active {
+  transform: scale(0.96);
 }
 .update-action-btn {
   padding: 3px 9px;
@@ -864,6 +935,14 @@ body,
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.update-action-btn:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+}
+.update-action-btn:active:not(:disabled) {
+  transform: translate3d(0, 1px, 0) scale(0.97);
+  transition-duration: var(--astra-dur-instant, 90ms);
 }
 .update-action-btn:disabled {
   opacity: 0.55;
@@ -886,4 +965,70 @@ body,
 .update-action-btn.ai:hover:not(:disabled) {
   background: rgba(116, 184, 174, 0.28);
   border-color: #9ce0d5;
+}
+
+.studio-shell button:focus-visible,
+.studio-shell input:focus-visible,
+.studio-shell select:focus-visible,
+.studio-shell textarea:focus-visible {
+  outline: 2px solid var(--astra-accent);
+  outline-offset: 2px;
+}
+
+@keyframes studioRevealUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes studioSectionFocus {
+  0% { box-shadow: 0 0 0 0 var(--astra-accent-soft); }
+  50% { box-shadow: 0 0 0 4px var(--astra-accent-soft); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes studioOrbitSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+:root[data-astra-motion="off"] .faceplate-orbit-bg svg,
+:root[data-astra-motion="off"] .medallion-card:hover .medallion-orbit,
+:root[data-astra-motion="off"] .medallion-card.active .medallion-orbit,
+:root[data-astra-motion="off"] .phase-tile,
+:root[data-astra-motion="off"] .medallion-card,
+:root[data-astra-motion="off"] .studio-block.highlighted,
+:root[data-astra-motion="off"] .deck-card.highlighted,
+:root[data-astra-motion="off"] .telemetry-footer.highlighted {
+  animation: none !important;
+}
+
+:root[data-astra-motion="off"] .studio-shell *,
+:root[data-astra-motion="off"] .studio-shell *::before,
+:root[data-astra-motion="off"] .studio-shell *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faceplate-orbit-bg svg,
+  .medallion-card:hover .medallion-orbit,
+  .medallion-card.active .medallion-orbit,
+  .phase-tile,
+  .medallion-card,
+  .studio-block.highlighted,
+  .deck-card.highlighted,
+  .telemetry-footer.highlighted {
+    animation: none !important;
+  }
+
+  .studio-shell *,
+  .studio-shell *::before,
+  .studio-shell *::after {
+    transition: none !important;
+  }
 }

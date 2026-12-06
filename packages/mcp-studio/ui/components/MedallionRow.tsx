@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { AstraConfig } from '@ad-astra/design-tokens';
 import { MEDALLION_CHANNELS } from '../data/studioData';
 import type { StudioStrings } from '../i18n/translations';
@@ -30,7 +31,7 @@ export function MedallionRow({
       </div>
 
       <div className="medallion-strip">
-        {MEDALLION_CHANNELS.map((ch) => {
+        {MEDALLION_CHANNELS.map((ch, idx) => {
           const isReplay = ch.key === 'replay';
           const isActive = isReplay ? false : Boolean(config[ch.key]);
           const stateLabel = isReplay
@@ -45,6 +46,7 @@ export function MedallionRow({
               type="button"
               disabled={saving}
               data-active={isActive ? 'true' : 'false'}
+              style={{ '--stagger-i': idx } as CSSProperties}
               className={`medallion-card ${isActive ? 'active' : ''}`}
               onClick={() => {
                 if (isReplay) onReplayBoot();

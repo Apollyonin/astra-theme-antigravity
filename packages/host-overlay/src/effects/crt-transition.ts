@@ -1,4 +1,6 @@
+import type { PhasePreset } from '@ad-astra/design-tokens';
 import { isPrefersReducedMotion } from './canvas-fx';
+import { resolvePhaseWaveFamily } from './shockwave';
 
 export type CrtTransitionKind = 'chat' | 'subview' | 'settings';
 
@@ -17,7 +19,8 @@ export function clearCrtTransition(): void {
 export function playCrtViewTransition(
   enabled: boolean,
   motion: boolean,
-  kind: CrtTransitionKind = 'chat'
+  kind: CrtTransitionKind = 'chat',
+  preset?: PhasePreset
 ): void {
   if (
     !enabled ||
@@ -26,11 +29,12 @@ export function playCrtViewTransition(
     !document.body ||
     document.documentElement.classList.contains('adastra-booting')
   ) {
+    clearCrtTransition();
     return;
   }
 
   const now = Date.now();
-  if (now - lastTriggerTs < 180 && kind === lastTriggerKind) {
+  if (now - lastTriggerTs < 90 && kind === lastTriggerKind) {
     return;
   }
   lastTriggerTs = now;
@@ -58,11 +62,25 @@ export function playCrtViewTransition(
     }
   }
 
-  const tagMap: Record<CrtTransitionKind, string> = {
-    chat: 'CRT-01 // LOAD SESSION',
-    subview: 'CRT-01 // MODULE SYNC',
-    settings: 'SYS // CONFIG BAY',
+  const family = resolvePhaseWaveFamily(preset?.id);
+  const tagMapByFamily: Record<'orbital' | 'survey' | 'crt', Record<CrtTransitionKind, string>> = {
+    orbital: {
+      chat: 'CRT-01 // LOAD SESSION',
+      subview: 'CRT-01 // MODULE SYNC',
+      settings: 'SYS // CONFIG BAY',
+    },
+    survey: {
+      chat: 'SURVEY // DOSSIER LOAD',
+      subview: 'SURVEY // SECTOR SWITCH',
+      settings: 'SYS // LAB CONFIG',
+    },
+    crt: {
+      chat: '525i // ARCHIVE TAPE',
+      subview: '525i // CHANNEL SYNC',
+      settings: 'CRT // SERVICE MENU',
+    },
   };
+  const tagMap = tagMapByFamily[family];
 
   const wipe = document.createElement('div');
   wipe.id = 'adastra-crt-wipe';
@@ -70,6 +88,10 @@ export function playCrtViewTransition(
   wipe.setAttribute('role', 'presentation');
   wipe.setAttribute('aria-hidden', 'true');
   wipe.setAttribute('data-kind', kind);
+  wipe.setAttribute('data-family', family);
+  if (preset?.id) {
+    wipe.setAttribute('data-preset', preset.id);
+  }
   wipe.style.cssText = [
     `left:${left}px`,
     `top:${top}px`,
@@ -89,5 +111,5 @@ export function playCrtViewTransition(
   transitionTimer = window.setTimeout(() => {
     wipe.remove();
     transitionTimer = 0;
-  }, 440);
+  }, 390);
 }

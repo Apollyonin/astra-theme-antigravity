@@ -142,7 +142,7 @@ html[data-astra-engine="on"] .user-msg {
   border-radius: var(--astra-radius-md) !important;
   color: var(--astra-ink) !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05) !important;
-  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.16s var(--astra-ease-out) !important;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] [data-testid="user-message"] [data-astra-user-bubble="1"]:hover,
@@ -188,7 +188,7 @@ html[data-astra-engine="on"] .astra-thinking-card {
   padding: 8px 14px !important;
   color: var(--astra-ink-2) !important;
   font-family: var(--astra-font-ui) !important;
-  transition: border-color 0.16s ease, box-shadow 0.18s ease !important;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] [data-testid="thinking-block"]:hover,
@@ -206,7 +206,7 @@ html[data-astra-engine="on"] .astra-tool-card {
   border-radius: var(--astra-radius-sm) !important;
   padding: 8px 14px !important;
   color: var(--astra-ink) !important;
-  transition: border-color 0.16s ease, box-shadow 0.18s ease !important;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] [data-testid="tool-call-card"]:hover,

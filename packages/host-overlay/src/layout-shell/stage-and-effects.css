@@ -349,7 +349,10 @@ html[data-astra-engine="on"][data-astra-streaming="1"] .adastra-rib-beacon {
 .adastra-rib-eq i {
   display: block;
   width: 2px;
-  height: 4px;
+  height: 10px;
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+  transform: scaleY(0.24);
   background: var(--astra-teal);
   animation: adastraRibEq 1.2s ease-in-out infinite alternate;
 }
@@ -424,35 +427,110 @@ html.adastra-booting .adastra-tv-rollbar {
   animation-play-state: paused !important;
 }
 
-/* Phase-Swap Shockwave & Staggered Entrance */
+/* Phase-Swap Shockwave & 3-Family Signature Transitions */
 #adastra-phase-wave {
   position: fixed;
   inset: 0;
   z-index: 9999997;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 #adastra-phase-wave .adastra-pw-ring {
+  position: relative;
   width: 60px;
   height: 60px;
   border-radius: 50%;
   border: 2px solid var(--astra-accent);
   box-shadow: 0 0 28px var(--astra-ochre), inset 0 0 20px var(--astra-teal);
-  animation: adastraShockwave 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: adastraShockwave 0.62s var(--astra-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+#adastra-phase-wave .adastra-pw-ring-2 {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-width: 1.5px;
+  border-color: var(--astra-teal);
+  box-shadow: 0 0 18px var(--astra-teal);
+  animation: adastraPwRing2 0.66s var(--astra-ease-out) 0.05s forwards;
+}
+
+#adastra-phase-wave[data-family="survey"] .adastra-pw-ring {
+  border-color: var(--astra-accent);
+  box-shadow: 0 0 26px var(--astra-ochre), inset 0 0 18px var(--astra-ochre);
+}
+
+#adastra-phase-wave .adastra-pw-reticle {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  color: var(--astra-ochre);
+  will-change: transform, opacity;
+  opacity: 0;
+  animation: adastraPwReticleLock 0.60s var(--astra-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
 }
 
 #adastra-phase-wave .adastra-pw-beam {
   position: absolute;
   left: 0;
   right: 0;
+  top: 0;
   height: 3px;
+  will-change: transform, opacity;
   background: linear-gradient(90deg, var(--rh-accent), var(--rh-ochre), var(--rh-teal));
   box-shadow: 0 0 22px var(--astra-ochre);
   animation: adastraBeamSweep 0.52s var(--astra-ease-out) forwards;
+}
+
+#adastra-phase-wave[data-family="survey"] .adastra-pw-beam {
+  background: linear-gradient(90deg, transparent 0%, var(--astra-ochre) 30%, var(--astra-accent) 70%, transparent 100%);
+}
+
+#adastra-phase-wave .adastra-pw-crt-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 84% 72% at 50% 48%, rgba(240, 240, 240, 0.14) 0%, rgba(20, 20, 20, 0.22) 100%);
+  will-change: opacity;
+  opacity: 0;
+  animation: adastraPwCrtFlash 0.44s var(--astra-ease-out) forwards;
+}
+
+#adastra-phase-wave .adastra-pw-crt-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  background: linear-gradient(180deg, transparent 0%, rgba(240, 240, 240, 0.26) 45%, rgba(240, 240, 240, 0.48) 50%, rgba(240, 240, 240, 0.18) 60%, transparent 100%);
+  border-top: 1px solid rgba(240, 240, 240, 0.45);
+  border-bottom: 1px solid rgba(240, 240, 240, 0.35);
+  will-change: transform, opacity;
+  opacity: 0;
+  animation: adastraPwCrtBand 0.48s var(--astra-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+#adastra-phase-wave .adastra-pw-osd {
+  position: absolute;
+  top: 44px;
+  right: 26px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--astra-chrome);
+  color: var(--astra-chrome-ink);
+  border: 1px solid var(--astra-line);
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  will-change: transform, opacity;
+  opacity: 0;
+  animation: adastraPwOsd 0.62s var(--astra-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
 }
 
 /* 60fps CRT Vertical Dual-Scanline Transition (Conversation & Sub-view Switching) */
@@ -475,7 +553,7 @@ html.adastra-booting .adastra-tv-rollbar {
     transparent 0 2px,
     rgba(24, 26, 31, 0.085) 2px 3px
   );
-  animation: adastraCrtRaster 0.40s ease-out forwards;
+  animation: adastraCrtRaster 0.36s var(--astra-ease-out) forwards;
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] #adastra-crt-wipe .adastra-crt-raster {
@@ -521,7 +599,7 @@ html[data-astra-engine="on"][data-astra-preset="cathode"] #adastra-crt-wipe .ada
   border-bottom: 2px solid var(--astra-accent);
   background: linear-gradient(to bottom, transparent, rgba(229, 154, 56, 0.20), rgba(185, 58, 50, 0.14));
   box-shadow: 0 2px 10px var(--astra-accent-soft);
-  animation: adastraCrtBeamDown 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: adastraCrtBeamDown 0.34s var(--astra-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
 }
 
 #adastra-crt-wipe .adastra-crt-beam-up {
@@ -534,7 +612,7 @@ html[data-astra-engine="on"][data-astra-preset="cathode"] #adastra-crt-wipe .ada
   opacity: 0;
   border-top: 1.5px solid var(--astra-teal);
   background: linear-gradient(to top, transparent, rgba(116, 184, 174, 0.18));
-  animation: adastraCrtBeamUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+  animation: adastraCrtBeamUp 0.32s var(--astra-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)) 0.03s forwards;
 }
 
 html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset="stasis"]) #adastra-crt-wipe .adastra-crt-beam-up {
@@ -547,6 +625,15 @@ html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-pr
 
 html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-preset="cathode"]) #adastra-crt-wipe .adastra-crt-beam-up {
   background: linear-gradient(to top, transparent, rgba(154, 154, 154, 0.16));
+}
+
+#adastra-crt-wipe[data-family="survey"] .adastra-crt-tag {
+  color: var(--astra-ochre);
+}
+
+#adastra-crt-wipe[data-family="crt"] .adastra-crt-tag {
+  color: var(--astra-chrome-ink);
+  border-color: var(--astra-line);
 }
 
 #adastra-crt-wipe .adastra-crt-tag {
@@ -563,30 +650,30 @@ html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-pr
   letter-spacing: 0.14em;
   will-change: opacity;
   opacity: 0;
-  animation: adastraCrtTag 0.38s ease-out forwards;
+  animation: adastraCrtTag 0.34s var(--astra-ease-out) forwards;
 }
 
 /* Staggered UI Motion Language (Req 8) */
 html.adastra-entering #adastra-utility-pod-host {
-  animation: adastraSlideDown 0.36s var(--astra-ease-out) both;
+  animation: adastraSlideDown 0.34s var(--astra-ease-out) both;
 }
 html.adastra-entering #adastra-command-deck-host {
-  animation: adastraSlideDown 0.42s var(--astra-ease-out) 0.05s both;
+  animation: adastraSlideDown 0.38s var(--astra-ease-out) var(--astra-stagger-step, 36ms) both;
 }
 html.adastra-entering [data-astra-module="archive-drive"] {
-  animation: adastraSlideRight 0.42s var(--astra-ease-out) 0.04s both;
+  animation: adastraSlideRight 0.38s var(--astra-ease-out) var(--astra-stagger-step, 36ms) both;
 }
 html.adastra-entering [data-astra-module="crt-monitor"],
 html.adastra-entering main,
 html.adastra-entering .surface-composer {
-  animation: adastraUiReveal 0.46s var(--astra-ease-out) 0.08s both;
+  animation: adastraUiReveal 0.42s var(--astra-ease-out) calc(var(--astra-stagger-step, 36ms) * 2) both;
 }
 
 /* Subtle interactive motion inside telemetry stream & modal reveals */
-html[data-astra-engine="on"][data-astra-motion="1"] [data-astra-user-bubble="1"],
-html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="tool-call-card"],
-html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block"] {
-  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.16s var(--astra-ease-out);
+html[data-astra-engine="on"][data-astra-motion="on"] [data-astra-user-bubble="1"],
+html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="tool-call-card"],
+html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-block"] {
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 
 /* ==========================================================================
@@ -1231,7 +1318,7 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
 @keyframes adastraStripeFlow { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
 @keyframes adastraVertFlow { 0% { background-position: 0% 0%; } 100% { background-position: 0% 180%; } }
 @keyframes adastraBeaconPulse { from { opacity: 0.42; transform: scale(0.88); } to { opacity: 1; transform: scale(1.12); } }
-@keyframes adastraRibEq { from { height: 2px; opacity: 0.55; } to { height: 10px; opacity: 1; } }
+@keyframes adastraRibEq { from { transform: scaleY(0.24); opacity: 0.55; } to { transform: scaleY(1); opacity: 1; } }
 @keyframes adastraStageScan {
   0% { transform: translateY(0vh); opacity: 0; }
   8% { opacity: 0.09; }
@@ -1307,7 +1394,31 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   to { transform: scaleY(1); opacity: 1; }
 }
 @keyframes adastraShockwave { 0% { transform: scale(0.4); opacity: 0.95; } 100% { transform: scale(36); opacity: 0; } }
-@keyframes adastraBeamSweep { 0% { top: -4px; opacity: 0; } 18% { opacity: 1; } 100% { top: 100vh; opacity: 0; } }
+@keyframes adastraPwRing2 { 0% { transform: scale(0.5); opacity: 0.85; } 100% { transform: scale(26); opacity: 0; } }
+@keyframes adastraPwReticleLock {
+  0% { opacity: 0; transform: scale(1.38) rotate(-32deg); }
+  28% { opacity: 0.94; transform: scale(1) rotate(0deg); }
+  75% { opacity: 0.72; transform: scale(1.06) rotate(12deg); }
+  100% { opacity: 0; transform: scale(1.25) rotate(24deg); }
+}
+@keyframes adastraPwCrtFlash {
+  0% { opacity: 0; }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+@keyframes adastraPwCrtBand {
+  0% { transform: translate3d(0, 48vh, 0) scaleY(1.8); opacity: 0; }
+  18% { opacity: 0.92; }
+  78% { transform: translate3d(0, 12vh, 0) scaleY(0.75); opacity: 0.55; }
+  100% { transform: translate3d(0, -48px, 0) scaleY(0.4); opacity: 0; }
+}
+@keyframes adastraPwOsd {
+  0% { opacity: 0; transform: translate3d(0, -4px, 0); }
+  18% { opacity: 0.96; transform: translate3d(0, 0, 0); }
+  75% { opacity: 0.92; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(0, -2px, 0); }
+}
+@keyframes adastraBeamSweep { 0% { transform: translate3d(0, -6px, 0); opacity: 0; } 18% { opacity: 1; } 100% { transform: translate3d(0, 100vh, 0); opacity: 0; } }
 @keyframes adastraUiReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes adastraSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes adastraSlideRight { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
@@ -1353,6 +1464,41 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   100% { transform: translate3d(0, 100vh, 0); }
 }
 
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-ripples,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-compass,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-horizon,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-vernier,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-station,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-satellite,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-medallion,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-counter-ring,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-survey-arc,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-tv-testcard {
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-tv-rollbar,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-ripples .adastra-spin-slow,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-ripples .adastra-spin-rev,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-compass .adastra-compass-outer,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-compass .adastra-compass-inner,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-scanline,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-cm-accent,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-rib-beacon,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-rib-eq i,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-eh-rings,
+html[data-astra-engine="on"][data-astra-motion="off"] .adastra-eh-stripe,
+html[data-astra-engine="on"][data-astra-motion="off"][data-astra-streaming="1"] .surface-composer-card::before,
+html[data-astra-engine="on"][data-astra-motion="off"][data-astra-streaming="1"] .surface-composer::before,
+html[data-astra-engine="on"][data-astra-motion="off"] #adastra-phase-wave *,
+html[data-astra-engine="on"][data-astra-motion="off"] #adastra-crt-wipe *,
+html[data-astra-engine="on"][data-astra-motion="off"] #adastra-splash-root *,
+html[data-astra-engine="on"][data-astra-motion="off"].adastra-entering * {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .adastra-tv-rollbar,
   .adastra-stage-ripples,
@@ -1361,6 +1507,10 @@ html[data-astra-engine="on"][data-astra-motion="1"] [data-testid="thinking-block
   .adastra-stage-vernier,
   .adastra-stage-station,
   .adastra-stage-satellite,
+  .adastra-stage-medallion,
+  .adastra-stage-counter-ring,
+  .adastra-stage-survey-arc,
+  .adastra-tv-testcard,
   .adastra-stage-ripples .adastra-spin-slow,
   .adastra-stage-ripples .adastra-spin-rev,
   .adastra-stage-compass .adastra-compass-outer,

@@ -138,6 +138,15 @@ function renderSharedFoundationVars(): string {
     `  --astra-chassis-shadow: ${SHADOW_TOKENS.chassisShadow};`,
     `  --astra-ease-out: ${MOTION_TOKENS.easeOut};`,
     `  --astra-ease-cinema: ${MOTION_TOKENS.easeCinema};`,
+    `  --astra-ease-spring: ${MOTION_TOKENS.easeSpring};`,
+    `  --astra-ease-exit: ${MOTION_TOKENS.easeExit};`,
+    `  --astra-ease-snap: ${MOTION_TOKENS.easeSnap};`,
+    `  --astra-dur-instant: ${MOTION_TOKENS.durInstant};`,
+    `  --astra-dur-fast: ${MOTION_TOKENS.durFast};`,
+    `  --astra-dur-base: ${MOTION_TOKENS.durBase};`,
+    `  --astra-dur-slow: ${MOTION_TOKENS.durSlow};`,
+    `  --astra-dur-exit: ${MOTION_TOKENS.durExit};`,
+    `  --astra-stagger-step: ${MOTION_TOKENS.staggerStep};`,
     `  --astra-space-scale: ${d.scale};`,
     `  --astra-chat-gap: ${d.chatGap};`,
     `  --astra-msg-pad-y: ${d.msgPadY};`,
@@ -196,6 +205,26 @@ export function generateTokensCss(): string {
     lines.push('}');
   }
 
+  const reducedMotionVars = [
+    '  --astra-dur-instant: 0.01ms;',
+    '  --astra-dur-fast: 0.01ms;',
+    '  --astra-dur-base: 0.01ms;',
+    '  --astra-dur-slow: 0.01ms;',
+    '  --astra-dur-exit: 0.01ms;',
+    '  --astra-stagger-step: 0ms;',
+  ].join('\n');
+
+  lines.push('');
+  lines.push('html[data-astra-engine="on"][data-astra-motion="off"] {');
+  lines.push(reducedMotionVars);
+  lines.push('}');
+  lines.push('');
+  lines.push('@media (prefers-reduced-motion: reduce) {');
+  lines.push('  html[data-astra-engine="on"] {');
+  lines.push(reducedMotionVars);
+  lines.push('  }');
+  lines.push('}');
+
   lines.push('');
   return lines.join('\n');
 }
@@ -217,6 +246,26 @@ export function generateStudioTokensCss(): string {
     lines.push(renderPresetVars(preset));
     lines.push('}');
   }
+
+  const studioReducedVars = [
+    '  --astra-dur-instant: 0.01ms;',
+    '  --astra-dur-fast: 0.01ms;',
+    '  --astra-dur-base: 0.01ms;',
+    '  --astra-dur-slow: 0.01ms;',
+    '  --astra-dur-exit: 0.01ms;',
+    '  --astra-stagger-step: 0ms;',
+  ].join('\n');
+
+  lines.push('');
+  lines.push(':root[data-astra-motion="off"] {');
+  lines.push(studioReducedVars);
+  lines.push('}');
+  lines.push('');
+  lines.push('@media (prefers-reduced-motion: reduce) {');
+  lines.push('  :root {');
+  lines.push(studioReducedVars);
+  lines.push('  }');
+  lines.push('}');
 
   lines.push('');
   return lines.join('\n');

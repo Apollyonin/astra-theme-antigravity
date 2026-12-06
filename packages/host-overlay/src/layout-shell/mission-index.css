@@ -90,7 +90,7 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
   font-size: 12.5px !important;
   font-weight: 600 !important;
   line-height: 1.3 !important;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s var(--astra-ease-out) !important;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring) !important;
 }
 
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] *:not(.agy-row-actions),
@@ -152,9 +152,13 @@ html[data-astra-engine="on"][data-astra-preset="cathode"] div[data-testid="conve
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]):hover {
   border-color: var(--astra-accent) !important;
   color: var(--astra-ink) !important;
-  padding-left: 16px !important;
   box-shadow: none !important;
-  transform: translateX(2px);
+  transform: translate3d(3px, 0, 0);
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]):active {
+  transform: translate3d(1px, 0, 0) scale(0.99);
+  transition-duration: var(--astra-dur-instant, 90ms) !important;
 }
 
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]):hover::before {

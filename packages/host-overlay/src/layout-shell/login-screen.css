@@ -155,7 +155,7 @@ html[data-astra-engine="on"] a[data-astra-login-btn="primary"] {
   font-weight: 700 !important;
   opacity: 1 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease !important;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:disabled,
@@ -185,8 +185,9 @@ html[data-astra-engine="on"] a[data-astra-login-btn="primary"]:hover {
 html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="primary"]:not(:disabled):not([aria-disabled="true"]):active,
 html[data-astra-engine="on"] button[data-astra-login-btn="primary"]:not(:disabled):not([aria-disabled="true"]):active,
 html[data-astra-engine="on"] a[data-astra-login-btn="primary"]:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.985) !important;
   border-bottom-width: 1.5px !important;
+  transition-duration: var(--astra-dur-instant, 90ms) !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"],
@@ -207,7 +208,7 @@ html[data-astra-engine="on"] a[data-astra-login-btn="secondary"] {
   font-weight: 600 !important;
   opacity: 1 !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease !important;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"] *,
@@ -223,6 +224,14 @@ html[data-astra-engine="on"] a[data-astra-login-btn="secondary"]:hover {
   border-color: var(--astra-accent) !important;
   background-color: var(--astra-side) !important;
   transform: translateY(-1px);
+}
+
+html[data-astra-engine="on"] [data-astra-module="login-card"] [data-astra-login-btn="secondary"]:not(:disabled):active,
+html[data-astra-engine="on"] button[data-astra-login-btn="secondary"]:not(:disabled):active,
+html[data-astra-engine="on"] a[data-astra-login-btn="secondary"]:active {
+  transform: translateY(1px) scale(0.985) !important;
+  border-bottom-width: 1.5px !important;
+  transition-duration: var(--astra-dur-instant, 90ms) !important;
 }
 
 html[data-astra-engine="on"] [data-astra-login-help="1"] {

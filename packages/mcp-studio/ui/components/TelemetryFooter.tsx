@@ -46,7 +46,7 @@ export function TelemetryFooter({
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '4.4.6';
+  const studioVer = status.studioVersion || '4.5.0';
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
   if (installingUpdate) {

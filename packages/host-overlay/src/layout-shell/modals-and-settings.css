@@ -101,7 +101,7 @@ html[data-astra-engine="on"] .settings-modal-container aside button {
   border-radius: var(--astra-radius-sm) !important;
   font-family: var(--astra-font-ui) !important;
   font-weight: 600 !important;
-  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) aside button:hover,
@@ -253,13 +253,21 @@ html[data-astra-engine="on"] button.bg-primary.border {
   border-bottom-width: 2.5px !important;
   font-weight: 600 !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease !important;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] a.bg-primary:hover,
 html[data-astra-engine="on"] button.bg-primary:hover,
 html[data-astra-engine="on"] button.bg-primary.border:hover {
   background-color: var(--astra-accent-hover) !important;
+  transform: translateY(-1px);
+}
+
+html[data-astra-engine="on"] a.bg-primary:active,
+html[data-astra-engine="on"] button.bg-primary:active,
+html[data-astra-engine="on"] button.bg-primary.border:active {
+  transform: translateY(1px) scale(0.985) !important;
+  transition-duration: var(--astra-dur-instant, 90ms) !important;
 }
 
 /* Tactile Switches: Crisp Track Contrast & Opaque High-Contrast Thumbs (Rescued from .bg-background reset) */
@@ -268,7 +276,7 @@ html[data-astra-engine="on"] [role="switch"] {
   -webkit-appearance: none !important;
   appearance: none !important;
   border-radius: 9999px !important;
-  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] button[role="switch"][data-state="unchecked"],
@@ -305,6 +313,7 @@ html[data-astra-engine="on"] [role="switch"] span[data-state] {
   border: 1.5px solid rgba(20, 22, 26, 0.36) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32) !important;
   opacity: 1 !important;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"][data-astra-preset="stasis"] [role="switch"][data-state="checked"] > span,
@@ -423,7 +432,7 @@ html[data-astra-engine="on"] button[aria-pressed] {
   border: 1.5px solid var(--astra-side-border) !important;
   border-bottom-width: 2px !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
-  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring) !important;
 }
 
 html[data-astra-engine="on"] :where(button.bg-secondary, button.bg-muted, button.border):not(.bg-primary):not([role="switch"]):not([data-astra-send-btn="1"]):not([data-astra-login-btn]):not([data-testid="conversation-row-sidebar"]):hover,
@@ -433,6 +442,15 @@ html[data-astra-engine="on"] [role="tablist"] button:hover,
 html[data-astra-engine="on"] button[aria-pressed]:hover {
   border-color: var(--astra-accent) !important;
   background-color: var(--astra-bg-2) !important;
+}
+
+html[data-astra-engine="on"] :where(button.bg-secondary, button.bg-muted, button.border):not(.bg-primary):not([role="switch"]):not([data-astra-send-btn="1"]):not([data-astra-login-btn]):not([data-testid="conversation-row-sidebar"]):active,
+html[data-astra-engine="on"] [role="dialog"]:not(#adastra-splash-root) button[role="combobox"]:active,
+html[data-astra-engine="on"] main button[role="combobox"]:active,
+html[data-astra-engine="on"] [role="tablist"] button:active,
+html[data-astra-engine="on"] button[aria-pressed]:active {
+  transform: translateY(1px) scale(0.985) !important;
+  transition-duration: var(--astra-dur-instant, 90ms) !important;
 }
 
 html[data-astra-engine="on"] button[aria-pressed="true"],

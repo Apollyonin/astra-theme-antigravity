@@ -214,6 +214,7 @@ export class AstraStateStore {
     root.setAttribute('data-astra-engine', cfg.enabled ? 'on' : 'off');
     root.setAttribute('data-astra-preset', preset.id);
     root.setAttribute('data-astra-density', cfg.density || 'standard');
+    root.setAttribute('data-astra-motion', cfg.motion ? 'on' : 'off');
     if (preset.polarity === 'dark') {
       root.setAttribute('data-astra-dark', '1');
     } else {

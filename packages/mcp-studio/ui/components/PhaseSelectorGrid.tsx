@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import {
   buildTriStripe,
   PRESETS,
@@ -40,7 +41,7 @@ export function PhaseSelectorGrid({
       </div>
 
       <div className="phase-grid-12">
-        {PHASE_META_CARDS.map((meta) => {
+        {PHASE_META_CARDS.map((meta, idx) => {
           const preset =
             presets.find((p) => p.id === meta.id) ||
             PRESETS.find((p) => p.id === meta.id) ||
@@ -61,6 +62,7 @@ export function PhaseSelectorGrid({
               type="button"
               disabled={saving}
               data-active={isActive ? 'true' : 'false'}
+              style={{ '--stagger-i': idx } as CSSProperties}
               className={`phase-tile ${meta.spanClass} ${isActive ? 'active' : ''}`}
               onClick={() => onSelectPhase(preset)}
             >

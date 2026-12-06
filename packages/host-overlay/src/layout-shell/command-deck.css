@@ -6,7 +6,7 @@ html[data-astra-engine="on"] .surface-composer {
   border-radius: var(--astra-radius-lg) !important;
   background: var(--astra-side-elev) !important;
   box-shadow: var(--astra-bevel-raised), var(--astra-shadow-composer) !important;
-  transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.2s var(--astra-ease-out) !important;
+  transition: box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out), border-color var(--astra-dur-base, 240ms) var(--astra-ease-out), transform var(--astra-dur-base, 240ms) var(--astra-ease-out) !important;
   overflow: visible !important;
 }
 
@@ -43,21 +43,23 @@ html[data-astra-engine="on"] .surface-composer-card::before {
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  height: 3.5px !important;
+  height: 4px !important;
+  transform-origin: top center;
+  transform: scaleY(0.875);
   background: var(--astra-tri-stripe) !important;
   background-size: 100% 100% !important;
   z-index: 3 !important;
   pointer-events: none !important;
-  transition: height 0.2s ease, filter 0.2s ease !important;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-out), filter var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] .surface-composer:focus-within .surface-composer-card::before {
-  height: 4px !important;
+  transform: scaleY(1);
   filter: saturate(1.12) brightness(1.06);
 }
 
 html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer-card::before {
-  height: 4px !important;
+  transform: scaleY(1);
   background: linear-gradient(90deg, var(--astra-accent) 0 18%, var(--astra-ochre) 18% 36%, var(--astra-teal) 36% 52%, var(--astra-accent) 52% 70%, var(--astra-ochre) 70% 86%, var(--astra-teal) 86% 100%) !important;
   background-size: 200% 100% !important;
   animation: adastraStripeFlow 1.4s linear infinite !important;
@@ -97,7 +99,7 @@ html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"]:not(
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
   opacity: 1 !important;
   overflow: hidden !important;
-  transition: transform 0.16s var(--astra-ease-out), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease !important;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] [data-astra-send-btn="1"]:disabled,
@@ -166,7 +168,7 @@ html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"]:not(
   color: #f4f2ea !important;
   border-color: var(--astra-ochre, #e59a38) !important;
   box-shadow: 0 0 0 3px var(--astra-accent-soft) !important;
-  transform: translateY(-1px) scale(1.04);
+  transform: translate3d(0, -1px, 0) scale(1.05);
 }
 
 html[data-astra-engine="on"] [data-astra-send-btn="1"]:not(:disabled):not([aria-disabled="true"]):active,
@@ -176,7 +178,8 @@ html[data-astra-engine="on"] .surface-composer button[aria-label*="Send"]:not([a
 html[data-astra-engine="on"] .surface-composer button[aria-label*="发送"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):active,
 html[data-astra-engine="on"] .surface-composer button[aria-label*="Submit"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):active,
 html[data-astra-engine="on"] .surface-composer button[aria-label*="提交"]:not([aria-haspopup]):not(:disabled):not([aria-disabled="true"]):active {
-  transform: translateY(1px) scale(0.95) !important;
+  transform: translate3d(0, 1px, 0) scale(0.94) !important;
+  transition-duration: var(--astra-dur-instant, 90ms) !important;
 }
 
 /* Dark Polarity Send Key: High-contrast Lunar Ivory keycap on Obsidian Chrome (disabled -> recessed dark key) */

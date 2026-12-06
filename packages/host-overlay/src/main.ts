@@ -209,7 +209,7 @@ class AdAstraRuntime {
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
     if (withWave && cfg.enabled) {
-      safeRun('shockwave', () => playPhaseWave(cfg.enabled, cfg.motion));
+      safeRun('shockwave', () => playPhaseWave(cfg.enabled, cfg.motion, preset));
     }
     if (!cfg.enabled) {
       safeRun('dismissEffects', () => {
@@ -334,7 +334,7 @@ class AdAstraRuntime {
       },
       onViewSwitch: (kind) => {
         const cfg = this.store.getConfig();
-        playCrtViewTransition(cfg.enabled, cfg.motion, kind);
+        playCrtViewTransition(cfg.enabled, cfg.motion, kind, this.store.getActivePreset());
       },
     });
   }
@@ -358,7 +358,7 @@ class AdAstraRuntime {
       playBootSplash(this.store.getActivePreset(), this.store.getConfig().sound, this.store.getConfig().motion);
     } else if (outcome?.commandToRun === 'test_shockwave') {
       const cfg = this.store.getConfig();
-      playPhaseWave(cfg.enabled, cfg.motion);
+      playPhaseWave(cfg.enabled, cfg.motion, this.store.getActivePreset());
     }
   }
 
@@ -368,7 +368,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '4.4.6',
+      version: '4.5.0',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -431,7 +431,7 @@ class AdAstraRuntime {
       dismissBoot: () => dismissBootSplash(false, this.store.getConfig().motion),
       triggerCrtTransition: (kind: CrtTransitionKind = 'chat') => {
         const cfg = this.store.getConfig();
-        playCrtViewTransition(cfg.enabled, cfg.motion, kind);
+        playCrtViewTransition(cfg.enabled, cfg.motion, kind, this.store.getActivePreset());
       },
       triggerLoginTransition: (phase: LoginTransitionPhase = 'workstation-enter') => {
         const cfg = this.store.getConfig();
@@ -495,10 +495,10 @@ class AdAstraRuntime {
           const k = String(e.key || '').toLowerCase();
           if (k === 'n' && !e.shiftKey) {
             const cfg = this.store.getConfig();
-            playCrtViewTransition(cfg.enabled, cfg.motion, 'chat');
+            playCrtViewTransition(cfg.enabled, cfg.motion, 'chat', this.store.getActivePreset());
           } else if (e.key === ',') {
             const cfg = this.store.getConfig();
-            playCrtViewTransition(cfg.enabled, cfg.motion, 'settings');
+            playCrtViewTransition(cfg.enabled, cfg.motion, 'settings', this.store.getActivePreset());
           }
         }
         if (e.key === 'Escape' && document.getElementById('adastra-splash-root')) {
@@ -549,15 +549,15 @@ class AdAstraRuntime {
             'div[data-testid="conversation-row-sidebar"], a[data-testid="new-conversation-button"], button[data-testid="app-icon-new-conversation-button"]'
           )
         ) {
-          playCrtViewTransition(cfg.enabled, cfg.motion, 'chat');
+          playCrtViewTransition(cfg.enabled, cfg.motion, 'chat', this.store.getActivePreset());
         } else if (
           target.closest(
             '[data-testid="sidebar-navigation-items"] a, [data-testid="sidebar-navigation-items"] button, .agy-aux-tab'
           )
         ) {
-          playCrtViewTransition(cfg.enabled, cfg.motion, 'subview');
+          playCrtViewTransition(cfg.enabled, cfg.motion, 'subview', this.store.getActivePreset());
         } else if (target.closest('button[data-testid="settings-button"]')) {
-          playCrtViewTransition(cfg.enabled, cfg.motion, 'settings');
+          playCrtViewTransition(cfg.enabled, cfg.motion, 'settings', this.store.getActivePreset());
         } else if (target.closest('[data-astra-login-btn]')) {
           markAuthHandoff();
           document.documentElement.setAttribute('data-astra-login-state', 'authenticating');
