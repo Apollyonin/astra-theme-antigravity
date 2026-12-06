@@ -83,7 +83,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '1.0.4',
+  studioVersion: '1.0.5',
   updatedAt: '',
 };
 
@@ -164,7 +164,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.0.4' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.0.5' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -306,8 +306,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.0.4',
-          latestVersion: status.studioVersion || '1.0.4',
+          currentVersion: status.studioVersion || '1.0.5',
+          latestVersion: status.studioVersion || '1.0.5',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -358,8 +358,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.0.4',
-          latestVersion: status.studioVersion || '1.0.4',
+          currentVersion: status.studioVersion || '1.0.5',
+          latestVersion: status.studioVersion || '1.0.5',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -435,8 +435,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '1.0.4',
-        installedVersion: status.studioVersion || '1.0.4',
+        previousVersion: status.studioVersion || '1.0.5',
+        installedVersion: status.studioVersion || '1.0.5',
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -458,7 +458,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '1.0.4';
+    const currentVer = status.studioVersion || '1.0.5';
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
