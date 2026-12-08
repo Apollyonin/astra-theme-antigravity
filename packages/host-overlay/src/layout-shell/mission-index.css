@@ -45,6 +45,7 @@ html[data-astra-engine="on"] [data-astra-module="archive-drive"] {
   padding: 8px 6px 10px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
+  contain: layout style;
 }
 
 html[data-astra-engine="on"] [data-astra-module="archive-list-body"] {
@@ -52,6 +53,7 @@ html[data-astra-engine="on"] [data-astra-module="archive-list-body"] {
   min-height: 0 !important;
   padding-top: 4px !important;
   padding-bottom: 6px !important;
+  contain: layout style;
 }
 
 html[data-astra-engine="on"] div[role="navigation"] .bg-sidebar:not([data-testid="conversation-row-sidebar"]) {
@@ -80,6 +82,7 @@ html[data-astra-engine="on"] div[role="navigation"] [class*="group/section-heade
 /* Magnetic Diskette Archive Cards */
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
   position: relative !important;
+  contain: layout style;
   border-radius: var(--astra-radius-sm) !important;
   border: 1px solid var(--astra-line) !important;
   background: var(--astra-side-elev) !important;
@@ -90,7 +93,11 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
   font-size: 12.5px !important;
   font-weight: 600 !important;
   line-height: 1.3 !important;
-  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring) !important;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring) !important;
+}
+
+html[data-astra-engine="on"].adastra-interacting div[data-testid="conversation-row-sidebar"] {
+  transition: none !important;
 }
 
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] *:not(.agy-row-actions),
@@ -105,6 +112,7 @@ html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] *::afte
 html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] .agy-row-actions {
   opacity: 0 !important;
   pointer-events: none !important;
+  z-index: 2 !important;
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -274,4 +282,287 @@ html[data-astra-engine="on"] a[data-testid="new-conversation-button"] {
   color: #f4f2ea !important;
   border: 1px solid rgba(244, 242, 234, 0.2) !important;
   border-bottom: 3px solid var(--astra-accent) !important;
+}
+
+/* ==========================================================================
+   Ad Astra // Bespoke Sidebar Task Status Indicators
+   (Running / Scheduled / Updated / Completed / Waiting)
+   ========================================================================== */
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] {
+  --astra-task-run-ring: var(--astra-accent);
+  --astra-task-run-core: var(--astra-ochre);
+  --astra-task-sched-dial: #3d857b;
+  --astra-task-sched-hand: var(--astra-ochre);
+  --astra-task-done-fg: #347d73;
+  --astra-task-done-ring: var(--astra-teal);
+  --astra-task-wait-fg: #c97d1a;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-selected="true"],
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"].bg-sidebar-secondary,
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][aria-selected="true"] {
+  --astra-task-run-ring: var(--astra-ochre);
+  --astra-task-run-core: var(--astra-teal);
+  --astra-task-sched-dial: var(--astra-teal);
+  --astra-task-sched-hand: var(--astra-ochre);
+  --astra-task-done-fg: var(--astra-teal);
+  --astra-task-done-ring: var(--astra-teal);
+  --astra-task-wait-fg: var(--astra-ochre);
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] div[data-testid="conversation-row-sidebar"] {
+  --astra-task-run-ring: var(--astra-accent);
+  --astra-task-run-core: var(--astra-ochre);
+  --astra-task-sched-dial: var(--astra-teal);
+  --astra-task-sched-hand: var(--astra-ochre);
+  --astra-task-done-fg: var(--astra-teal);
+  --astra-task-done-ring: var(--astra-teal);
+  --astra-task-wait-fg: var(--astra-ochre);
+}
+
+/* Group 2: Pure Orange Survey Palette (RL-03 Rhine / RL-04 Stasis) — Zero Teal */
+html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset="stasis"]) div[data-testid="conversation-row-sidebar"] {
+  --astra-task-run-ring: var(--astra-accent);
+  --astra-task-run-core: var(--astra-ochre);
+  --astra-task-sched-dial: var(--astra-ochre);
+  --astra-task-sched-hand: var(--astra-accent);
+  --astra-task-done-fg: var(--astra-accent);
+  --astra-task-done-ring: var(--astra-ochre);
+  --astra-task-wait-fg: var(--astra-ochre);
+}
+
+html[data-astra-engine="on"][data-astra-preset="rhine"] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"]) {
+  --astra-task-run-ring: var(--astra-ochre);
+  --astra-task-run-core: #faf6ec;
+  --astra-task-sched-dial: var(--astra-ochre);
+  --astra-task-sched-hand: var(--astra-accent);
+  --astra-task-done-fg: var(--astra-ochre);
+  --astra-task-done-ring: var(--astra-accent);
+}
+
+/* Group 3: 525i CRT Monochrome (RL-05 Monochrome / RL-06 Cathode) — Pure Grayscale */
+html[data-astra-engine="on"][data-astra-preset="monochrome"] div[data-testid="conversation-row-sidebar"] {
+  --astra-task-run-ring: #141414;
+  --astra-task-run-core: #5c5c5c;
+  --astra-task-sched-dial: #383838;
+  --astra-task-sched-hand: #141414;
+  --astra-task-done-fg: #181818;
+  --astra-task-done-ring: #6e6e6e;
+  --astra-task-wait-fg: #303030;
+}
+
+html[data-astra-engine="on"][data-astra-preset="monochrome"] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"]),
+html[data-astra-engine="on"][data-astra-preset="cathode"] div[data-testid="conversation-row-sidebar"] {
+  --astra-task-run-ring: #f0f0f0;
+  --astra-task-run-core: #a8a8a8;
+  --astra-task-sched-dial: #d4d4d4;
+  --astra-task-sched-hand: #f0f0f0;
+  --astra-task-done-fg: #e6e6e6;
+  --astra-task-done-ring: #9e9e9e;
+  --astra-task-wait-fg: #f0f0f0;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-status="running"]:not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]) {
+  border-color: color-mix(in srgb, var(--astra-ochre) 54%, var(--astra-line)) !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:is([data-astra-row-status="updated"], [data-astra-row-status="completed"]):not([data-selected="true"]):not(.bg-sidebar-secondary):not([aria-selected="true"]) {
+  border-color: color-mix(in srgb, var(--astra-task-done-fg) 42%, var(--astra-line)) !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator] {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  flex-shrink: 0 !important;
+  margin-left: 6px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  z-index: 1 !important;
+  animation: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  transition: opacity var(--astra-dur-instant, 90ms) ease !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator] > *,
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator] svg,
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-svg-hidden="1"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-svg-hidden="1"] {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"]:hover [data-astra-task-indicator],
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-badge-fallback="1"]:hover::after {
+  opacity: 0 !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator]::before,
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator]::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 16px !important;
+  height: 16px !important;
+  pointer-events: none !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  -webkit-mask-size: 16px 16px !important;
+  mask-size: 16px 16px !important;
+  transform-origin: 50% 50% !important;
+}
+
+/* 1. Running / Streaming: Orbital Telemetry Reticle + Pulsing Rhine Core */
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="running"]::before {
+  background-color: var(--astra-task-run-ring) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M8 1.5A6.5 6.5 0 0 1 14.3 6.3M8 14.5A6.5 6.5 0 0 1 1.7 9.7M8 0.5V2.6M8 13.4V15.5'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M8 1.5A6.5 6.5 0 0 1 14.3 6.3M8 14.5A6.5 6.5 0 0 1 1.7 9.7M8 0.5V2.6M8 13.4V15.5'/%3E%3C/svg%3E") !important;
+  will-change: transform;
+  animation: adastraTaskOrbitSpin 2.2s linear infinite !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="running"]::after {
+  background-color: var(--astra-task-run-core) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 4.6L11.4 8L8 11.4L4.6 8Z'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 4.6L11.4 8L8 11.4L4.6 8Z'/%3E%3C/svg%3E") !important;
+  will-change: transform, opacity;
+  animation: adastraTaskCorePulse 1.35s var(--astra-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) infinite alternate !important;
+}
+
+/* 2. Scheduled / Cron / Timer: Precision Aerospace Chronometer */
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="scheduled"]::before {
+  background-color: var(--astra-task-sched-dial) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='black' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='5.2' stroke-width='1.4'/%3E%3Cpath stroke-width='1.4' d='M6.6 1.1H9.4M8 1.1V2.8M8 3.6V4.6M8 11.4V12.4M3.6 8H4.6M11.4 8H12.4'/%3E%3C/g%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='black' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='5.2' stroke-width='1.4'/%3E%3Cpath stroke-width='1.4' d='M6.6 1.1H9.4M8 1.1V2.8M8 3.6V4.6M8 11.4V12.4M3.6 8H4.6M11.4 8H12.4'/%3E%3C/g%3E%3C/svg%3E") !important;
+  will-change: opacity;
+  animation: adastraTaskCadence 3.2s ease-in-out infinite alternate !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="scheduled"]::after {
+  background-color: var(--astra-task-sched-hand) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='1.35' fill='black'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.45' stroke-linecap='square' d='M8 8V4.2M8 8V9.6'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='1.35' fill='black'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.45' stroke-linecap='square' d='M8 8V4.2M8 8V9.6'/%3E%3C/svg%3E") !important;
+  will-change: transform;
+  animation: adastraTaskClockSweep 4.8s steps(12, end) infinite !important;
+}
+
+/* 3. Updated / Unread: Rhine Lab Diamond Beacon + Caliper Hairlines */
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="updated"]::before {
+  background-color: var(--astra-task-done-fg) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 2.2L13.8 8L8 13.8L2.2 8Z'/%3E%3Cpath fill='black' d='M8 5.1L10.9 8L8 10.9L5.1 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.3' stroke-linecap='square' d='M0.8 8H2.2M13.8 8H15.2'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 2.2L13.8 8L8 13.8L2.2 8Z'/%3E%3Cpath fill='black' d='M8 5.1L10.9 8L8 10.9L5.1 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.3' stroke-linecap='square' d='M0.8 8H2.2M13.8 8H15.2'/%3E%3C/svg%3E") !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="updated"]::after {
+  background-color: var(--astra-task-done-ring) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.2' d='M8 1.5L14.5 8L8 14.5L1.5 8Z'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.2' d='M8 1.5L14.5 8L8 14.5L1.5 8Z'/%3E%3C/svg%3E") !important;
+  will-change: transform, opacity;
+  animation: adastraTaskDonePing 3.2s var(--astra-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) infinite !important;
+}
+
+/* 4. Completed: Chamfered Octagonal Checkmark Stamp */
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="completed"]::before {
+  background-color: var(--astra-task-done-fg) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' stroke-linejoin='miter' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' stroke-linejoin='miter' d='M4.9 8.2L7.1 10.4L11.3 5.8'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' stroke-linejoin='miter' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' stroke-linejoin='miter' d='M4.9 8.2L7.1 10.4L11.3 5.8'/%3E%3C/svg%3E") !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="completed"]::after {
+  background-color: var(--astra-task-done-ring) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.15' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.15' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3C/svg%3E") !important;
+  will-change: transform, opacity;
+  animation: adastraTaskDonePing 3.2s var(--astra-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) infinite !important;
+}
+
+/* 5. Waiting / Needs Attention: Solar Amber Telemetry Diamond */
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="waiting"]::before {
+  background-color: var(--astra-task-wait-fg) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 1.6L14.4 8L8 14.4L1.6 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' d='M8 4.8V8.6'/%3E%3Crect x='7.2' y='10.1' width='1.6' height='1.6' fill='black'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 1.6L14.4 8L8 14.4L1.6 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' d='M8 4.8V8.6'/%3E%3Crect x='7.2' y='10.1' width='1.6' height='1.6' fill='black'/%3E%3C/svg%3E") !important;
+  will-change: transform, opacity;
+  animation: adastraTaskCorePulse 1.6s ease-in-out infinite alternate !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"] [data-astra-task-indicator="waiting"]::after {
+  display: none !important;
+}
+
+/* Row-level Fallback Badge (never touches ::before left accent rail) */
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-badge-fallback="1"]::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  margin-top: -8px !important;
+  width: 16px !important;
+  height: 16px !important;
+  pointer-events: none !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  -webkit-mask-size: 16px 16px !important;
+  mask-size: 16px 16px !important;
+  transform-origin: 50% 50% !important;
+  z-index: 1 !important;
+  transition: opacity var(--astra-dur-instant, 90ms) ease !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-badge-fallback="1"][data-astra-row-status="running"]::after {
+  background-color: var(--astra-task-run-ring) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M8 1.5A6.5 6.5 0 0 1 14.3 6.3M8 14.5A6.5 6.5 0 0 1 1.7 9.7M8 0.5V2.6M8 13.4V15.5'/%3E%3Cpath fill='black' d='M8 5.2L10.8 8L8 10.8L5.2 8Z'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M8 1.5A6.5 6.5 0 0 1 14.3 6.3M8 14.5A6.5 6.5 0 0 1 1.7 9.7M8 0.5V2.6M8 13.4V15.5'/%3E%3Cpath fill='black' d='M8 5.2L10.8 8L8 10.8L5.2 8Z'/%3E%3C/svg%3E") !important;
+  will-change: transform;
+  animation: adastraTaskOrbitSpin 2.2s linear infinite !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-badge-fallback="1"][data-astra-row-status="scheduled"]::after {
+  background-color: var(--astra-task-sched-dial) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='black' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='5.2' stroke-width='1.4'/%3E%3Cpath stroke-width='1.4' d='M6.6 1.1H9.4M8 1.1V2.8M8 8V4.6M8 8L10.4 9.6'/%3E%3C/g%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='black' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='5.2' stroke-width='1.4'/%3E%3Cpath stroke-width='1.4' d='M6.6 1.1H9.4M8 1.1V2.8M8 8V4.6M8 8L10.4 9.6'/%3E%3C/g%3E%3C/svg%3E") !important;
+  will-change: opacity;
+  animation: adastraTaskCadence 3.2s ease-in-out infinite alternate !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-badge-fallback="1"][data-astra-row-status="updated"]::after {
+  background-color: var(--astra-task-done-fg) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 2.2L13.8 8L8 13.8L2.2 8Z'/%3E%3Cpath fill='black' d='M8 5.1L10.9 8L8 10.9L5.1 8Z'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 2.2L13.8 8L8 13.8L2.2 8Z'/%3E%3Cpath fill='black' d='M8 5.1L10.9 8L8 10.9L5.1 8Z'/%3E%3C/svg%3E") !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-badge-fallback="1"][data-astra-row-status="completed"]::after {
+  background-color: var(--astra-task-done-fg) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M4.9 8.2L7.1 10.4L11.3 5.8'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M4.9 8.2L7.1 10.4L11.3 5.8'/%3E%3C/svg%3E") !important;
+}
+
+html[data-astra-engine="on"] div[data-testid="conversation-row-sidebar"][data-astra-row-badge-fallback="1"][data-astra-row-status="waiting"]::after {
+  background-color: var(--astra-task-wait-fg) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 1.6L14.4 8L8 14.4L1.6 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' d='M8 4.8V8.6'/%3E%3Crect x='7.2' y='10.1' width='1.6' height='1.6' fill='black'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 1.6L14.4 8L8 14.4L1.6 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' d='M8 4.8V8.6'/%3E%3Crect x='7.2' y='10.1' width='1.6' height='1.6' fill='black'/%3E%3C/svg%3E") !important;
+  will-change: transform, opacity;
+  animation: adastraTaskCorePulse 1.6s ease-in-out infinite alternate !important;
+}
+
+/* Cohesive in-stream & automations spinner tint */
+html[data-astra-engine="on"] [data-astra-module="crt-monitor"] svg.animate-spin,
+html[data-astra-engine="on"] [data-astra-module="aux-bay"] svg.animate-spin,
+html[data-astra-engine="on"] [data-testid="automations-panel"] svg.animate-spin {
+  color: var(--astra-accent) !important;
 }

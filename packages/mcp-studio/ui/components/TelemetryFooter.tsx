@@ -1,9 +1,11 @@
 import { memo } from 'react';
+import type { UpdateChannel } from '@ad-astra/design-tokens';
 import type { InstallUpdateResult, RuntimeStatus, UpdateCheckResult } from '../hooks/useFlightControl';
 import type { StudioStrings } from '../i18n/translations';
 
 export interface TelemetryFooterProps {
   readonly status: RuntimeStatus;
+  readonly updateChannel: UpdateChannel;
   readonly highlighted: boolean;
   readonly canMessage: boolean;
   readonly saving: boolean;
@@ -13,10 +15,12 @@ export interface TelemetryFooterProps {
   readonly installResult: InstallUpdateResult | null;
   readonly copiedRepo: boolean;
   readonly t: StudioStrings;
+  readonly onSelectUpdateChannel: (channel: UpdateChannel) => void;
   readonly onCheckUpdates: () => void;
   readonly onInstallUpdate: () => void;
   readonly onAskAiDeploy: () => void;
   readonly onCopyRepoUrl: () => void;
+  readonly onStarRepo: () => void;
   readonly onRefresh: () => void;
   readonly onResetDefaults: () => void;
   readonly onSendSummary: () => void;
@@ -30,6 +34,7 @@ function formatBytesMb(bytes?: number): string {
 
 export const TelemetryFooter = memo(function TelemetryFooter({
   status,
+  updateChannel,
   highlighted,
   canMessage,
   saving,
@@ -39,15 +44,20 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   installResult,
   copiedRepo,
   t,
+  onSelectUpdateChannel,
   onCheckUpdates,
   onInstallUpdate,
   onAskAiDeploy,
   onCopyRepoUrl,
+  onStarRepo,
   onRefresh,
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '1.0.0';
+  const studioVer = status.studioVersion || '1.1.0';
+  const resultChannel = updateResult?.channel ?? updateChannel;
+  const chLabel = resultChannel === 'beta' ? t.updateChannelBeta : t.updateChannelStable;
+  const versionBadge = updateResult?.releaseTag || (updateResult ? `v${updateResult.latestVersion}` : '');
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
   if (installingUpdate) {
@@ -59,17 +69,17 @@ export const TelemetryFooter = memo(function TelemetryFooter({
     pillClass = 'update-pill err';
     pillText = `${t.updateInstallErrorBadge}${installResult.errorCode ? ` [${installResult.errorCode}]` : ''}`;
   } else if (checkingUpdate) {
-    pillText = t.updateChecking;
+    pillText = `${chLabel} · ${t.updateChecking}`;
   } else if (updateResult) {
     if (updateResult.status === 'up_to_date') {
       pillClass = 'update-pill ok';
-      pillText = `${t.updateUpToDate} (v${updateResult.latestVersion})`;
+      pillText = `${chLabel} · ${t.updateUpToDate} (${versionBadge})`;
     } else if (updateResult.status === 'update_available') {
       pillClass = 'update-pill avail';
-      pillText = `${t.updateAvailable}: v${updateResult.latestVersion}`;
+      pillText = `${chLabel} · ${t.updateAvailable}: ${versionBadge}`;
     } else {
       pillClass = 'update-pill err';
-      pillText = `${t.updateError}${updateResult.errorCode ? ` [${updateResult.errorCode}]` : ''}`;
+      pillText = `${chLabel} · ${t.updateError}${updateResult.errorCode ? ` [${updateResult.errorCode}]` : ''}`;
     }
   }
 
@@ -103,6 +113,26 @@ export const TelemetryFooter = memo(function TelemetryFooter({
             <span className="update-ver">
               {t.studioVersionLabel}: v{studioVer}
             </span>
+            <div className="update-channel-seg" role="group" aria-label={t.updateChannelAriaLabel}>
+              <button
+                type="button"
+                className={`update-channel-btn stable ${updateChannel === 'stable' ? 'active' : ''}`}
+                aria-pressed={updateChannel === 'stable'}
+                disabled={saving || checkingUpdate || installingUpdate}
+                onClick={() => onSelectUpdateChannel('stable')}
+              >
+                {t.updateChannelStable}
+              </button>
+              <button
+                type="button"
+                className={`update-channel-btn beta ${updateChannel === 'beta' ? 'active' : ''}`}
+                aria-pressed={updateChannel === 'beta'}
+                disabled={saving || checkingUpdate || installingUpdate}
+                onClick={() => onSelectUpdateChannel('beta')}
+              >
+                {t.updateChannelBeta}
+              </button>
+            </div>
             <span className={pillClass}>{pillText}</span>
             {updateResult && (updateResult.latestCommitSha || updateResult.latestCommitMessage) && (
               <span className="update-commit" title={updateResult.latestCommitMessage}>
@@ -146,6 +176,30 @@ export const TelemetryFooter = memo(function TelemetryFooter({
               onClick={onCopyRepoUrl}
             >
               {copiedRepo ? t.updateCopiedRepoBtn : t.updateCopyRepoBtn}
+            </button>
+            <button
+              type="button"
+              className="update-star-btn"
+              title={t.starRepoTitle}
+              aria-label={t.starRepoTitle}
+              onClick={onStarRepo}
+            >
+              <svg
+                className="update-star-icon"
+                width="11"
+                height="11"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 1.35L9.92 5.42L14.4 6.02L11.12 9.14L11.94 13.58L8 11.44L4.06 13.58L4.88 9.14L1.6 6.02L6.08 5.42L8 1.35Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinejoin="miter"
+                />
+              </svg>
+              <span>{t.starRepoBtn}</span>
             </button>
           </div>
         </div>

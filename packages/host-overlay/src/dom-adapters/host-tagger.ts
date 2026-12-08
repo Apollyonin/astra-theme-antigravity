@@ -9,29 +9,73 @@ const USER_BUBBLE_ATTR = 'data-astra-user-bubble';
 const LOGIN_BTN_ATTR = 'data-astra-login-btn';
 const LOGIN_TITLE_ATTR = 'data-astra-login-title';
 const LOGIN_HELP_ATTR = 'data-astra-login-help';
+const TASK_INDICATOR_ATTR = 'data-astra-task-indicator';
+const TASK_ROW_STATUS_ATTR = 'data-astra-row-status';
+const TASK_ROW_FALLBACK_ATTR = 'data-astra-row-badge-fallback';
+const TASK_SVG_HIDDEN_ATTR = 'data-astra-task-svg-hidden';
 
 const COMPOSER_SEND_SELECTOR =
   'button[data-testid="input-send-button"]:not([aria-haspopup]), button[type="submit"]:not([aria-haspopup]), button[aria-label*="Send"]:not([aria-haspopup]), button[aria-label*="发送"]:not([aria-haspopup]), button[aria-label*="Submit"]:not([aria-haspopup]), button[aria-label*="提交"]:not([aria-haspopup])';
 
 const lastRootVars: Record<string, string> = {};
 const userBubbleCache = new WeakMap<HTMLElement, HTMLElement>();
+interface CachedRowTask {
+  sig: string;
+  status: TaskStatusKind | null;
+  targetEl: Element | null;
+  isSvg: boolean;
+  hostEl: HTMLElement | null;
+  fallback: boolean;
+}
+const sidebarRowTaskCache = new WeakMap<HTMLElement, CachedRowTask>();
+interface CachedNavTags {
+  childCount: number;
+  firstChild: Element | null;
+  lastChild: Element | null;
+  tags: Array<{ el: HTMLElement; tag: string }>;
+}
+const navChildTagCache = new WeakMap<HTMLElement, CachedNavTags>();
+
 let lastAuxSig = '';
 let lastMonitorSig = '';
+let auxResizeTimer = 0;
 let pendingAuxResize = false;
+let internalResizePulse = false;
 let hadLoginTags = false;
 let lastGeomTs = 0;
 let lastGeomKey = '';
+let lastSidebarTaskSyncTs = 0;
+let lastWinW = 0;
+let lastWinH = 0;
+let lastNavChildCount = -1;
+let lastSplitChildCount = -1;
 let lastNavRef: HTMLElement | null = null;
 let lastSplitRef: HTMLElement | null = null;
 let lastMonitorRef: HTMLElement | null = null;
+let lastAuxBayRef: HTMLElement | null = null;
+let lastTitlebarRef: HTMLElement | null = null;
+let lastTopToolRef: HTMLElement | null = null;
+
+export function isInternalResizePulse(): boolean {
+  return internalResizePulse;
+}
 
 function scheduleAuxResizePulse(): void {
-  if (pendingAuxResize) return;
-  pendingAuxResize = true;
-  window.requestAnimationFrame(() => {
-    pendingAuxResize = false;
-    window.dispatchEvent(new Event('resize'));
-  });
+  if (auxResizeTimer || pendingAuxResize) return;
+  auxResizeTimer = window.setTimeout(() => {
+    auxResizeTimer = 0;
+    if (pendingAuxResize) return;
+    pendingAuxResize = true;
+    window.requestAnimationFrame(() => {
+      pendingAuxResize = false;
+      internalResizePulse = true;
+      try {
+        window.dispatchEvent(new Event('resize'));
+      } finally {
+        internalResizePulse = false;
+      }
+    });
+  }, 90);
 }
 
 function setRootVarIfChanged(name: string, value: string): void {
@@ -63,6 +107,27 @@ function reconcileAttribute(attr: string, desired: Map<HTMLElement, string>): vo
   });
 }
 
+function reconcileElementAttribute(attr: string, desired: Map<Element, string>): void {
+  const existing = document.querySelectorAll(`[${attr}]`);
+  for (let i = 0; i < existing.length; i += 1) {
+    const el = existing[i];
+    if (!desired.has(el)) {
+      el.removeAttribute(attr);
+    }
+  }
+  desired.forEach((val, el) => {
+    if (el.getAttribute(attr) !== val) {
+      el.setAttribute(attr, val);
+    }
+  });
+}
+
+function getClassString(el: Element): string {
+  const raw = (el as { className?: unknown }).className;
+  if (typeof raw === 'string') return raw;
+  return el.getAttribute('class') || '';
+}
+
 function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
@@ -80,20 +145,446 @@ function clearShellAndModuleTags(): void {
   removeRootVar('--astra-monitor-header');
   removeRootVar('--astra-aux-top');
   removeRootVar('--astra-aux-header');
+  if (auxResizeTimer) {
+    window.clearTimeout(auxResizeTimer);
+    auxResizeTimer = 0;
+  }
+  pendingAuxResize = false;
   lastAuxSig = '';
   lastMonitorSig = '';
   hadLoginTags = false;
   lastGeomTs = 0;
   lastGeomKey = '';
+  lastWinW = 0;
+  lastWinH = 0;
+  lastNavChildCount = -1;
+  lastSplitChildCount = -1;
   lastNavRef = null;
   lastSplitRef = null;
   lastMonitorRef = null;
+  lastAuxBayRef = null;
+  lastTitlebarRef = null;
+  lastTopToolRef = null;
 }
 
 function clearAllTags(): void {
   clearShellAndModuleTags();
+  lastSidebarTaskSyncTs = 0;
   document.querySelectorAll(`[${SEND_BTN_ATTR}]`).forEach((el) => el.removeAttribute(SEND_BTN_ATTR));
   document.querySelectorAll(`[${USER_BUBBLE_ATTR}]`).forEach((el) => el.removeAttribute(USER_BUBBLE_ATTR));
+  document.querySelectorAll(`[${TASK_INDICATOR_ATTR}]`).forEach((el) => el.removeAttribute(TASK_INDICATOR_ATTR));
+  document.querySelectorAll(`[${TASK_ROW_STATUS_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_STATUS_ATTR));
+  document.querySelectorAll(`[${TASK_ROW_FALLBACK_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_FALLBACK_ATTR));
+  document.querySelectorAll(`[${TASK_SVG_HIDDEN_ATTR}]`).forEach((el) => el.removeAttribute(TASK_SVG_HIDDEN_ATTR));
+}
+
+type TaskStatusKind = 'running' | 'scheduled' | 'waiting' | 'completed' | 'updated';
+
+const TASK_STATUS_PRIORITY: Record<TaskStatusKind, number> = {
+  running: 5,
+  scheduled: 4,
+  waiting: 3,
+  completed: 2,
+  updated: 1,
+};
+
+const TASK_EXCLUDED_META_RX =
+  /\b(git[-_ ]?branch|git[-_ ]?fork|git[-_ ]?merge|git[-_ ]?pull|worktree|branch|pin|pinned|folder|directory|archive|trash|delete|remove|pencil|edit|more[-_ ]?horizontal|ellipsis|chevron|close|menu|search|settings)\b/i;
+
+const TASK_RUNNING_RX =
+  /\b(animate-spin|animate-pulse|animate-ping|animate-bounce|loader|loader-2|loader-circle|spinner|running|streaming|in[-_ ]?progress|processing|thinking|working|active[-_ ]?task)\b|运行中|进行中|处理中|执行中|等待子智能体/i;
+
+const TASK_SCHEDULED_RX =
+  /\b(clock|clock-\d+|timer|alarm[-_ ]?clock|alarm|calendar[-_ ]?clock|calendar[-_ ]?sync|hourglass|schedule|scheduled|cron|automation|recurring|periodic|repeat)\b|定时|计划任务|调度|倒计时|周期/i;
+
+const TASK_WAITING_RX =
+  /\b(waiting|approval|permission|confirm|attention|alert|warning|needs[-_ ]?(input|review|approval)|pause|paused)\b|待确认|待审批|需要确认|暂停/i;
+
+const TASK_COMPLETED_RX =
+  /\b(check|check[-_ ]?circle|circle[-_ ]?check|check[-_ ]?circle-2|completed|finished|done|success)\b|已完成|任务完成/i;
+
+const TASK_UPDATED_RX =
+  /\b(unread|updated|bell|notification|circle[-_ ]?dot|status[-_ ]?dot|unread[-_ ]?dot|dot|badge|sparkle)\b|未读|已更新|新消息|更新/i;
+
+function getElementMetaText(el: Element): string {
+  const parts = [
+    getClassString(el),
+    el.getAttribute('data-lucide') || '',
+    el.getAttribute('data-testid') || '',
+    el.getAttribute('aria-label') || '',
+    el.getAttribute('title') || '',
+    el.getAttribute('data-status') || '',
+    el.getAttribute('data-state') || '',
+  ];
+  return parts.join(' ').trim();
+}
+
+function isDedicatedEmptyWrapper(el: Element, row: HTMLElement): boolean {
+  if (!(el instanceof HTMLElement) || el === row) return false;
+  if (el.tagName.toLowerCase() === 'svg') return false;
+  if ((el.textContent || '').trim().length > 0) return false;
+  if (el.querySelector('span.truncate')) return false;
+  if (el.querySelector('.agy-row-actions')) return false;
+  if (el.querySelector('button')) return false;
+  return true;
+}
+
+function isExcludedBadgeElement(el: Element, row: HTMLElement): boolean {
+  if (el.closest('.agy-row-actions')) return true;
+  const closestBtn = el.closest('button');
+  if (closestBtn && closestBtn !== row) return true;
+  if (el.tagName.toLowerCase() === 'span' && el.classList.contains('truncate')) return true;
+  const meta = getElementMetaText(el);
+  if (meta && TASK_EXCLUDED_META_RX.test(meta)) return true;
+  return false;
+}
+
+function collectSvgGeometrySig(svg: Element): {
+  ds: string[];
+  circles: Array<{ cx: string; cy: string; r: string }>;
+  polylines: string[];
+  rawHtml: string;
+} {
+  const ds: string[] = [];
+  const circles: Array<{ cx: string; cy: string; r: string }> = [];
+  const polylines: string[] = [];
+
+  const nodes = svg.querySelectorAll('path, circle, polyline, line');
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i];
+    const tag = node.tagName.toLowerCase();
+    if (tag === 'path') {
+      const d = node.getAttribute('d') || '';
+      if (d) ds.push(d);
+    } else if (tag === 'circle') {
+      circles.push({
+        cx: node.getAttribute('cx') || '',
+        cy: node.getAttribute('cy') || '',
+        r: node.getAttribute('r') || '',
+      });
+    } else if (tag === 'polyline') {
+      const pts = node.getAttribute('points') || '';
+      if (pts) polylines.push(pts);
+    }
+  }
+
+  const rawHtml = (svg as { innerHTML?: string }).innerHTML || '';
+  return { ds, circles, polylines, rawHtml };
+}
+
+function classifySvg(svg: Element, row: HTMLElement): TaskStatusKind | null {
+  if (isExcludedBadgeElement(svg, row)) return null;
+
+  const parent = svg.parentElement;
+  const parentMeta =
+    parent && parent !== row && !(parent.tagName.toLowerCase() === 'span' && parent.classList.contains('truncate'))
+      ? getElementMetaText(parent)
+      : '';
+  const combinedMeta = `${getElementMetaText(svg)} ${parentMeta}`.trim();
+  if (combinedMeta && TASK_EXCLUDED_META_RX.test(combinedMeta)) return null;
+
+  const geo = collectSvgGeometrySig(svg);
+  const allD = `${geo.ds.join(' ')} ${geo.rawHtml}`;
+  const allPts = `${geo.polylines.join(' ')} ${geo.rawHtml}`;
+
+  // Reject Lucide GitBranch / GitFork / Folder / Pin SVGs even without class names
+  const hasGitBranchCircle = geo.circles.some((c) => c.cx === '18' && c.cy === '6' && c.r === '3');
+  const hasGitBranchMarkup =
+    allD.includes('M6 3v12') ||
+    allD.includes('M18 9a9 9 0 0 1-9 9') ||
+    (hasGitBranchCircle || (geo.rawHtml.includes('cx="18"') && geo.rawHtml.includes('cy="6"') && geo.rawHtml.includes('r="3"')));
+  if (hasGitBranchMarkup) return null;
+
+  // Priority 1: running / spinning / loading
+  if (TASK_RUNNING_RX.test(combinedMeta)) return 'running';
+  if (
+    allD.includes('M21 12a9 9 0 1 1-6.219-8.56') ||
+    (allD.includes('M12 2v4') && allD.includes('16.2 7.8'))
+  ) {
+    return 'running';
+  }
+
+  // Priority 2: scheduled / clock / timer / hourglass
+  if (TASK_SCHEDULED_RX.test(combinedMeta)) return 'scheduled';
+  const hasClockFace =
+    geo.circles.some((c) => c.cx === '12' && c.cy === '12' && (c.r === '10' || c.r === '8')) ||
+    (geo.rawHtml.includes('cx="12"') && geo.rawHtml.includes('cy="12"') && (geo.rawHtml.includes('r="10"') || geo.rawHtml.includes('r="8"')));
+  if (hasClockFace && (allPts.includes('12 6 12 12') || allD.includes('M12 6v6'))) {
+    return 'scheduled';
+  }
+  if ((allD.includes('M10 2h4') && (hasClockFace || geo.rawHtml.includes('r="8"'))) || (allD.includes('M5 22h14') && allD.includes('M5 2h14'))) {
+    return 'scheduled';
+  }
+
+  // Priority 3: waiting / approval / pause
+  if (TASK_WAITING_RX.test(combinedMeta)) return 'waiting';
+
+  // Priority 4: completed / check
+  if (TASK_COMPLETED_RX.test(combinedMeta)) return 'completed';
+  if (allD.includes('m9 12 2 2 4-4') || allD.includes('M20 6 9 17l-5-5') || allD.includes('M22 11.08V12')) {
+    return 'completed';
+  }
+
+  // Priority 5: updated / unread / notification
+  if (TASK_UPDATED_RX.test(combinedMeta)) return 'updated';
+
+  return null;
+}
+
+function classifyNonSvgCandidate(
+  el: HTMLElement,
+  row: HTMLElement,
+  getRowRect: () => DOMRect
+): { status: TaskStatusKind; target: HTMLElement } | null {
+  if (!isDedicatedEmptyWrapper(el, row)) return null;
+  if (isExcludedBadgeElement(el, row)) return null;
+
+  const meta = getElementMetaText(el);
+
+  if (/\b(?:animate-spin|animate-pulse|animate-ping|animate-bounce)\b/i.test(meta) || TASK_RUNNING_RX.test(meta)) {
+    const parent = el.parentElement;
+    if (parent && isDedicatedEmptyWrapper(parent, row) && parent.children.length >= 2 && parent.children.length <= 4) {
+      return { status: 'running', target: parent };
+    }
+    return { status: 'running', target: el };
+  }
+
+  if (TASK_SCHEDULED_RX.test(meta)) return { status: 'scheduled', target: el };
+  if (TASK_WAITING_RX.test(meta)) return { status: 'waiting', target: el };
+  if (TASK_COMPLETED_RX.test(meta)) return { status: 'completed', target: el };
+  if (TASK_UPDATED_RX.test(meta)) return { status: 'updated', target: el };
+
+  // Compact leaf status dot (e.g. w-2 h-2 rounded-full bg-blue-500 / bg-primary / bg-amber-500)
+  if (el.children.length === 0 && /\brounded-full\b/i.test(meta)) {
+    const hasDotSizeOrBg = /\b(?:w-[1-3]|h-[1-3]|size-[1-3]|w-\[|h-\[|size-\[|bg-|border-)\b/i.test(meta);
+    const hasInlineBg = Boolean(el.style?.getPropertyValue('background-color') || el.style?.getPropertyValue('background'));
+    let isRightSideCompactDot = false;
+    if (!hasDotSizeOrBg && !hasInlineBg) {
+      const r = el.getBoundingClientRect();
+      const rowRect = getRowRect();
+      if (r.width >= 4 && r.width <= 16 && r.height >= 4 && r.height <= 16 && r.left >= rowRect.left + rowRect.width * 0.45) {
+        isRightSideCompactDot = true;
+      }
+    }
+    if (hasDotSizeOrBg || hasInlineBg || isRightSideCompactDot) {
+      if (/\b(?:amber|yellow|orange|warning|warn)\b/i.test(meta)) {
+        return { status: 'waiting', target: el };
+      }
+      return { status: 'updated', target: el };
+    }
+  }
+
+  return null;
+}
+
+function resolveIndicatorHost(el: Element, row: HTMLElement): HTMLElement | null {
+  if (el instanceof HTMLElement && el.tagName.toLowerCase() !== 'svg') {
+    if (isDedicatedEmptyWrapper(el, row)) return el;
+    return null;
+  }
+  let cur: HTMLElement | null = el.parentElement;
+  for (let step = 0; step < 2 && cur && cur !== row; step += 1) {
+    if (isDedicatedEmptyWrapper(cur, row)) return cur;
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+function computeRowTaskSig(row: HTMLElement, isGlobalStreaming: boolean): string {
+  const parts: string[] = [
+    isGlobalStreaming ? '1' : '0',
+    getClassString(row),
+    row.getAttribute('data-selected') || '',
+    row.getAttribute('aria-selected') || '',
+    row.getAttribute('data-status') || '',
+    row.getAttribute('data-state') || '',
+    String(row.children.length),
+  ];
+
+  // Bounded shallow walk (max depth 4, max 24 nodes): zero querySelectorAll, zero reflow
+  const stack: Array<{ el: Element; depth: number }> = [];
+  for (let i = row.children.length - 1; i >= 0; i -= 1) {
+    stack.push({ el: row.children[i], depth: 1 });
+  }
+
+  let visited = 0;
+  while (stack.length > 0 && visited < 24) {
+    const item = stack.pop();
+    if (!item) break;
+    visited += 1;
+    const el = item.el;
+    const tag = el.tagName.toLowerCase();
+    parts.push(
+      `${item.depth}:${tag}:${getClassString(el)}:${el.getAttribute('data-lucide') || ''}:${el.getAttribute('aria-label') || ''}:${el.getAttribute('data-status') || ''}:${el.children.length}`
+    );
+    if (tag === 'path' || tag === 'circle' || tag === 'polyline') {
+      parts.push(`${el.getAttribute('d') || ''}:${el.getAttribute('cx') || ''}:${el.getAttribute('r') || ''}:${el.getAttribute('points') || ''}`);
+    }
+    if (item.depth < 4) {
+      for (let c = el.children.length - 1; c >= 0; c -= 1) {
+        stack.push({ el: el.children[c], depth: item.depth + 1 });
+      }
+    }
+  }
+
+  return parts.join('|');
+}
+
+export function syncSidebarTaskStatuses(enabled: boolean, navOverride?: HTMLElement | null): void {
+  if (!enabled || !document.body) {
+    lastSidebarTaskSyncTs = 0;
+    reconcileElementAttribute(TASK_INDICATOR_ATTR, new Map());
+    reconcileElementAttribute(TASK_ROW_STATUS_ATTR, new Map());
+    reconcileElementAttribute(TASK_ROW_FALLBACK_ATTR, new Map());
+    reconcileElementAttribute(TASK_SVG_HIDDEN_ATTR, new Map());
+    return;
+  }
+
+  lastSidebarTaskSyncTs = Date.now();
+  const root: ParentNode = navOverride || getSidebarNav() || document;
+  const rows = root.querySelectorAll('div[data-testid="conversation-row-sidebar"]');
+
+  const desiredIndicator = new Map<Element, string>();
+  const desiredRowStatus = new Map<Element, string>();
+  const desiredRowFallback = new Map<Element, string>();
+  const desiredSvgHidden = new Map<Element, string>();
+
+  const isGlobalStreaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
+
+  for (let i = 0; i < rows.length; i += 1) {
+    const row = rows[i];
+    if (!(row instanceof HTMLElement)) continue;
+
+    const sig = computeRowTaskSig(row, isGlobalStreaming);
+    const cached = sidebarRowTaskCache.get(row);
+    if (
+      cached &&
+      cached.sig === sig &&
+      (!cached.targetEl || ((cached.targetEl as { isConnected?: boolean }).isConnected !== false && row.contains(cached.targetEl))) &&
+      (!cached.hostEl || (cached.hostEl.isConnected !== false && row.contains(cached.hostEl)))
+    ) {
+      if (cached.status) {
+        desiredRowStatus.set(row, cached.status);
+        if (cached.hostEl) {
+          desiredIndicator.set(cached.hostEl, cached.status);
+        } else {
+          if (cached.isSvg && cached.targetEl) {
+            desiredSvgHidden.set(cached.targetEl, '1');
+          }
+          if (cached.fallback) {
+            desiredRowFallback.set(row, '1');
+          }
+        }
+      }
+      continue;
+    }
+
+    let cachedRowRect: DOMRect | null = null;
+    const getRowRect = (): DOMRect => {
+      if (!cachedRowRect) cachedRowRect = row.getBoundingClientRect();
+      return cachedRowRect;
+    };
+
+    let bestStatus: TaskStatusKind | null = null;
+    let bestElement: Element | null = null;
+    let bestIsSvg = false;
+
+    const considerMatch = (status: TaskStatusKind, el: Element, isSvg: boolean): void => {
+      if (!bestStatus || TASK_STATUS_PRIORITY[status] > TASK_STATUS_PRIORITY[bestStatus]) {
+        bestStatus = status;
+        bestElement = el;
+        bestIsSvg = isSvg;
+      }
+    };
+
+    const svgs = row.querySelectorAll('svg');
+    for (let s = 0; s < svgs.length; s += 1) {
+      const svg = svgs[s];
+      const status = classifySvg(svg, row);
+      if (status) {
+        considerMatch(status, svg, true);
+      }
+    }
+
+    const candidates = row.querySelectorAll('span, div, i');
+    for (let c = 0; c < candidates.length; c += 1) {
+      const cand = candidates[c];
+      if (!(cand instanceof HTMLElement)) continue;
+      const match = classifyNonSvgCandidate(cand, row, getRowRect);
+      if (match) {
+        considerMatch(match.status, match.target, false);
+      }
+    }
+
+    if (bestStatus && bestElement) {
+      desiredRowStatus.set(row, bestStatus);
+      const host = resolveIndicatorHost(bestElement, row);
+      if (host) {
+        desiredIndicator.set(host, bestStatus);
+        sidebarRowTaskCache.set(row, {
+          sig,
+          status: bestStatus,
+          targetEl: bestElement,
+          isSvg: bestIsSvg,
+          hostEl: host,
+          fallback: false,
+        });
+      } else if (bestIsSvg) {
+        desiredSvgHidden.set(bestElement, '1');
+        desiredRowFallback.set(row, '1');
+        sidebarRowTaskCache.set(row, {
+          sig,
+          status: bestStatus,
+          targetEl: bestElement,
+          isSvg: true,
+          hostEl: null,
+          fallback: true,
+        });
+      } else {
+        desiredRowFallback.set(row, '1');
+        sidebarRowTaskCache.set(row, {
+          sig,
+          status: bestStatus,
+          targetEl: bestElement,
+          isSvg: false,
+          hostEl: null,
+          fallback: true,
+        });
+      }
+      continue;
+    }
+
+    const isSelected =
+      row.getAttribute('data-selected') === 'true' ||
+      row.getAttribute('aria-selected') === 'true' ||
+      row.classList.contains('bg-sidebar-secondary');
+    if (isSelected && isGlobalStreaming) {
+      desiredRowStatus.set(row, 'running');
+      desiredRowFallback.set(row, '1');
+      sidebarRowTaskCache.set(row, {
+        sig,
+        status: 'running',
+        targetEl: null,
+        isSvg: false,
+        hostEl: null,
+        fallback: true,
+      });
+    } else {
+      sidebarRowTaskCache.set(row, {
+        sig,
+        status: null,
+        targetEl: null,
+        isSvg: false,
+        hostEl: null,
+        fallback: false,
+      });
+    }
+  }
+
+  reconcileElementAttribute(TASK_INDICATOR_ATTR, desiredIndicator);
+  reconcileElementAttribute(TASK_ROW_STATUS_ATTR, desiredRowStatus);
+  reconcileElementAttribute(TASK_ROW_FALLBACK_ATTR, desiredRowFallback);
+  reconcileElementAttribute(TASK_SVG_HIDDEN_ATTR, desiredSvgHidden);
 }
 
 function hasNonEmptyText(el: HTMLElement): boolean {
@@ -487,6 +978,19 @@ function measureVerticalHeaderAnchor(
   return { naturalTop, parentTop };
 }
 
+function measureActualNaturalTop(el: HTMLElement, fallbackNaturalTop: number): number {
+  const r = el.getBoundingClientRect();
+  if (r.width <= 0 || r.height <= 0) return fallbackNaturalTop;
+  let curMarginTop = 0;
+  try {
+    const parsed = parseFloat(window.getComputedStyle(el).marginTop || '0');
+    if (Number.isFinite(parsed)) curMarginTop = parsed;
+  } catch {
+    curMarginTop = 0;
+  }
+  return Math.round(r.top - curMarginTop);
+}
+
 interface AuxPanelMatch {
   auxRoot: HTMLElement;
   auxBay: HTMLElement;
@@ -524,14 +1028,16 @@ function findRightSiblingAuxCandidate(
   return best;
 }
 
-function splitAuxHeaderAndBay(auxRoot: HTMLElement): AuxPanelMatch {
+function splitAuxHeaderAndBay(auxRoot: HTMLElement, deckTop: number): AuxPanelMatch {
   if (auxRoot.children.length >= 2) {
     const first = auxRoot.children[0];
     if (first instanceof HTMLElement) {
-      const fh = first.getBoundingClientRect().height;
+      const firstRect = first.getBoundingClientRect();
+      const fh = firstRect.height;
       const looksLikeTabs =
         fh >= 22 &&
         fh <= 64 &&
+        firstRect.bottom <= deckTop + 6 &&
         (Boolean(first.querySelector('[role="tablist"], nav, button')) || first.children.length >= 1);
       if (looksLikeTabs) {
         for (let i = 1; i < auxRoot.children.length; i += 1) {
@@ -553,7 +1059,8 @@ function resolveAuxBay(
   navCol: HTMLElement,
   mainCol: HTMLElement,
   crtMonitor: HTMLElement,
-  breadcrumb: HTMLElement | null
+  breadcrumb: HTMLElement | null,
+  deckTop: number
 ): AuxPanelMatch | null {
   // Topology A: Direct 3rd column inside [data-testid="sidebar-split"]
   let auxRoot = findRightSiblingAuxCandidate(split, mainCol, navCol, breadcrumb);
@@ -574,7 +1081,7 @@ function resolveAuxBay(
   }
 
   if (!auxRoot) return null;
-  return splitAuxHeaderAndBay(auxRoot);
+  return splitAuxHeaderAndBay(auxRoot, deckTop);
 }
 
 function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, string>): void {
@@ -584,6 +1091,29 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
     if (c instanceof HTMLElement) children.push(c);
   }
 
+  const firstChild = children[0] || null;
+  const lastChild = children[children.length - 1] || null;
+  const cached = navChildTagCache.get(nav);
+  if (
+    cached &&
+    cached.childCount === children.length &&
+    cached.firstChild === firstChild &&
+    cached.lastChild === lastChild &&
+    cached.tags.length > 0 &&
+    cached.tags.every((t) => t.el.isConnected && t.el.getAttribute(MODULE_ATTR) === t.tag)
+  ) {
+    for (let i = 0; i < cached.tags.length; i += 1) {
+      desiredModules.set(cached.tags[i].el, cached.tags[i].tag);
+    }
+    return;
+  }
+
+  const resolvedTags: Array<{ el: HTMLElement; tag: string }> = [];
+  const pushTag = (el: HTMLElement, tag: string): void => {
+    desiredModules.set(el, tag);
+    resolvedTags.push({ el, tag });
+  };
+
   for (let i = 0; i < children.length; i += 1) {
     const child = children[i];
 
@@ -592,7 +1122,7 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
       child.querySelector('[data-testid="conversation-list-sidebar"], div[data-testid="conversation-row-sidebar"]')
     );
     if (hasConvRow) {
-      desiredModules.set(child, 'archive-list-body');
+      pushTag(child, 'archive-list-body');
       continue;
     }
 
@@ -600,14 +1130,14 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
       child.querySelector('[data-testid="sidebar-navigation-items"], a[data-testid="new-conversation-button"]')
     );
     if (hasNewChat) {
-      desiredModules.set(child, 'parked-native');
+      pushTag(child, 'parked-native');
       const next = children[i + 1];
       if (
         next &&
         !next.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
         (next.getAttribute(MODULE_ATTR) === 'parked-spacer' || next.getBoundingClientRect().height <= 4)
       ) {
-        desiredModules.set(next, 'parked-spacer');
+        pushTag(next, 'parked-spacer');
       }
       continue;
     }
@@ -628,14 +1158,14 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
     }
 
     if (hasSettings) {
-      desiredModules.set(child, 'parked-native');
+      pushTag(child, 'parked-native');
       const prev = children[i - 1];
       if (
         prev &&
         !prev.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
         (prev.getAttribute(MODULE_ATTR) === 'parked-spacer' || prev.getBoundingClientRect().height <= 4)
       ) {
-        desiredModules.set(prev, 'parked-spacer');
+        pushTag(prev, 'parked-spacer');
       }
       continue;
     }
@@ -644,10 +1174,17 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
       const alreadySpacer = child.getAttribute(MODULE_ATTR) === 'parked-spacer';
       const h = child.getBoundingClientRect().height;
       if (alreadySpacer || (h >= 20 && h <= 64)) {
-        desiredModules.set(child, 'parked-spacer');
+        pushTag(child, 'parked-spacer');
       }
     }
   }
+
+  navChildTagCache.set(nav, {
+    childCount: children.length,
+    firstChild,
+    lastChild,
+    tags: resolvedTags,
+  });
 }
 
 function findOutermostTopRow(
@@ -713,16 +1250,23 @@ function tagAppShellAndTopChrome(
     }
   }
 
-  const titleSeed =
-    document.querySelector('[data-testid="title-menu-bar"]') ||
-    document.querySelector('[data-testid="title-menu-bar-item"]');
-  const titlebarShell = findOutermostTopRow(
-    titleSeed instanceof HTMLElement ? titleSeed : null,
-    split,
-    6,
-    -2,
-    46
-  );
+  let titlebarShell =
+    lastTitlebarRef && lastTitlebarRef.isConnected && !lastTitlebarRef.contains(split)
+      ? lastTitlebarRef
+      : null;
+  if (!titlebarShell) {
+    const titleSeed =
+      document.querySelector('[data-testid="title-menu-bar"]') ||
+      document.querySelector('[data-testid="title-menu-bar-item"]');
+    titlebarShell = findOutermostTopRow(
+      titleSeed instanceof HTMLElement ? titleSeed : null,
+      split,
+      6,
+      -2,
+      46
+    );
+    lastTitlebarRef = titlebarShell;
+  }
   if (titlebarShell) {
     desiredModules.set(titlebarShell, 'titlebar-shell');
   }
@@ -745,17 +1289,27 @@ function tagAppShellAndTopChrome(
     }
   }
 
-  const topToolSeed = document.querySelector(
-    '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"]'
-  );
-  const topToolRow = findOutermostTopRow(
-    topToolSeed instanceof HTMLElement ? topToolSeed : null,
-    split,
-    48,
-    18,
-    64,
-    titlebarShell
-  );
+  let topToolRow =
+    lastTopToolRef &&
+    lastTopToolRef.isConnected &&
+    lastTopToolRef !== titlebarShell &&
+    !lastTopToolRef.contains(split)
+      ? lastTopToolRef
+      : null;
+  if (!topToolRow) {
+    const topToolSeed = document.querySelector(
+      '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"]'
+    );
+    topToolRow = findOutermostTopRow(
+      topToolSeed instanceof HTMLElement ? topToolSeed : null,
+      split,
+      48,
+      18,
+      64,
+      titlebarShell
+    );
+    lastTopToolRef = topToolRow;
+  }
   if (topToolRow && !desiredModules.has(topToolRow)) {
     desiredModules.set(topToolRow, 'breadcrumb-bar');
   }
@@ -960,41 +1514,61 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
     return;
   }
 
+  // READ PHASE A: Composer & User Messages (zero attribute mutations yet)
   const desiredSendBtns = collectComposerSendButtons();
-  reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
-  reconcileAttribute(USER_BUBBLE_ATTR, collectUserMessageBubbles());
+  const desiredUserBubbles = collectUserMessageBubbles();
 
   const nav = getSidebarNav();
   if (!nav) {
+    reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
+    reconcileAttribute(USER_BUBBLE_ATTR, desiredUserBubbles);
     if (detectAndTagLoginScreen()) return;
     if (detectAndTagLoadingScreen()) return;
     clearShellAndModuleTags();
+    return;
+  }
+
+  const now = Date.now();
+  const winW = window.innerWidth;
+  const winH = window.innerHeight;
+  if (
+    options?.skipUnchangedGeometry &&
+    nav === lastNavRef &&
+    nav.children.length === lastNavChildCount &&
+    lastSplitRef &&
+    lastSplitRef.isConnected &&
+    lastSplitRef.children.length === lastSplitChildCount &&
+    lastMonitorRef &&
+    lastMonitorRef.isConnected &&
+    (!lastAuxBayRef || lastAuxBayRef.isConnected) &&
+    winW === lastWinW &&
+    winH === lastWinH &&
+    now - lastGeomTs < 240
+  ) {
+    reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
+    reconcileAttribute(USER_BUBBLE_ATTR, desiredUserBubbles);
     return;
   }
 
   const navRect = nav.getBoundingClientRect();
   if (navRect.width < 60 || navRect.height < 60) {
+    reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
+    reconcileAttribute(USER_BUBBLE_ATTR, desiredUserBubbles);
     if (detectAndTagLoginScreen()) return;
     if (detectAndTagLoadingScreen()) return;
     clearShellAndModuleTags();
     return;
   }
 
-  document.documentElement.removeAttribute('data-astra-view');
-  document.documentElement.removeAttribute('data-astra-login-state');
-  if (hadLoginTags) {
-    reconcileAttribute(LOGIN_BTN_ATTR, new Map());
-    reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
-    reconcileAttribute(LOGIN_HELP_ATTR, new Map());
-    hadLoginTags = false;
-  }
-
   const { split, navCol, mainCol } = resolveSplitAndColumns(nav);
   if (!split || !navCol || !mainCol) {
+    reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
+    reconcileAttribute(USER_BUBBLE_ATTR, desiredUserBubbles);
     clearShellAndModuleTags();
     return;
   }
 
+  // READ PHASE B: Resolve all landmarks & measure layout BEFORE mutating any DOM attributes or CSS vars
   const desiredShells = new Map<HTMLElement, string>();
   const desiredModules = new Map<HTMLElement, string>();
   const desiredCrtModes = new Map<HTMLElement, string>();
@@ -1015,9 +1589,10 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   desiredModules.set(crtMonitor, 'crt-monitor');
   desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
+  const deckTop = computeTopControlBottom();
   const mainHeader = resolveMainHeader(mainCol, crtMonitor, breadcrumbEl);
 
-  const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, mainHeader);
+  const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, mainHeader, deckTop);
   if (auxMatch) {
     const { auxRoot, auxBay, auxHeader } = auxMatch;
     if (auxBay !== auxRoot) {
@@ -1041,51 +1616,112 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
     desiredModules
   );
 
-  // Reconcile tags cleanly: removes stale tags from unmounted/swapped containers automatically
-  reconcileAttribute(SHELL_ATTR, desiredShells);
-  reconcileAttribute(MODULE_ATTR, desiredModules);
-  reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
-
-  const geomKey = `${window.innerWidth}x${window.innerHeight}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}`;
-  const now = Date.now();
-  if (
+  const currentAuxBay = auxMatch ? auxMatch.auxBay : null;
+  const geomKey = `${winW}x${winH}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}`;
+  const shouldMeasureGeometry = !(
     options?.skipUnchangedGeometry &&
     nav === lastNavRef &&
     split === lastSplitRef &&
     crtMonitor === lastMonitorRef &&
+    currentAuxBay === lastAuxBayRef &&
     geomKey === lastGeomKey &&
     now - lastGeomTs < 650
-  ) {
+  );
+
+  let archiveWidth = 0;
+  let targetContentTop = 0;
+  let archiveTopGap = 0;
+  let monitorTopGap = 0;
+  let monitorHeaderH = 0;
+  let monitorSig = '';
+  let auxTopGap = 0;
+  let auxHeaderH = 0;
+  let auxSig = '';
+
+  if (shouldMeasureGeometry) {
+    const deckEl = document.getElementById('adastra-command-deck-host');
+    const deckRect = deckEl ? deckEl.getBoundingClientRect() : null;
+    const deckBottom =
+      deckRect && deckRect.height >= 40 && deckRect.bottom >= deckTop + 40
+        ? Math.round(deckRect.bottom)
+        : deckTop + 52;
+    targetContentTop = deckBottom + 16;
+
+    const splitTop = split.getBoundingClientRect().top;
+    archiveTopGap = Math.max(58, Math.min(148, Math.round(targetContentTop - splitTop)));
+
+    const monitorAnchor =
+      crtMonitor === mainCol
+        ? { naturalTop: splitTop, parentTop: splitTop }
+        : measureVerticalHeaderAnchor(crtMonitor, splitTop, deckBottom);
+    monitorTopGap = Math.max(16, Math.min(148, Math.round(targetContentTop - monitorAnchor.naturalTop)));
+    monitorHeaderH = Math.max(0, Math.round(monitorAnchor.naturalTop - monitorAnchor.parentTop));
+
+    archiveWidth = Math.max(220, Math.min(420, Math.round(navCol.getBoundingClientRect().width || navRect.width)));
+
+    const crtRect = crtMonitor.getBoundingClientRect();
+    const monW = Math.round(crtRect.width / 2) * 2;
+    const monH = Math.round(crtRect.height / 2) * 2;
+    monitorSig = `${monW}x${monH}@${monitorTopGap}`;
+
+    if (auxMatch) {
+      const { auxRoot, auxBay } = auxMatch;
+      const auxAnchor =
+        auxBay === auxRoot
+          ? {
+              naturalTop: splitTop,
+              parentTop: auxRoot.parentElement ? auxRoot.parentElement.getBoundingClientRect().top : splitTop,
+            }
+          : measureVerticalHeaderAnchor(auxBay, splitTop, deckBottom);
+      const actualNaturalTop = measureActualNaturalTop(auxBay, auxAnchor.naturalTop);
+      const effectiveAuxNaturalTop =
+        auxBay === auxRoot
+          ? actualNaturalTop
+          : Math.min(auxAnchor.naturalTop, actualNaturalTop);
+      auxTopGap = Math.max(16, Math.min(180, Math.round(targetContentTop - effectiveAuxNaturalTop)));
+      auxHeaderH = Math.max(0, Math.round(effectiveAuxNaturalTop - auxAnchor.parentTop));
+      const auxRect = auxBay.getBoundingClientRect();
+      const auxW = Math.round(auxRect.width / 2) * 2;
+      const auxH = Math.round(auxRect.height / 2) * 2;
+      auxSig = `${auxW}x${auxH}@${auxTopGap}`;
+    }
+  }
+
+  // WRITE PHASE: Reconcile all DOM attributes & root CSS variables in one batch (ZERO subsequent forced reflows!)
+  document.documentElement.removeAttribute('data-astra-view');
+  document.documentElement.removeAttribute('data-astra-login-state');
+  if (hadLoginTags) {
+    reconcileAttribute(LOGIN_BTN_ATTR, new Map());
+    reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
+    reconcileAttribute(LOGIN_HELP_ATTR, new Map());
+    hadLoginTags = false;
+  }
+
+  reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
+  reconcileAttribute(USER_BUBBLE_ATTR, desiredUserBubbles);
+  reconcileAttribute(SHELL_ATTR, desiredShells);
+  reconcileAttribute(MODULE_ATTR, desiredModules);
+  reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
+
+  if (!options?.skipUnchangedGeometry || now - lastSidebarTaskSyncTs >= 240) {
+    syncSidebarTaskStatuses(true, nav);
+  }
+
+  if (!shouldMeasureGeometry) {
     return;
   }
+
   lastGeomTs = now;
   lastGeomKey = geomKey;
+  lastWinW = winW;
+  lastWinH = winH;
+  lastNavChildCount = nav.children.length;
+  lastSplitChildCount = split.children.length;
   lastNavRef = nav;
   lastSplitRef = split;
   lastMonitorRef = crtMonitor;
+  lastAuxBayRef = currentAuxBay;
 
-  const deckTop = computeTopControlBottom();
-  const deckEl = document.getElementById('adastra-command-deck-host');
-  const deckRect = deckEl ? deckEl.getBoundingClientRect() : null;
-  const deckBottom =
-    deckRect && deckRect.height >= 40 && deckRect.bottom >= deckTop + 40
-      ? Math.round(deckRect.bottom)
-      : deckTop + 52;
-  const targetContentTop = deckBottom + 16;
-
-  const splitTop = split.getBoundingClientRect().top;
-  const archiveTopGap = Math.max(58, Math.min(148, Math.round(targetContentTop - splitTop)));
-
-  const monitorAnchor =
-    crtMonitor === mainCol
-      ? { naturalTop: splitTop, parentTop: splitTop }
-      : measureVerticalHeaderAnchor(crtMonitor, splitTop, deckBottom);
-  const monitorTopGap = Math.max(16, Math.min(148, Math.round(targetContentTop - monitorAnchor.naturalTop)));
-  const monitorHeaderH = Math.max(0, Math.round(monitorAnchor.naturalTop - monitorAnchor.parentTop));
-
-  const archiveWidth = Math.max(220, Math.min(420, Math.round(navCol.getBoundingClientRect().width || navRect.width)));
-
-  // Memoized writes: ZERO root style invalidation when geometry hasn't changed!
   setRootVarIfChanged('--astra-archive-width', `${archiveWidth}px`);
   setRootVarIfChanged('--astra-deck-top', `${deckTop}px`);
   setRootVarIfChanged('--astra-content-top', `${targetContentTop}px`);
@@ -1093,34 +1729,17 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   setRootVarIfChanged('--astra-monitor-top', `${monitorTopGap}px`);
   setRootVarIfChanged('--astra-monitor-header', `${monitorHeaderH}px`);
 
-  const crtRect = crtMonitor.getBoundingClientRect();
-  const monitorSig = `${Math.round(crtRect.width)}x${Math.round(crtRect.height)}@${monitorTopGap}`;
   if (monitorSig !== lastMonitorSig) {
     lastMonitorSig = monitorSig;
     scheduleAuxResizePulse();
   }
 
   if (auxMatch) {
-    const { auxRoot, auxBay } = auxMatch;
-    const auxAnchor =
-      auxBay === auxRoot
-        ? {
-            naturalTop:
-              mainCol.contains(auxRoot) && mainHeader
-                ? mainHeader.getBoundingClientRect().bottom
-                : splitTop,
-            parentTop: auxRoot.parentElement ? auxRoot.parentElement.getBoundingClientRect().top : splitTop,
-          }
-        : measureVerticalHeaderAnchor(auxBay, splitTop, deckBottom);
-    const auxTopGap = Math.max(16, Math.min(148, Math.round(targetContentTop - auxAnchor.naturalTop)));
-    const auxHeaderH = Math.max(0, Math.round(auxAnchor.naturalTop - auxAnchor.parentTop));
     setRootVarIfChanged('--astra-aux-top', `${auxTopGap}px`);
     setRootVarIfChanged('--astra-aux-header', `${auxHeaderH}px`);
     document.documentElement.setAttribute('data-astra-has-aux', '1');
-    const auxRect = auxBay.getBoundingClientRect();
-    const sig = `${Math.round(auxRect.width)}x${Math.round(auxRect.height)}@${auxTopGap}`;
-    if (sig !== lastAuxSig) {
-      lastAuxSig = sig;
+    if (auxSig !== lastAuxSig) {
+      lastAuxSig = auxSig;
       scheduleAuxResizePulse();
     }
   } else {

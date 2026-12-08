@@ -1,0 +1,105 @@
+=== AUDIO & STREAM STATS ===
+
+--- out/bilibili-promo.mp4 ---
+[STREAM]
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+[SIDE_DATA]
+[/SIDE_DATA]
+[/STREAM]
+[STREAM]
+codec_name=aac
+r_frame_rate=0/0
+[/STREAM]
+[FORMAT]
+duration=28.586667
+size=20185675
+[/FORMAT]
+
+[Parsed_volumedetect_0 @ 0000019381dcbf80] mean_volume: -19.0 dB
+[Parsed_volumedetect_0 @ 0000019381dcbf80] max_volume: -1.6 dB
+
+
+    I:         -18.1 LUFS
+    LRA:         5.0 LU
+
+
+--- out/bilibili-promo-nobgm.mp4 ---
+[STREAM]
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+[SIDE_DATA]
+[/SIDE_DATA]
+[/STREAM]
+[STREAM]
+codec_name=aac
+r_frame_rate=0/0
+[/STREAM]
+[FORMAT]
+duration=28.586667
+size=20168412
+[/FORMAT]
+
+[Parsed_volumedetect_0 @ 000001f9b1b84300] mean_volume: -24.8 dB
+[Parsed_volumedetect_0 @ 000001f9b1b84300] max_volume: -2.9 dB
+
+
+    I:         -19.8 LUFS
+    LRA:        16.4 LU
+
+
+--- out/douyin-promo.mp4 ---
+[STREAM]
+codec_name=h264
+width=1080
+height=1920
+r_frame_rate=30/1
+[SIDE_DATA]
+[/SIDE_DATA]
+[/STREAM]
+[STREAM]
+codec_name=aac
+r_frame_rate=0/0
+[/STREAM]
+[FORMAT]
+duration=30.058667
+size=16657213
+[/FORMAT]
+
+[Parsed_volumedetect_0 @ 0000016c50e40c00] mean_volume: -18.9 dB
+[Parsed_volumedetect_0 @ 0000016c50e40c00] max_volume: -1.3 dB
+
+
+    I:         -18.0 LUFS
+    LRA:         4.7 LU
+
+
+--- out/douyin-promo-nobgm.mp4 ---
+[STREAM]
+codec_name=h264
+width=1080
+height=1920
+r_frame_rate=30/1
+[SIDE_DATA]
+[/SIDE_DATA]
+[/STREAM]
+[STREAM]
+codec_name=aac
+r_frame_rate=0/0
+[/STREAM]
+[FORMAT]
+duration=30.037333
+size=16666963
+[/FORMAT]
+
+[Parsed_volumedetect_0 @ 0000021b901390c0] mean_volume: -24.7 dB
+[Parsed_volumedetect_0 @ 0000021b901390c0] max_volume: -2.9 dB
+
+
+    I:         -19.9 LUFS
+    LRA:        11.5 LU
+

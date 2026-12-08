@@ -7,6 +7,7 @@ import {
   type AstraConfig,
   type PhasePreset,
   type StudioLocale,
+  type UpdateChannel,
 } from '@ad-astra/design-tokens';
 import { z } from 'zod';
 import { STUDIO_VERSION } from './update-checker.js';
@@ -14,6 +15,7 @@ import { STUDIO_VERSION } from './update-checker.js';
 export const PhaseIdSchema = z.enum(['lunar', 'starfield', 'rhine', 'stasis', 'monochrome', 'cathode']);
 export const DensityIdSchema = z.enum(['compact', 'standard', 'spacious']);
 export const LocaleSchema = z.enum(['zh', 'en']);
+export const UpdateChannelSchema = z.enum(['stable', 'beta']);
 
 export const SchedulePatchSchema = z
   .object({
@@ -36,6 +38,7 @@ export const ConfigPatchSchema = z
     density: DensityIdSchema.optional(),
     constellation: z.boolean().optional(),
     locale: LocaleSchema.optional(),
+    updateChannel: UpdateChannelSchema.optional(),
     customEpigraphs: z.record(PhaseIdSchema, z.string().max(240)).optional(),
   })
   .strict();
@@ -156,6 +159,9 @@ export function readConfig(): AstraConfig {
     locale: LocaleSchema.safeParse(raw.locale).success
       ? (raw.locale as StudioLocale)
       : 'zh',
+    updateChannel: UpdateChannelSchema.safeParse(raw.updateChannel).success
+      ? (raw.updateChannel as UpdateChannel)
+      : 'stable',
     customEpigraphs: { ...parsedEpigraphs },
     pendingCommand:
       raw.pendingCommand && typeof raw.pendingCommand === 'object'

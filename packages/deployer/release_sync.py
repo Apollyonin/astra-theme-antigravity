@@ -3,14 +3,15 @@
 AD ASTRA // Automatic Version Bumper, Builder, GitHub Sync & Release Publisher
 -----------------------------------------------------------------------------
 Automatically bumps semantic versions across the monorepo, docs, deployer, and
-Studio plugin, builds/verifies assets, pushes cleanly to GitHub `main`, and
-creates or updates the matching GitHub Release `vX.Y.Z`.
+Studio plugin, builds/verifies assets, pushes cleanly to GitHub (`beta` or `main`),
+and creates or updates the matching GitHub Pre-release (`vX.Y.Z-beta`) or Stable
+Latest Release (`vX.Y.0`).
 
 Usage:
-  python packages/deployer/release_sync.py --bump patch --build --push
-  python packages/deployer/release_sync.py --version 4.3.0 --build
-  python packages/deployer/release_sync.py --no-bump --push --message "chore: publish release"
-  python packages/deployer/release_sync.py --dry-run
+  python packages/deployer/release_sync.py --channel beta --bump patch --build --push
+  python packages/deployer/release_sync.py --channel stable --bump minor --build --push
+  python packages/deployer/release_sync.py --no-bump --channel beta --push --no-release --message "chore(beta): sync"
+  python packages/deployer/release_sync.py --channel beta --bump patch --dry-run
 """
 
 from __future__ import annotations
@@ -414,9 +415,56 @@ def upload_release_assets(tag: str, asset_paths: list[Path], retries: int = 3) -
     raise SystemExit(f"gh release upload {tag} failed: {last_err}")
 
 
-def push_and_release(version: str, commit_msg: str, release_notes: str | None) -> tuple[str, str]:
-    ref_info = gh_api(f"repos/{GITHUB_REPO}/git/ref/heads/main")
-    parent_sha = ref_info["object"]["sha"]
+def ensure_branch_ref(target_branch: str) -> str:
+    check_ref = subprocess.run(
+        ["gh", "api", f"repos/{GITHUB_REPO}/git/ref/heads/{target_branch}"],
+        capture_output=True,
+    )
+    if check_ref.returncode == 0:
+        ref_info = json.loads(check_ref.stdout.decode("utf-8", errors="replace"))
+        return str(ref_info["object"]["sha"])
+
+    main_info = gh_api(f"repos/{GITHUB_REPO}/git/ref/heads/main")
+    main_sha = str(main_info["object"]["sha"])
+    gh_api(
+        f"repos/{GITHUB_REPO}/git/refs",
+        method="POST",
+        payload={"ref": f"refs/heads/{target_branch}", "sha": main_sha},
+    )
+    print(f"[sync] created branch {target_branch} from main ({main_sha[:7]})")
+    return main_sha
+
+
+def sync_branch_to_sha(branch_name: str, target_sha: str) -> None:
+    check_ref = subprocess.run(
+        ["gh", "api", f"repos/{GITHUB_REPO}/git/ref/heads/{branch_name}"],
+        capture_output=True,
+    )
+    if check_ref.returncode == 0:
+        gh_api(
+            f"repos/{GITHUB_REPO}/git/refs/heads/{branch_name}",
+            method="PATCH",
+            payload={"sha": target_sha, "force": True},
+        )
+    else:
+        gh_api(
+            f"repos/{GITHUB_REPO}/git/refs",
+            method="POST",
+            payload={"ref": f"refs/heads/{branch_name}", "sha": target_sha},
+        )
+    print(f"[sync] synced {branch_name} -> {target_sha[:7]}")
+
+
+def push_and_release(
+    version: str,
+    commit_msg: str,
+    release_notes: str | None,
+    channel: str = "beta",
+    branch: str | None = None,
+    publish_release: bool = True,
+) -> tuple[str, str]:
+    target_branch = branch or ("beta" if channel == "beta" else "main")
+    parent_sha = ensure_branch_ref(target_branch)
     parent_commit = gh_api(f"repos/{GITHUB_REPO}/git/commits/{parent_sha}")
     parent_tree_sha = parent_commit["tree"]["sha"]
     base_tree = gh_api(f"repos/{GITHUB_REPO}/git/trees/{parent_tree_sha}?recursive=1")
@@ -467,14 +515,37 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
     )
     new_sha = commit["sha"]
     gh_api(
-        f"repos/{GITHUB_REPO}/git/refs/heads/main",
+        f"repos/{GITHUB_REPO}/git/refs/heads/{target_branch}",
         method="PATCH",
         payload={"sha": new_sha, "force": False},
     )
-    print(f"[sync] updated main -> {new_sha}")
+    print(f"[sync] updated {target_branch} -> {new_sha}")
 
-    tag = f"v{version}"
-    body_text = release_notes or f"## Ad Astra // LONE TRAIL {tag}\n\n- {commit_msg}\n"
+    if channel == "stable" and target_branch == "main":
+        sync_branch_to_sha("beta", new_sha)
+
+    if not publish_release:
+        print("[sync] branch-only push complete (no GitHub Release created)")
+        return new_sha, ""
+
+    if channel == "beta":
+        tag = f"v{version}-beta"
+        release_name = f"Ad Astra // LONE TRAIL Beta {version}"
+        is_prerelease = True
+        make_latest = "false"
+        default_body = (
+            f"## Ad Astra // LONE TRAIL Beta {version} (Pre-release)\n\n"
+            f"- Branch: `{target_branch}`\n"
+            f"- {commit_msg}\n"
+        )
+    else:
+        tag = f"v{version}"
+        release_name = f"Ad Astra // LONE TRAIL {tag}"
+        is_prerelease = False
+        make_latest = "true"
+        default_body = f"## Ad Astra // LONE TRAIL {tag}\n\n- {commit_msg}\n"
+
+    body_text = release_notes or default_body
 
     check_rel = subprocess.run(
         ["gh", "api", f"repos/{GITHUB_REPO}/releases/tags/{tag}"],
@@ -492,12 +563,12 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
             method="PATCH",
             payload={
                 "tag_name": tag,
-                "target_commitish": "main",
-                "name": f"Ad Astra // LONE TRAIL {tag}",
+                "target_commitish": target_branch,
+                "name": release_name,
                 "body": body_text,
                 "draft": False,
-                "prerelease": False,
-                "make_latest": "true",
+                "prerelease": is_prerelease,
+                "make_latest": make_latest,
             },
         )
     else:
@@ -507,16 +578,16 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
             payload={
                 "tag_name": tag,
                 "target_commitish": new_sha,
-                "name": f"Ad Astra // LONE TRAIL {tag}",
+                "name": release_name,
                 "body": body_text,
                 "draft": False,
-                "prerelease": False,
-                "make_latest": "true",
+                "prerelease": is_prerelease,
+                "make_latest": make_latest,
             },
         )
 
     release_url = str(rel_out.get("html_url", f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}"))
-    print(f"[release] published {tag} -> {release_url}")
+    print(f"[release] published {tag} ({channel}, prerelease={is_prerelease}) -> {release_url}")
     bundle_path, manifest_path = build_runtime_release_assets(version)
     tarball_path = build_market_release_tarball()
     upload_release_assets(tag, [bundle_path, manifest_path, tarball_path])
@@ -525,16 +596,25 @@ def push_and_release(version: str, commit_msg: str, release_notes: str | None) -
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Ad Astra automated version bump & GitHub release tool")
-    ap.add_argument("--bump", choices=["patch", "minor", "major"], default="patch", help="Semver bump level (default: patch)")
+    ap.add_argument(
+        "--channel",
+        choices=["beta", "stable"],
+        default="beta",
+        help="Release channel: beta (default, pushes `beta` branch as pre-release) or stable (`main` branch Latest release)",
+    )
+    ap.add_argument("--branch", help="Optional explicit branch override (default: beta for beta channel, main for stable)")
+    ap.add_argument("--bump", choices=["patch", "minor", "major"], default=None, help="Semver bump level (defaults: patch for beta, minor for stable)")
     ap.add_argument("--version", help="Explicit target version X.Y.Z")
     ap.add_argument("--no-bump", action="store_true", help="Keep current package.json version")
     ap.add_argument("--build", action="store_true", help="Run typecheck, build, ASAR & plugin sync checks")
-    ap.add_argument("--push", action="store_true", help="Push main branch and create/update GitHub Release vX.Y.Z")
+    ap.add_argument("--push", action="store_true", help="Push target branch and create/update GitHub Release")
+    ap.add_argument("--no-release", action="store_true", help="Skip creating/updating a GitHub Release when --push is set")
     ap.add_argument("--message", help="Commit message when pushing")
     ap.add_argument("--notes", help="Optional release notes body")
     ap.add_argument("--dry-run", action="store_true", help="Preview version changes without writing or pushing")
     args = ap.parse_args()
 
+    target_branch = args.branch or ("beta" if args.channel == "beta" else "main")
     current_ver = read_current_version()
     if args.no_bump:
         target_ver = current_ver
@@ -543,9 +623,14 @@ def main() -> int:
             raise SystemExit(f"Invalid --version format (expected X.Y.Z): {args.version!r}")
         target_ver = args.version.strip()
     else:
-        target_ver = compute_next_version(current_ver, args.bump)
+        bump_mode = args.bump or ("patch" if args.channel == "beta" else "minor")
+        target_ver = compute_next_version(current_ver, bump_mode)
 
-    print(f"[version] current={current_ver} -> target={target_ver}")
+    preview_tag = f"v{target_ver}-beta" if args.channel == "beta" else f"v{target_ver}"
+    print(
+        f"[version] channel={args.channel} branch={target_branch} "
+        f"current={current_ver} -> target={target_ver} tag={preview_tag}"
+    )
     changed = apply_version(target_ver, dry_run=args.dry_run)
     for rel in changed:
         print(f"  [{'dry-run' if args.dry_run else 'updated'}] {rel}")
@@ -557,8 +642,20 @@ def main() -> int:
         run_build_and_sync(target_ver)
 
     if args.push:
-        msg = args.message or f"release(v{target_ver}): bump version to v{target_ver} and publish build"
-        push_and_release(target_ver, msg, args.notes)
+        default_msg = (
+            f"beta(v{target_ver}-beta): publish Beta {target_ver} build"
+            if args.channel == "beta"
+            else f"release(v{target_ver}): bump version to v{target_ver} and publish official build"
+        )
+        msg = args.message or default_msg
+        push_and_release(
+            target_ver,
+            msg,
+            args.notes,
+            channel=args.channel,
+            branch=target_branch,
+            publish_release=not args.no_release,
+        )
 
     return 0
 

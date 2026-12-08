@@ -411,6 +411,21 @@ html.adastra-paused .adastra-cm-accent,
 html.adastra-paused .adastra-rib-beacon,
 html.adastra-paused .adastra-rib-eq i,
 html.adastra-paused .adastra-tv-rollbar,
+html.adastra-paused [data-astra-task-indicator]::before,
+html.adastra-paused [data-astra-task-indicator]::after,
+html.adastra-paused [data-astra-row-badge-fallback="1"]::after,
+html.adastra-interacting .adastra-stage-ripples .adastra-spin-slow,
+html.adastra-interacting .adastra-stage-ripples .adastra-spin-rev,
+html.adastra-interacting .adastra-stage-compass .adastra-compass-outer,
+html.adastra-interacting .adastra-stage-compass .adastra-compass-inner,
+html.adastra-interacting .adastra-stage-scanline,
+html.adastra-interacting .adastra-cm-accent,
+html.adastra-interacting .adastra-rib-beacon,
+html.adastra-interacting .adastra-rib-eq i,
+html.adastra-interacting .adastra-tv-rollbar,
+html.adastra-interacting [data-astra-task-indicator]::before,
+html.adastra-interacting [data-astra-task-indicator]::after,
+html.adastra-interacting [data-astra-row-badge-fallback="1"]::after,
 html.adastra-booting .adastra-stage-ripples .adastra-spin-slow,
 html.adastra-booting .adastra-stage-ripples .adastra-spin-rev,
 html.adastra-booting .adastra-stage-compass .adastra-compass-outer,
@@ -419,7 +434,10 @@ html.adastra-booting .adastra-stage-scanline,
 html.adastra-booting .adastra-cm-accent,
 html.adastra-booting .adastra-rib-beacon,
 html.adastra-booting .adastra-rib-eq i,
-html.adastra-booting .adastra-tv-rollbar {
+html.adastra-booting .adastra-tv-rollbar,
+html.adastra-booting [data-astra-task-indicator]::before,
+html.adastra-booting [data-astra-task-indicator]::after,
+html.adastra-booting [data-astra-row-badge-fallback="1"]::after {
   animation-play-state: paused !important;
 }
 
@@ -669,7 +687,7 @@ html.adastra-entering .surface-composer {
 html[data-astra-engine="on"][data-astra-motion="on"] [data-astra-user-bubble="1"],
 html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="tool-call-card"],
 html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-block"] {
-  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out);
 }
 
 /* ==========================================================================
@@ -1461,6 +1479,34 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   100% { transform: translate3d(0, 100vh, 0); }
 }
 
+/* Sidebar Task Status GPU-Only Keyframes */
+@keyframes adastraTaskOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes adastraTaskCorePulse {
+  from { transform: scale(0.76); opacity: 0.58; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+@keyframes adastraTaskClockSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes adastraTaskCadence {
+  from { opacity: 0.76; }
+  to { opacity: 1; }
+}
+@keyframes adastraTaskDonePing {
+  0% { transform: scale(0.86); opacity: 0.56; }
+  48% { transform: scale(1.26); opacity: 0; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+
+html[data-astra-engine="on"][data-astra-motion="off"] [data-astra-task-indicator="updated"]::after,
+html[data-astra-engine="on"][data-astra-motion="off"] [data-astra-task-indicator="completed"]::after {
+  opacity: 0 !important;
+}
+
 html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-ripples,
 html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-compass,
 html[data-astra-engine="on"][data-astra-motion="off"] .adastra-stage-horizon,
@@ -1491,12 +1537,19 @@ html[data-astra-engine="on"][data-astra-motion="off"][data-astra-streaming="1"] 
 html[data-astra-engine="on"][data-astra-motion="off"] #adastra-phase-wave *,
 html[data-astra-engine="on"][data-astra-motion="off"] #adastra-crt-wipe *,
 html[data-astra-engine="on"][data-astra-motion="off"] #adastra-splash-root *,
+html[data-astra-engine="on"][data-astra-motion="off"] [data-astra-task-indicator]::before,
+html[data-astra-engine="on"][data-astra-motion="off"] [data-astra-task-indicator]::after,
+html[data-astra-engine="on"][data-astra-motion="off"] [data-astra-row-badge-fallback="1"]::after,
 html[data-astra-engine="on"][data-astra-motion="off"].adastra-entering * {
   animation: none !important;
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-astra-task-indicator="updated"]::after,
+  [data-astra-task-indicator="completed"]::after {
+    opacity: 0 !important;
+  }
   .adastra-tv-rollbar,
   .adastra-stage-ripples,
   .adastra-stage-compass,
@@ -1520,6 +1573,9 @@ html[data-astra-engine="on"][data-astra-motion="off"].adastra-entering * {
   .adastra-eh-stripe,
   html[data-astra-streaming="1"] .surface-composer-card::before,
   html[data-astra-streaming="1"] .surface-composer::before,
+  [data-astra-task-indicator]::before,
+  [data-astra-task-indicator]::after,
+  [data-astra-row-badge-fallback="1"]::after,
   #adastra-phase-wave *,
   #adastra-crt-wipe *,
   #adastra-splash-root *,

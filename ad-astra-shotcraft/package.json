@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "studio": "remotion studio src/index.ts",
-    "render:bili": "remotion render BilibiliPromo out/bilibili-promo.mp4",
-    "render:bili-nobgm": "remotion render BilibiliPromo out/bilibili-promo-nobgm.mp4 --props=props-nobgm.json",
-    "render:douyin": "remotion render DouyinPromo out/douyin-promo.mp4",
-    "render:douyin-nobgm": "remotion render DouyinPromo out/douyin-promo-nobgm.mp4 --props=props-nobgm.json",
+    "studio": "remotion studio src/index.tsx",
+    "render:bili": "remotion render src/index.tsx BilibiliPromo out/bilibili-promo.mp4",
+    "render:bili-nobgm": "remotion render src/index.tsx BilibiliPromo out/bilibili-promo-nobgm.mp4 --props=props-nobgm.json",
+    "render:douyin": "remotion render src/index.tsx DouyinPromo out/douyin-promo.mp4",
+    "render:douyin-nobgm": "remotion render src/index.tsx DouyinPromo out/douyin-promo-nobgm.mp4 --props=props-nobgm.json",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

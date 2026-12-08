@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN" data-astra-preset="lunar" data-astra-density="standard" data-astra-motion="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ad Astra // LONE TRAIL Design Kit Showcase (v1.0.5)</title>
+  <link rel="stylesheet" href="./tokens/fonts.css" />
+  <link rel="stylesheet" href="./tokens/tokens.css" />
+  <link rel="stylesheet" href="./snippets/motion-keyframes.css" />
+  <link rel="stylesheet" href="./snippets/components.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body.astra-surface { min-height: 100vh; display: flex; flex-direction: column; }
+    .showcase-wrap { max-width: 1120px; width: 100%; margin: 0 auto; padding: 20px 22px 44px; display: grid; gap: 18px; }
+    .control-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; }
+    .preset-card { text-align: left; padding: 10px 12px; border-radius: var(--astra-radius-sm, 10px); border: 1px solid var(--astra-line); background: var(--astra-side-elev); color: var(--astra-ink); cursor: pointer; display: grid; gap: 4px; transition: transform var(--astra-dur-fast) var(--astra-ease-spring), border-color var(--astra-dur-fast) var(--astra-ease-out); }
+    .preset-card:hover { transform: translate3d(0, -1px, 0); border-color: var(--astra-accent); }
+    .preset-card.active { border: 1.5px solid var(--astra-accent); box-shadow: 0 0 0 2px var(--astra-accent-soft); }
+    .preset-code { font-family: var(--astra-font-mono); font-size: 9.5px; color: var(--astra-ink-2); letter-spacing: 0.1em; }
+    .preset-name { font-family: var(--astra-font-display); font-size: 13px; font-weight: 700; }
+    .preset-bar { height: 4px; border-radius: 2px; margin-top: 4px; }
+    .two-col { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    .rail-box { background: var(--astra-side); border: 1.5px solid var(--astra-side-border); border-radius: var(--astra-radius-lg, 18px); padding: 12px 10px; display: grid; gap: 6px; }
+    .main-stack { display: grid; gap: 14px; }
+    .status-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .status-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: var(--astra-radius-xs, 6px); border: 1px solid var(--astra-line); background: var(--astra-bg-2); font-family: var(--astra-font-mono); font-size: 11px; }
+    .swatch-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .swatch-box { padding: 8px 10px; border-radius: var(--astra-radius-xs, 6px); border: 1px solid var(--astra-line); background: var(--astra-side-elev); font-family: var(--astra-font-mono); font-size: 10px; }
+    .swatch-dot { width: 100%; height: 18px; border-radius: 3px; border: 1px solid var(--astra-line); margin-bottom: 6px; }
+    .svg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .svg-cell { padding: 10px; border-radius: var(--astra-radius-sm, 10px); border: 1px solid var(--astra-line); background: var(--astra-side-elev); display: grid; gap: 6px; place-items: center; text-align: center; }
+    .svg-cell img { width: 72px; height: 56px; object-fit: contain; }
+    .svg-label { font-family: var(--astra-font-mono); font-size: 9.5px; color: var(--astra-ink-2); word-break: break-all; }
+    .epigraph-quote { font-family: var(--astra-font-serif); font-size: 13px; color: var(--astra-ink-2); margin: 4px 0 0; }
+  </style>
+</head>
+<body class="astra-surface">
+  <header class="astra-faceplate">
+    <div class="astra-faceplate-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="astra-emblem-box">
+          <img src="./assets/svg/brand/ad-astra-logo.svg" alt="Ad Astra" width="32" height="32" />
+        </div>
+        <div>
+          <h1 class="astra-title">AD ASTRA // LONE TRAIL DESIGN KIT</h1>
+          <div class="astra-kicker" style="color:rgba(244,242,234,0.68);">NASA-PUNK × FARSIGHTEDNESS × DIETER RAMS · V1.0.5</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <span class="astra-pill"><span class="astra-led"></span><span id="clock">T+00:00:00</span></span>
+        <div class="astra-seg" role="group" aria-label="Density">
+          <button class="astra-seg-btn" data-density="compact">COMPACT</button>
+          <button class="astra-seg-btn active" data-density="standard">STANDARD</button>
+          <button class="astra-seg-btn" data-density="spacious">SPACIOUS</button>
+        </div>
+        <button class="astra-btn" id="motion-btn" style="background:#232730;color:#f4f2ea;border-color:rgba(244,242,234,0.28);">MOTION: ON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="showcase-wrap">
+    <section class="astra-caliper-card" data-rail="accent">
+      <div class="control-bar">
+        <div>
+          <div class="astra-kicker">01 // SIX PHASE PALETTES (THREE FAMILIES)</div>
+          <p class="epigraph-quote" id="epigraph-line"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="astra-btn" data-sound="phase">SOUND: PHASE</button>
+          <button class="astra-btn" data-sound="boot">SOUND: BOOT</button>
+          <button class="astra-btn astra-btn-primary" id="stream-btn">TOGGLE STREAMING</button>
+        </div>
+      </div>
+      <div class="preset-grid" id="preset-grid" style="margin-top:12px;"></div>
+      <div class="swatch-strip" id="swatch-strip" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="two-col">
+      <aside class="rail-box">
+        <div class="astra-kicker" style="padding:2px 4px;">02 // MISSION INDEX PLATES</div>
+        <div class="astra-film-plate active">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Trimount Orbital Core</span>
+          <span class="astra-status-badge" data-status="running" title="running"></span>
+        </div>
+        <div class="astra-film-plate">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Chronometer Cron Sync</span>
+          <span class="astra-status-badge" data-status="scheduled" title="scheduled"></span>
+        </div>
+        <div class="astra-film-plate">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Telemetry Stream Ready</span>
+          <span class="astra-status-badge" data-status="updated" title="updated"></span>
+        </div>
+        <div class="astra-film-plate">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ASAR Integrity Sealed</span>
+          <span class="astra-status-badge" data-status="completed" title="completed"></span>
+        </div>
+        <div class="astra-film-plate">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Dock Approval Pending</span>
+          <span class="astra-status-badge" data-status="waiting" title="waiting"></span>
+        </div>
+      </aside>
+
+      <div class="main-stack">
+        <div class="astra-caliper-card" data-rail="teal">
+          <div class="astra-kicker">03 // BESPOKE 16X16 VECTOR STATUS BADGES</div>
+          <div class="status-row" style="margin-top:10px;">
+            <span class="status-chip"><span class="astra-status-badge" data-status="running"></span>running (orbital reticle)</span>
+            <span class="status-chip"><span class="astra-status-badge" data-status="scheduled"></span>scheduled (chronometer)</span>
+            <span class="status-chip"><span class="astra-status-badge" data-status="updated"></span>updated (diamond ping)</span>
+            <span class="status-chip"><span class="astra-status-badge" data-status="completed"></span>completed (octagon stamp)</span>
+            <span class="status-chip"><span class="astra-status-badge" data-status="waiting"></span>waiting (amber reticle)</span>
+          </div>
+        </div>
+
+        <div class="astra-command-deck" id="command-deck" data-streaming="0">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div class="astra-kicker">04 // CASSETTE COMMAND DECK</div>
+              <div style="font-size:13px;margin-top:4px;">Ready for directive input — click "TOGGLE STREAMING" above to inspect the tri-stripe sweep.</div>
+            </div>
+            <button class="astra-btn astra-btn-primary">TRANSMIT</button>
+          </div>
+        </div>
+
+        <div class="astra-darkroom-code">
+          <div class="astra-darkroom-head"><span>DARKROOM CODE TERMINAL</span><span>TABULAR MONO</span></div>
+          <pre style="margin:0;padding:12px 14px;overflow-x:auto;">&lt;html data-astra-preset="lunar" data-astra-density="standard" data-astra-motion="on"&gt;</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="astra-caliper-card" data-rail="amber">
+      <div class="astra-kicker">05 // STANDALONE SVG ASSET GALLERY (FROM ./assets/svg/)</div>
+      <div class="svg-grid" id="svg-grid" style="margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const PRESET_META = [
+      { id: 'lunar', code: 'RL-01 // TRIMOUNT', name: '特里蒙穹顶 · 白昼', colors: ['#b93a32', '#e59a38', '#74b8ae'], epigraph: '从来没有人质疑日升月落，也没有人质疑万物生长。' },
+      { id: 'starfield', code: 'RL-02 // AD ASTRA', name: '星荚破穹 · 孤星', colors: ['#d6493f', '#ebb04c', '#7ec5ba'], epigraph: '正因为触不可及，天空才是湎于幻想之人的归宿。' },
+      { id: 'rhine', code: 'RL-03 // PIONEER', name: '先驱计划 · 莱茵卷宗', colors: ['#e0641e', '#f09c46', '#b8421a'], epigraph: '科学是真切地看向每一个人。' },
+      { id: 'stasis', code: 'RL-04 // ARC-01', name: '能量井 · 静止大厅', colors: ['#eb7626', '#f4a853', '#c2491d'], epigraph: 'Per aspera ad astra · 循此苦旅，以达天际' },
+      { id: 'monochrome', code: 'RL-05 // PRESERVER', name: '保存者 · 旧日显像', colors: ['#181818', '#5c5c5c', '#9a9a9a'], epigraph: '一万三千年的光阴，只在单色显像管里留下一道坐标。' },
+      { id: 'cathode', code: 'RL-06 // FRISTON', name: '弗里斯顿 · 石棺终端', colors: ['#e6e6e6', '#9e9e9e', '#5c5c5c'], epigraph: '祝你们好运，新世界的旅人们。' },
+    ];
+    const grid = document.getElementById('preset-grid');
+    const epigraphEl = document.getElementById('epigraph-line');
+    const swatchEl = document.getElementById('swatch-strip');
+    const SWATCH_VARS = ['--astra-bg', '--astra-side', '--astra-side-elev', '--astra-chrome', '--astra-ink', '--astra-accent', '--astra-ochre', '--astra-teal'];
+
+    function refreshSwatches() {
+      const cs = getComputedStyle(document.documentElement);
+      swatchEl.innerHTML = SWATCH_VARS.map((v) => {
+        const val = cs.getPropertyValue(v).trim();
+        return `<div class="swatch-box"><div class="swatch-dot" style="background:${val}"></div><div>${v}</div><div style="opacity:0.75">${val}</div></div>`;
+      }).join('');
+    }
+
+    function selectPreset(id) {
+      document.documentElement.setAttribute('data-astra-preset', id);
+      const item = PRESET_META.find((p) => p.id === id) || PRESET_META[0];
+      epigraphEl.textContent = item.epigraph;
+      grid.querySelectorAll('.preset-card').forEach((btn) => btn.classList.toggle('active', btn.dataset.preset === id));
+      refreshSwatches();
+    }
+
+    PRESET_META.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.className = 'preset-card' + (p.id === 'lunar' ? ' active' : '');
+      btn.dataset.preset = p.id;
+      btn.innerHTML = `<span class="preset-code">${p.code}</span><span class="preset-name">${p.name}</span><span class="preset-bar" style="background:linear-gradient(90deg,${p.colors[0]} 0 34%,${p.colors[1]} 34% 67%,${p.colors[2]} 67% 100%)"></span>`;
+      btn.onclick = () => selectPreset(p.id);
+      grid.appendChild(btn);
+    });
+    selectPreset('lunar');
+
+    document.querySelectorAll('[data-density]').forEach((b) => {
+      b.onclick = () => {
+        document.documentElement.setAttribute('data-astra-density', b.dataset.density);
+        document.querySelectorAll('[data-density]').forEach((x) => x.classList.toggle('active', x === b));
+      };
+    });
+
+    const motionBtn = document.getElementById('motion-btn');
+    motionBtn.onclick = () => {
+      const next = document.documentElement.getAttribute('data-astra-motion') === 'on' ? 'off' : 'on';
+      document.documentElement.setAttribute('data-astra-motion', next);
+      motionBtn.textContent = 'MOTION: ' + next.toUpperCase();
+    };
+
+    const deck = document.getElementById('command-deck');
+    document.getElementById('stream-btn').onclick = () => {
+      deck.setAttribute('data-streaming', deck.getAttribute('data-streaming') === '1' ? '0' : '1');
+    };
+
+    document.querySelectorAll('.astra-film-plate').forEach((row) => {
+      row.onclick = () => {
+        document.querySelectorAll('.astra-film-plate').forEach((r) => r.classList.remove('active'));
+        row.classList.add('active');
+      };
+    });
+
+    let ac = null;
+    document.querySelectorAll('[data-sound]').forEach((btn) => {
+      btn.onclick = () => {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!ac) ac = new AC();
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          if (btn.dataset.sound === 'boot') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.16);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now); osc.stop(now + 0.29);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(620, now);
+            gain.gain.setValueAtTime(0.032, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now); osc.stop(now + 0.06);
+          }
+        } catch {}
+      };
+    });
+
+    const SVG_ASSETS = [
+      'brand/rhine-infinity.svg',
+      'brand/ad-astra-logo.svg',
+      'brand/pioneer-medallion.svg',
+      'stage/orbital-ripples.svg',
+      'stage/orbital-horizon.svg',
+      'stage/orbital-station.svg',
+      'stage/relay-satellite.svg',
+      'stage/vernier-scale.svg',
+      'stage/survey-counter-ring.svg',
+      'stage/survey-arc.svg',
+      'stage/crt-525i-testcard.svg',
+      'stage/corner-registration.svg',
+    ];
+    document.getElementById('svg-grid').innerHTML = SVG_ASSETS.map((rel) =>
+      `<div class="svg-cell"><img src="./assets/svg/${rel}" alt="${rel}" /><span class="svg-label">${rel}</span></div>`
+    ).join('');
+
+    const startTs = Date.now();
+    setInterval(() => {
+      const sec = Math.floor((Date.now() - startTs) / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('clock').textContent = `T+${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
+    }, 1000);
+  </script>
+</body>
+</html>

@@ -93,6 +93,7 @@ export class CanvasFxController {
   private posX: number[] = [];
   private posY: number[] = [];
   private windowFocused = true;
+  private pauseUntilTs = 0;
 
   public setMouseOffset(nx: number, ny: number): void {
     this.mouseX = nx;
@@ -101,6 +102,13 @@ export class CanvasFxController {
 
   public setWindowFocused(focused: boolean): void {
     this.windowFocused = focused;
+  }
+
+  public pauseFor(ms: number): void {
+    const until = Date.now() + Math.max(0, ms);
+    if (until > this.pauseUntilTs) {
+      this.pauseUntilTs = until;
+    }
   }
 
   public stop(): void {
@@ -127,7 +135,7 @@ export class CanvasFxController {
     let cachedH = 0;
     let cachedDpr = 0;
     const resize = (): { w: number; h: number } => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       const w = window.innerWidth;
       const h = window.innerHeight;
       if (w !== cachedW || h !== cachedH || dpr !== cachedDpr) {
@@ -178,7 +186,8 @@ export class CanvasFxController {
         return;
       }
       this.rafId = window.requestAnimationFrame(frame);
-      const minInterval = this.windowFocused ? 32 : 66;
+      if (Date.now() < this.pauseUntilTs) return;
+      const minInterval = this.windowFocused ? 40 : 100;
       if (ts - this.lastFrame < minInterval) return;
       this.lastFrame = ts;
       if (document.documentElement.classList.contains('adastra-booting')) return;

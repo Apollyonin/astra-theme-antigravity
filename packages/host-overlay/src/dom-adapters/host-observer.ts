@@ -1,3 +1,5 @@
+import { getSidebarNav } from './host-adapter';
+
 const AD_ASTRA_OWN_IDS = new Set([
   'adastra-stage-layer',
   'adastra-topbar-badge-host',
@@ -18,6 +20,8 @@ const AD_ASTRA_OWN_IDS = new Set([
 
 const THROTTLE_IDLE_MS = 160;
 const THROTTLE_STREAMING_MS = 280;
+const THROTTLE_INTERACTING_MS = 240;
+const SIDEBAR_THROTTLE_MS = 120;
 
 function isOwnNode(node: Node | null): boolean {
   let cur: Node | null = node;
@@ -54,13 +58,105 @@ function isRelevantMutation(record: MutationRecord): boolean {
   return true;
 }
 
+function isRelevantSidebarMutation(record: MutationRecord): boolean {
+  if (isOwnNode(record.target)) return false;
+  if (record.type === 'attributes') {
+    if (record.attributeName && record.attributeName.startsWith('data-astra-')) {
+      return false;
+    }
+    const targetEl = record.target instanceof Element ? record.target : record.target.parentElement;
+    if (
+      targetEl &&
+      typeof targetEl.closest === 'function' &&
+      targetEl.closest('.agy-row-actions')
+    ) {
+      return false;
+    }
+    return true;
+  }
+  const addedLen = Math.min(record.addedNodes.length, 8);
+  for (let i = 0; i < addedLen; i += 1) {
+    if (!isOwnNode(record.addedNodes[i])) return true;
+  }
+  const removedLen = Math.min(record.removedNodes.length, 8);
+  for (let i = 0; i < removedLen; i += 1) {
+    if (!isOwnNode(record.removedNodes[i])) return true;
+  }
+  return false;
+}
+
 export class HostDomObserver {
   private observer: MutationObserver | null = null;
+  private sidebarObserver: MutationObserver | null = null;
+  private observedNav: HTMLElement | null = null;
   private timerId = 0;
   private rafId = 0;
   private lastRunTs = 0;
+  private sidebarTimerId = 0;
+  private sidebarRafId = 0;
+  private lastSidebarTs = 0;
+  private onSidebarStatusCb: (() => void) | null = null;
 
-  public start(onBatch: () => void, onUrgentViewSwitch?: () => boolean): void {
+  private attachSidebarObserver(): void {
+    const nav = getSidebarNav();
+    if (!nav || !this.onSidebarStatusCb) {
+      if (this.sidebarObserver) {
+        this.sidebarObserver.disconnect();
+        this.sidebarObserver = null;
+      }
+      this.observedNav = null;
+      return;
+    }
+    if (nav === this.observedNav && this.sidebarObserver) return;
+
+    if (this.sidebarObserver) {
+      this.sidebarObserver.disconnect();
+      this.sidebarObserver = null;
+    }
+    this.observedNav = nav;
+
+    const flushSidebar = (): void => {
+      this.sidebarTimerId = 0;
+      if (this.sidebarRafId) return;
+      this.sidebarRafId = window.requestAnimationFrame(() => {
+        this.sidebarRafId = 0;
+        this.lastSidebarTs = Date.now();
+        this.onSidebarStatusCb?.();
+      });
+    };
+
+    const scheduleSidebar = (): void => {
+      if (this.sidebarTimerId || this.sidebarRafId) return;
+      const elapsed = Date.now() - this.lastSidebarTs;
+      const delay = elapsed >= SIDEBAR_THROTTLE_MS ? 16 : SIDEBAR_THROTTLE_MS - elapsed;
+      this.sidebarTimerId = window.setTimeout(flushSidebar, delay);
+    };
+
+    this.sidebarObserver = new MutationObserver((records) => {
+      const limit = Math.min(records.length, 24);
+      for (let i = 0; i < limit; i += 1) {
+        if (isRelevantSidebarMutation(records[i])) {
+          scheduleSidebar();
+          return;
+        }
+      }
+    });
+
+    this.sidebarObserver.observe(nav, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'aria-label', 'title', 'data-status', 'data-state'],
+    });
+  }
+
+  public start(
+    onBatch: () => void,
+    onUrgentViewSwitch?: () => boolean,
+    onSidebarStatus?: () => void
+  ): void {
+    this.onSidebarStatusCb = onSidebarStatus ?? null;
+    this.attachSidebarObserver();
     if (this.observer || !document.body) return;
 
     const flush = (): void => {
@@ -70,15 +166,19 @@ export class HostDomObserver {
         this.rafId = 0;
         this.lastRunTs = Date.now();
         onBatch();
+        this.attachSidebarObserver();
       });
     };
 
     const scheduleBatch = (): void => {
       if (this.timerId || this.rafId) return;
+      const docEl = document.documentElement;
       const throttle =
-        document.documentElement.getAttribute('data-astra-streaming') === '1'
+        docEl.getAttribute('data-astra-streaming') === '1'
           ? THROTTLE_STREAMING_MS
-          : THROTTLE_IDLE_MS;
+          : docEl.classList.contains('adastra-interacting')
+            ? THROTTLE_INTERACTING_MS
+            : THROTTLE_IDLE_MS;
       const elapsed = Date.now() - this.lastRunTs;
       const delay = elapsed >= throttle ? 24 : throttle - elapsed;
       this.timerId = window.setTimeout(flush, delay);
@@ -120,9 +220,23 @@ export class HostDomObserver {
       window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     }
+    if (this.sidebarTimerId) {
+      window.clearTimeout(this.sidebarTimerId);
+      this.sidebarTimerId = 0;
+    }
+    if (this.sidebarRafId) {
+      window.cancelAnimationFrame(this.sidebarRafId);
+      this.sidebarRafId = 0;
+    }
     if (this.observer) {
       this.observer.disconnect();
       this.observer = null;
     }
+    if (this.sidebarObserver) {
+      this.sidebarObserver.disconnect();
+      this.sidebarObserver = null;
+    }
+    this.observedNav = null;
+    this.onSidebarStatusCb = null;
   }
 }

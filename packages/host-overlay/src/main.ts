@@ -6,7 +6,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
-import { tagHostModules } from './dom-adapters/host-tagger';
+import { isInternalResizePulse, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -115,9 +115,25 @@ class AdAstraRuntime {
   private clockTimer = 0;
   private hydrationTimer = 0;
   private authStateTimer = 0;
+  private interactTimer = 0;
+  private resizeDebounceTimer = 0;
   private lastViewMode: 'none' | 'login' | 'loading' | 'workstation' = 'none';
   private eventsBound = false;
   private eventAbort: AbortController | null = null;
+
+  private beginInteractionYield(durationMs = 360): void {
+    const docEl = document.documentElement;
+    if (!docEl) return;
+    docEl.classList.add('adastra-interacting');
+    this.canvasFx.pauseFor(durationMs);
+    if (this.interactTimer) {
+      window.clearTimeout(this.interactTimer);
+    }
+    this.interactTimer = window.setTimeout(() => {
+      this.interactTimer = 0;
+      document.documentElement?.classList.remove('adastra-interacting');
+    }, durationMs);
+  }
 
   public dispose(): void {
     this.domObserver.stop();
@@ -129,6 +145,15 @@ class AdAstraRuntime {
       window.clearTimeout(this.authStateTimer);
       this.authStateTimer = 0;
     }
+    if (this.interactTimer) {
+      window.clearTimeout(this.interactTimer);
+      this.interactTimer = 0;
+    }
+    if (this.resizeDebounceTimer) {
+      window.clearTimeout(this.resizeDebounceTimer);
+      this.resizeDebounceTimer = 0;
+    }
+    document.documentElement.classList.remove('adastra-interacting');
     document.documentElement.removeAttribute('data-astra-login-state');
     if (this.clockTimer) {
       window.clearInterval(this.clockTimer);
@@ -368,7 +393,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.0.0',
+      version: '1.1.0',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -471,6 +496,7 @@ class AdAstraRuntime {
       (e) => {
         const cfg = this.store.getConfig();
         if (!cfg.enabled || !cfg.motion) return;
+        if (document.documentElement.classList.contains('adastra-interacting')) return;
         const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
         const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
         lastMouseX = nx;
@@ -546,12 +572,40 @@ class AdAstraRuntime {
     );
 
     document.addEventListener(
+      'pointerdown',
+      (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+        const cfg = this.store.getConfig();
+        if (!cfg.enabled) return;
+        if (
+          target.closest(
+            'button[data-testid="sidebar-toggle"], [data-astra-module="split-gutter"], button[aria-label*="Sidebar"], button[aria-label*="侧边栏"], .agy-aux-tab'
+          )
+        ) {
+          this.beginInteractionYield(360);
+        }
+      },
+      { capture: true, passive: true, signal }
+    );
+
+    document.addEventListener(
       'click',
       (e) => {
         const target = e.target;
         if (!(target instanceof Element)) return;
         const cfg = this.store.getConfig();
-        if (!cfg.enabled || !cfg.motion) return;
+        if (!cfg.enabled) return;
+
+        if (
+          target.closest(
+            'button[data-testid="sidebar-toggle"], button[aria-label*="Sidebar"], button[aria-label*="侧边栏"], .agy-aux-tab, div[data-testid="conversation-row-sidebar"]'
+          )
+        ) {
+          this.beginInteractionYield(360);
+        }
+
+        if (!cfg.motion) return;
 
         if (
           target.closest(
@@ -587,17 +641,28 @@ class AdAstraRuntime {
     window.addEventListener(
       'resize',
       () => {
-        if (resizeRaf) return;
-        resizeRaf = window.requestAnimationFrame(() => {
-          resizeRaf = 0;
-          const cfg = this.store.getConfig();
-          const preset = this.store.getActivePreset();
-          const streaming = this.resolveStreamingState();
-          resetTopbarBadgeCache();
-          safeRun('resizeTagger', () => tagHostModules(cfg.enabled));
-          safeRun('resizeBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
-          safeRun('resizeHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
-        });
+        if (isInternalResizePulse()) return;
+        const cfg = this.store.getConfig();
+        if (cfg.enabled) {
+          this.beginInteractionYield(280);
+        }
+        if (this.resizeDebounceTimer) {
+          window.clearTimeout(this.resizeDebounceTimer);
+        }
+        this.resizeDebounceTimer = window.setTimeout(() => {
+          this.resizeDebounceTimer = 0;
+          if (resizeRaf) return;
+          resizeRaf = window.requestAnimationFrame(() => {
+            resizeRaf = 0;
+            const latestCfg = this.store.getConfig();
+            const preset = this.store.getActivePreset();
+            const streaming = this.resolveStreamingState();
+            resetTopbarBadgeCache();
+            safeRun('resizeTagger', () => tagHostModules(latestCfg.enabled));
+            safeRun('resizeBadge', () => this.syncTopbarBadge(latestCfg.enabled, streaming, preset));
+            safeRun('resizeHero', () => syncEmptyHero(latestCfg.enabled, latestCfg.constellation, preset));
+          });
+        }, 64);
       },
       { passive: true, signal }
     );
@@ -650,7 +715,16 @@ class AdAstraRuntime {
       return true;
     };
 
-    this.domObserver.start(() => syncHostUiNow(true), handleUrgentViewSwitch);
+    this.domObserver.start(
+      () => syncHostUiNow(true),
+      handleUrgentViewSwitch,
+      () => {
+        const cfg = this.store.getConfig();
+        if (cfg.enabled) {
+          safeRun('obsSidebarTasks', () => syncSidebarTaskStatuses(true));
+        }
+      }
+    );
 
     this.scheduleWatcher.start(this.store, () => {
       playRelaySound(this.store.getConfig().sound, 'phase');

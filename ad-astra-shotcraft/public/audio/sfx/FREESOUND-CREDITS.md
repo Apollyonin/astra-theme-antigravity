@@ -82,3 +82,66 @@ https://freesound.org/people/SignatureSoundsOrg/sounds/876012/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
 Edits: None recorded; update if edited.
 ~~~
+
+~~~text
+fs-879272.mp3 — Low Thud by Qvantor
+https://freesound.org/people/Qvantor/sounds/879272/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-794196.mp3 — kicks bass impacts subs by CVLTIV8R 99.wav by CVLTIV8R
+https://freesound.org/people/CVLTIV8R/sounds/794196/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-657945.mp3 — SciFi Inspect Sound, UI, or In-Game Notification 01.wav by LilMati
+https://freesound.org/people/LilMati/sounds/657945/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-702805.mp3 — Futuristic Inspect Sound, UI, or In-Game Notification.wav by LilMati
+https://freesound.org/people/LilMati/sounds/702805/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-778444.mp3 — Metallic_Click by BlondPanda
+https://freesound.org/people/BlondPanda/sounds/778444/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-278204.mp3 — Switch Flip #2 by IanStarGem
+https://freesound.org/people/IanStarGem/sounds/278204/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-270435.mp3 — shutter click canon eos 5D mark ii or iii.wav by chrisvink
+https://freesound.org/people/chrisvink/sounds/270435/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-337231.mp3 — pentax me - shutter 02.wav by Anthousai
+https://freesound.org/people/Anthousai/sounds/337231/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~text
+fs-333696.mp3 — Thin bell ding 1 by Khrinx
+https://freesound.org/people/Khrinx/sounds/333696/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~

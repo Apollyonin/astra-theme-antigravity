@@ -6,6 +6,8 @@ export type DensityId = 'compact' | 'standard' | 'spacious';
 
 export type StudioLocale = 'zh' | 'en';
 
+export type UpdateChannel = 'stable' | 'beta';
+
 export interface PhasePalette {
   bg: string;
   bg2: string;
@@ -84,6 +86,7 @@ export interface AstraConfig {
   density: DensityId;
   constellation: boolean;
   locale?: StudioLocale;
+  updateChannel?: UpdateChannel;
   customEpigraphs: Partial<Record<PhaseId, string>>;
   pendingCommand?: PendingCommand | null;
 }
@@ -107,6 +110,7 @@ export const DEFAULT_ASTRA_CONFIG: AstraConfig = {
   density: 'standard',
   constellation: true,
   locale: 'zh',
+  updateChannel: 'stable',
   customEpigraphs: {},
   pendingCommand: null,
 };

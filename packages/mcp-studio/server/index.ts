@@ -15,6 +15,7 @@ import {
   ActionSchema,
   ConfigPatchSchema,
   getSnapshot,
+  readConfig,
   readRuntimeStatus,
   triggerAction,
   updateConfig,
@@ -95,6 +96,7 @@ const TOOLS = [
         density: { type: 'string', enum: ['compact', 'standard', 'spacious'] },
         constellation: { type: 'boolean' },
         locale: { type: 'string', enum: ['zh', 'en'] },
+        updateChannel: { type: 'string', enum: ['stable', 'beta'] },
         schedule: {
           type: 'object',
           properties: {
@@ -131,10 +133,17 @@ const TOOLS = [
   {
     name: 'ad_astra_check_updates',
     title: 'Check Ad Astra Updates (App Only)',
-    description: 'App-only tool that checks GitHub releases/main commit for newer Ad Astra versions.',
+    description:
+      'App-only tool that checks GitHub releases/branch commits for newer Ad Astra versions on the selected channel.',
     inputSchema: {
       type: 'object',
-      properties: {},
+      properties: {
+        channel: {
+          type: 'string',
+          enum: ['stable', 'beta'],
+          description: 'Release channel: stable (main) or beta (pre-release).',
+        },
+      },
       additionalProperties: false,
     },
     _meta: META_APP_ONLY,
@@ -148,6 +157,11 @@ const TOOLS = [
       type: 'object',
       properties: {
         force: { type: 'boolean' },
+        channel: {
+          type: 'string',
+          enum: ['stable', 'beta'],
+          description: 'Release channel: stable (main) or beta (pre-release).',
+        },
       },
       additionalProperties: false,
     },
@@ -274,7 +288,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 
   if (name === 'ad_astra_check_updates') {
-    const result = await checkForUpdates(readRuntimeStatus().updatedAt);
+    const channel =
+      args.channel === 'beta' || args.channel === 'stable'
+        ? args.channel
+        : (readConfig().updateChannel ?? 'stable');
+    const result = await checkForUpdates(readRuntimeStatus().updatedAt, channel);
     return {
       content: [
         {
@@ -288,7 +306,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   if (name === 'ad_astra_install_update') {
     const force = typeof args.force === 'boolean' ? args.force : false;
-    const result = await installLatestUpdate({ force });
+    const channel =
+      args.channel === 'beta' || args.channel === 'stable'
+        ? args.channel
+        : (readConfig().updateChannel ?? 'stable');
+    const result = await installLatestUpdate({ force, channel });
     return {
       content: [
         {

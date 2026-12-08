@@ -144,6 +144,7 @@ html[data-astra-engine="on"] {
   background-color: var(--astra-bg) !important;
   color: var(--astra-ink) !important;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.36s ease;
 }
 
 html[data-astra-engine="on"],
@@ -153,13 +154,25 @@ html[data-astra-engine="on"] body {
 }
 
 html[data-astra-engine="on"] body {
-  background-color: var(--astra-bg) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--astra-ink) !important;
+  transition: color 0.28s ease;
+}
+
+/* Dedicated GPU-composited drafting grid layer: prevents full-viewport repaint when sidebars slide */
+html[data-astra-engine="on"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
   background-image: var(--astra-ambient) !important;
   background-size: 100% 100%, 100% 100%, 144px 144px, 144px 144px, 24px 24px, 24px 24px !important;
   background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px !important;
   background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
-  color: var(--astra-ink) !important;
-  transition: background-color 0.36s ease, color 0.28s ease;
 }
 
 html[data-astra-engine="on"] ::selection {

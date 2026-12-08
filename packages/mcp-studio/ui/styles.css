@@ -800,13 +800,15 @@ body,
   margin: 0 auto;
   padding: 14px 22px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 
 .telemetry-meta-lines {
+  flex: 1 1 0;
+  min-width: 0;
   font-family: var(--astra-font-mono);
   font-size: 11px;
   line-height: 1.5;
@@ -822,8 +824,12 @@ body,
 .telemetry-path { color: rgba(244, 242, 234, 0.68); font-size: 10.5px; word-break: break-all; }
 
 .telemetry-actions {
+  flex: 0 0 auto;
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
   gap: 8px;
 }
 
@@ -863,6 +869,7 @@ body,
 
 .update-bar {
   margin-top: 6px;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -872,6 +879,44 @@ body,
 .update-ver {
   color: rgba(244, 242, 234, 0.88);
   font-weight: 700;
+}
+.update-channel-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px;
+  border-radius: 5px;
+  border: 1px solid rgba(244, 242, 234, 0.22);
+  background: rgba(12, 14, 18, 0.6);
+}
+.update-channel-btn {
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: rgba(244, 242, 234, 0.64);
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.update-channel-btn:hover:not(:disabled):not(.active) {
+  color: rgba(244, 242, 234, 0.9);
+}
+.update-channel-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.update-channel-btn.stable.active {
+  background: rgba(116, 184, 174, 0.22);
+  border-color: rgba(116, 184, 174, 0.58);
+  color: #d8f5f0;
+}
+.update-channel-btn.beta.active {
+  background: rgba(229, 154, 56, 0.22);
+  border-color: rgba(229, 154, 56, 0.64);
+  color: #ffd591;
 }
 .update-pill {
   padding: 2px 7px;
@@ -898,7 +943,8 @@ body,
   color: #f0958e;
 }
 .update-commit {
-  max-width: 340px;
+  max-width: 220px;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -964,6 +1010,56 @@ body,
   background: rgba(116, 184, 174, 0.28);
   border-color: #9ce0d5;
 }
+.update-star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(229, 154, 56, 0.54);
+  background: rgba(229, 154, 56, 0.14);
+  color: #f6cf8a;
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.update-star-icon {
+  flex-shrink: 0;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring);
+}
+.update-star-btn:hover {
+  background: rgba(229, 154, 56, 0.26);
+  border-color: var(--astra-ochre, #e59a38);
+  color: #fff4dc;
+  transform: translate3d(0, -1px, 0);
+}
+.update-star-btn:hover .update-star-icon {
+  transform: scale(1.12) rotate(12deg);
+}
+.update-star-btn:hover .update-star-icon path {
+  fill: currentColor;
+}
+.update-star-btn:active {
+  transform: translate3d(0, 1px, 0) scale(0.97);
+  transition-duration: var(--astra-dur-instant, 90ms);
+}
+
+@media (max-width: 760px) {
+  .telemetry-footer-inner {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .telemetry-meta-lines {
+    flex: 1 1 100%;
+  }
+  .telemetry-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
 
 .studio-shell button:focus-visible,
 .studio-shell input:focus-visible,
@@ -1012,6 +1108,10 @@ body,
   transition: none !important;
 }
 
+:root[data-astra-motion="off"] .update-star-btn:hover .update-star-icon {
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .faceplate-orbit-bg svg,
   .medallion-card:hover .medallion-orbit,
@@ -1022,6 +1122,10 @@ body,
   .deck-card.highlighted,
   .telemetry-footer.highlighted {
     animation: none !important;
+  }
+
+  .update-star-btn:hover .update-star-icon {
+    transform: none !important;
   }
 
   .studio-shell *,
