@@ -20,6 +20,7 @@ const AD_ASTRA_OWN_IDS = new Set([
 
 const THROTTLE_IDLE_MS = 160;
 const THROTTLE_STREAMING_MS = 280;
+const THROTTLE_INTERACTING_MS = 240;
 const SIDEBAR_THROTTLE_MS = 120;
 
 function isOwnNode(node: Node | null): boolean {
@@ -61,6 +62,14 @@ function isRelevantSidebarMutation(record: MutationRecord): boolean {
   if (isOwnNode(record.target)) return false;
   if (record.type === 'attributes') {
     if (record.attributeName && record.attributeName.startsWith('data-astra-')) {
+      return false;
+    }
+    const targetEl = record.target instanceof Element ? record.target : record.target.parentElement;
+    if (
+      targetEl &&
+      typeof targetEl.closest === 'function' &&
+      targetEl.closest('.agy-row-actions')
+    ) {
       return false;
     }
     return true;
@@ -163,10 +172,13 @@ export class HostDomObserver {
 
     const scheduleBatch = (): void => {
       if (this.timerId || this.rafId) return;
+      const docEl = document.documentElement;
       const throttle =
-        document.documentElement.getAttribute('data-astra-streaming') === '1'
+        docEl.getAttribute('data-astra-streaming') === '1'
           ? THROTTLE_STREAMING_MS
-          : THROTTLE_IDLE_MS;
+          : docEl.classList.contains('adastra-interacting')
+            ? THROTTLE_INTERACTING_MS
+            : THROTTLE_IDLE_MS;
       const elapsed = Date.now() - this.lastRunTs;
       const delay = elapsed >= throttle ? 24 : throttle - elapsed;
       this.timerId = window.setTimeout(flush, delay);

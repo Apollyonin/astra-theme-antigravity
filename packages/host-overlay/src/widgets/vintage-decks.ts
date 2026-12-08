@@ -36,6 +36,8 @@ let lastConvEl: HTMLElement | null = null;
 let lastConvLabel = '';
 let suppressRailClickUntil = 0;
 let commandDeckCleanup: (() => void) | null = null;
+let cachedNativeBackBtn: HTMLElement | null = null;
+let lastBackBtnScanTs = 0;
 
 function setClassFlag(el: Element | null, cls: string, active: boolean): void {
   if (!el) return;
@@ -230,6 +232,21 @@ function rememberActiveConversation(): void {
 }
 
 function findNativeBackButton(): HTMLElement | null {
+  if (cachedNativeBackBtn && cachedNativeBackBtn.isConnected) {
+    const rect = cachedNativeBackBtn.getBoundingClientRect();
+    if (rect.width > 0 && rect.width <= 64 && rect.top >= 0 && rect.top < 96) {
+      if (isElementEnabledButton(cachedNativeBackBtn)) return cachedNativeBackBtn;
+    } else {
+      cachedNativeBackBtn = null;
+    }
+  }
+
+  const now = Date.now();
+  if (now - lastBackBtnScanTs < 400) {
+    return null;
+  }
+  lastBackBtnScanTs = now;
+
   const candidates = document.querySelectorAll(
     'button[data-testid*="back"], button[data-testid*="Back"], button[aria-label*="Back"], button[aria-label*="back"], button[aria-label*="返回"], button[title*="Back"], button[title*="back"], button[title*="返回"]'
   );
@@ -238,7 +255,10 @@ function findNativeBackButton(): HTMLElement | null {
     if (!(btn instanceof HTMLElement)) continue;
     const rect = btn.getBoundingClientRect();
     if (rect.width <= 0 || rect.width > 64 || rect.top < 0 || rect.top >= 96) continue;
-    if (isElementEnabledButton(btn)) return btn;
+    if (isElementEnabledButton(btn)) {
+      cachedNativeBackBtn = btn;
+      return btn;
+    }
   }
 
   const sidebarToggle = document.querySelector('[data-testid="sidebar-toggle"]');
@@ -256,7 +276,10 @@ function findNativeBackButton(): HTMLElement | null {
       if (btn.getAttribute('data-testid') === 'sidebar-search-button') continue;
       const rect = btn.getBoundingClientRect();
       if (rect.width > 0 && rect.width <= 44 && rect.top >= 0 && rect.top < 96) {
-        if (isElementEnabledButton(btn)) return btn;
+        if (isElementEnabledButton(btn)) {
+          cachedNativeBackBtn = btn;
+          return btn;
+        }
         break;
       }
     }
@@ -1186,7 +1209,6 @@ function mountCommandDeck(
   const railWrap = shadow.getElementById('keycap-rail-wrap');
   const sig = `${preset.id}:${items.map((x) => `${x.isActive ? '1' : '0'}:${x.label}`).join('|')}`;
   if (sig === lastDeckSignature) {
-    updateRailOverflow(rail, railWrap);
     return;
   }
   lastDeckSignature = sig;
@@ -1472,6 +1494,8 @@ export function syncVintageDecks(
     lastDeckBackState = '';
     subviewEntered = false;
     wasInHostSubview = false;
+    cachedNativeBackBtn = null;
+    lastBackBtnScanTs = 0;
     return;
   }
 

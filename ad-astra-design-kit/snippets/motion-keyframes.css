@@ -1,0 +1,89 @@
+/* Ad Astra // LONE TRAIL GPU-Only Motion Keyframes & Reduced Motion Guards (v1.0.5) */
+
+@keyframes adastraSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes adastraSpinRev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes adastraStripeSlide {
+  0% { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes adastraUiReveal {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes adastraModalIn {
+  from { opacity: 0; transform: scale(0.97) translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes adastraBeaconPulse {
+  from { opacity: 0.52; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+/* Task Status Keyframes (GPU transform & opacity only) */
+@keyframes adastraTaskOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes adastraTaskCorePulse {
+  from { transform: scale(0.76); opacity: 0.58; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes adastraTaskClockSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes adastraTaskCadence {
+  from { opacity: 0.76; }
+  to { opacity: 1; }
+}
+
+@keyframes adastraTaskDonePing {
+  0% { transform: scale(0.86); opacity: 0.56; }
+  48% { transform: scale(1.26); opacity: 0; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+
+:root[data-astra-motion="off"] .astra-status-badge[data-status="updated"]::after,
+:root[data-astra-motion="off"] .astra-status-badge[data-status="completed"]::after {
+  opacity: 0 !important;
+}
+
+:root[data-astra-motion="off"] .astra-spin-slow,
+:root[data-astra-motion="off"] .astra-spin-rev,
+:root[data-astra-motion="off"] .astra-command-deck[data-streaming="1"]::before,
+:root[data-astra-motion="off"] .astra-status-badge::before,
+:root[data-astra-motion="off"] .astra-status-badge::after,
+:root[data-astra-motion="off"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astra-status-badge[data-status="updated"]::after,
+  .astra-status-badge[data-status="completed"]::after {
+    opacity: 0 !important;
+  }
+  .astra-spin-slow,
+  .astra-spin-rev,
+  .astra-command-deck[data-streaming="1"]::before,
+  .astra-status-badge::before,
+  .astra-status-badge::after,
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

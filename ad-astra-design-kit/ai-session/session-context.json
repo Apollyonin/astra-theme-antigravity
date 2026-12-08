@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "kitVersion": "1.0.5",
+  "project": {
+    "name": "Ad Astra // LONE TRAIL",
+    "aesthetic": "NASA-Punk x Farsightedness x Dieter Rams Cassette-Futurism",
+    "defaultPreset": "lunar",
+    "supportedPresets": ["lunar", "starfield", "rhine", "stasis", "monochrome", "cathode"]
+  },
+  "personality": {
+    "density": { "score": 7, "label": "Cockpit-Calibrated" },
+    "variance": { "score": 7, "label": "Asymmetric Instrument Deck" },
+    "motion": { "score": 6, "label": "Tactile Mechanical (GPU Transform/Opacity Only)" }
+  },
+  "styleFamilies": [
+    {
+      "id": "orbital",
+      "name": "Orbital Telemetry",
+      "presets": { "light": "lunar", "dark": "starfield" },
+      "codes": ["RL-01 // TRIMOUNT", "RL-02 // AD ASTRA"],
+      "keyRule": "Signature vermilion/amber/teal tri-color bands over 24px/144px engineering grid with concentric orbital SVGs."
+    },
+    {
+      "id": "survey",
+      "name": "Pure Orange Survey",
+      "presets": { "light": "rhine", "dark": "stasis" },
+      "codes": ["RL-03 // PIONEER", "RL-04 // ARC-01"],
+      "keyRule": "Warm parchment or energy-well charcoal paired strictly with orange/amber/rust accents; zero teal."
+    },
+    {
+      "id": "crt",
+      "name": "525i Monochrome CRT",
+      "presets": { "light": "monochrome", "dark": "cathode" },
+      "codes": ["RL-05 // PRESERVER", "RL-06 // FRISTON"],
+      "keyRule": "Strictly achromatic grayscale with 525i scanlines, vignette, rollbar, and grayscale testcard."
+    }
+  ],
+  "rootAttributesContract": {
+    "element": "html (:root)",
+    "attributes": {
+      "data-astra-preset": ["lunar", "starfield", "rhine", "stasis", "monochrome", "cathode"],
+      "data-astra-density": ["compact", "standard", "spacious"],
+      "data-astra-motion": ["on", "off"]
+    }
+  },
+  "typography": {
+    "display": "--astra-font-display",
+    "ui": "--astra-font-ui",
+    "mono": "--astra-font-mono",
+    "stamp": "--astra-font-stamp",
+    "serifEpigraphOnly": "--astra-font-serif",
+    "rules": [
+      "Ban Inter and traditional serif UI body fonts.",
+      "Always enable tabular-nums on timers, telemetry readouts, version badges, and numeric tables.",
+      "Body copy line-height 1.65-1.72."
+    ]
+  },
+  "components": [
+    { "name": "HardwareFaceplateHeader", "class": ".astra-faceplate", "summary": "Matte charcoal #16181c header with faint orbital SVG, Rhine ∞ (+/-) emblem box, MET clock, segmented switches, ONLINE/BYPASS pill." },
+    { "name": "CaliperInstrumentCard", "class": ".astra-caliper-card", "summary": "Elevated surface with 1px caliper border, L-shaped corner registration brackets, and 3.5px left color rail." },
+    { "name": "MissionFilmPlateRow", "class": ".astra-film-plate", "summary": "Compact archival sidebar row; hover shifts +3px with 6px quad-stripe spine; selected flips high-contrast with 12px quad-stripe spine." },
+    { "name": "SegmentedSwitch", "class": ".astra-seg", "summary": "Recessed obsidian well holding 2-3 crisp tabular toggles (e.g. Light/Dark, Stable/Beta)." },
+    { "name": "TaskStatusMicroBadge", "class": ".astra-status-badge", "states": ["running", "scheduled", "updated", "completed", "waiting"], "summary": "16x16 bespoke geometric vectors with GPU transform/opacity cadence." },
+    { "name": "CassetteCommandDeck", "class": ".astra-command-deck", "summary": "Input deck topped by 3px tri-stripe band (animated via translate3d when streaming) and circular transmit medallion." },
+    { "name": "DarkroomCodeTerminal", "class": ".astra-darkroom-code", "summary": "Dark archival code block capped by 3px header bar; preserves syntax highlight legibility." },
+    { "name": "OpaquePopoverModal", "class": ".astra-popover", "summary": "100% opaque var(--astra-pop-bg) surface with 3px accent top bar; zero backdrop blur." }
+  ],
+  "antiPatterns": [
+    "No emojis in UI text, icons, or badges.",
+    "No pure #000000 fills.",
+    "No AI purple/blue neon glow or rainbow pill borders.",
+    "No Inter font.",
+    "No translucent glassmorphism popovers.",
+    "No fabricated metrics or fake uptime percentages.",
+    "No layout-thrashing keyframes (width/height/top/left/background-position)."
+  ],
+  "assetCatalog": {
+    "docs": [
+      "README.md",
+      "PROJECT_SUMMARY.md",
+      "DESIGN.md",
+      "showcase.html"
+    ],
+    "tokens": [
+      "tokens/tokens.css",
+      "tokens/fonts.css",
+      "tokens/presets.json",
+      "tokens/design-tokens.json"
+    ],
+    "snippets": [
+      "snippets/components.css",
+      "snippets/motion-keyframes.css",
+      "snippets/relay-audio.ts"
+    ],
+    "svgBrand": [
+      "assets/svg/brand/rhine-infinity.svg",
+      "assets/svg/brand/ad-astra-logo.svg",
+      "assets/svg/brand/pioneer-medallion.svg"
+    ],
+    "svgIcons": [
+      "assets/svg/icons/status-running-ring.svg",
+      "assets/svg/icons/status-running-core.svg",
+      "assets/svg/icons/status-running-combined.svg",
+      "assets/svg/icons/status-scheduled-dial.svg",
+      "assets/svg/icons/status-scheduled-hand.svg",
+      "assets/svg/icons/status-updated-diamond.svg",
+      "assets/svg/icons/status-updated-halo.svg",
+      "assets/svg/icons/status-completed-check.svg",
+      "assets/svg/icons/status-waiting-alert.svg",
+      "assets/svg/icons/star-cta.svg"
+    ],
+    "svgStage": [
+      "assets/svg/stage/orbital-ripples.svg",
+      "assets/svg/stage/orbital-compass.svg",
+      "assets/svg/stage/orbital-horizon.svg",
+      "assets/svg/stage/vernier-scale.svg",
+      "assets/svg/stage/orbital-station.svg",
+      "assets/svg/stage/relay-satellite.svg",
+      "assets/svg/stage/survey-counter-ring.svg",
+      "assets/svg/stage/survey-arc.svg",
+      "assets/svg/stage/crt-525i-testcard.svg",
+      "assets/svg/stage/corner-registration.svg"
+    ],
+    "referenceScreens": [
+      "assets/reference-screens/01-mission-control-lunar.png",
+      "assets/reference-screens/02-flight-control-studio.png",
+      "assets/reference-screens/03-mission-control-starfield.png"
+    ]
+  }
+}

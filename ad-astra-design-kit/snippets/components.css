@@ -1,0 +1,366 @@
+/* Ad Astra // LONE TRAIL Standalone Component Primitives (v1.0.5)
+ * Pair with: ../tokens/tokens.css + ./motion-keyframes.css
+ */
+
+.astra-surface {
+  background-color: var(--astra-bg);
+  background-image: var(--astra-ambient);
+  background-size: 100% 100%, 100% 100%, 144px 144px, 144px 144px, 24px 24px, 24px 24px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat;
+  color: var(--astra-ink);
+  font-family: var(--astra-font-ui);
+}
+
+/* 1. Hardware Faceplate Header */
+.astra-faceplate {
+  position: relative;
+  background: var(--astra-chrome);
+  color: var(--astra-chrome-ink);
+  border-bottom: 1px solid var(--astra-line);
+  overflow: hidden;
+}
+.astra-faceplate::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: var(--astra-quad-stripe-cols);
+}
+.astra-faceplate-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+}
+.astra-emblem-box {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--astra-radius-sm, 10px);
+  border: 1px solid rgba(244, 242, 234, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--astra-chrome-ink);
+  flex-shrink: 0;
+}
+.astra-title {
+  margin: 0;
+  font-family: var(--astra-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.astra-kicker {
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--astra-ink-2);
+}
+
+/* 2. Caliper Instrument Card with L-Brackets */
+.astra-caliper-card {
+  position: relative;
+  background-color: var(--astra-side-elev);
+  background-image:
+    linear-gradient(var(--astra-accent), var(--astra-accent)),
+    linear-gradient(var(--astra-accent), var(--astra-accent)),
+    linear-gradient(var(--astra-ochre), var(--astra-ochre)),
+    linear-gradient(var(--astra-teal), var(--astra-teal));
+  background-size: 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px;
+  background-position: left 10px top 10px, left 10px top 10px, right 10px top 10px, right 10px top 10px;
+  background-repeat: no-repeat;
+  border: 1px solid var(--astra-line);
+  border-left: 3.5px solid var(--astra-teal);
+  border-radius: var(--astra-radius-sm, 10px);
+  padding: calc(14px * var(--astra-space-scale, 1)) calc(18px * var(--astra-space-scale, 1));
+  box-shadow: var(--astra-bevel-raised);
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.astra-caliper-card[data-rail="amber"] { border-left-color: var(--astra-ochre); }
+.astra-caliper-card[data-rail="accent"] { border-left-color: var(--astra-accent); }
+.astra-caliper-card[data-rail="chrome"] { border-left-color: var(--astra-chrome); }
+
+/* 3. Mission Index Film-Plate Sidebar Row */
+.astra-film-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: var(--astra-row-pad-y, 7px) 12px;
+  border-radius: var(--astra-radius-sm, 10px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-side-elev);
+  color: var(--astra-ink);
+  font-family: var(--astra-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring);
+}
+.astra-film-plate:hover {
+  border-color: var(--astra-accent);
+  transform: translate3d(3px, 0, 0);
+}
+.astra-film-plate:hover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-radius: var(--astra-radius-sm, 10px) 0 0 var(--astra-radius-sm, 10px);
+  background: var(--astra-quad-stripe-cols);
+}
+.astra-film-plate.active {
+  background: var(--astra-row-active-bg);
+  color: var(--astra-row-active-ink);
+  border-color: var(--astra-row-active-bg);
+  padding-left: 20px;
+}
+:root[data-astra-preset="starfield"] .astra-film-plate.active {
+  background: #232834;
+  border-color: var(--astra-accent);
+  color: var(--astra-ink);
+}
+:root[data-astra-preset="stasis"] .astra-film-plate.active {
+  background: #2b2723;
+  border-color: var(--astra-accent);
+  color: var(--astra-ink);
+}
+:root[data-astra-preset="cathode"] .astra-film-plate.active {
+  background: #242424;
+  border-color: var(--astra-accent);
+  color: var(--astra-ink);
+}
+.astra-film-plate.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  border-radius: var(--astra-radius-sm, 10px) 0 0 var(--astra-radius-sm, 10px);
+  background: var(--astra-quad-stripe-cols);
+}
+
+/* 4. Tactile Mechanical Buttons & Dieter Rams Switches */
+.astra-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--astra-radius-xs, 6px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-side-elev);
+  color: var(--astra-ink);
+  font-family: var(--astra-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-spring), border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.astra-btn:hover {
+  border-color: var(--astra-accent);
+  transform: translate3d(0, -1px, 0);
+}
+.astra-btn:active {
+  transform: translate3d(0, 1px, 0) scale(0.975);
+  transition-duration: var(--astra-dur-instant, 90ms);
+}
+.astra-btn-primary {
+  background: var(--astra-chrome);
+  color: var(--astra-chrome-ink);
+  border-color: var(--astra-chrome);
+  border-bottom: 3px solid var(--astra-accent);
+}
+.astra-btn-primary:hover {
+  border-bottom-color: var(--astra-ochre);
+}
+
+.astra-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--astra-radius-xs, 6px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-bg-2);
+  box-shadow: var(--astra-bevel-inset);
+}
+.astra-seg-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--astra-ink-2);
+  font-family: var(--astra-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.astra-seg-btn.active {
+  background: var(--astra-chrome);
+  color: var(--astra-chrome-ink);
+  border-color: var(--astra-accent);
+}
+
+.astra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--astra-radius-pill, 999px);
+  border: 1px solid rgba(244, 242, 234, 0.24);
+  background: rgba(244, 242, 234, 0.06);
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.astra-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--astra-teal);
+}
+.astra-led.amber { background: var(--astra-ochre); }
+.astra-led.accent { background: var(--astra-accent); }
+
+/* 5. Bespoke 16x16 Task Status Micro-Badges */
+.astra-status-badge {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.astra-status-badge::before,
+.astra-status-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 16px;
+  height: 16px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 16px 16px;
+  mask-size: 16px 16px;
+  transform-origin: 50% 50%;
+}
+.astra-status-badge[data-status="running"]::before {
+  background-color: var(--astra-accent);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M8 1.5A6.5 6.5 0 0 1 14.3 6.3M8 14.5A6.5 6.5 0 0 1 1.7 9.7M8 0.5V2.6M8 13.4V15.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' d='M8 1.5A6.5 6.5 0 0 1 14.3 6.3M8 14.5A6.5 6.5 0 0 1 1.7 9.7M8 0.5V2.6M8 13.4V15.5'/%3E%3C/svg%3E");
+  animation: adastraTaskOrbitSpin 2.2s linear infinite;
+}
+.astra-status-badge[data-status="running"]::after {
+  background-color: var(--astra-ochre);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 4.6L11.4 8L8 11.4L4.6 8Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='black' d='M8 4.6L11.4 8L8 11.4L4.6 8Z'/%3E%3C/svg%3E");
+  animation: adastraTaskCorePulse 1.35s var(--astra-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) infinite alternate;
+}
+.astra-status-badge[data-status="scheduled"]::before {
+  background-color: var(--astra-teal);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='black' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='5.2' stroke-width='1.4'/%3E%3Cpath stroke-width='1.4' d='M6.6 1.1H9.4M8 1.1V2.8M8 3.6V4.6M8 11.4V12.4M3.6 8H4.6M11.4 8H12.4'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='black' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='5.2' stroke-width='1.4'/%3E%3Cpath stroke-width='1.4' d='M6.6 1.1H9.4M8 1.1V2.8M8 3.6V4.6M8 11.4V12.4M3.6 8H4.6M11.4 8H12.4'/%3E%3C/g%3E%3C/svg%3E");
+  animation: adastraTaskCadence 3.2s ease-in-out infinite alternate;
+}
+.astra-status-badge[data-status="scheduled"]::after {
+  background-color: var(--astra-ochre);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='1.35' fill='black'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.45' stroke-linecap='square' d='M8 8V4.2M8 8V9.6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='1.35' fill='black'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.45' stroke-linecap='square' d='M8 8V4.2M8 8V9.6'/%3E%3C/svg%3E");
+  animation: adastraTaskClockSweep 4.8s steps(12, end) infinite;
+}
+.astra-status-badge[data-status="updated"]::before {
+  background-color: var(--astra-teal);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 2.2L13.8 8L8 13.8L2.2 8Z'/%3E%3Cpath fill='black' d='M8 5.1L10.9 8L8 10.9L5.1 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.3' stroke-linecap='square' d='M0.8 8H2.2M13.8 8H15.2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 2.2L13.8 8L8 13.8L2.2 8Z'/%3E%3Cpath fill='black' d='M8 5.1L10.9 8L8 10.9L5.1 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.3' stroke-linecap='square' d='M0.8 8H2.2M13.8 8H15.2'/%3E%3C/svg%3E");
+}
+.astra-status-badge[data-status="updated"]::after {
+  background-color: var(--astra-teal);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.2' d='M8 1.5L14.5 8L8 14.5L1.5 8Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.2' d='M8 1.5L14.5 8L8 14.5L1.5 8Z'/%3E%3C/svg%3E");
+  animation: adastraTaskDonePing 3.2s var(--astra-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+.astra-status-badge[data-status="completed"]::before {
+  background-color: var(--astra-teal);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' stroke-linejoin='miter' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' stroke-linejoin='miter' d='M4.9 8.2L7.1 10.4L11.3 5.8'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' stroke-linejoin='miter' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.55' stroke-linecap='square' stroke-linejoin='miter' d='M4.9 8.2L7.1 10.4L11.3 5.8'/%3E%3C/svg%3E");
+}
+.astra-status-badge[data-status="completed"]::after {
+  background-color: var(--astra-teal);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.15' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.15' d='M5.2 1.8H10.8L14.2 5.2V10.8L10.8 14.2H5.2L1.8 10.8V5.2Z'/%3E%3C/svg%3E");
+  animation: adastraTaskDonePing 3.2s var(--astra-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+.astra-status-badge[data-status="waiting"]::before {
+  background-color: var(--astra-ochre);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 1.6L14.4 8L8 14.4L1.6 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' d='M8 4.8V8.6'/%3E%3Crect x='7.2' y='10.1' width='1.6' height='1.6' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.35' d='M8 1.6L14.4 8L8 14.4L1.6 8Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linecap='square' d='M8 4.8V8.6'/%3E%3Crect x='7.2' y='10.1' width='1.6' height='1.6' fill='black'/%3E%3C/svg%3E");
+  animation: adastraTaskCorePulse 1.6s ease-in-out infinite alternate;
+}
+
+/* 6. Cassette Command Deck */
+.astra-command-deck {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--astra-radius-md, 14px);
+  border: 1.5px solid var(--astra-line);
+  background: var(--astra-side-elev);
+  padding: var(--astra-composer-pad, 12px 14px 10px);
+  padding-top: 16px;
+  box-shadow: var(--astra-shadow-composer);
+}
+.astra-command-deck::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 3px;
+  background: var(--astra-tri-stripe);
+}
+.astra-command-deck[data-streaming="1"]::before {
+  animation: adastraStripeSlide 1.6s linear infinite;
+}
+
+/* 7. Darkroom Code Terminal & Opaque Popover */
+.astra-darkroom-code {
+  border-radius: var(--astra-radius-sm, 10px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-terminal-bg);
+  color: var(--astra-terminal-ink);
+  overflow: hidden;
+  font-family: var(--astra-font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.astra-darkroom-head {
+  padding: 6px 12px;
+  background: var(--astra-terminal-head);
+  border-bottom: 2px solid var(--astra-accent);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  display: flex;
+  justify-content: space-between;
+}
+.astra-popover {
+  background: var(--astra-pop-bg);
+  color: var(--astra-ink);
+  border: 1px solid var(--astra-line);
+  border-top: 3px solid var(--astra-accent);
+  border-radius: var(--astra-radius-sm, 10px);
+  box-shadow: var(--astra-shadow-popover);
+}

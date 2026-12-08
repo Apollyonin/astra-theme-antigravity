@@ -54,7 +54,7 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '1.0.5';
+  const studioVer = status.studioVersion || '1.0.6';
   const resultChannel = updateResult?.channel ?? updateChannel;
   const chLabel = resultChannel === 'beta' ? t.updateChannelBeta : t.updateChannelStable;
   const versionBadge = updateResult?.releaseTag || (updateResult ? `v${updateResult.latestVersion}` : '');

@@ -1,0 +1,19 @@
+---
+description: Enforce Ad Astra // LONE TRAIL v1.0.5 NASA-Punk & Dieter Rams cassette-futurism UI design system
+globs: ["**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "**/*.html", "**/*.css"]
+alwaysApply: false
+---
+
+# Ad Astra // LONE TRAIL UI Rules
+
+1. **Token SSOT**: Style components with `--astra-*` CSS variables (`--astra-bg`, `--astra-bg-2`, `--astra-side`, `--astra-side-elev`, `--astra-pop-bg`, `--astra-chrome`, `--astra-ink`, `--astra-ink-2`, `--astra-line`, `--astra-accent`, `--astra-ochre`, `--astra-teal`) and set `data-astra-preset`, `data-astra-density`, `data-astra-motion` on `:root`.
+2. **Three Style Families**:
+   - `lunar` / `starfield`: Orbital telemetry (vermilion + amber + teal).
+   - `rhine` / `stasis`: Pure orange survey (zero teal clutter).
+   - `monochrome` / `cathode`: 525i CRT monochrome grayscale (no color).
+3. **Typography**: Display `--astra-font-display`, UI `--astra-font-ui`, Controls/Numerals `--astra-font-mono` with `font-variant-numeric: tabular-nums`. Never use `Inter`.
+4. **Hard Bans**:
+   - Zero emojis in UI copy or icons (use `currentColor` SVGs from `ad-astra-design-kit/assets/svg/`).
+   - Zero `#000000` pure black fills (use `#16181c` / `#111317` / `#0b0d10` / `#131313`).
+   - Zero neon glow, zero glassmorphism blur popovers (use opaque `--astra-pop-bg`), zero fake uptime/ping numbers.
+5. **GPU Motion & Accessibility**: Keyframes may only animate `transform` and `opacity`, and must halt cleanly under `@media (prefers-reduced-motion: reduce)` and `:root[data-astra-motion="off"]`.

@@ -6,6 +6,7 @@ let lastHeroHidden: boolean | null = null;
 let lastHeroLeft = '';
 let lastHeroEpigraph = '';
 let lastHeroConstellation: boolean | null = null;
+let lastHeroGeomKey = '';
 
 const CONSTELLATION_NODES = [
   { id: 'TRM-01', x: 34, y: 42, label: 'TRIMOUNT // 359°N' },
@@ -369,6 +370,7 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
     lastHeroLeft = '';
     lastHeroEpigraph = '';
     lastHeroConstellation = null;
+    lastHeroGeomKey = '';
     return;
   }
 
@@ -420,7 +422,10 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
   }
 
   // Zero layout reads or DOM writes while hero is hidden
-  if (shouldHide) return;
+  if (shouldHide) {
+    lastHeroGeomKey = '';
+    return;
+  }
 
   if (lastHeroConstellation !== constellation) {
     lastHeroConstellation = constellation;
@@ -434,6 +439,12 @@ export function syncEmptyHero(enabled: boolean, constellation: boolean, preset: 
     const ep = document.getElementById('adastra-eh-epigraph');
     if (ep) ep.textContent = preset.epigraph;
   }
+
+  const heroGeomKey = `${window.innerWidth || 0}x${window.innerHeight || 0}:${document.documentElement.style.getPropertyValue('--astra-archive-width')}:${document.documentElement.getAttribute('data-astra-has-aux') || ''}`;
+  if (heroGeomKey === lastHeroGeomKey && lastHeroLeft) {
+    return;
+  }
+  lastHeroGeomKey = heroGeomKey;
 
   const monitor = document.querySelector('[data-astra-module="crt-monitor"]') as HTMLElement | null;
   const targetBox = monitor || main;
