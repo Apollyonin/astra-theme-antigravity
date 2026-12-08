@@ -39,6 +39,8 @@ const ORBITAL_TICK_SIN = Array.from({ length: ORBITAL_TICK_COUNT }, (_, i) =>
 );
 
 const SURVEY_TICK_COUNT = 36;
+const IDLE_SLEEP_MS = 12000;
+const ACTIVE_FRAME_MS = 52;
 const SURVEY_TICK_COS = Array.from({ length: SURVEY_TICK_COUNT }, (_, i) =>
   Math.cos((i / SURVEY_TICK_COUNT) * Math.PI * 2)
 );
@@ -94,14 +96,42 @@ export class CanvasFxController {
   private posY: number[] = [];
   private windowFocused = true;
   private pauseUntilTs = 0;
+  private timerId = 0;
+  private sleeping = false;
+  private running = false;
+  private lastActivityTs = Date.now();
+  private activeTick: (() => void) | null = null;
 
   public setMouseOffset(nx: number, ny: number): void {
     this.mouseX = nx;
     this.mouseY = ny;
   }
 
+  public wake(): void {
+    this.lastActivityTs = Date.now();
+    if (this.running && this.sleeping && !document.hidden && this.windowFocused && this.activeTick) {
+      this.sleeping = false;
+      this.activeTick();
+    }
+  }
+
   public setWindowFocused(focused: boolean): void {
     this.windowFocused = focused;
+    if (focused) {
+      this.wake();
+    } else {
+      if (this.timerId) {
+        window.clearTimeout(this.timerId);
+        this.timerId = 0;
+      }
+      if (this.rafId) {
+        window.cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+      if (this.running) {
+        this.sleeping = true;
+      }
+    }
   }
 
   public pauseFor(ms: number): void {
@@ -111,10 +141,24 @@ export class CanvasFxController {
     }
   }
 
-  public stop(): void {
+  public stop(releaseBuffer = false): void {
+    this.running = false;
+    this.sleeping = false;
+    this.activeTick = null;
+    if (this.timerId) {
+      window.clearTimeout(this.timerId);
+      this.timerId = 0;
+    }
     if (this.rafId) {
       window.cancelAnimationFrame(this.rafId);
       this.rafId = 0;
+    }
+    if (releaseBuffer) {
+      const canvas = document.getElementById('adastra-fx-canvas') as HTMLCanvasElement | null;
+      if (canvas && (canvas.width !== 0 || canvas.height !== 0)) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }
   }
 
@@ -123,7 +167,7 @@ export class CanvasFxController {
     motion: boolean,
     getPreset: () => PhasePreset
   ): void {
-    this.stop();
+    this.stop(false);
     if (!enabled || !motion || isPrefersReducedMotion() || document.hidden) return;
 
     const canvas = document.getElementById('adastra-fx-canvas') as HTMLCanvasElement | null;
@@ -131,11 +175,15 @@ export class CanvasFxController {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    this.running = true;
+    this.sleeping = false;
+    this.lastActivityTs = Date.now();
+
     let cachedW = 0;
     let cachedH = 0;
     let cachedDpr = 0;
     const resize = (): { w: number; h: number } => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1);
       const w = window.innerWidth;
       const h = window.innerHeight;
       if (w !== cachedW || h !== cachedH || dpr !== cachedDpr) {
@@ -154,7 +202,7 @@ export class CanvasFxController {
     };
 
     const seed = (w: number, h: number, dark: boolean): void => {
-      const count = dark ? 76 : 28;
+      const count = dark ? 40 : 18;
       this.particles = [];
       this.posX = new Array(count).fill(0);
       this.posY = new Array(count).fill(0);
@@ -180,17 +228,53 @@ export class CanvasFxController {
       seed(init.w, init.h, initialPreset.polarity === 'dark');
     }
 
+    const scheduleNext = (delayMs = ACTIVE_FRAME_MS): void => {
+      if (!this.running || this.timerId || this.rafId) return;
+      this.timerId = window.setTimeout(() => {
+        this.timerId = 0;
+        if (!this.running || this.sleeping || document.hidden || !this.windowFocused) return;
+        this.rafId = window.requestAnimationFrame(frame);
+      }, delayMs);
+    };
+
+    this.activeTick = () => {
+      if (!this.running || this.timerId || this.rafId) return;
+      this.rafId = window.requestAnimationFrame(frame);
+    };
+
     const frame = (ts: number): void => {
-      if (document.hidden || isPrefersReducedMotion() || !canvas.isConnected) {
-        this.rafId = 0;
+      this.rafId = 0;
+      if (!this.running || document.hidden || isPrefersReducedMotion() || !canvas.isConnected) {
+        this.stop(false);
         return;
       }
-      this.rafId = window.requestAnimationFrame(frame);
-      if (Date.now() < this.pauseUntilTs) return;
-      const minInterval = this.windowFocused ? 40 : 100;
-      if (ts - this.lastFrame < minInterval) return;
+      if (!this.windowFocused) {
+        this.sleeping = true;
+        return;
+      }
+
+      const now = Date.now();
+      const streaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
+      if (streaming) {
+        this.lastActivityTs = now;
+      } else if (now - this.lastActivityTs > IDLE_SLEEP_MS) {
+        this.sleeping = true;
+        return;
+      }
+
+      if (now < this.pauseUntilTs) {
+        scheduleNext(80);
+        return;
+      }
+      if (document.documentElement.classList.contains('adastra-booting')) {
+        scheduleNext(120);
+        return;
+      }
+      if (ts - this.lastFrame < ACTIVE_FRAME_MS - 4) {
+        scheduleNext(ACTIVE_FRAME_MS);
+        return;
+      }
       this.lastFrame = ts;
-      if (document.documentElement.classList.contains('adastra-booting')) return;
 
       const { w, h } = resize();
       const cur = getPreset();
@@ -203,7 +287,6 @@ export class CanvasFxController {
       }
 
       // Smoothly scale kinetic speed & glow ~1.8x while AI is actively streaming
-      const streaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
       this.streamFactor += ((streaming ? 1.8 : 1.0) - this.streamFactor) * 0.08;
       const speedScale = this.streamFactor;
       const glowBoost = (1 + (this.streamFactor - 1) * 0.45) * 1.28;
@@ -216,11 +299,13 @@ export class CanvasFxController {
 
       if (pid === 'rhine' || pid === 'stasis') {
         this.drawConcentricSurveyCanvas(ctx, w, h, pid === 'stasis', speedScale, glowBoost);
+        scheduleNext();
         return;
       }
 
       if (pid === 'monochrome' || pid === 'cathode') {
         this.drawVintageTvCanvas(ctx, w, h, pid === 'cathode', speedScale, glowBoost);
+        scheduleNext();
         return;
       }
 
@@ -292,6 +377,7 @@ export class CanvasFxController {
 
       // Periodic luminous telemetry meteors (both dark starlight & light optical drafting streaks)
       this.stepAndDrawMeteors(ctx, w, h, dark, streaming, speedScale, glowBoost);
+      scheduleNext();
     };
 
     this.rafId = window.requestAnimationFrame(frame);

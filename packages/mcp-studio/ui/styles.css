@@ -528,6 +528,40 @@ body,
   font-weight: 700;
 }
 
+.low-power-well {
+  margin-top: 10px;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.low-power-well.active {
+  border-color: var(--astra-teal);
+  background: color-mix(in srgb, var(--astra-teal) 8%, var(--astra-bg-2));
+}
+.low-power-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.low-power-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.low-power-badge {
+  padding: 2px 7px;
+  border-radius: var(--astra-radius-xs, 6px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-side-elev);
+  color: var(--astra-ink-2);
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.low-power-badge.active {
+  border-color: var(--astra-teal);
+  color: var(--astra-teal);
+}
+
 /* 4. Two-Column Instrument Grid */
 .two-col-deck {
   display: grid;

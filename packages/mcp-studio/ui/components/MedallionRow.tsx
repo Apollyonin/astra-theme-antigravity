@@ -9,6 +9,7 @@ export interface MedallionRowProps {
   readonly saving: boolean;
   readonly t: StudioStrings;
   readonly onToggleChannel: (key: 'motion' | 'bootOnStart' | 'sound') => void;
+  readonly onToggleLowPower: () => void;
   readonly onReplayBoot: () => void;
 }
 
@@ -18,8 +19,10 @@ export const MedallionRow = memo(function MedallionRow({
   saving,
   t,
   onToggleChannel,
+  onToggleLowPower,
   onReplayBoot,
 }: Readonly<MedallionRowProps>) {
+  const isLowPower = Boolean(config.lowPower);
   return (
     <section className={`studio-block ${highlighted ? 'highlighted' : ''}`}>
       <div className="block-head">
@@ -62,6 +65,28 @@ export const MedallionRow = memo(function MedallionRow({
             </button>
           );
         })}
+      </div>
+
+      <div className={`toggle-well low-power-well ${isLowPower ? 'active' : ''}`}>
+        <div className="low-power-meta">
+          <div className="low-power-title-row">
+            <span className="well-title">{t.lowPowerTitle}</span>
+            <span className={`low-power-badge ${isLowPower ? 'active' : ''}`}>
+              [{isLowPower ? t.lowPowerBadgeOn : t.lowPowerBadgeOff}]
+            </span>
+          </div>
+          <div className="well-sub">{t.lowPowerSub}</div>
+        </div>
+        <button
+          type="button"
+          id="studio-low-power-toggle"
+          aria-pressed={isLowPower}
+          className={`pill-toggle ${isLowPower ? 'on' : ''}`}
+          disabled={saving}
+          onClick={onToggleLowPower}
+        >
+          <span className="pill-knob" />
+        </button>
       </div>
     </section>
   );

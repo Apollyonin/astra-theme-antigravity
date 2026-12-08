@@ -95,6 +95,7 @@ const TOOLS = [
         sound: { type: 'boolean' },
         density: { type: 'string', enum: ['compact', 'standard', 'spacious'] },
         constellation: { type: 'boolean' },
+        lowPower: { type: 'boolean' },
         locale: { type: 'string', enum: ['zh', 'en'] },
         updateChannel: { type: 'string', enum: ['stable', 'beta'] },
         schedule: {

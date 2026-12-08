@@ -37,6 +37,7 @@ export const ConfigPatchSchema = z
     sound: z.boolean().optional(),
     density: DensityIdSchema.optional(),
     constellation: z.boolean().optional(),
+    lowPower: z.boolean().optional(),
     locale: LocaleSchema.optional(),
     updateChannel: UpdateChannelSchema.optional(),
     customEpigraphs: z.record(PhaseIdSchema, z.string().max(240)).optional(),
@@ -156,6 +157,10 @@ export function readConfig(): AstraConfig {
       typeof raw.constellation === 'boolean'
         ? raw.constellation
         : DEFAULT_ASTRA_CONFIG.constellation,
+    lowPower:
+      typeof raw.lowPower === 'boolean'
+        ? raw.lowPower
+        : Boolean(DEFAULT_ASTRA_CONFIG.lowPower),
     locale: LocaleSchema.safeParse(raw.locale).success
       ? (raw.locale as StudioLocale)
       : 'zh',

@@ -62,6 +62,11 @@ export interface StudioStrings {
   medallionStateEngaged: string;
   medallionStateStandby: string;
   medallionStateReady: string;
+  lowPowerTitle: string;
+  lowPowerSub: string;
+  lowPowerBadgeOn: string;
+  lowPowerBadgeOff: string;
+  noticeLowPowerLabel: string;
   // Schedule & Density
   scheduleKicker: string;
   scheduleTitle: string;
@@ -196,6 +201,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     medallionStateEngaged: '已启用',
     medallionStateStandby: '待机',
     medallionStateReady: '就绪',
+    lowPowerTitle: '低功耗模式（动效转轻量动画）',
+    lowPowerSub: '关闭全屏 Canvas 粒子与鼠标视差，保留轻量纯 GPU CSS 动画，显著降低 CPU/GPU 占用',
+    lowPowerBadgeOn: 'ECO // 轻量动画',
+    lowPowerBadgeOff: '全效动效',
+    noticeLowPowerLabel: '低功耗模式',
     scheduleKicker: '模块 A // 时序',
     scheduleTitle: '昼夜自动日程',
     scheduleAuto: '自动',
@@ -328,6 +338,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     medallionStateEngaged: 'ENGAGED',
     medallionStateStandby: 'STANDBY',
     medallionStateReady: 'READY',
+    lowPowerTitle: 'Low-Power Mode (CSS Animations Only)',
+    lowPowerSub: 'Disables fullscreen Canvas & mouse parallax while keeping lightweight GPU CSS animations to save CPU/GPU',
+    lowPowerBadgeOn: 'ECO // CSS ANIM',
+    lowPowerBadgeOff: 'FULL FX',
+    noticeLowPowerLabel: 'Low-Power Mode',
     scheduleKicker: 'MODULE A // TEMPORAL',
     scheduleTitle: 'Circadian Auto-Schedule',
     scheduleAuto: 'AUTO',

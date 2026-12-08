@@ -85,6 +85,9 @@ export function App() {
           saving={saving}
           t={t}
           onToggleChannel={(key) => void updatePatch({ [key]: !config[key] }, t.medallionLabels[key])}
+          onToggleLowPower={() =>
+            void updatePatch({ lowPower: !config.lowPower }, t.noticeLowPowerLabel)
+          }
           onReplayBoot={() => void runAction('replay_boot', t.noticeReplayBootLabel)}
         />
 
