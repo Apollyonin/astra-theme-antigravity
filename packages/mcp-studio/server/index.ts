@@ -113,7 +113,7 @@ const TOOLS = [
           additionalProperties: { type: 'string' },
         },
       },
-      additionalProperties: false,
+      additionalProperties: true,
     },
     _meta: META_APP_ONLY,
   },
@@ -188,7 +188,7 @@ function formatSummaryText(snapshot: ReturnType<typeof getSnapshot>): string {
     `- Engine: ${config.enabled ? 'ONLINE' : 'BYPASS'}`,
     `- Phase: ${config.preset}`,
     `- Schedule: ${config.schedule.enabled ? `ON (${config.schedule.dayStartHour}:00 ${config.schedule.dayPreset} / ${config.schedule.nightStartHour}:00 ${config.schedule.nightPreset})` : 'OFF'}`,
-    `- Motion: ${config.motion ? 'ON' : 'OFF'} | Boot: ${config.bootOnStart ? 'ON' : 'OFF'} | Sound: ${config.sound ? 'ON' : 'OFF'}`,
+    `- Motion: ${config.motion ? 'ON' : 'OFF'} | Boot: ${config.bootOnStart ? 'ON' : 'OFF'} | Sound: ${config.sound ? 'ON' : 'OFF'} | Power: ${config.lowPower ? 'ECO' : 'FULL'}`,
     `- Density: ${config.density} | Constellation: ${config.constellation ? 'ON' : 'OFF'}`,
     `- Track A Deploy Synced: ${runtimeStatus.deploySynced} | ASAR Patched: ${runtimeStatus.asarPatched} (${runtimeStatus.antigravityVersion})`,
   ].join('\n');

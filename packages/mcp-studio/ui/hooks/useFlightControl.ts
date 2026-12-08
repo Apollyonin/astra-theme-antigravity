@@ -83,11 +83,22 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '1.1.1',
+  studioVersion: '1.1.2',
   updatedAt: '',
 };
 
 const REPO_FALLBACK_URL = 'https://github.com/Apollyonin/astra-theme-antigravity';
+
+function extractToolErrorText(res: unknown): string {
+  if (!res || typeof res !== 'object') return '';
+  const obj = res as { content?: Array<{ type?: string; text?: string }> };
+  if (!Array.isArray(obj.content)) return '';
+  return obj.content
+    .map((item) => (item && typeof item.text === 'string' ? item.text : ''))
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+}
 
 function mergePresets(remote?: readonly PhasePreset[]): PhasePreset[] {
   const base = PRESETS.map((p) => ({ ...p, palette: { ...p.palette } }));
@@ -164,7 +175,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.1.1' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.1.2' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -198,12 +209,15 @@ export function useFlightControl() {
           name: 'ad_astra_get_config',
           arguments: {},
         });
-        applySnapshot(res.structuredContent);
-        const nextLocale: StudioLocale =
-          (res.structuredContent as Partial<StudioSnapshot> | undefined)?.config?.locale === 'en'
-            ? 'en'
-            : 'zh';
-        setNotice(STUDIO_STRINGS[nextLocale].noticeLinkEstablished);
+        const snap = res.structuredContent as Partial<StudioSnapshot> | undefined;
+        applySnapshot(snap);
+        const nextLocale: StudioLocale = snap?.config?.locale === 'en' ? 'en' : 'zh';
+        const serverVer = snap?.runtimeStatus?.studioVersion;
+        if (serverVer && serverVer !== DEFAULT_STATUS.studioVersion) {
+          setNotice(STUDIO_STRINGS[nextLocale].noticeServerRestartRequired);
+        } else {
+          setNotice(STUDIO_STRINGS[nextLocale].noticeLinkEstablished);
+        }
       } catch (err) {
         connectedRef.current = false;
         const msg = err instanceof Error ? err.message : 'Standalone';
@@ -223,6 +237,15 @@ export function useFlightControl() {
           name: 'ad_astra_update_config',
           arguments: patch,
         });
+        const toolErr = res.isError ? extractToolErrorText(res) : '';
+        if (res.isError || !res.structuredContent) {
+          if (/unrecognized|invalid config patch|additional/i.test(toolErr)) {
+            setNotice(stringsRef.current.noticeServerRestartRequired);
+          } else {
+            setNotice(`ERROR: ${toolErr || 'Server rejected config update'}`);
+          }
+          return;
+        }
         applySnapshot(res.structuredContent);
         const nextLocale: StudioLocale =
           patch.locale === 'en' || patch.locale === 'zh'
@@ -230,9 +253,19 @@ export function useFlightControl() {
             : ((res.structuredContent as Partial<StudioSnapshot> | undefined)?.config?.locale === 'en'
                 ? 'en'
                 : 'zh');
-        setNotice(`${STUDIO_STRINGS[nextLocale].noticeApplied} // ${label}`);
+        const snap = res.structuredContent as Partial<StudioSnapshot>;
+        if (snap.runtimeStatus?.studioVersion && snap.runtimeStatus.studioVersion !== DEFAULT_STATUS.studioVersion) {
+          setNotice(STUDIO_STRINGS[nextLocale].noticeServerRestartRequired);
+        } else {
+          setNotice(`${STUDIO_STRINGS[nextLocale].noticeApplied} // ${label}`);
+        }
       } catch (err) {
-        setNotice(`ERROR: ${err instanceof Error ? err.message : String(err)}`);
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/unrecognized|invalid config patch|additional/i.test(msg)) {
+          setNotice(stringsRef.current.noticeServerRestartRequired);
+        } else {
+          setNotice(`ERROR: ${msg}`);
+        }
       } finally {
         setSaving(false);
       }
@@ -263,6 +296,11 @@ export function useFlightControl() {
           name: 'ad_astra_trigger_action',
           arguments: { action },
         });
+        if (res.isError || !res.structuredContent) {
+          const toolErr = extractToolErrorText(res);
+          setNotice(`ERROR: ${toolErr || 'Action failed'}`);
+          return;
+        }
         applySnapshot(res.structuredContent);
         setNotice(`${stringsRef.current.noticeDispatched} // ${label}`);
       } catch (err) {
@@ -306,8 +344,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.1',
-          latestVersion: status.studioVersion || '1.1.1',
+          currentVersion: status.studioVersion || '1.1.2',
+          latestVersion: status.studioVersion || '1.1.2',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -358,8 +396,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.1',
-          latestVersion: status.studioVersion || '1.1.1',
+          currentVersion: status.studioVersion || '1.1.2',
+          latestVersion: status.studioVersion || '1.1.2',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -435,8 +473,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '1.1.1',
-        installedVersion: status.studioVersion || '1.1.1',
+        previousVersion: status.studioVersion || '1.1.2',
+        installedVersion: status.studioVersion || '1.1.2',
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -458,7 +496,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '1.1.1';
+    const currentVer = status.studioVersion || '1.1.2';
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);

@@ -30,6 +30,7 @@ export interface StudioStrings {
   noticeUpdateInstalledNeedsAsar: string;
   noticeUpdateInstallFailed: string;
   noticeUpdatePromptSent: string;
+  noticeServerRestartRequired: string;
   updatePromptHeader: string;
   noticeReplayBootLabel: string;
   noticeShockwaveLabel: string;
@@ -157,6 +158,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeUpdateInstalledNeedsAsar: '已更新外置资源与插件；检测到 ASAR 尚未注入，可点击「交由 AI 修复补丁」完成注入',
     noticeUpdateInstallFailed: '本地直装失败，可点击「交由 AI 协助部署」继续',
     noticeUpdatePromptSent: '部署更新指令已发送至 AI 对话',
+    noticeServerRestartRequired: '检测到 Studio 后端为旧版进程，请重启 Antigravity（或在插件管理中重载 Ad Astra Studio）后重试',
     updatePromptHeader: 'Ad Astra 一键更新部署请求',
     noticeReplayBootLabel: '重播 5 阶段序幕',
     noticeShockwaveLabel: '触发冲击波自检',
@@ -294,6 +296,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeUpdateInstalledNeedsAsar: 'ASSETS & PLUGIN UPDATED — ASAR NOT PATCHED YET; CLICK "ASK AI TO PATCH"',
     noticeUpdateInstallFailed: 'DIRECT INSTALL FAILED — USE "ASK AI TO DEPLOY" AS FALLBACK',
     noticeUpdatePromptSent: 'UPDATE DEPLOYMENT PROMPT SENT TO AI',
+    noticeServerRestartRequired: 'Studio MCP server is running an older build — restart Antigravity (or reload Ad Astra Studio) and retry',
     updatePromptHeader: 'Ad Astra Update & Deploy Request',
     noticeReplayBootLabel: 'Replay 5-Stage Liftoff',
     noticeShockwaveLabel: 'Trigger Shockwave',

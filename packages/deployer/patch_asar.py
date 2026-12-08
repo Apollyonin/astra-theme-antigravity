@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AD ASTRA v1.1.1 // Lossless Antigravity ASAR Deployer
+AD ASTRA v1.1.2 // Lossless Antigravity ASAR Deployer
 --------------------------------------------------
 Manages official ASAR baseline archival, integrity verification, atomic overlay
 injection, upgrade detection, and lossless --restore.
@@ -588,7 +588,7 @@ class AstraDeployer:
                 and state.get("main_js_sha256") == sha256_file(MAIN_JS_SRC)
                 and (not strip_legacy or (not info["has_v1_attach"] and not info["has_v1_main"]))
             ):
-                print(f"[ensure] Ad Astra v1.1.1 already current (version={version})")
+                print(f"[ensure] Ad Astra v1.1.2 already current (version={version})")
                 return 0
 
             baseline, baseline_sha = self.resolve_clean_baseline(version, cur_sha, info)
@@ -626,7 +626,7 @@ class AstraDeployer:
                     "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 },
             )
-            print(f"[OK] Ad Astra v1.1.1 deployed to {self.asar_path} (version={version})")
+            print(f"[OK] Ad Astra v1.1.2 deployed to {self.asar_path} (version={version})")
             return self.check()
         finally:
             self.release_lock()
@@ -657,7 +657,7 @@ class AstraDeployer:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Ad Astra v1.1.1 Lossless Antigravity ASAR Deployer")
+    ap = argparse.ArgumentParser(description="Ad Astra v1.1.2 Lossless Antigravity ASAR Deployer")
     ap.add_argument("--install-dir", help="Explicit Antigravity install directory")
     ap.add_argument("--home-dir", help="Explicit Ad Astra runtime home directory (for testing)")
     ap.add_argument("--keep-legacy", action="store_true", help="Keep legacy v1/v2 attach hooks if present")
@@ -665,7 +665,7 @@ def main() -> int:
     group.add_argument("--check", action="store_true", help="Inspect current app.asar and Ad Astra state")
     group.add_argument("--sync-assets", action="store_true", help="Sync built overlay assets & deploy.json")
     group.add_argument("--dry-run", action="store_true", help="Build and verify candidate app.asar in temp")
-    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.1.1 into app.asar")
+    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.1.2 into app.asar")
     group.add_argument("--ensure", action="store_true", help="Inject only if missing or updated")
     group.add_argument("--restore", action="store_true", help="Restore official baseline app.asar")
     args = ap.parse_args()

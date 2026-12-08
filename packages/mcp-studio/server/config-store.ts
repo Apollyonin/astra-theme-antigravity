@@ -42,7 +42,7 @@ export const ConfigPatchSchema = z
     updateChannel: UpdateChannelSchema.optional(),
     customEpigraphs: z.record(PhaseIdSchema, z.string().max(240)).optional(),
   })
-  .strict();
+  .passthrough();
 
 export type ConfigPatch = z.infer<typeof ConfigPatchSchema>;
 
