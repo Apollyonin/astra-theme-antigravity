@@ -2,7 +2,8 @@ import type { PhasePreset } from '@ad-astra/design-tokens';
 import { HOST_SELECTORS, hasAny, queryFirst } from './selectors';
 
 interface ElectronNativeOverlayApi {
-  setTitleBarOverlay?: (opts: { color: string; symbolColor: string }) => unknown;
+  setTitleBarOverlay?: (opts: { color: string; symbolColor: string; height?: number }) => unknown;
+  customWindowControls?: boolean;
 }
 
 let lastTitleBarKey = '';
@@ -80,14 +81,26 @@ export function syncNativeTitleBarOverlay(enabled: boolean, preset: PhasePreset)
   const win = window as unknown as { electronNative?: ElectronNativeOverlayApi };
   const api = win.electronNative;
   if (!api || typeof api.setTitleBarOverlay !== 'function') return;
+  if (api.customWindowControls === true) return;
 
-  const pair = preset.titlebar;
-  const key = `${preset.id}:${pair[0]}:${pair[1]}`;
+  const color = preset.palette.side;
+  const symbolColor = preset.palette.ink;
+
+  let height: number | undefined;
+  const titlebarShell = document.querySelector('[data-astra-module="titlebar-shell"]');
+  if (titlebarShell instanceof HTMLElement) {
+    const rect = titlebarShell.getBoundingClientRect();
+    if (rect.height >= 24 && rect.height <= 64) {
+      height = Math.max(20, Math.min(64, Math.round(rect.height) - 1));
+    }
+  }
+
+  const key = `${preset.id}:${color}:${symbolColor}:${height ?? ''}`;
   if (key === lastTitleBarKey) return;
   lastTitleBarKey = key;
 
   try {
-    void api.setTitleBarOverlay({ color: pair[0], symbolColor: pair[1] });
+    void api.setTitleBarOverlay(height !== undefined ? { color, symbolColor, height } : { color, symbolColor });
   } catch {
     // Silent degradation
   }

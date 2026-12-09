@@ -30,6 +30,65 @@ html[data-astra-engine="on"] [data-testid="title-menu-bar-item"]:hover {
   color: var(--astra-ink) !important;
 }
 
+/* Antigravity 2.39.0 merged topbar inner wrappers & Windows page-drawn caption controls */
+html[data-astra-engine="on"] [data-astra-module="titlebar-shell"] > div,
+html[data-astra-engine="on"] [data-astra-module="titlebar-shell"] nav,
+html[data-astra-engine="on"] [data-astra-module="window-controls"],
+html[data-astra-engine="on"] [data-astra-module="window-controls-wrap"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="titlebar-shell"] button:not([data-astra-win-btn]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--astra-ink-2) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="titlebar-shell"] button:not([data-astra-win-btn]):hover {
+  background: var(--astra-side-hover) !important;
+  background-color: var(--astra-side-hover) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] [data-astra-win-btn] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--astra-ink-2) !important;
+  border-radius: var(--astra-radius-xs) !important;
+  transition: background-color var(--astra-dur-fast, 140ms) var(--astra-ease-out, ease),
+              color var(--astra-dur-fast, 140ms) var(--astra-ease-out, ease) !important;
+}
+
+html[data-astra-engine="on"] [data-astra-win-btn] svg {
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+
+html[data-astra-engine="on"] [data-astra-win-btn="minimize"]:hover,
+html[data-astra-engine="on"] [data-astra-win-btn="maximize"]:hover {
+  background: var(--astra-side-hover) !important;
+  background-color: var(--astra-side-hover) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] [data-astra-win-btn="close"]:hover {
+  background: var(--astra-accent) !important;
+  background-color: var(--astra-accent) !important;
+  color: #f4f2ea !important;
+}
+
+html[data-astra-engine="on"] [data-astra-win-btn]:active {
+  opacity: 0.82 !important;
+}
+
 html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"],
 html[data-astra-engine="on"] [data-astra-module="split-gutter"],
 html[data-astra-engine="on"] [data-astra-module="archive-rail"],

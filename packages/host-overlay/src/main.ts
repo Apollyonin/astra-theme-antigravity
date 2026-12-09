@@ -405,7 +405,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.1.3',
+      version: '1.1.4',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -700,6 +700,7 @@ class AdAstraRuntime {
             resetTopbarBadgeCache();
             safeRun('resizeTagger', () => tagHostModules(latestCfg.enabled));
             safeRun('resizeBadge', () => this.syncTopbarBadge(latestCfg.enabled, streaming, preset));
+            safeRun('resizeTitlebarOverlay', () => syncNativeTitleBarOverlay(latestCfg.enabled, preset));
             safeRun('resizeHero', () => syncEmptyHero(latestCfg.enabled, latestCfg.constellation, preset));
           });
         }, 64);
