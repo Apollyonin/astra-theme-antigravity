@@ -1,0 +1,181 @@
+/* Telemetry Companion Integration Layer (Antigrative Dashboard v0.9.12+ / v0.9.25+ & AGY Capsule)
+ * Non-invasive CSS variable & Shadow ::part() harmonizer; zero edits to external plugin files.
+ */
+
+/* 1. Antigrative Dashboard Zero-!important Token & Shadow ::part() Contract */
+html[data-astra-engine="on"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar, [data-ag-prism-pulse-bar="true"], #ag-prism-pulse-bar) {
+  --pulse-scheme: light;
+  --pulse-page: var(--astra-bg);
+  --pulse-background: var(--astra-bg);
+  --pulse-card: var(--astra-pop-bg);
+  --pulse-card-end: var(--astra-side-elev);
+  --pulse-menu: var(--astra-pop-bg);
+  --pulse-control: rgba(24, 26, 31, 0.035);
+  --pulse-selected: var(--astra-accent-soft);
+  --pulse-foreground: var(--astra-ink);
+  --pulse-chip: var(--astra-ink);
+  --pulse-muted: var(--astra-ink-2);
+  --pulse-subtle: var(--astra-ink-3);
+  --pulse-label: var(--astra-ink-2);
+  --pulse-border: var(--astra-line);
+  --pulse-separator: var(--astra-line);
+  --pulse-track: rgba(24, 26, 31, 0.14);
+  --pulse-hover: var(--astra-side-hover);
+  --pulse-hover-text: var(--astra-ink);
+  --pulse-control-text: var(--astra-ink);
+  --pulse-accent: var(--astra-accent);
+  --pulse-emphasis: var(--astra-ochre);
+  --pulse-success: var(--astra-teal);
+  --pulse-warning: var(--astra-ochre);
+  --pulse-danger: var(--astra-accent-strong);
+  --pulse-ring: var(--astra-accent);
+  --pulse-ring-track: rgba(24, 26, 31, 0.14);
+  --pulse-dot: var(--astra-ink-2);
+  --pulse-font: var(--astra-font-ui, 'Space Grotesk', sans-serif);
+  --pulse-font-mono: var(--astra-font-mono, 'IBM Plex Mono', monospace);
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar, [data-ag-prism-pulse-bar="true"], #ag-prism-pulse-bar) {
+  --pulse-scheme: dark;
+  --pulse-control: rgba(255, 255, 255, 0.05);
+  --pulse-track: rgba(255, 255, 255, 0.14);
+  --pulse-ring-track: rgba(255, 255, 255, 0.14);
+}
+
+html[data-astra-engine="on"] [data-ag-pulse-bar="true"]::part(bar) {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-astra-engine="on"] [data-ag-pulse-bar="true"][data-placement="footer"]::part(bar) {
+  border-top-color: var(--astra-line-soft);
+}
+
+html[data-astra-engine="on"] [data-ag-pulse-bar="true"]::part(chip) {
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-astra-engine="on"] [data-ag-pulse-bar="true"]::part(card) {
+  border-radius: 10px;
+  border-color: var(--astra-side-border);
+}
+
+html[data-astra-engine="on"] [data-ag-pulse-bar="true"][data-own-row="true"] {
+  border-top-color: var(--astra-line-soft) !important;
+  color: var(--astra-ink);
+}
+
+html[data-astra-engine="on"][data-astra-preset="rhine"] [data-ag-pulse-bar="true"]::part(card) {
+  border-radius: 6px;
+}
+
+html[data-astra-engine="on"][data-astra-preset="rhine"] [data-ag-pulse-bar="true"]::part(chip) {
+  border-radius: 4.5px;
+}
+
+html[data-astra-engine="on"][data-astra-preset="stasis"] [data-ag-pulse-bar="true"]::part(card),
+html[data-astra-engine="on"][data-astra-preset="stasis"] [data-ag-pulse-bar="true"]::part(chip) {
+  border-radius: 4px;
+}
+
+/* 2. AGY Capsule Stable Host Attribute Variable Bridge ([data-agy-capsule-main] & [data-agy-capsule-subagent]) */
+html[data-astra-engine="on"] :is([data-agy-capsule-main], [data-agy-capsule-subagent]) {
+  color-scheme: light;
+  --card: var(--astra-pop-bg);
+  --popover: var(--astra-pop-bg);
+  --background: var(--astra-bg);
+  --foreground: var(--astra-ink);
+  --muted-foreground: var(--astra-ink-2);
+  --secondary: var(--astra-bg-2);
+  --secondary-foreground: var(--astra-ink);
+  --border: var(--astra-line);
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] :is([data-agy-capsule-main], [data-agy-capsule-subagent]) {
+  color-scheme: dark;
+}
+
+/* 3. Unified Composer Bottom-Bar Docking (Move AGY Capsule beside Antigrative Dashboard in the lower row) */
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] {
+  overflow: visible !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] [data-agy-capsule-main] {
+  display: inline-flex !important;
+  position: absolute !important;
+  left: var(--astra-dock-left, 24px) !important;
+  bottom: var(--astra-dock-bottom, 10px) !important;
+  height: var(--astra-dock-h, 26px) !important;
+  align-items: center !important;
+  z-index: 6 !important;
+  pointer-events: auto !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] [data-agy-capsule-main]::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin-left: 8px;
+  background: var(--astra-line);
+  opacity: 0.85;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="tray"] {
+  margin-bottom: 34px !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="tray"]::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: 0 !important;
+  height: 1px !important;
+  background: var(--astra-line-soft) !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="tray"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar) {
+  position: absolute !important;
+  left: var(--astra-pulse-dock-left, 14px) !important;
+  right: 14px !important;
+  bottom: -30px !important;
+  height: 26px !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 5 !important;
+  --pulse-native-room: 100% !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] [data-ag-pulse-bar="true"][data-placement="footer"]::part(bar) {
+  padding-left: calc(var(--astra-capsule-dock-w, 84px) + 20px);
+  box-sizing: border-box;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar)[data-own-row="true"] {
+  padding-left: calc(var(--astra-capsule-dock-w, 84px) + 28px) !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] .agy-composer-footer button[data-deck-turbo-collapsed="true"] {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 4px 8px !important;
+  gap: 5px !important;
+  justify-content: flex-start !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] .agy-composer-footer button[data-deck-turbo-collapsed="true"] > :not(:first-child) {
+  display: inline-flex !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] .agy-composer-footer button[data-deck-turbo-collapsed="true"] > svg:first-child {
+  width: 14px !important;
+  height: 14px !important;
+}

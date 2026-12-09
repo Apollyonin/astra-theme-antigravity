@@ -3,6 +3,7 @@ import { FaceplateHeader } from './components/FaceplateHeader';
 import { MedallionRow } from './components/MedallionRow';
 import { PhaseSelectorGrid } from './components/PhaseSelectorGrid';
 import { ScheduleAndDensityDeck } from './components/ScheduleAndDensityDeck';
+import { TelemetryEcosystemDeck } from './components/TelemetryEcosystemDeck';
 import { TelemetryFooter } from './components/TelemetryFooter';
 import { useFlightControl } from './hooks/useFlightControl';
 
@@ -37,6 +38,11 @@ export function App() {
     updateChannel,
     setUpdateChannel,
     sendSummaryToChat,
+    openExternalUrl,
+    installingDataPack,
+    dataPackResult,
+    installDataDisplayPack,
+    askAiInstallDataPack,
   } = useFlightControl();
 
   return (
@@ -146,6 +152,23 @@ export function App() {
           onTriggerShockwave={() => void runAction('test_shockwave', t.noticeShockwaveLabel)}
         />
 
+        <TelemetryEcosystemDeck
+          telemetry={config.telemetry}
+          companions={status.companions}
+          highlighted={focusSection === 'telemetry'}
+          canMessage={canMessage}
+          saving={saving}
+          installingDataPack={installingDataPack}
+          dataPackResult={dataPackResult}
+          t={t}
+          onUpdateTelemetry={(nextTelemetry, label) =>
+            void updatePatch({ telemetry: nextTelemetry }, label)
+          }
+          onInstallDataPack={() => void installDataDisplayPack()}
+          onAskAiInstallDataPack={() => void askAiInstallDataPack()}
+          onOpenUrl={(url, label) => void openExternalUrl(url, label)}
+        />
+
         <EpigraphWorkshop
           activePreset={activePreset}
           epigraphDraft={epigraphDraft}
@@ -187,6 +210,7 @@ export function App() {
         onAskAiDeploy={() => void askAiToDeployUpdate()}
         onCopyRepoUrl={() => void copyRepoUrl()}
         onStarRepo={() => void openRepoToStar()}
+        onOpenUrl={(url, label) => void openExternalUrl(url, label)}
         onRefresh={() => void refreshConfig()}
         onResetDefaults={() => void runAction('reset_defaults', t.noticeResetDefaultsLabel)}
         onSendSummary={() => void sendSummaryToChat()}

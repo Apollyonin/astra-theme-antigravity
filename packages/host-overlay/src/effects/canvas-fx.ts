@@ -41,6 +41,25 @@ const ORBITAL_TICK_SIN = Array.from({ length: ORBITAL_TICK_COUNT }, (_, i) =>
 const SURVEY_TICK_COUNT = 36;
 const IDLE_SLEEP_MS = 12000;
 const ACTIVE_FRAME_MS = 52;
+
+function isOfflineRender(): boolean {
+  try {
+    return (window as unknown as { __AD_ASTRA_OFFLINE__?: boolean }).__AD_ASTRA_OFFLINE__ === true;
+  } catch {
+    return false;
+  }
+}
+
+function createMulberry32(seedVal: number): () => number {
+  let a = seedVal >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 const SURVEY_TICK_COS = Array.from({ length: SURVEY_TICK_COUNT }, (_, i) =>
   Math.cos((i / SURVEY_TICK_COUNT) * Math.PI * 2)
 );
@@ -168,7 +187,7 @@ export class CanvasFxController {
     getPreset: () => PhasePreset
   ): void {
     this.stop(false);
-    if (!enabled || !motion || isPrefersReducedMotion() || document.hidden) return;
+    if (!enabled || !motion || (!isOfflineRender() && (isPrefersReducedMotion() || document.hidden))) return;
 
     const canvas = document.getElementById('adastra-fx-canvas') as HTMLCanvasElement | null;
     if (!canvas) return;
@@ -183,7 +202,8 @@ export class CanvasFxController {
     let cachedH = 0;
     let cachedDpr = 0;
     const resize = (): { w: number; h: number } => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1);
+      const offline = isOfflineRender();
+      const dpr = Math.min(window.devicePixelRatio || 1, offline ? 2 : 1);
       const w = window.innerWidth;
       const h = window.innerHeight;
       if (w !== cachedW || h !== cachedH || dpr !== cachedDpr) {
@@ -202,20 +222,22 @@ export class CanvasFxController {
     };
 
     const seed = (w: number, h: number, dark: boolean): void => {
+      const offline = isOfflineRender();
+      const rng = offline ? createMulberry32(dark ? 0x5f3759df : 0x20261209) : Math.random;
       const count = dark ? 40 : 18;
       this.particles = [];
       this.posX = new Array(count).fill(0);
       this.posY = new Array(count).fill(0);
       for (let i = 0; i < count; i += 1) {
         this.particles.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: dark ? 0.7 + Math.random() * 1.5 : 1.8 + Math.random() * 4.4,
-          vx: (Math.random() - 0.5) * (dark ? 0.14 : 0.22),
-          vy: dark ? -(0.04 + Math.random() * 0.12) : -(0.12 + Math.random() * 0.28),
-          a: 0.2 + Math.random() * 0.55,
-          phase: Math.random() * Math.PI * 2,
-          depth: 0.4 + Math.random() * 0.8,
+          x: rng() * w,
+          y: rng() * h,
+          r: dark ? 0.7 + rng() * 1.5 : 1.8 + rng() * 4.4,
+          vx: (rng() - 0.5) * (dark ? 0.14 : 0.22),
+          vy: dark ? -(0.04 + rng() * 0.12) : -(0.12 + rng() * 0.28),
+          a: 0.2 + rng() * 0.55,
+          phase: rng() * Math.PI * 2,
+          depth: 0.4 + rng() * 0.8,
         });
       }
       this.meteors = [];
@@ -230,6 +252,10 @@ export class CanvasFxController {
 
     const scheduleNext = (delayMs = ACTIVE_FRAME_MS): void => {
       if (!this.running || this.timerId || this.rafId) return;
+      if (isOfflineRender()) {
+        this.rafId = window.requestAnimationFrame(frame);
+        return;
+      }
       this.timerId = window.setTimeout(() => {
         this.timerId = 0;
         if (!this.running || this.sleeping || document.hidden || !this.windowFocused) return;
@@ -244,33 +270,34 @@ export class CanvasFxController {
 
     const frame = (ts: number): void => {
       this.rafId = 0;
-      if (!this.running || document.hidden || isPrefersReducedMotion() || !canvas.isConnected) {
+      const offline = isOfflineRender();
+      if (!this.running || (!offline && document.hidden) || (!offline && isPrefersReducedMotion()) || !canvas.isConnected) {
         this.stop(false);
         return;
       }
-      if (!this.windowFocused) {
+      if (!offline && !this.windowFocused) {
         this.sleeping = true;
         return;
       }
 
       const now = Date.now();
       const streaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
-      if (streaming) {
+      if (offline || streaming) {
         this.lastActivityTs = now;
       } else if (now - this.lastActivityTs > IDLE_SLEEP_MS) {
         this.sleeping = true;
         return;
       }
 
-      if (now < this.pauseUntilTs) {
+      if (!offline && now < this.pauseUntilTs) {
         scheduleNext(80);
         return;
       }
-      if (document.documentElement.classList.contains('adastra-booting')) {
+      if (!offline && document.documentElement.classList.contains('adastra-booting')) {
         scheduleNext(120);
         return;
       }
-      if (ts - this.lastFrame < ACTIVE_FRAME_MS - 4) {
+      if (!offline && ts - this.lastFrame < ACTIVE_FRAME_MS - 4) {
         scheduleNext(ACTIVE_FRAME_MS);
         return;
       }

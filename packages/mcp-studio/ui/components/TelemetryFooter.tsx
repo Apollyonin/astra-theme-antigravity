@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import type { UpdateChannel } from '@ad-astra/design-tokens';
 import type { InstallUpdateResult, RuntimeStatus, UpdateCheckResult } from '../hooks/useFlightControl';
 import type { StudioStrings } from '../i18n/translations';
@@ -21,6 +21,7 @@ export interface TelemetryFooterProps {
   readonly onAskAiDeploy: () => void;
   readonly onCopyRepoUrl: () => void;
   readonly onStarRepo: () => void;
+  readonly onOpenUrl: (url: string, label: string) => void;
   readonly onRefresh: () => void;
   readonly onResetDefaults: () => void;
   readonly onSendSummary: () => void;
@@ -50,11 +51,13 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   onAskAiDeploy,
   onCopyRepoUrl,
   onStarRepo,
+  onOpenUrl,
   onRefresh,
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '1.1.2';
+  const [creditsOpen, setCreditsOpen] = useState(false);
+  const studioVer = status.studioVersion || '1.2.0';
   const resultChannel = updateResult?.channel ?? updateChannel;
   const chLabel = resultChannel === 'beta' ? t.updateChannelBeta : t.updateChannelStable;
   const versionBadge = updateResult?.releaseTag || (updateResult ? `v${updateResult.latestVersion}` : '');
@@ -208,6 +211,23 @@ export const TelemetryFooter = memo(function TelemetryFooter({
               </svg>
               <span>{t.starRepoBtn}</span>
             </button>
+            <button
+              type="button"
+              className="update-copy-link"
+              title={t.authorHomeTitle}
+              onClick={() => onOpenUrl('https://space.bilibili.com/38275638', '@Apollyon_33')}
+            >
+              {t.authorHomeBtn}
+            </button>
+            <button
+              type="button"
+              id="studio-credits-toggle-btn"
+              aria-expanded={creditsOpen}
+              className={`update-copy-link ${creditsOpen ? 'active' : ''}`}
+              onClick={() => setCreditsOpen((prev) => !prev)}
+            >
+              {creditsOpen ? t.creditsToggleCollapse : t.creditsToggleExpand}
+            </button>
           </div>
         </div>
 
@@ -238,6 +258,46 @@ export const TelemetryFooter = memo(function TelemetryFooter({
           )}
         </div>
       </div>
+
+      {creditsOpen && (
+        <div id="studio-credits-drawer" className="credits-drawer">
+          <div className="credits-drawer-inner">
+            <div className="credits-head">
+              <div className="credits-title">{t.creditsTitle}</div>
+              <div className="credits-sub">{t.creditsSubtitle}</div>
+            </div>
+            <div className="credits-grid">
+              {t.creditsEntries.map((item) => (
+                <div key={item.id} className="credit-card">
+                  <div className="credit-card-top">
+                    <span className="credit-name">{item.name}</span>
+                    <span className="credit-author">{item.author}</span>
+                  </div>
+                  <div className="credit-note">{item.note}</div>
+                  <div className="credit-links">
+                    <button
+                      type="button"
+                      className="credit-link-btn"
+                      onClick={() => onOpenUrl(item.repoUrl, item.name)}
+                    >
+                      {t.creditsGitHubLabel}
+                    </button>
+                    {item.biliUrl && (
+                      <button
+                        type="button"
+                        className="credit-link-btn bili"
+                        onClick={() => onOpenUrl(item.biliUrl!, `${item.author} Bilibili`)}
+                      >
+                        {t.creditsBiliLabel}: {item.author}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   );
 });

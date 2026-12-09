@@ -3,10 +3,12 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   DEFAULT_ASTRA_CONFIG,
+  DEFAULT_TELEMETRY_CONFIG,
   PRESETS,
   type AstraConfig,
   type PhasePreset,
   type StudioLocale,
+  type TelemetryConfig,
   type UpdateChannel,
 } from '@ad-astra/design-tokens';
 import { z } from 'zod';
@@ -27,11 +29,24 @@ export const SchedulePatchSchema = z
   })
   .strict();
 
+export const TelemetryPatchSchema = z
+  .object({
+    unifyEnabled: z.boolean().optional(),
+    pulseSpeed: z.boolean().optional(),
+    pulseCache: z.boolean().optional(),
+    pulseContext: z.boolean().optional(),
+    pulseQuota: z.boolean().optional(),
+    capsuleQuota: z.boolean().optional(),
+    capsuleContext: z.boolean().optional(),
+  })
+  .strict();
+
 export const ConfigPatchSchema = z
   .object({
     enabled: z.boolean().optional(),
     preset: PhaseIdSchema.optional(),
     schedule: SchedulePatchSchema.optional(),
+    telemetry: TelemetryPatchSchema.optional(),
     motion: z.boolean().optional(),
     bootOnStart: z.boolean().optional(),
     sound: z.boolean().optional(),
@@ -49,6 +64,17 @@ export type ConfigPatch = z.infer<typeof ConfigPatchSchema>;
 export const ActionSchema = z.enum(['replay_boot', 'test_shockwave', 'reset_defaults']);
 export type StudioAction = z.infer<typeof ActionSchema>;
 
+export interface CompanionPluginStatus {
+  id: 'agy-capsule' | 'antigravity-pulse' | 'obsidian-prism';
+  name: string;
+  installed: boolean;
+  version: string;
+  repoUrl: string;
+  releaseUrl: string;
+  supportsNativeApi?: boolean;
+  recommendedMinVersion?: string;
+}
+
 export interface RuntimeStatus {
   homeDir: string;
   configPath: string;
@@ -58,6 +84,7 @@ export interface RuntimeStatus {
   antigravityVersion: string;
   studioVersion: string;
   updatedAt: string;
+  companions?: CompanionPluginStatus[];
 }
 
 export interface StudioSnapshot {
@@ -107,12 +134,16 @@ export function readConfig(): AstraConfig {
     return {
       ...DEFAULT_ASTRA_CONFIG,
       schedule: { ...DEFAULT_ASTRA_CONFIG.schedule },
+      telemetry: { ...DEFAULT_TELEMETRY_CONFIG },
       customEpigraphs: {},
     };
   }
 
   const parsedSchedule = raw.schedule && typeof raw.schedule === 'object'
     ? (raw.schedule as Partial<AstraConfig['schedule']>)
+    : {};
+  const parsedTelemetry = raw.telemetry && typeof raw.telemetry === 'object'
+    ? (raw.telemetry as Partial<TelemetryConfig>)
     : {};
   const parsedEpigraphs = raw.customEpigraphs && typeof raw.customEpigraphs === 'object'
     ? (raw.customEpigraphs as AstraConfig['customEpigraphs'])
@@ -167,6 +198,36 @@ export function readConfig(): AstraConfig {
     updateChannel: UpdateChannelSchema.safeParse(raw.updateChannel).success
       ? (raw.updateChannel as UpdateChannel)
       : 'stable',
+    telemetry: {
+      unifyEnabled:
+        typeof parsedTelemetry.unifyEnabled === 'boolean'
+          ? parsedTelemetry.unifyEnabled
+          : DEFAULT_TELEMETRY_CONFIG.unifyEnabled,
+      pulseSpeed:
+        typeof parsedTelemetry.pulseSpeed === 'boolean'
+          ? parsedTelemetry.pulseSpeed
+          : DEFAULT_TELEMETRY_CONFIG.pulseSpeed,
+      pulseCache:
+        typeof parsedTelemetry.pulseCache === 'boolean'
+          ? parsedTelemetry.pulseCache
+          : DEFAULT_TELEMETRY_CONFIG.pulseCache,
+      pulseContext:
+        typeof parsedTelemetry.pulseContext === 'boolean'
+          ? parsedTelemetry.pulseContext
+          : DEFAULT_TELEMETRY_CONFIG.pulseContext,
+      pulseQuota:
+        typeof parsedTelemetry.pulseQuota === 'boolean'
+          ? parsedTelemetry.pulseQuota
+          : DEFAULT_TELEMETRY_CONFIG.pulseQuota,
+      capsuleQuota:
+        typeof parsedTelemetry.capsuleQuota === 'boolean'
+          ? parsedTelemetry.capsuleQuota
+          : DEFAULT_TELEMETRY_CONFIG.capsuleQuota,
+      capsuleContext:
+        typeof parsedTelemetry.capsuleContext === 'boolean'
+          ? parsedTelemetry.capsuleContext
+          : DEFAULT_TELEMETRY_CONFIG.capsuleContext,
+    },
     customEpigraphs: { ...parsedEpigraphs },
     pendingCommand:
       raw.pendingCommand && typeof raw.pendingCommand === 'object'
@@ -279,6 +340,79 @@ function inspectInstalledAsar(): LiveAsarInfo | null {
   }
 }
 
+function isSemverAtLeast(version: string, minVersion: string): boolean {
+  const parse = (v: string): number[] =>
+    String(v || '')
+      .replace(/^v/i, '')
+      .split(/[-+]/)[0]
+      .split('.')
+      .map((part) => {
+        const n = Number.parseInt(part, 10);
+        return Number.isFinite(n) ? n : 0;
+      });
+  const a = parse(version);
+  const b = parse(minVersion);
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i += 1) {
+    const av = a[i] ?? 0;
+    const bv = b[i] ?? 0;
+    if (av !== bv) return av > bv;
+  }
+  return true;
+}
+
+function inspectCompanionPlugins(): CompanionPluginStatus[] {
+  const pluginsRoot = path.join(os.homedir(), '.gemini', 'config', 'plugins');
+  const defs: Array<{
+    id: CompanionPluginStatus['id'];
+    name: string;
+    repoUrl: string;
+    releaseUrl: string;
+    recommendedMinVersion?: string;
+  }> = [
+    {
+      id: 'agy-capsule',
+      name: 'AGY Capsule',
+      repoUrl: 'https://github.com/Lumidarin/agy-capsule',
+      releaseUrl: 'https://github.com/Lumidarin/agy-capsule/releases/latest',
+    },
+    {
+      id: 'antigravity-pulse',
+      name: 'Antigrative Dashboard',
+      repoUrl: 'https://github.com/ATtacK030130/antigrative-dashboard',
+      releaseUrl: 'https://github.com/ATtacK030130/antigrative-dashboard/releases/latest',
+      recommendedMinVersion: '0.9.25',
+    },
+    {
+      id: 'obsidian-prism',
+      name: 'Obsidian Prism',
+      repoUrl: 'https://github.com/RMvdesi/obsidian-prism',
+      releaseUrl: 'https://github.com/RMvdesi/obsidian-prism/releases/latest',
+      recommendedMinVersion: '1.0.9',
+    },
+  ];
+
+  return defs.map((def) => {
+    const manifestPath = path.join(pluginsRoot, def.id, 'plugin.json');
+    const pkg = readJsonSafe(manifestPath);
+    const version = pkg && typeof pkg.version === 'string' ? pkg.version.trim() : '';
+    const installed = Boolean(pkg);
+    const base: CompanionPluginStatus = {
+      id: def.id,
+      name: def.name,
+      installed,
+      version,
+      repoUrl: def.repoUrl,
+      releaseUrl: def.releaseUrl,
+      ...(def.recommendedMinVersion ? { recommendedMinVersion: def.recommendedMinVersion } : {}),
+    };
+    if (def.id === 'antigravity-pulse' && def.recommendedMinVersion) {
+      base.supportsNativeApi = installed && Boolean(version) && isSemverAtLeast(version, def.recommendedMinVersion);
+    }
+    return base;
+  });
+}
+
 export function readRuntimeStatus(): RuntimeStatus {
   const homeDir = getAdAstraHome();
   const deploy = readJsonSafe(path.join(homeDir, 'deploy.json'));
@@ -302,6 +436,7 @@ export function readRuntimeStatus(): RuntimeStatus {
       (deploy && typeof deploy.updatedAt === 'string' && deploy.updatedAt) ||
       (state && typeof state.updated_at === 'string' && state.updated_at) ||
       '',
+    companions: inspectCompanionPlugins(),
   };
 }
 
@@ -337,6 +472,12 @@ export function updateConfig(patch: ConfigPatch): StudioSnapshot {
     nextSchedule.enabled = false;
   }
 
+  const nextTelemetry: TelemetryConfig = {
+    ...DEFAULT_TELEMETRY_CONFIG,
+    ...(current.telemetry ?? {}),
+    ...(patch.telemetry ?? {}),
+  };
+
   const next: AstraConfig = {
     ...current,
     ...patch,
@@ -344,6 +485,7 @@ export function updateConfig(patch: ConfigPatch): StudioSnapshot {
     revision: current.revision + 1,
     updatedAt: new Date().toISOString(),
     schedule: nextSchedule,
+    telemetry: nextTelemetry,
     customEpigraphs: nextEpigraphs,
     pendingCommand: null,
   };
@@ -364,6 +506,7 @@ export function triggerAction(action: StudioAction): StudioSnapshot {
       revision: current.revision + 1,
       updatedAt: new Date().toISOString(),
       schedule: { ...DEFAULT_ASTRA_CONFIG.schedule },
+      telemetry: { ...DEFAULT_TELEMETRY_CONFIG },
       customEpigraphs: {},
       pendingCommand: null,
     };

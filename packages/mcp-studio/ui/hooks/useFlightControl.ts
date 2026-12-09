@@ -14,6 +14,17 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { STUDIO_STRINGS, type StudioStrings } from '../i18n/translations';
 
+export interface CompanionPluginStatus {
+  id: 'agy-capsule' | 'antigravity-pulse' | 'obsidian-prism';
+  name: string;
+  installed: boolean;
+  version: string;
+  repoUrl: string;
+  releaseUrl: string;
+  supportsNativeApi?: boolean;
+  recommendedMinVersion?: string;
+}
+
 export interface RuntimeStatus {
   homeDir: string;
   configPath: string;
@@ -23,6 +34,7 @@ export interface RuntimeStatus {
   antigravityVersion: string;
   studioVersion: string;
   updatedAt: string;
+  companions?: CompanionPluginStatus[];
 }
 
 export interface StudioSnapshot {
@@ -57,6 +69,25 @@ export interface UpdateCheckResult {
   errorMessage?: string;
 }
 
+export interface DataPackInstallItemResult {
+  id: 'agy-capsule' | 'antigravity-pulse';
+  name: string;
+  ok: boolean;
+  version: string;
+  sourceUrl: string;
+  message: string;
+}
+
+export interface DataPackInstallResult {
+  ok: boolean;
+  adapted: boolean;
+  restartRequired: boolean;
+  capsule: DataPackInstallItemResult;
+  dashboard: DataPackInstallItemResult;
+  snapshot?: StudioSnapshot;
+  message: string;
+}
+
 export interface InstallUpdateResult {
   ok: boolean;
   previousVersion: string;
@@ -86,7 +117,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '1.1.2',
+  studioVersion: '1.2.0',
   updatedAt: '',
 };
 
@@ -130,6 +161,8 @@ export function useFlightControl() {
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [installResult, setInstallResult] = useState<InstallUpdateResult | null>(null);
+  const [installingDataPack, setInstallingDataPack] = useState(false);
+  const [dataPackResult, setDataPackResult] = useState<DataPackInstallResult | null>(null);
   const [copiedRepo, setCopiedRepo] = useState(false);
   const [notice, setNotice] = useState<string>(STUDIO_STRINGS.zh.noticeInitializing);
   const [epigraphDraft, setEpigraphDraft] = useState('');
@@ -178,7 +211,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.1.2' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.2.0' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -375,8 +408,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.2',
-          latestVersion: status.studioVersion || '1.1.2',
+          currentVersion: status.studioVersion || '1.2.0',
+          latestVersion: status.studioVersion || '1.2.0',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -430,8 +463,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.2',
-          latestVersion: status.studioVersion || '1.1.2',
+          currentVersion: status.studioVersion || '1.2.0',
+          latestVersion: status.studioVersion || '1.2.0',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -507,8 +540,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '1.1.2',
-        installedVersion: status.studioVersion || '1.1.2',
+        previousVersion: status.studioVersion || '1.2.0',
+        installedVersion: status.studioVersion || '1.2.0',
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -530,7 +563,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '1.1.2';
+    const currentVer = status.studioVersion || '1.2.0';
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
@@ -653,6 +686,182 @@ export function useFlightControl() {
     setNotice(stringsRef.current.noticeSummarySent);
   }, [activePreset, canMessage, config, locale, status]);
 
+  const openExternalUrl = useCallback(async (url: string, label?: string) => {
+    const app = appRef.current;
+    const suffix = label ? ` (${label})` : '';
+    if (app && connectedRef.current) {
+      try {
+        const res = await app.openLink({ url });
+        if (!res?.isError) {
+          setNotice(`${stringsRef.current.noticeCompanionOpened}${suffix}`);
+          return;
+        }
+      } catch {
+        // Fall through to window.open / clipboard fallback
+      }
+    }
+    try {
+      const popup = window.open(url, '_blank', 'noopener,noreferrer');
+      if (popup) {
+        setNotice(`${stringsRef.current.noticeCompanionOpened}${suffix}`);
+        return;
+      }
+    } catch {
+      // Ignore popup restrictions
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch {
+      // Ignore clipboard failures
+    }
+    setNotice(`${stringsRef.current.noticeCompanionCopied}: ${url}`);
+  }, []);
+
+  const askAiInstallCompanion = useCallback(
+    async (companion: CompanionPluginStatus) => {
+      const app = appRef.current;
+      if (!app || !canMessage) return;
+      const isUpgrade = companion.installed;
+      const text =
+        locale === 'zh'
+          ? [
+              `[Ad Astra 生态协同请求 // ${companion.name}]`,
+              isUpgrade
+                ? `请帮我从官方仓库把本地 ${companion.name} 插件（当前 v${companion.version || 'unknown'}）升级到最新版${companion.recommendedMinVersion ? `（建议 >= v${companion.recommendedMinVersion}）` : ''}：`
+                : `请帮我从官方仓库下载并安装 ${companion.name} 插件（仅从官方渠道安装，不修改其源码）：`,
+              `- 官方仓库: ${companion.repoUrl}`,
+              `- Releases 下载: ${companion.releaseUrl}`,
+              `- 本地插件目录: ~/.gemini/config/plugins/${companion.id}`,
+              '请按官方仓库 README 中的安装/更新脚本安全部署并保持原仓库文件未被篡改。',
+            ].join('\n')
+          : [
+              `[Ad Astra Companion Request // ${companion.name}]`,
+              isUpgrade
+                ? `Please help upgrade my local ${companion.name} plugin (currently v${companion.version || 'unknown'}) from its official repository${companion.recommendedMinVersion ? ` (recommended >= v${companion.recommendedMinVersion})` : ''}:`
+                : `Please help install ${companion.name} from its official repository (do not alter its source code):`,
+              `- Official Repo: ${companion.repoUrl}`,
+              `- Releases: ${companion.releaseUrl}`,
+              `- Local Plugin Dir: ~/.gemini/config/plugins/${companion.id}`,
+              'Follow the official repository README install/update steps cleanly.',
+            ].join('\n');
+
+      await app.sendMessage({
+        role: 'user',
+        content: [{ type: 'text', text }],
+      });
+      setNotice(`${stringsRef.current.noticeCompanionPromptSent} (${companion.name})`);
+    },
+    [canMessage, locale]
+  );
+
+  const installDataDisplayPack = useCallback(async () => {
+    const app = appRef.current;
+    if (!app || !connectedRef.current) {
+      setNotice(stringsRef.current.noticeLocalOnlyUpdate);
+      return;
+    }
+
+    setInstallingDataPack(true);
+    setNotice(stringsRef.current.noticeDataPackInstalling);
+    try {
+      const res = await app.callServerTool({
+        name: 'ad_astra_install_data_display_pack',
+        arguments: {},
+      });
+      const parsed = res.structuredContent as DataPackInstallResult | undefined;
+      if (parsed && typeof parsed === 'object') {
+        setDataPackResult(parsed);
+        if (parsed.snapshot) {
+          applySnapshot(parsed.snapshot);
+        }
+        setNotice(
+          parsed.ok
+            ? stringsRef.current.noticeDataPackInstalled
+            : `${stringsRef.current.noticeDataPackFailed}: ${parsed.message}`
+        );
+      } else {
+        const errText = extractToolErrorText(res) || stringsRef.current.noticeServerRestartRequired;
+        setDataPackResult({
+          ok: false,
+          adapted: false,
+          restartRequired: false,
+          capsule: {
+            id: 'agy-capsule',
+            name: 'AGY Capsule',
+            ok: false,
+            version: '',
+            sourceUrl: 'https://github.com/Lumidarin/agy-capsule',
+            message: errText,
+          },
+          dashboard: {
+            id: 'antigravity-pulse',
+            name: 'Antigrative Dashboard',
+            ok: false,
+            version: '',
+            sourceUrl: 'https://github.com/ATtacK030130/antigrative-dashboard',
+            message: errText,
+          },
+          message: errText,
+        });
+        setNotice(`${stringsRef.current.noticeDataPackFailed}: ${errText}`);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setDataPackResult({
+        ok: false,
+        adapted: false,
+        restartRequired: false,
+        capsule: {
+          id: 'agy-capsule',
+          name: 'AGY Capsule',
+          ok: false,
+          version: '',
+          sourceUrl: 'https://github.com/Lumidarin/agy-capsule',
+          message: msg,
+        },
+        dashboard: {
+          id: 'antigravity-pulse',
+          name: 'Antigrative Dashboard',
+          ok: false,
+          version: '',
+          sourceUrl: 'https://github.com/ATtacK030130/antigrative-dashboard',
+          message: msg,
+        },
+        message: msg,
+      });
+      setNotice(`${stringsRef.current.noticeDataPackFailed}: ${msg}`);
+    } finally {
+      setInstallingDataPack(false);
+    }
+  }, [applySnapshot]);
+
+  const askAiInstallDataPack = useCallback(async () => {
+    const app = appRef.current;
+    if (!app || !canMessage) return;
+    const text =
+      locale === 'zh'
+        ? [
+            '[Ad Astra 《数据显示优化》一键安装与适配请求]',
+            '请帮我从官方仓库安装并启用以下两款联动插件（零修改各自源码），随后确保 Ad Astra 的双插件智能统合处于开启状态：',
+            '1. AGY Capsule (@鹿介): https://github.com/Lumidarin/agy-capsule',
+            '2. Antigrative Dashboard (@不会起名字啊哈啊): https://github.com/ATtacK030130/antigrative-dashboard (Releases >= v0.9.25)',
+            '请按各自官方安装脚本部署至 ~/.gemini/config/plugins 后通知我重启 Antigravity。',
+          ].join('\n')
+        : [
+            '[Ad Astra Data Display Optimization Pack Request]',
+            'Please install/upgrade both companion plugins from their official GitHub releases cleanly (zero edits to upstream files) and keep Ad Astra telemetry fusion enabled:',
+            '1. AGY Capsule: https://github.com/Lumidarin/agy-capsule',
+            '2. Antigrative Dashboard: https://github.com/ATtacK030130/antigrative-dashboard (>= v0.9.25)',
+          ].join('\n');
+    await app.sendMessage({
+      role: 'user',
+      content: [{ type: 'text', text }],
+    });
+    setNotice(`${stringsRef.current.noticeCompanionPromptSent} (《数据显示优化》)`);
+  }, [canMessage, locale]);
+
   return {
     config,
     locale,
@@ -683,5 +892,11 @@ export function useFlightControl() {
     updateChannel,
     setUpdateChannel,
     sendSummaryToChat,
+    openExternalUrl,
+    askAiInstallCompanion,
+    installingDataPack,
+    dataPackResult,
+    installDataDisplayPack,
+    askAiInstallDataPack,
   };
 }

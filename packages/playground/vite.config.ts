@@ -6,5 +6,11 @@ export default defineConfig({
   build: {
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        showcase: resolve(__dirname, 'showcase.html'),
+      },
+    },
   },
 });

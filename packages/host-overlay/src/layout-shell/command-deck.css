@@ -26,6 +26,17 @@ html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer:focus-within
     var(--astra-shadow-composer) !important;
 }
 
+/* New Conversation Top Scope Toolbar (This Computer / Workspace / Local Checkout): balanced inset inside .surface-composer */
+html[data-astra-engine="on"] .surface-composer [data-testid="input-box-bottom-toolbar"] {
+  padding: 10px 14px !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+}
+
+html[data-astra-engine="on"] .surface-composer [data-testid="input-box-bottom-toolbar"] > div {
+  gap: 8px !important;
+}
+
 /* Req 3 Fix: Full-width 3-color Cassette Stripe clipped cleanly to .surface-composer-card curvature without blocking hover popovers */
 html[data-astra-engine="on"] .surface-composer-card {
   position: relative !important;

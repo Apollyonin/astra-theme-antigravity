@@ -1,4 +1,4 @@
-# Ad Astra // LONE TRAIL v1.1.2 (Stitch Avionics Workbench) 端到端验收清单
+# Ad Astra // LONE TRAIL v1.2.0 (Stitch Avionics Workbench) 端到端验收清单
 
 本清单用于验收经过 **Google Stitch** 重塑后的 **Track A (`host-overlay/layout-shell`)** 与 **Track B (`mcp-studio`)** 在本地 Google Antigravity 桌面客户端中的完整闭环表现。
 

@@ -1387,6 +1387,7 @@ function resolveCrtMonitor(mainCol: HTMLElement, breadcrumb: HTMLElement | null)
     const child = mainCol.children[i];
     if (!(child instanceof HTMLElement)) continue;
     if (breadcrumb && (child === breadcrumb || child.contains(breadcrumb))) continue;
+    if (child.classList.contains('agy-sheet') && isSafeCrtCandidate(child)) return child;
     const r = child.getBoundingClientRect();
     if (r.width > 200 && r.height > 260 && isSafeCrtCandidate(child)) return child;
   }
@@ -2072,8 +2073,12 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   const now = Date.now();
   const winW = window.innerWidth;
   const winH = window.innerHeight;
+  const monitorNeedsClearanceCheck = Boolean(
+    lastMonitorRef && lastMonitorRef.isConnected && lastMonitorRef.getBoundingClientRect().top < 96
+  );
   if (
     options?.skipUnchangedGeometry &&
+    !monitorNeedsClearanceCheck &&
     nav === lastNavRef &&
     nav.children.length === lastNavChildCount &&
     lastSplitRef &&
@@ -2172,6 +2177,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   const geomKey = `${winW}x${winH}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}:${deckTop}`;
   const shouldMeasureGeometry = !(
     options?.skipUnchangedGeometry &&
+    !monitorNeedsClearanceCheck &&
     nav === lastNavRef &&
     split === lastSplitRef &&
     crtMonitor === lastMonitorRef &&
@@ -2207,10 +2213,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
         ? { naturalTop: splitTop, parentTop: splitTop }
         : measureVerticalHeaderAnchor(crtMonitor, splitTop, deckBottom);
     const actualMonitorNaturalTop = measureActualNaturalTop(crtMonitor, monitorAnchor.naturalTop);
-    const effectiveMonitorNaturalTop =
-      crtMonitor === mainCol
-        ? actualMonitorNaturalTop
-        : Math.min(monitorAnchor.naturalTop, actualMonitorNaturalTop);
+    const effectiveMonitorNaturalTop = Math.min(monitorAnchor.naturalTop, actualMonitorNaturalTop);
     monitorTopGap = Math.max(16, Math.min(180, Math.round(targetContentTop - effectiveMonitorNaturalTop)));
     monitorHeaderH = Math.max(0, Math.round(effectiveMonitorNaturalTop - monitorAnchor.parentTop));
 
@@ -2231,10 +2234,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
             }
           : measureVerticalHeaderAnchor(auxBay, splitTop, deckBottom);
       const actualNaturalTop = measureActualNaturalTop(auxBay, auxAnchor.naturalTop);
-      const effectiveAuxNaturalTop =
-        auxBay === auxRoot
-          ? actualNaturalTop
-          : Math.min(auxAnchor.naturalTop, actualNaturalTop);
+      const effectiveAuxNaturalTop = Math.min(auxAnchor.naturalTop, actualNaturalTop);
       auxTopGap = Math.max(16, Math.min(180, Math.round(targetContentTop - effectiveAuxNaturalTop)));
       auxHeaderH = Math.max(0, Math.round(effectiveAuxNaturalTop - auxAnchor.parentTop));
       const auxRect = auxBay.getBoundingClientRect();

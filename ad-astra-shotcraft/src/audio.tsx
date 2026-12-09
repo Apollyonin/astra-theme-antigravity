@@ -1,6 +1,7 @@
 import React from 'react';
 import { Audio, Sequence, staticFile } from 'remotion';
 import { BEAT_F, BILI_SHOTS, DOUYIN_SHOTS } from './timeline';
+import { BILI_V2_SHOTS, DOUYIN_V2_SHOTS } from './timelineV2';
 
 // Remotion Chromium mux pipeline empirical compensation
 export const OUTPUT_AUDIO_OFFSET_F = 1.28;
@@ -108,6 +109,36 @@ export const DOUYIN_SFX: SfxEvent[] = [
   { from: sfxFrom(D6 + 10, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.46, label: 'Collage fly' },
   { from: sfxFrom(D6 + 38, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.6, label: 'Wordmark impact' },
   { from: sfxFrom(D6 + 48, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.52, label: 'Outro bell chime' },
+];
+
+export const BILI_V2_SFX: SfxEvent[] = [
+  { from: sfxFrom(10, 'audio/sfx/fs-802119.mp3'), src: 'audio/sfx/fs-802119.mp3', volume: 0.48, label: 'Hero open sweep' },
+  { from: sfxFrom(22, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.44, label: 'Hero bell chime' },
+  { from: sfxFrom(BILI_V2_SHOTS[1].from + 4, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.48, label: 'Focus 1 cut' },
+  { from: sfxFrom(BILI_V2_SHOTS[1].from + 20, 'audio/sfx/fs-278204.mp3'), src: 'audio/sfx/fs-278204.mp3', volume: 0.46, label: 'Zoom lens lock' },
+  { from: sfxFrom(BILI_V2_SHOTS[2].from + 4, 'audio/sfx/fs-270435.mp3'), src: 'audio/sfx/fs-270435.mp3', volume: 0.46, label: 'DP Matrix shutter' },
+  { from: sfxFrom(BILI_V2_SHOTS[2].from + 42, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.44, label: 'Matrix click' },
+  { from: sfxFrom(BILI_V2_SHOTS[3].from, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.62, label: 'Focus 2 Prism impact' },
+  { from: sfxFrom(BILI_V2_SHOTS[4].from + 4, 'audio/sfx/fs-337231.mp3'), src: 'audio/sfx/fs-337231.mp3', volume: 0.46, label: 'Prism matrix shutter' },
+  { from: sfxFrom(BILI_V2_SHOTS[5].from + 4, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.48, label: 'Dual split sweep' },
+  { from: sfxFrom(BILI_V2_SHOTS[6].from - 24, 'audio/sfx/fs-748236.mp3'), src: 'audio/sfx/fs-748236.mp3', volume: 0.52, label: 'Outro riser' },
+  { from: sfxFrom(BILI_V2_SHOTS[6].from + 2, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.60, label: 'Outro boom' },
+  { from: sfxFrom(BILI_V2_SHOTS[6].from + 14, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.50, label: 'Outro chime' },
+];
+
+export const DOUYIN_V2_SFX: SfxEvent[] = [
+  { from: sfxFrom(8, 'audio/sfx/fs-877978.mp3'), src: 'audio/sfx/fs-877978.mp3', volume: 0.48, label: 'DY Hook sweep' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[1].from + 4, 'audio/sfx/fs-278204.mp3'), src: 'audio/sfx/fs-278204.mp3', volume: 0.48, label: 'DY Bottom zoom switch' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[2].from + 4, 'audio/sfx/fs-270435.mp3'), src: 'audio/sfx/fs-270435.mp3', volume: 0.45, label: 'DY DP 1/2 shutter' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[3].from + 4, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.45, label: 'DY DP 3/4 click' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[4].from + 4, 'audio/sfx/fs-337231.mp3'), src: 'audio/sfx/fs-337231.mp3', volume: 0.45, label: 'DY DP 5/6 shutter' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[5].from, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.62, label: 'DY Prism impact' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[6].from + 4, 'audio/sfx/fs-270435.mp3'), src: 'audio/sfx/fs-270435.mp3', volume: 0.45, label: 'DY Prism 1/2 shutter' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[7].from + 4, 'audio/sfx/fs-546974.mp3'), src: 'audio/sfx/fs-546974.mp3', volume: 0.45, label: 'DY Prism 3/4 click' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[8].from + 4, 'audio/sfx/fs-337231.mp3'), src: 'audio/sfx/fs-337231.mp3', volume: 0.45, label: 'DY Prism 5/6 shutter' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[9].from - 24, 'audio/sfx/fs-511874.mp3'), src: 'audio/sfx/fs-511874.mp3', volume: 0.52, label: 'DY Outro riser' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[9].from + 2, 'audio/sfx/fs-794196.mp3'), src: 'audio/sfx/fs-794196.mp3', volume: 0.60, label: 'DY Outro boom' },
+  { from: sfxFrom(DOUYIN_V2_SHOTS[9].from + 14, 'audio/sfx/fs-333696.mp3'), src: 'audio/sfx/fs-333696.mp3', volume: 0.50, label: 'DY Outro bell' },
 ];
 
 export const AudioRack: React.FC<{

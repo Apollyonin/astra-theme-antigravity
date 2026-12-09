@@ -91,6 +91,69 @@ export interface StudioStrings {
   epigraphFieldLabel: string;
   epigraphRestore: string;
   epigraphSave: string;
+  // Telemetry Fusion & Companion Ecosystem
+  telemetrySectionTitle: string;
+  telemetrySectionReadout: string;
+  telemetryUnifyTitle: string;
+  telemetryUnifySub: string;
+  noticeTelemetryLabel: string;
+  telemetryPulseGroupLabel: string;
+  telemetryCapsuleGroupLabel: string;
+  telemetryModules: {
+    pulseSpeed: string;
+    pulseCache: string;
+    pulseContext: string;
+    pulseQuota: string;
+    capsuleQuota: string;
+    capsuleContext: string;
+  };
+  companionSectionLabel: string;
+  companionInstalledBadge: string;
+  companionMissingBadge: string;
+  companionNativeApiBadge: string;
+  companionFallbackApiBadge: string;
+  companionOpenRepoBtn: string;
+  companionOpenReleaseBtn: string;
+  companionAskAiInstallBtn: string;
+  companionAskAiUpdateBtn: string;
+  noticeCompanionOpened: string;
+  noticeCompanionCopied: string;
+  noticeCompanionPromptSent: string;
+  // Data Display Pack (Unified Optional Download)
+  dataPackTitle: string;
+  dataPackSub: string;
+  dataPackAuthorLabel: string;
+  dataPackRepoLabel: string;
+  dataPackBiliLabel: string;
+  dataPackInstallBtn: string;
+  dataPackUpdateBtn: string;
+  dataPackUpgradeBtn: string;
+  dataPackInstallingBtn: string;
+  dataPackReadyBadge: string;
+  dataPackPartialBadge: string;
+  dataPackNotInstalledBadge: string;
+  dataPackRestartNote: string;
+  dataPackFallbackAiBtn: string;
+  noticeDataPackInstalling: string;
+  noticeDataPackInstalled: string;
+  noticeDataPackFailed: string;
+  // Author Homepage & Bottom Expandable Credits
+  authorHomeBtn: string;
+  authorHomeTitle: string;
+  creditsToggleExpand: string;
+  creditsToggleCollapse: string;
+  creditsTitle: string;
+  creditsSubtitle: string;
+  creditsBiliLabel: string;
+  creditsGitHubLabel: string;
+  creditsEntries: ReadonlyArray<{
+    id: string;
+    name: string;
+    author: string;
+    biliUrl?: string;
+    repoUrl: string;
+    note: string;
+  }>;
   // Telemetry & Update Checker
   antigravityVerLabel: string;
   overlayAssetsLabel: string;
@@ -240,6 +303,94 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     epigraphFieldLabel: '启动序幕题铭语句',
     epigraphRestore: '恢复阶段默认',
     epigraphSave: '保存至当前阶段',
+    telemetrySectionTitle: '遥测协同与扩展生态',
+    telemetrySectionReadout: 'NON-INVASIVE // FUSION',
+    telemetryUnifyTitle: '双插件智能统合与去重',
+    telemetryUnifySub:
+      '自动协同 Antigrative Dashboard 与 agy-capsule，并同步 6 套主题配色；默认由 Capsule 保留 5h/周额度，Dashboard 专注 TTFT 速率、用量与上下文窗口',
+    noticeTelemetryLabel: '遥测协同配置',
+    telemetryPulseGroupLabel: 'Antigrative Dashboard 模块',
+    telemetryCapsuleGroupLabel: 'AGY Capsule 模块',
+    telemetryModules: {
+      pulseSpeed: 'TTFT 与速率',
+      pulseCache: '用量与缓存',
+      pulseContext: '上下文窗口',
+      pulseQuota: '内置额度块',
+      capsuleQuota: '5h/周额度胶囊',
+      capsuleContext: '上下文/速率段',
+    },
+    companionSectionLabel: '推荐协同插件（跳转官方仓库或由 AI 协助安装，零捆绑）',
+    companionInstalledBadge: '已安装',
+    companionMissingBadge: '未安装',
+    companionNativeApiBadge: 'v0.9.25+ 原生接口',
+    companionFallbackApiBadge: '兼容隐藏模式 · 建议升级 v0.9.25+',
+    companionOpenRepoBtn: '官方仓库',
+    companionOpenReleaseBtn: '下载更新',
+    companionAskAiInstallBtn: 'AI 协助安装',
+    companionAskAiUpdateBtn: 'AI 协助升级',
+    noticeCompanionOpened: '已打开官方仓库页面',
+    noticeCompanionCopied: '已复制官方仓库地址',
+    noticeCompanionPromptSent: '已将安装/升级指引发送至对话',
+    dataPackTitle: '《数据显示优化》可选扩展包',
+    dataPackSub:
+      '包含 AGY Capsule（5h/周额度胶囊）与 Antigrative Dashboard（TTFT 速率、用量与上下文），点击后自动从双方官方仓库下载安装，并统一布局至对话框下边栏完成视觉适配',
+    dataPackAuthorLabel: '原作者',
+    dataPackRepoLabel: 'GitHub 仓库',
+    dataPackBiliLabel: 'B站主页',
+    dataPackInstallBtn: '一键下载安装并适配《数据显示优化》',
+    dataPackUpdateBtn: '一键升级并重新适配《数据显示优化》',
+    dataPackUpgradeBtn: '一键升级《数据显示优化》(启用 v0.9.25+ 原生接口)',
+    dataPackInstallingBtn: '正在从官方仓库下载并安装适配...',
+    dataPackReadyBadge: '已就绪并已适配',
+    dataPackPartialBadge: '部分已安装',
+    dataPackNotInstalledBadge: '未安装（可选）',
+    dataPackRestartNote: '安装并适配完成，重启或重载 Antigravity 后底栏即生效',
+    dataPackFallbackAiBtn: '由 AI 协助安装/升级',
+    noticeDataPackInstalling: '正在自动下载并安装《数据显示优化》扩展包...',
+    noticeDataPackInstalled: '《数据显示优化》安装与适配完成，重启 Antigravity 后生效',
+    noticeDataPackFailed: '自动安装遇到异常，可改用 AI 协助安装或查看原仓库',
+    authorHomeBtn: '作者主页 @Apollyon_33',
+    authorHomeTitle: '前往 @Apollyon_33 的 B站主页',
+    creditsToggleExpand: '展开致谢与作者主页',
+    creditsToggleCollapse: '收起致谢',
+    creditsTitle: '开源致谢、源仓库与 B 站作者主页',
+    creditsSubtitle: '所有联动扩展均尊重原作者协议与源码完整性，通过外部桥接与官方接口实现零侵入协同：',
+    creditsBiliLabel: 'B站主页',
+    creditsGitHubLabel: '源仓库',
+    creditsEntries: [
+      {
+        id: 'ad-astra',
+        name: 'Ad Astra // LONE TRAIL',
+        author: '@Apollyon_33',
+        biliUrl: 'https://space.bilibili.com/38275638',
+        repoUrl: 'https://github.com/Apollyonin/astra-theme-antigravity',
+        note: '本项目作者主页与主题源仓库，欢迎点亮 Star 或在 B 站交流反馈。',
+      },
+      {
+        id: 'agy-capsule',
+        name: 'AGY Capsule',
+        author: '@鹿介',
+        biliUrl: 'https://space.bilibili.com/12052601',
+        repoUrl: 'https://github.com/Lumidarin/agy-capsule',
+        note: '感谢 @鹿介 提供清晰准确的 5h/周额度胶囊监控，并在 Shadow DOM 中开放稳定宿主变量以便视觉统合。',
+      },
+      {
+        id: 'antigrative-dashboard',
+        name: 'Antigrative Dashboard',
+        author: '@不会起名字啊哈啊',
+        biliUrl: 'https://space.bilibili.com/1677673651',
+        repoUrl: 'https://github.com/ATtacK030130/antigrative-dashboard',
+        note: '感谢 @不会起名字啊哈啊 提供完备的 TTFT/速率、Token 用量与上下文监控，并开放 window.antigrativeDashboard 调用接口与集成规范。',
+      },
+      {
+        id: 'obsidian-prism',
+        name: 'Obsidian Prism',
+        author: '@泷MvI-ng',
+        biliUrl: 'https://space.bilibili.com/263821388',
+        repoUrl: 'https://github.com/RMvdesi/obsidian-prism',
+        note: '感谢 @泷MvI-ng（GitHub: @RMvdesi）在 Issue #373 提供的 palette: "host" 宿主配色模式，实现双主题光学流光兼容。',
+      },
+    ],
     antigravityVerLabel: 'Antigravity 版本',
     overlayAssetsLabel: '主题资源',
     assetsSynced: '已同步',
@@ -386,6 +537,94 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     epigraphFieldLabel: 'STARTUP EPIGRAPH SENTENCE',
     epigraphRestore: 'RESTORE PHASE DEFAULT',
     epigraphSave: 'SAVE TO ACTIVE PHASE',
+    telemetrySectionTitle: 'Telemetry Fusion & Companion Ecosystem',
+    telemetrySectionReadout: 'NON-INVASIVE // FUSION',
+    telemetryUnifyTitle: 'Smart Telemetry Deduplication & Theme Sync',
+    telemetryUnifySub:
+      'Coordinates Antigrative Dashboard + agy-capsule under all 6 phases; by default Capsule keeps 5h/weekly quota while Dashboard focuses on TTFT speed, usage & context window',
+    noticeTelemetryLabel: 'Telemetry Config',
+    telemetryPulseGroupLabel: 'Antigrative Dashboard Modules',
+    telemetryCapsuleGroupLabel: 'AGY Capsule Modules',
+    telemetryModules: {
+      pulseSpeed: 'TTFT & Speed',
+      pulseCache: 'Token & Cache',
+      pulseContext: 'Context Window',
+      pulseQuota: 'Embedded Quota',
+      capsuleQuota: '5h/Weekly Quota',
+      capsuleContext: 'Context & Speed',
+    },
+    companionSectionLabel: 'Compatible Plugins (official repos only, zero third-party bundling)',
+    companionInstalledBadge: 'INSTALLED',
+    companionMissingBadge: 'NOT INSTALLED',
+    companionNativeApiBadge: 'v0.9.25+ NATIVE API',
+    companionFallbackApiBadge: 'CSS FALLBACK · v0.9.25+ AVAIL',
+    companionOpenRepoBtn: 'Official Repo',
+    companionOpenReleaseBtn: 'Releases',
+    companionAskAiInstallBtn: 'Ask AI Install',
+    companionAskAiUpdateBtn: 'Ask AI Upgrade',
+    noticeCompanionOpened: 'Opened official repository',
+    noticeCompanionCopied: 'Copied official repository URL',
+    noticeCompanionPromptSent: 'Sent companion install/upgrade request to chat',
+    dataPackTitle: 'Data Display Optimization Pack (Optional)',
+    dataPackSub:
+      'Bundles installation of AGY Capsule (5h/weekly quota) + Antigrative Dashboard (TTFT speed, token usage & context window) from official repos and unifies them cleanly inside the composer bottom bar',
+    dataPackAuthorLabel: 'Author',
+    dataPackRepoLabel: 'GitHub Repo',
+    dataPackBiliLabel: 'Bilibili',
+    dataPackInstallBtn: 'Install & Adapt Data Display Pack',
+    dataPackUpdateBtn: 'Upgrade & Re-Adapt Data Display Pack',
+    dataPackUpgradeBtn: 'Upgrade Data Pack (Enable v0.9.25+ Native API)',
+    dataPackInstallingBtn: 'Downloading & Installing from Official Repos...',
+    dataPackReadyBadge: 'INSTALLED & ADAPTED',
+    dataPackPartialBadge: 'PARTIAL',
+    dataPackNotInstalledBadge: 'NOT INSTALLED',
+    dataPackRestartNote: 'Pack installed & adapted — reload or restart Antigravity to activate',
+    dataPackFallbackAiBtn: 'Ask AI to Install/Upgrade',
+    noticeDataPackInstalling: 'Installing Data Display Optimization Pack...',
+    noticeDataPackInstalled: 'Data Display Optimization Pack installed & adapted — restart Antigravity to take effect',
+    noticeDataPackFailed: 'Auto-install hit an error — try Ask AI or inspect repo releases',
+    authorHomeBtn: 'Author @Apollyon_33',
+    authorHomeTitle: 'Open @Apollyon_33 Bilibili Homepage',
+    creditsToggleExpand: 'Acknowledgements & Credits',
+    creditsToggleCollapse: 'Hide Credits',
+    creditsTitle: 'Open-Source Acknowledgements, Source Repos & Author Homepages',
+    creditsSubtitle: 'All companion plugins stay unmodified and integrate strictly via official APIs and external styling bridges:',
+    creditsBiliLabel: 'Bilibili',
+    creditsGitHubLabel: 'GitHub',
+    creditsEntries: [
+      {
+        id: 'ad-astra',
+        name: 'Ad Astra // LONE TRAIL',
+        author: '@Apollyon_33',
+        biliUrl: 'https://space.bilibili.com/38275638',
+        repoUrl: 'https://github.com/Apollyonin/astra-theme-antigravity',
+        note: 'Theme workbench homepage & GitHub repository.',
+      },
+      {
+        id: 'agy-capsule',
+        name: 'AGY Capsule',
+        author: '@鹿介',
+        biliUrl: 'https://space.bilibili.com/12052601',
+        repoUrl: 'https://github.com/Lumidarin/agy-capsule',
+        note: 'Credits to @鹿介 for concise 5h/weekly quota capsules and stable Shadow DOM host variable inheritance.',
+      },
+      {
+        id: 'antigrative-dashboard',
+        name: 'Antigrative Dashboard',
+        author: '@不会起名字啊哈啊',
+        biliUrl: 'https://space.bilibili.com/1677673651',
+        repoUrl: 'https://github.com/ATtacK030130/antigrative-dashboard',
+        note: 'Credits to @不会起名字啊哈啊 for TTFT, token usage & context telemetry and window.antigrativeDashboard integration API.',
+      },
+      {
+        id: 'obsidian-prism',
+        name: 'Obsidian Prism',
+        author: '@泷MvI-ng',
+        biliUrl: 'https://space.bilibili.com/263821388',
+        repoUrl: 'https://github.com/RMvdesi/obsidian-prism',
+        note: 'Credits to @泷MvI-ng (@RMvdesi on GitHub) for palette: "host" compatibility added in Issue #373.',
+      },
+    ],
     antigravityVerLabel: 'Antigravity Version',
     overlayAssetsLabel: 'Overlay Assets',
     assetsSynced: 'SYNCED',

@@ -22,6 +22,7 @@ import {
 } from './config-store.js';
 import { checkForUpdates, STUDIO_VERSION } from './update-checker.js';
 import { installLatestUpdate } from './updater.js';
+import { installDataDisplayPack } from './companions.js';
 
 const APP_URI = 'ui://ad-astra/studio.html';
 const SERVER_INFO = { name: 'ad-astra-studio', version: STUDIO_VERSION };
@@ -51,7 +52,7 @@ const TOOLS = [
       properties: {
         focusSection: {
           type: 'string',
-          enum: ['phases', 'medallions', 'schedule', 'epigraph', 'status'],
+          enum: ['phases', 'medallions', 'schedule', 'telemetry', 'epigraph', 'status'],
           description: 'Optional studio section to highlight on open.',
         },
       },
@@ -106,6 +107,18 @@ const TOOLS = [
             nightPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis', 'monochrome', 'cathode'] },
             dayStartHour: { type: 'number' },
             nightStartHour: { type: 'number' },
+          },
+        },
+        telemetry: {
+          type: 'object',
+          properties: {
+            unifyEnabled: { type: 'boolean' },
+            pulseSpeed: { type: 'boolean' },
+            pulseCache: { type: 'boolean' },
+            pulseContext: { type: 'boolean' },
+            pulseQuota: { type: 'boolean' },
+            capsuleQuota: { type: 'boolean' },
+            capsuleContext: { type: 'boolean' },
           },
         },
         customEpigraphs: {
@@ -164,6 +177,18 @@ const TOOLS = [
           description: 'Release channel: stable (main) or beta (pre-release).',
         },
       },
+      additionalProperties: false,
+    },
+    _meta: META_APP_ONLY,
+  },
+  {
+    name: 'ad_astra_install_data_display_pack',
+    title: 'Install & Adapt Data Display Optimization Pack (App Only)',
+    description:
+      'App-only tool that downloads and installs AGY Capsule and Antigrative Dashboard from their official GitHub releases and automatically enables Ad Astra telemetry fusion.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
       additionalProperties: false,
     },
     _meta: META_APP_ONLY,
@@ -312,6 +337,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         ? args.channel
         : (readConfig().updateChannel ?? 'stable');
     const result = await installLatestUpdate({ force, channel });
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(result),
+        },
+      ],
+      structuredContent: result,
+    };
+  }
+
+  if (name === 'ad_astra_install_data_display_pack') {
+    const result = await installDataDisplayPack();
     return {
       content: [
         {
