@@ -26,10 +26,10 @@ html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer:focus-within
     var(--astra-shadow-composer) !important;
 }
 
-/* Req 3 Fix: Full-width 3-color Cassette Stripe clipped cleanly inside .surface-composer-card curvature */
+/* Req 3 Fix: Full-width 3-color Cassette Stripe clipped cleanly to .surface-composer-card curvature without blocking hover popovers */
 html[data-astra-engine="on"] .surface-composer-card {
   position: relative !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   border: none !important;
   border-radius: calc(var(--astra-radius-lg) - 1.5px) !important;
   background: transparent !important;
@@ -44,6 +44,8 @@ html[data-astra-engine="on"] .surface-composer-card::before {
   left: 0 !important;
   right: 0 !important;
   height: 4px !important;
+  border-top-left-radius: inherit !important;
+  border-top-right-radius: inherit !important;
   transform-origin: top center;
   transform: scaleY(0.875);
   background: var(--astra-tri-stripe) !important;
@@ -59,13 +61,13 @@ html[data-astra-engine="on"] .surface-composer:focus-within .surface-composer-ca
 }
 
 html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer-card::before {
-  right: auto !important;
-  width: 200% !important;
+  right: 0 !important;
+  width: auto !important;
   transform: scaleY(1);
   background: linear-gradient(90deg, var(--astra-accent) 0 18%, var(--astra-ochre) 18% 36%, var(--astra-teal) 36% 52%, var(--astra-accent) 52% 70%, var(--astra-ochre) 70% 86%, var(--astra-teal) 86% 100%) !important;
-  background-size: 100% 100% !important;
-  will-change: transform;
-  animation: adastraStripeSlide 1.4s linear infinite !important;
+  background-size: 200% 100% !important;
+  will-change: background-position;
+  animation: adastraStripeFlow 1.4s linear infinite !important;
 }
 
 html[data-astra-engine="on"] .surface-composer-card p.pointer-events-none {

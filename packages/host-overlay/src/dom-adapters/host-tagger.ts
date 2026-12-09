@@ -189,6 +189,10 @@ function clearAllTags(): void {
   document.querySelectorAll(`[${TASK_SVG_HIDDEN_ATTR}]`).forEach((el) => el.removeAttribute(TASK_SVG_HIDDEN_ATTR));
 }
 
+export function hasDetachedCrtMonitor(): boolean {
+  return Boolean(lastMonitorRef && !lastMonitorRef.isConnected);
+}
+
 type TaskStatusKind = 'running' | 'scheduled' | 'waiting' | 'completed' | 'updated';
 
 const TASK_STATUS_PRIORITY: Record<TaskStatusKind, number> = {
@@ -1429,6 +1433,17 @@ function measureVerticalHeaderAnchor(
     const sib = parent.children[i];
     if (sib === el) break;
     if (!(sib instanceof HTMLElement)) continue;
+    if (sib.id && (sib.id.startsWith('adastra-') || sib.id.startsWith('ag-prism-'))) continue;
+    if (sib.getAttribute('data-ag-owned') === '1') continue;
+    const ss = window.getComputedStyle(sib);
+    if (
+      ss.position === 'absolute' ||
+      ss.position === 'fixed' ||
+      ss.display === 'none' ||
+      ss.pointerEvents === 'none'
+    ) {
+      continue;
+    }
     const r = sib.getBoundingClientRect();
     if (r.height < 16 || r.height > 120 || r.bottom > deckBottom + 28) continue;
     const overlapW = Math.min(r.right, elRect.right) - Math.max(r.left, elRect.left);
@@ -2191,8 +2206,13 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
       crtMonitor === mainCol
         ? { naturalTop: splitTop, parentTop: splitTop }
         : measureVerticalHeaderAnchor(crtMonitor, splitTop, deckBottom);
-    monitorTopGap = Math.max(16, Math.min(148, Math.round(targetContentTop - monitorAnchor.naturalTop)));
-    monitorHeaderH = Math.max(0, Math.round(monitorAnchor.naturalTop - monitorAnchor.parentTop));
+    const actualMonitorNaturalTop = measureActualNaturalTop(crtMonitor, monitorAnchor.naturalTop);
+    const effectiveMonitorNaturalTop =
+      crtMonitor === mainCol
+        ? actualMonitorNaturalTop
+        : Math.min(monitorAnchor.naturalTop, actualMonitorNaturalTop);
+    monitorTopGap = Math.max(16, Math.min(180, Math.round(targetContentTop - effectiveMonitorNaturalTop)));
+    monitorHeaderH = Math.max(0, Math.round(effectiveMonitorNaturalTop - monitorAnchor.parentTop));
 
     archiveWidth = Math.max(220, Math.min(420, Math.round(navCol.getBoundingClientRect().width || navRect.width)));
 

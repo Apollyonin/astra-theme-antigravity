@@ -6,7 +6,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
-import { isInternalResizePulse, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
+import { hasDetachedCrtMonitor, isInternalResizePulse, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -448,7 +448,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.1.1.1',
+      version: '1.1.1.2',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -793,7 +793,8 @@ class AdAstraRuntime {
       );
       const currentView = document.documentElement.getAttribute('data-astra-view');
       const loginGone = currentView === 'login' && !document.querySelector('[data-astra-login-btn]');
-      if (!hasWorkstationDom && !loginGone) {
+      const detachedCrt = hasDetachedCrtMonitor();
+      if (!hasWorkstationDom && !loginGone && !detachedCrt) {
         return false;
       }
       syncHostUiNow(false);

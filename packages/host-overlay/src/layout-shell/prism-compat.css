@@ -366,6 +366,16 @@ html[data-astra-engine="on"][data-ag-cs-style] :is([data-testid="prism-dock-ctrl
   display: none !important;
 }
 
+/* 6c. Prevent Composer Card Clipping on Obsidian Prism & Pulse Hover Cards (#context-card / #speed-card) */
+html[data-astra-engine="on"][data-ag-cs-style] .surface-composer {
+  overflow: visible !important;
+  z-index: 18 !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style] .surface-composer-card {
+  overflow: visible !important;
+}
+
 /* 7. Sync Composer & Rim Canvas Square Corner Radius on Style 3/4 (rhine / stasis) */
 html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer {
   border-radius: 6px !important;

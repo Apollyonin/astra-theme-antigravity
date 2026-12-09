@@ -1,4 +1,5 @@
 import { getSidebarNav } from './host-adapter';
+import { hasDetachedCrtMonitor } from './host-tagger';
 
 const AD_ASTRA_OWN_IDS = new Set([
   'adastra-stage-layer',
@@ -205,8 +206,14 @@ export class HostDomObserver {
 
     this.observer = new MutationObserver((records) => {
       const activeView = document.documentElement.getAttribute('data-astra-view');
-      if ((activeView === 'login' || activeView === 'loading') && onUrgentViewSwitch) {
+      const needsUrgentCrtRetag = activeView !== 'login' && activeView !== 'loading' && hasDetachedCrtMonitor();
+      if ((activeView === 'login' || activeView === 'loading' || needsUrgentCrtRetag) && onUrgentViewSwitch) {
         if (onUrgentViewSwitch()) {
+          if (this.timerId) {
+            window.clearTimeout(this.timerId);
+            this.timerId = 0;
+          }
+          this.lastRunTs = Date.now();
           return;
         }
       }
