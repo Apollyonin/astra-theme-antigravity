@@ -40,32 +40,33 @@ html[data-astra-engine="on"] .surface-composer-card {
 html[data-astra-engine="on"] .surface-composer-card::before {
   content: "" !important;
   position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: 4px !important;
-  border-top-left-radius: inherit !important;
-  border-top-right-radius: inherit !important;
-  transform-origin: top center;
-  transform: scaleY(0.875);
-  background: var(--astra-tri-stripe) !important;
-  background-size: 100% 100% !important;
+  inset: 0 !important;
+  height: auto !important;
+  border-radius: inherit !important;
+  background-color: transparent !important;
+  background-image: var(--astra-tri-stripe) !important;
+  background-size: 100% 3.5px !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
   z-index: 3 !important;
   pointer-events: none !important;
-  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-out), filter var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
+  transition: filter var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] .surface-composer:focus-within .surface-composer-card::before {
-  transform: scaleY(1);
+  background-size: 100% 4px !important;
   filter: saturate(1.12) brightness(1.06);
 }
 
 html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer-card::before {
-  right: 0 !important;
+  inset: 0 !important;
   width: auto !important;
-  transform: scaleY(1);
-  background: linear-gradient(90deg, var(--astra-accent) 0 18%, var(--astra-ochre) 18% 36%, var(--astra-teal) 36% 52%, var(--astra-accent) 52% 70%, var(--astra-ochre) 70% 86%, var(--astra-teal) 86% 100%) !important;
-  background-size: 200% 100% !important;
+  height: auto !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(90deg, var(--astra-accent) 0 18%, var(--astra-ochre) 18% 36%, var(--astra-teal) 36% 52%, var(--astra-accent) 52% 70%, var(--astra-ochre) 70% 86%, var(--astra-teal) 86% 100%) !important;
+  background-size: 200% 4px !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
   will-change: background-position;
   animation: adastraStripeFlow 1.4s linear infinite !important;
 }

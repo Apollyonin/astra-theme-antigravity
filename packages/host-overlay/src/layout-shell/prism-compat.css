@@ -352,13 +352,16 @@ html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"]
   padding-bottom: 0 !important;
 }
 
-html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] .ag-cs-conv-aura-host {
+html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] :is(.ag-cs-conv-aura-host, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"]) {
   bottom: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  height: 34% !important;
   border-bottom-left-radius: inherit !important;
   border-bottom-right-radius: inherit !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] .ag-cs-conv-aura-host {
+  height: 34% !important;
 }
 
 /* 6b. Hide Obsidian Prism Hub Corner Style Control While Ad Astra Owns Geometry */
@@ -403,7 +406,7 @@ html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-a
   --_ps: #d6453a, #e86b3a 32%, #f0a43c 68%, #4eb8a6 92%, #0000 !important;
   --_x4: conic-gradient(#d6453a, #e86b3a 95deg, #f0a43c 195deg, #4eb8a6 285deg, #d6453a) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-lunar) saturate(1.26) brightness(1.04) contrast(1.03) !important;
 }
 
@@ -417,7 +420,7 @@ html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][da
   --_ps: #fff4e8eb, #e24e42 26%, #f07642 54%, #f5b046 78%, #5ec4b4 94%, #0000 !important;
   --_x4: conic-gradient(#e24e42, #f07642 95deg, #f5b046 195deg, #5ec4b4 285deg, #e24e42) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-starfield) saturate(1.28) brightness(1.06) contrast(1.04) !important;
 }
 
@@ -431,7 +434,7 @@ html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-a
   --_ps: #4a8b7c, #e0641e 32%, #c85218 66%, #d89c3c 90%, #0000 !important;
   --_x4: conic-gradient(#4a8b7c, #e0641e 95deg, #c85218 185deg, #d89c3c 275deg, #4a8b7c) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-rhine) saturate(1.16) brightness(1.03) !important;
 }
 
@@ -445,7 +448,7 @@ html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-
   --_ps: #fff4e8, #f7bf78 24%, #eb7626 52%, #d95d1e 76%, #f4a853 92%, #0000 !important;
   --_x4: conic-gradient(#f7bf78, #eb7626 95deg, #d95d1e 185deg, #f4a853 275deg, #f7bf78) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-stasis) saturate(1.22) brightness(1.05) !important;
 }
 
@@ -461,7 +464,7 @@ html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][d
   --_rr: conic-gradient(#262626, #666666 120deg, #b8b8b8 230deg, #404040 310deg, #262626) !important;
   --_rb: linear-gradient(#2a2a2a, #666666, #a8a8a8) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
+html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
   filter: grayscale(1) contrast(1.08) brightness(0.94) !important;
 }
 
@@ -477,6 +480,6 @@ html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data
   --_rr: conic-gradient(#787878, #d4d4d4 120deg, #ffffff 230deg, #9a9a9a 310deg, #787878) !important;
   --_rb: linear-gradient(#9a9a9a, #d4d4d4, #ffffff) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
+html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
   filter: grayscale(1) contrast(1.18) brightness(1.14) !important;
 }

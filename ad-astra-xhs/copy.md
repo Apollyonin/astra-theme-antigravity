@@ -1,4 +1,4 @@
-# Ad Astra // LONE TRAIL v1.1.1.2 — 小红书图文文案
+# Ad Astra // LONE TRAIL v1.1.1.3 — 小红书图文文案
 
 > 配图顺序（3:4 · 1242×1660）：  
 > 图 1 `01-cover.png` → 图 2 `02-boot-splash.png` → 图 3 `03-transitions.png` → 图 4 `04-design-system.png` → 图 5 `05-mcp-studio.png` → 图 6 `06-architecture-github.png`
