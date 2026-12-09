@@ -852,7 +852,7 @@ export function syncTelemetryInterop(
       }
 
       dockedCards.add(card);
-      const dockMode: 'footer' | 'inline' = isNativeFooter ? 'footer' : 'inline';
+      const dockMode: 'footer' | 'tray' = isNativeFooter ? 'footer' : 'tray';
       if (card.getAttribute('data-astra-bottom-dock') !== '1') {
         card.setAttribute('data-astra-bottom-dock', '1');
       }
@@ -882,9 +882,9 @@ export function syncTelemetryInterop(
         uninstallCapsuleDockGuard(capHost, true);
       }
 
-      if (dockMode === 'inline') {
-        card.style.setProperty('--astra-composer-pad', '12px 14px 42px');
-        card.style.setProperty('--astra-dock-bottom', '6px');
+      if (dockMode === 'tray') {
+        card.style.removeProperty('--astra-composer-pad');
+        card.style.setProperty('--astra-dock-bottom', '-30px');
         card.style.setProperty('--astra-dock-left', '14px');
         card.style.setProperty('--astra-dock-h', '26px');
         card.style.setProperty('--astra-capsule-dock-w', `${capW}px`);

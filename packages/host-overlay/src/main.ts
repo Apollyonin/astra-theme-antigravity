@@ -451,7 +451,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.1.2.4',
+      version: '1.1.2.5',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });

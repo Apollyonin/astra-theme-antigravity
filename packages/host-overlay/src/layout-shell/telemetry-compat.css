@@ -123,28 +123,27 @@ html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] 
   pointer-events: none;
 }
 
-html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="inline"] {
-  --astra-composer-pad: 12px 14px 42px;
-  padding-bottom: 42px !important;
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="tray"] {
+  margin-bottom: 34px !important;
 }
 
-html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="inline"]::after {
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="tray"]::after {
   content: "" !important;
   position: absolute !important;
   left: 14px !important;
   right: 14px !important;
-  bottom: 36px !important;
+  bottom: 0 !important;
   height: 1px !important;
   background: var(--astra-line-soft) !important;
   pointer-events: none !important;
   z-index: 4 !important;
 }
 
-html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="inline"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar) {
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"][data-astra-dock-mode="tray"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar) {
   position: absolute !important;
   left: var(--astra-pulse-dock-left, 14px) !important;
   right: 14px !important;
-  bottom: 6px !important;
+  bottom: -30px !important;
   height: 26px !important;
   width: auto !important;
   max-width: none !important;
