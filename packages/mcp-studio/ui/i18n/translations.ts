@@ -122,8 +122,12 @@ export interface StudioStrings {
   // Data Display Pack (Unified Optional Download)
   dataPackTitle: string;
   dataPackSub: string;
+  dataPackAuthorLabel: string;
+  dataPackRepoLabel: string;
+  dataPackBiliLabel: string;
   dataPackInstallBtn: string;
   dataPackUpdateBtn: string;
+  dataPackUpgradeBtn: string;
   dataPackInstallingBtn: string;
   dataPackReadyBadge: string;
   dataPackPartialBadge: string;
@@ -330,8 +334,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     dataPackTitle: '《数据显示优化》可选扩展包',
     dataPackSub:
       '包含 AGY Capsule（5h/周额度胶囊）与 Antigrative Dashboard（TTFT 速率、用量与上下文），点击后自动从双方官方仓库下载安装，并统一布局至对话框下边栏完成视觉适配',
+    dataPackAuthorLabel: '原作者',
+    dataPackRepoLabel: 'GitHub 仓库',
+    dataPackBiliLabel: 'B站主页',
     dataPackInstallBtn: '一键下载安装并适配《数据显示优化》',
     dataPackUpdateBtn: '一键升级并重新适配《数据显示优化》',
+    dataPackUpgradeBtn: '一键升级《数据显示优化》(启用 v0.9.25+ 原生接口)',
     dataPackInstallingBtn: '正在从官方仓库下载并安装适配...',
     dataPackReadyBadge: '已就绪并已适配',
     dataPackPartialBadge: '部分已安装',
@@ -377,9 +385,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
       {
         id: 'obsidian-prism',
         name: 'Obsidian Prism',
-        author: '@RMvdesi',
+        author: '@泷MvI-ng',
+        biliUrl: 'https://space.bilibili.com/263821388',
         repoUrl: 'https://github.com/RMvdesi/obsidian-prism',
-        note: '感谢 @RMvdesi 在 Issue #373 提供的 palette: "host" 宿主配色模式，实现双主题光学流光兼容。',
+        note: '感谢 @泷MvI-ng（GitHub: @RMvdesi）在 Issue #373 提供的 palette: "host" 宿主配色模式，实现双主题光学流光兼容。',
       },
     ],
     antigravityVerLabel: 'Antigravity 版本',
@@ -559,8 +568,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     dataPackTitle: 'Data Display Optimization Pack (Optional)',
     dataPackSub:
       'Bundles installation of AGY Capsule (5h/weekly quota) + Antigrative Dashboard (TTFT speed, token usage & context window) from official repos and unifies them cleanly inside the composer bottom bar',
+    dataPackAuthorLabel: 'Author',
+    dataPackRepoLabel: 'GitHub Repo',
+    dataPackBiliLabel: 'Bilibili',
     dataPackInstallBtn: 'Install & Adapt Data Display Pack',
     dataPackUpdateBtn: 'Upgrade & Re-Adapt Data Display Pack',
+    dataPackUpgradeBtn: 'Upgrade Data Pack (Enable v0.9.25+ Native API)',
     dataPackInstallingBtn: 'Downloading & Installing from Official Repos...',
     dataPackReadyBadge: 'INSTALLED & ADAPTED',
     dataPackPartialBadge: 'PARTIAL',
@@ -606,9 +619,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
       {
         id: 'obsidian-prism',
         name: 'Obsidian Prism',
-        author: '@RMvdesi',
+        author: '@泷MvI-ng',
+        biliUrl: 'https://space.bilibili.com/263821388',
         repoUrl: 'https://github.com/RMvdesi/obsidian-prism',
-        note: 'Credits to @RMvdesi for palette: "host" compatibility added in Issue #373.',
+        note: 'Credits to @泷MvI-ng (@RMvdesi on GitHub) for palette: "host" compatibility added in Issue #373.',
       },
     ],
     antigravityVerLabel: 'Antigravity Version',

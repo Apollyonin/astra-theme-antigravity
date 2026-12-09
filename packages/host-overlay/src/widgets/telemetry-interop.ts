@@ -17,16 +17,45 @@ interface AntigrativeVisibilityPatch {
 
 interface AntigrativeDashboardApi {
   readonly version?: number;
+  readonly modules?: readonly string[];
   setVisibility?: (patch: AntigrativeVisibilityPatch) => unknown;
+  getVisibility?: () => Record<string, boolean>;
+  getVisibilityOverrides?: () => Record<string, boolean | null>;
   resetVisibility?: () => unknown;
   setTheme?: (theme: Record<string, unknown>) => unknown;
   resetTheme?: () => unknown;
   getState?: () => unknown;
+  subscribe?: (listener: (state: unknown) => void) => () => void;
 }
 
 interface TelemetryWindowInterop {
   antigrativeDashboard?: AntigrativeDashboardApi;
 }
+
+interface CapsuleStripElement extends HTMLElement {
+  _layoutPopovers?: (grp?: Element | null) => void;
+  _adjustLayout?: () => void;
+}
+
+interface CapsuleDockGuard {
+  root: CapsuleStripElement;
+  origLayout?: (grp?: Element | null) => void;
+  wrappedLayout?: (grp?: Element | null) => void;
+  onPointerOver: EventListener;
+}
+
+const CAPSULE_SQUEEZE_CLASSES = [
+  'dk-hide-all',
+  'dk-hide-quota',
+  'dk-hide-wk',
+  'dk-hide-5h',
+  'dk-hide-qval',
+  'dk-hide-ctx',
+  'dk-hide-cval',
+  'dk-hide-speed',
+  'dk-hide-usage',
+  'dk-hide-cache-hit',
+] as const;
 
 let lastAppliedThemePreset: string | null = null;
 let lastAppliedVisibilityKey: string | null = null;
@@ -39,6 +68,12 @@ let readyListenerAttached = false;
 let readyListenerFn: ((ev: Event) => void) | null = null;
 let capturedHostThemeClass: 'dark' | 'light' | null = null;
 let dockRemeasureRaf = 0;
+let subscribedPulseApi: AntigrativeDashboardApi | null = null;
+let pulseApiUnsubscribe: (() => void) | null = null;
+let pulseSubscribeRaf = 0;
+let isSyncingTelemetry = false;
+const capsuleDockGuards = new WeakMap<HTMLElement, CapsuleDockGuard>();
+const guardedCapsuleHosts = new Set<HTMLElement>();
 
 function syncHostPolarityClass(enabled: boolean, preset: PhasePreset, activeCompanion: boolean): void {
   const docEl = document.documentElement;
@@ -122,7 +157,87 @@ function buildPulsePaletteMap(preset: PhasePreset): Record<string, string> {
     dot: mutedFg,
     accent: p.accent,
     emphasis: p.ochre,
+    success: p.teal,
+    warning: p.ochre,
+    danger: p.accentStrong,
   };
+}
+
+function stripCapsuleSqueezeClasses(root: HTMLElement): void {
+  for (let i = 0; i < CAPSULE_SQUEEZE_CLASSES.length; i += 1) {
+    const cls = CAPSULE_SQUEEZE_CLASSES[i];
+    if (root.classList.contains(cls)) {
+      root.classList.remove(cls);
+    }
+  }
+}
+
+function uninstallCapsuleDockGuard(host: HTMLElement, triggerReflow = true): void {
+  const entry = capsuleDockGuards.get(host);
+  if (!entry) {
+    guardedCapsuleHosts.delete(host);
+    return;
+  }
+  try {
+    entry.root.removeEventListener('pointerover', entry.onPointerOver, true);
+  } catch {
+    // Ignore detached node listener cleanup errors
+  }
+  if (entry.origLayout && entry.root._layoutPopovers === entry.wrappedLayout) {
+    entry.root._layoutPopovers = entry.origLayout;
+  }
+  capsuleDockGuards.delete(host);
+  guardedCapsuleHosts.delete(host);
+  if (triggerReflow && entry.root.isConnected) {
+    try {
+      entry.root._adjustLayout?.();
+    } catch {
+      // Ignore third-party reflow errors
+    }
+  }
+}
+
+function installCapsuleDockGuard(host: HTMLElement, root: CapsuleStripElement): void {
+  const existing = capsuleDockGuards.get(host);
+  if (
+    existing &&
+    existing.root === root &&
+    (!existing.wrappedLayout || root._layoutPopovers === existing.wrappedLayout)
+  ) {
+    return;
+  }
+  if (existing) {
+    uninstallCapsuleDockGuard(host, false);
+  }
+
+  const origLayout = typeof root._layoutPopovers === 'function' ? root._layoutPopovers : undefined;
+  const wrappedLayout = origLayout
+    ? function wrappedCapsuleLayoutPopovers(this: CapsuleStripElement, grp?: Element | null): void {
+        if (host.closest('.surface-composer-card[data-astra-bottom-dock="1"]')) {
+          stripCapsuleSqueezeClasses(root);
+        }
+        origLayout.call(root, grp);
+      }
+    : undefined;
+
+  if (wrappedLayout) {
+    root._layoutPopovers = wrappedLayout;
+  }
+
+  const onPointerOver: EventListener = () => {
+    if (host.closest('.surface-composer-card[data-astra-bottom-dock="1"]')) {
+      stripCapsuleSqueezeClasses(root);
+    }
+  };
+  root.addEventListener('pointerover', onPointerOver, true);
+
+  capsuleDockGuards.set(host, {
+    root,
+    origLayout,
+    wrappedLayout,
+    onPointerOver,
+  });
+  guardedCapsuleHosts.add(host);
 }
 
 function upsertShadowStyle(sr: ShadowRoot, id: string, key: string, cssText: string): void {
@@ -161,20 +276,29 @@ function computeEffectiveVisibility(
   hasPulse: boolean
 ): {
   pulse: { speed: boolean; cache: boolean; context: boolean; quota: boolean };
+  pulseNative: AntigrativeVisibilityPatch;
   capsule: { quota: boolean; context: boolean };
 } {
   if (!cfg.unifyEnabled) {
     return {
       pulse: { speed: true, cache: true, context: true, quota: true },
+      pulseNative: { speed: null, cache: null, context: null, quota: null },
       capsule: { quota: true, context: true },
     };
   }
+  const quotaNative: boolean | null = hasCapsule ? cfg.pulseQuota : null;
   return {
     pulse: {
       speed: cfg.pulseSpeed,
       cache: cfg.pulseCache,
       context: cfg.pulseContext,
       quota: hasCapsule ? cfg.pulseQuota : true,
+    },
+    pulseNative: {
+      speed: cfg.pulseSpeed,
+      cache: cfg.pulseCache,
+      context: cfg.pulseContext,
+      quota: quotaNative,
     },
     capsule: {
       quota: cfg.capsuleQuota,
@@ -384,18 +508,43 @@ function buildCapsuleCompatCss(
   );
 }
 
+function unsubscribePulseApi(): void {
+  if (pulseSubscribeRaf && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(pulseSubscribeRaf);
+    pulseSubscribeRaf = 0;
+  }
+  if (pulseApiUnsubscribe) {
+    try {
+      pulseApiUnsubscribe();
+    } catch {
+      // Ignore third-party unsubscribe errors
+    }
+    pulseApiUnsubscribe = null;
+  }
+  subscribedPulseApi = null;
+}
+
+function encodePatchVal(val: boolean | null | undefined): string {
+  if (val === true) return '1';
+  if (val === false) return '0';
+  return 'n';
+}
+
 function syncPulseNativeApi(
   enabled: boolean,
   preset: PhasePreset,
   cfg: TelemetryConfig,
-  effPulse: { speed: boolean; cache: boolean; context: boolean; quota: boolean }
+  effPulseNative: AntigrativeVisibilityPatch,
+  apiOverride?: AntigrativeDashboardApi
 ): boolean {
-  const api = (window as unknown as TelemetryWindowInterop).antigrativeDashboard;
+  const api = apiOverride ?? (window as unknown as TelemetryWindowInterop).antigrativeDashboard;
   if (!api || typeof api.setVisibility !== 'function') {
+    unsubscribePulseApi();
     return false;
   }
 
   if (!enabled) {
+    unsubscribePulseApi();
     if (lastAppliedVisibilityKey !== null) {
       try {
         api.resetVisibility?.();
@@ -415,14 +564,34 @@ function syncPulseNativeApi(
     return true;
   }
 
+  if (subscribedPulseApi !== api && typeof api.subscribe === 'function') {
+    unsubscribePulseApi();
+    try {
+      pulseApiUnsubscribe = api.subscribe(() => {
+        if (isSyncingTelemetry || !lastKnownArgs) return;
+        if (pulseSubscribeRaf || typeof window.requestAnimationFrame !== 'function') return;
+        pulseSubscribeRaf = window.requestAnimationFrame(() => {
+          pulseSubscribeRaf = 0;
+          if (lastKnownArgs) {
+            syncTelemetryInterop(lastKnownArgs.enabled, lastKnownArgs.preset, lastKnownArgs.telemetry);
+          }
+        });
+      });
+      subscribedPulseApi = api;
+    } catch {
+      pulseApiUnsubscribe = null;
+      subscribedPulseApi = null;
+    }
+  }
+
   if (lastAppliedThemePreset !== preset.id && typeof api.setTheme === 'function') {
     const tokens = buildPulsePaletteMap(preset);
     try {
       api.setTheme({
         mode: preset.polarity,
         common: {
-          font: "'Space Grotesk','Noto Sans SC','PingFang SC',system-ui,sans-serif",
-          'font-mono': "'IBM Plex Mono','Cascadia Mono',ui-monospace,monospace",
+          font: "'Space Grotesk', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif",
+          'font-mono': "'IBM Plex Mono', 'Cascadia Mono', ui-monospace, monospace",
         },
         dark: tokens,
         light: tokens,
@@ -443,10 +612,14 @@ function syncPulseNativeApi(
       lastAppliedVisibilityKey = 'reset';
     }
   } else {
-    const visKey = `${effPulse.speed ? 1 : 0}${effPulse.cache ? 1 : 0}${effPulse.context ? 1 : 0}${effPulse.quota ? 1 : 0}`;
+    const visKey =
+      encodePatchVal(effPulseNative.speed) +
+      encodePatchVal(effPulseNative.cache) +
+      encodePatchVal(effPulseNative.context) +
+      encodePatchVal(effPulseNative.quota);
     if (lastAppliedVisibilityKey !== visKey) {
       try {
-        api.setVisibility(effPulse);
+        api.setVisibility(effPulseNative);
         lastAppliedVisibilityKey = visKey;
       } catch {
         // Ignore
@@ -459,11 +632,15 @@ function syncPulseNativeApi(
 
 function ensureReadyListener(): void {
   if (readyListenerAttached || typeof window.addEventListener !== 'function') return;
-  readyListenerFn = () => {
+  readyListenerFn = (ev: Event) => {
     lastAppliedThemePreset = null;
     lastAppliedVisibilityKey = null;
+    const detailApi = (ev as CustomEvent<AntigrativeDashboardApi | undefined>)?.detail;
+    if (detailApi && subscribedPulseApi !== detailApi) {
+      unsubscribePulseApi();
+    }
     if (lastKnownArgs) {
-      syncTelemetryInterop(lastKnownArgs.enabled, lastKnownArgs.preset, lastKnownArgs.telemetry);
+      syncTelemetryInterop(lastKnownArgs.enabled, lastKnownArgs.preset, lastKnownArgs.telemetry, detailApi);
     }
   };
   window.addEventListener('antigrative-dashboard:ready', readyListenerFn);
@@ -473,156 +650,291 @@ function ensureReadyListener(): void {
 export function syncTelemetryInterop(
   enabled: boolean,
   preset: PhasePreset,
-  telemetry?: Partial<TelemetryConfig>
+  telemetry?: Partial<TelemetryConfig>,
+  apiOverride?: AntigrativeDashboardApi
 ): void {
-  const cfg = resolveTelemetryConfig(telemetry);
-  lastKnownArgs = { enabled, preset, telemetry: cfg };
-  ensureReadyListener();
-
-  let capsuleHosts: NodeListOf<Element> | null = null;
-  let pulseBars: NodeListOf<Element> | null = null;
+  isSyncingTelemetry = true;
   try {
-    capsuleHosts = document.querySelectorAll('[data-agy-capsule-main], [data-agy-capsule-subagent]');
-    pulseBars = document.querySelectorAll(
-      '#ag-pulse-status-bar, [data-ag-pulse-bar="true"], #ag-prism-pulse-bar, [data-ag-prism-pulse-bar="true"]'
-    );
-  } catch {
-    return;
-  }
+    const cfg = resolveTelemetryConfig(telemetry);
+    lastKnownArgs = { enabled, preset, telemetry: cfg };
+    ensureReadyListener();
 
-  const hasCapsule = Boolean(document.querySelector('[data-agy-capsule-main]'));
-  const hasPulse = Boolean(pulseBars && pulseBars.length > 0);
-  const eff = computeEffectiveVisibility(cfg, hasCapsule, hasPulse);
+    let capsuleHosts: NodeListOf<Element> | null = null;
+    let pulseBars: NodeListOf<Element> | null = null;
+    try {
+      capsuleHosts = document.querySelectorAll('[data-agy-capsule-main], [data-agy-capsule-subagent]');
+      pulseBars = document.querySelectorAll(
+        '#ag-pulse-status-bar, [data-ag-pulse-bar="true"], #ag-prism-pulse-bar, [data-ag-prism-pulse-bar="true"]'
+      );
+    } catch {
+      return;
+    }
 
-  syncHostPolarityClass(enabled, preset, hasCapsule || hasPulse);
-  const hasNativePulseApi = syncPulseNativeApi(enabled, preset, cfg, eff.pulse);
+    const hasCapsule = Boolean(document.querySelector('[data-agy-capsule-main]'));
+    const hasPulse = Boolean(pulseBars && pulseBars.length > 0);
+    const eff = computeEffectiveVisibility(cfg, hasCapsule, hasPulse);
 
-  if (pulseBars && pulseBars.length > 0) {
-    const targetTheme: 'dark' | 'light' = preset.polarity === 'dark' ? 'dark' : 'light';
-    const targetLightAttr = targetTheme === 'light' ? '1' : '0';
-    const fallbackHide = !hasNativePulseApi && cfg.unifyEnabled;
-    const styleKey = `${preset.id}:${targetTheme}:${fallbackHide ? 1 : 0}:${eff.pulse.speed ? 1 : 0}${eff.pulse.cache ? 1 : 0}${eff.pulse.context ? 1 : 0}${eff.pulse.quota ? 1 : 0}`;
-    const pulseCss = enabled ? buildPulseCompatCss(preset, fallbackHide, eff.pulse) : '';
-    const usageCss = enabled ? buildUsageDashboardCompatCss(preset) : '';
+    syncHostPolarityClass(enabled, preset, hasCapsule || hasPulse);
+    const hasNativePulseApi = syncPulseNativeApi(enabled, preset, cfg, eff.pulseNative, apiOverride);
 
-    for (let i = 0; i < pulseBars.length; i += 1) {
-      const host = pulseBars[i] as HTMLElement;
-      const sr = host.shadowRoot;
+    if (pulseBars && pulseBars.length > 0) {
+      const targetTheme: 'dark' | 'light' = preset.polarity === 'dark' ? 'dark' : 'light';
+      const targetLightAttr = targetTheme === 'light' ? '1' : '0';
+      const fallbackHide = !hasNativePulseApi && cfg.unifyEnabled;
+      const styleKey = `${preset.id}:${targetTheme}:${fallbackHide ? 1 : 0}:${eff.pulse.speed ? 1 : 0}${eff.pulse.cache ? 1 : 0}${eff.pulse.context ? 1 : 0}${eff.pulse.quota ? 1 : 0}`;
+      const pulseCss = enabled ? buildPulseCompatCss(preset, fallbackHide, eff.pulse) : '';
+      const usageCss = enabled ? buildUsageDashboardCompatCss(preset) : '';
 
-      if (!enabled) {
-        removeShadowStyle(sr, PULSE_COMPAT_STYLE_ID);
-        if (sr) {
-          const usageShell = sr.querySelector('dialog#usage-dashboard > div') as HTMLElement | null;
-          removeShadowStyle(usageShell?.shadowRoot, PULSE_USAGE_COMPAT_STYLE_ID);
+      for (let i = 0; i < pulseBars.length; i += 1) {
+        const host = pulseBars[i] as HTMLElement;
+        const sr = host.shadowRoot;
+        const isPrismPulse =
+          host.id === 'ag-prism-pulse-bar' || host.getAttribute('data-ag-prism-pulse-bar') === 'true';
+
+        if (!enabled) {
+          removeShadowStyle(sr, PULSE_COMPAT_STYLE_ID);
+          if (sr) {
+            const usageShell = sr.querySelector('dialog#usage-dashboard > div') as HTMLElement | null;
+            removeShadowStyle(usageShell?.shadowRoot, PULSE_USAGE_COMPAT_STYLE_ID);
+          }
+          continue;
         }
-        continue;
-      }
 
-      if (host.getAttribute('data-pulse-theme') !== targetTheme) {
-        host.setAttribute('data-pulse-theme', targetTheme);
-      }
-      if (host.getAttribute('data-pv-light') !== targetLightAttr) {
-        host.setAttribute('data-pv-light', targetLightAttr);
-      }
-      if (!sr) continue;
+        // Antigrative Dashboard v0.9.25+ natively manages data-pulse-theme, data-pulse-theme-rev,
+        // and modal dialogs via api.setTheme() + outer CSS variables / ::part().
+        if (hasNativePulseApi && !isPrismPulse) {
+          removeShadowStyle(sr, PULSE_COMPAT_STYLE_ID);
+          if (sr) {
+            const usageShell = sr.querySelector('dialog#usage-dashboard > div') as HTMLElement | null;
+            removeShadowStyle(usageShell?.shadowRoot, PULSE_USAGE_COMPAT_STYLE_ID);
+          }
+          continue;
+        }
 
-      upsertShadowStyle(sr, PULSE_COMPAT_STYLE_ID, styleKey, pulseCss);
-      const usageShell = sr.querySelector('dialog#usage-dashboard > div') as HTMLElement | null;
-      if (usageShell?.shadowRoot) {
-        upsertShadowStyle(
-          usageShell.shadowRoot,
-          PULSE_USAGE_COMPAT_STYLE_ID,
-          `${preset.id}:${targetTheme}`,
-          usageCss
+        if (host.getAttribute('data-pulse-theme') !== targetTheme) {
+          host.setAttribute('data-pulse-theme', targetTheme);
+        }
+        if (host.getAttribute('data-pv-light') !== targetLightAttr) {
+          host.setAttribute('data-pv-light', targetLightAttr);
+        }
+        if (!sr) continue;
+
+        upsertShadowStyle(sr, PULSE_COMPAT_STYLE_ID, styleKey, pulseCss);
+        const usageShell = sr.querySelector('dialog#usage-dashboard > div') as HTMLElement | null;
+        if (usageShell?.shadowRoot) {
+          upsertShadowStyle(
+            usageShell.shadowRoot,
+            PULSE_USAGE_COMPAT_STYLE_ID,
+            `${preset.id}:${targetTheme}`,
+            usageCss
+          );
+        }
+      }
+    }
+
+    const clearCardDock = (card: HTMLElement): void => {
+      if (card.hasAttribute('data-astra-bottom-dock')) {
+        card.removeAttribute('data-astra-bottom-dock');
+      }
+      if (card.hasAttribute('data-astra-dock-mode')) {
+        card.removeAttribute('data-astra-dock-mode');
+      }
+      card.style.removeProperty('--astra-dock-bottom');
+      card.style.removeProperty('--astra-dock-left');
+      card.style.removeProperty('--astra-dock-h');
+      card.style.removeProperty('--astra-capsule-dock-w');
+      card.style.removeProperty('--astra-pulse-dock-left');
+      card.style.removeProperty('--astra-composer-pad');
+    };
+
+    const dockedCards = new Set<HTMLElement>();
+    const activeDockedHosts = new Set<HTMLElement>();
+    const canDockPulse =
+      enabled &&
+      cfg.unifyEnabled &&
+      (eff.pulse.speed || eff.pulse.cache || eff.pulse.context);
+    const canDockCapsule =
+      enabled &&
+      cfg.unifyEnabled &&
+      (eff.capsule.quota || eff.capsule.context);
+
+    // Prepare capsule compat CSS for every capsule host first so strip metrics reflect uncollapsed state.
+    const cardCapsules = new Map<HTMLElement, HTMLElement>();
+    const candidateCards = new Set<HTMLElement>();
+    if (capsuleHosts && capsuleHosts.length > 0) {
+      for (let i = 0; i < capsuleHosts.length; i += 1) {
+        const host = capsuleHosts[i] as HTMLElement;
+        const isMainHost = host.hasAttribute('data-agy-capsule-main');
+        const card = isMainHost ? (host.closest('.surface-composer-card') as HTMLElement | null) : null;
+        if (card) {
+          cardCapsules.set(card, host);
+          candidateCards.add(card);
+        }
+        const pulseInCard =
+          card && canDockPulse
+            ? (card.querySelector('[data-ag-pulse-bar="true"], #ag-pulse-status-bar') as HTMLElement | null)
+            : null;
+        const isNativeFooter = Boolean(
+          pulseInCard &&
+            (pulseInCard.getAttribute('data-placement') === 'footer' ||
+              pulseInCard.getAttribute('data-own-row') === 'true')
         );
+        const pulseRect = pulseInCard?.getBoundingClientRect?.();
+        const willDockCapsule = Boolean(
+          card &&
+            canDockCapsule &&
+            pulseInCard &&
+            pulseRect &&
+            pulseRect.height >= 16 &&
+            (!isNativeFooter || Boolean(pulseInCard))
+        );
+
+        const sr = host.shadowRoot;
+        if (!sr) {
+          if (!enabled || !willDockCapsule) {
+            uninstallCapsuleDockGuard(host, true);
+          }
+          continue;
+        }
+        if (!enabled) {
+          uninstallCapsuleDockGuard(host, true);
+          removeShadowStyle(sr, CAPSULE_COMPAT_STYLE_ID);
+          continue;
+        }
+
+        const key = `${preset.id}:${preset.polarity}:${isMainHost ? 1 : 0}:${cfg.unifyEnabled ? 1 : 0}:${eff.capsule.quota ? 1 : 0}${eff.capsule.context ? 1 : 0}:${willDockCapsule ? 1 : 0}`;
+        const cssText = buildCapsuleCompatCss(preset, isMainHost, cfg.unifyEnabled, eff.capsule, willDockCapsule);
+        upsertShadowStyle(sr, CAPSULE_COMPAT_STYLE_ID, key, cssText);
+
+        if (willDockCapsule) {
+          const strip = (
+            sr.getElementById ? sr.getElementById('deck-metrics-strip') : sr.querySelector('#deck-metrics-strip')
+          ) as CapsuleStripElement | null;
+          if (strip) {
+            installCapsuleDockGuard(host, strip);
+            stripCapsuleSqueezeClasses(strip);
+          }
+        } else {
+          uninstallCapsuleDockGuard(host, true);
+        }
       }
     }
-  }
 
-  const clearCardDock = (card: HTMLElement): void => {
-    if (card.hasAttribute('data-astra-bottom-dock')) {
-      card.removeAttribute('data-astra-bottom-dock');
+    if (pulseBars && pulseBars.length > 0) {
+      for (let i = 0; i < pulseBars.length; i += 1) {
+        const card = (pulseBars[i] as HTMLElement).closest?.('.surface-composer-card') as HTMLElement | null;
+        if (card) candidateCards.add(card);
+      }
     }
-    card.style.removeProperty('--astra-dock-bottom');
-    card.style.removeProperty('--astra-dock-left');
-    card.style.removeProperty('--astra-dock-h');
-    card.style.removeProperty('--astra-capsule-dock-w');
-  };
 
-  const dockedCards = new Set<HTMLElement>();
-  const canDockBottom =
-    enabled &&
-    cfg.unifyEnabled &&
-    (eff.capsule.quota || eff.capsule.context) &&
-    (eff.pulse.speed || eff.pulse.cache || eff.pulse.context);
-
-  const syncedCards = new WeakSet<HTMLElement>();
-  if (capsuleHosts && capsuleHosts.length > 0) {
-    for (let i = 0; i < capsuleHosts.length; i += 1) {
-      const host = capsuleHosts[i] as HTMLElement;
-      const isMainHost = host.hasAttribute('data-agy-capsule-main');
-      const card = isMainHost ? (host.closest('.surface-composer-card') as HTMLElement | null) : null;
-      const pulse =
-        card && canDockBottom
-          ? (card.querySelector('[data-ag-pulse-bar="true"][data-own-row="true"], #ag-pulse-status-bar[data-own-row="true"]') as HTMLElement | null)
-          : null;
+    const syncedCards = new WeakSet<HTMLElement>();
+    for (const card of candidateCards) {
+      syncedCards.add(card);
+      const pulse = canDockPulse
+        ? (card.querySelector('[data-ag-pulse-bar="true"], #ag-pulse-status-bar') as HTMLElement | null)
+        : null;
+      const capHost = cardCapsules.get(card) || (card.querySelector('[data-agy-capsule-main]') as HTMLElement | null);
       const pulseRect = pulse?.getBoundingClientRect?.();
-      const shouldDock = Boolean(card && pulse && pulseRect && pulseRect.height >= 16);
-      if (shouldDock && card) {
-        dockedCards.add(card);
-        syncedCards.add(card);
-      }
+      const isNativeFooter = Boolean(
+        pulse &&
+          (pulse.getAttribute('data-placement') === 'footer' || pulse.getAttribute('data-own-row') === 'true')
+      );
+      const shouldDock = Boolean(
+        pulse &&
+          pulseRect &&
+          pulseRect.height >= 16 &&
+          (!isNativeFooter || Boolean(capHost && canDockCapsule))
+      );
 
-      const sr = host.shadowRoot;
-      if (!sr) continue;
-
-      if (!enabled) {
-        removeShadowStyle(sr, CAPSULE_COMPAT_STYLE_ID);
+      if (!shouldDock || !pulse || !pulseRect) {
+        if (capHost) uninstallCapsuleDockGuard(capHost, true);
         continue;
       }
 
-      const key = `${preset.id}:${preset.polarity}:${isMainHost ? 1 : 0}:${cfg.unifyEnabled ? 1 : 0}:${eff.capsule.quota ? 1 : 0}${eff.capsule.context ? 1 : 0}:${shouldDock ? 1 : 0}`;
-      const cssText = buildCapsuleCompatCss(preset, isMainHost, cfg.unifyEnabled, eff.capsule, shouldDock);
-      upsertShadowStyle(sr, CAPSULE_COMPAT_STYLE_ID, key, cssText);
+      dockedCards.add(card);
+      const dockMode: 'footer' | 'inline' = isNativeFooter ? 'footer' : 'inline';
+      if (card.getAttribute('data-astra-bottom-dock') !== '1') {
+        card.setAttribute('data-astra-bottom-dock', '1');
+      }
+      if (card.getAttribute('data-astra-dock-mode') !== dockMode) {
+        card.setAttribute('data-astra-dock-mode', dockMode);
+      }
 
-      if (shouldDock && card && pulse && pulseRect) {
-        const cardRect = card.getBoundingClientRect();
-        const strip = sr.getElementById ? sr.getElementById('deck-metrics-strip') : sr.querySelector('#deck-metrics-strip');
-        const stripRect = strip?.getBoundingClientRect?.();
-        const rawW = stripRect ? Math.ceil(stripRect.width) : 0;
-        const capW = rawW > 0 ? Math.max(48, Math.min(260, rawW)) : 84;
-        const dockBottom = Math.max(0, Math.round(cardRect.bottom - pulseRect.bottom));
-        const dockLeft = Math.max(8, Math.round(pulseRect.left - cardRect.left + 10));
-        const dockH = Math.max(22, Math.round(pulseRect.height));
-        if (card.getAttribute('data-astra-bottom-dock') !== '1') {
-          card.setAttribute('data-astra-bottom-dock', '1');
+      const capSr = capHost?.shadowRoot || null;
+      const hasVisibleCapsule = Boolean(capHost && canDockCapsule && capSr);
+      let capW = 0;
+      let needsRemeasure = false;
+
+      if (capHost && hasVisibleCapsule && capSr) {
+        activeDockedHosts.add(capHost);
+        const strip = (
+          capSr.getElementById ? capSr.getElementById('deck-metrics-strip') : capSr.querySelector('#deck-metrics-strip')
+        ) as CapsuleStripElement | null;
+        if (strip) {
+          installCapsuleDockGuard(capHost, strip);
+          stripCapsuleSqueezeClasses(strip);
+          const stripRect = strip.getBoundingClientRect();
+          const rawW = Math.ceil(stripRect.width);
+          if (rawW === 0) needsRemeasure = true;
+          capW = rawW > 0 ? Math.max(48, Math.min(260, rawW)) : 84;
         }
+      } else if (capHost) {
+        uninstallCapsuleDockGuard(capHost, true);
+      }
+
+      if (dockMode === 'inline') {
+        card.style.setProperty('--astra-composer-pad', '12px 14px 42px');
+        card.style.setProperty('--astra-dock-bottom', '6px');
+        card.style.setProperty('--astra-dock-left', '14px');
+        card.style.setProperty('--astra-dock-h', '26px');
+        card.style.setProperty('--astra-capsule-dock-w', `${capW}px`);
+        card.style.setProperty(
+          '--astra-pulse-dock-left',
+          hasVisibleCapsule ? `calc(14px + ${capW}px + 18px)` : '14px'
+        );
+      } else {
+        card.style.removeProperty('--astra-composer-pad');
+        const cardRect = card.getBoundingClientRect();
+        const isPlacementFooter = pulse.getAttribute('data-placement') === 'footer';
+        const dockBottom = Math.max(0, Math.round(cardRect.bottom - pulseRect.bottom));
+        const dockLeft = Math.max(8, Math.round(pulseRect.left - cardRect.left + (isPlacementFooter ? 2 : 10)));
+        const dockH = Math.max(22, Math.round(pulseRect.height - (isPlacementFooter ? 2 : 0)));
         card.style.setProperty('--astra-dock-bottom', `${dockBottom}px`);
         card.style.setProperty('--astra-dock-left', `${dockLeft}px`);
         card.style.setProperty('--astra-dock-h', `${dockH}px`);
-        card.style.setProperty('--astra-capsule-dock-w', `${capW}px`);
-        if (rawW === 0 && !dockRemeasureRaf && typeof window.requestAnimationFrame === 'function') {
-          dockRemeasureRaf = window.requestAnimationFrame(() => {
-            dockRemeasureRaf = 0;
-            if (lastKnownArgs) {
-              syncTelemetryInterop(lastKnownArgs.enabled, lastKnownArgs.preset, lastKnownArgs.telemetry);
-            }
-          });
+        card.style.setProperty('--astra-capsule-dock-w', `${capW || 84}px`);
+        card.style.removeProperty('--astra-pulse-dock-left');
+      }
+
+      if (needsRemeasure && !dockRemeasureRaf && typeof window.requestAnimationFrame === 'function') {
+        dockRemeasureRaf = window.requestAnimationFrame(() => {
+          dockRemeasureRaf = 0;
+          if (lastKnownArgs) {
+            syncTelemetryInterop(lastKnownArgs.enabled, lastKnownArgs.preset, lastKnownArgs.telemetry);
+          }
+        });
+      }
+    }
+
+    for (const guardedHost of [...guardedCapsuleHosts]) {
+      if (!activeDockedHosts.has(guardedHost) || !guardedHost.isConnected) {
+        uninstallCapsuleDockGuard(guardedHost, guardedHost.isConnected);
+      }
+    }
+
+    try {
+      const allCards = document.querySelectorAll('.surface-composer-card[data-astra-bottom-dock="1"]');
+      for (let i = 0; i < allCards.length; i += 1) {
+        const card = allCards[i] as HTMLElement;
+        if (!syncedCards.has(card) || !dockedCards.has(card)) {
+          clearCardDock(card);
         }
       }
+    } catch {
+      // Ignore DOM cleanup errors
     }
-  }
-
-  try {
-    const allCards = document.querySelectorAll('.surface-composer-card[data-astra-bottom-dock="1"]');
-    for (let i = 0; i < allCards.length; i += 1) {
-      const card = allCards[i] as HTMLElement;
-      if (!syncedCards.has(card) || !dockedCards.has(card)) {
-        clearCardDock(card);
-      }
-    }
-  } catch {
-    // Ignore DOM cleanup errors
+  } finally {
+    isSyncingTelemetry = false;
   }
 }
 
@@ -630,19 +942,26 @@ export function resetTelemetryInterop(): void {
   lastAppliedThemePreset = null;
   lastAppliedVisibilityKey = null;
   lastKnownArgs = null;
+  unsubscribePulseApi();
   if (dockRemeasureRaf && typeof window.cancelAnimationFrame === 'function') {
     window.cancelAnimationFrame(dockRemeasureRaf);
     dockRemeasureRaf = 0;
+  }
+  for (const guardedHost of [...guardedCapsuleHosts]) {
+    uninstallCapsuleDockGuard(guardedHost, guardedHost.isConnected);
   }
   try {
     const allCards = document.querySelectorAll('.surface-composer-card[data-astra-bottom-dock="1"]');
     for (let i = 0; i < allCards.length; i += 1) {
       const card = allCards[i] as HTMLElement;
       card.removeAttribute('data-astra-bottom-dock');
+      card.removeAttribute('data-astra-dock-mode');
       card.style.removeProperty('--astra-dock-bottom');
       card.style.removeProperty('--astra-dock-left');
       card.style.removeProperty('--astra-dock-h');
       card.style.removeProperty('--astra-capsule-dock-w');
+      card.style.removeProperty('--astra-pulse-dock-left');
+      card.style.removeProperty('--astra-composer-pad');
     }
   } catch {
     // Ignore

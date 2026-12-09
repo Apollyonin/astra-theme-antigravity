@@ -15,7 +15,27 @@ export interface TelemetryEcosystemDeckProps {
   readonly onUpdateTelemetry: (next: TelemetryConfig, label: string) => void;
   readonly onInstallDataPack: () => void;
   readonly onAskAiInstallDataPack: () => void;
+  readonly onOpenUrl: (url: string, label: string) => void;
 }
+
+const COMPACT_SOURCE_META = {
+  capsule: {
+    id: 'agy-capsule',
+    name: 'AGY Capsule',
+    author: '@鹿介',
+    biliUrl: 'https://space.bilibili.com/12052601',
+    repoSlug: 'Lumidarin/agy-capsule',
+    repoUrl: 'https://github.com/Lumidarin/agy-capsule',
+  },
+  dashboard: {
+    id: 'antigravity-pulse',
+    name: 'Antigrative Dashboard',
+    author: '@不会起名字啊哈啊',
+    biliUrl: 'https://space.bilibili.com/1677673651',
+    repoSlug: 'ATtacK030130/antigrative-dashboard',
+    repoUrl: 'https://github.com/ATtacK030130/antigrative-dashboard',
+  },
+} as const;
 
 const PULSE_KEYS: ReadonlyArray<keyof Omit<TelemetryConfig, 'unifyEnabled'>> = [
   'pulseSpeed',
@@ -41,6 +61,7 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
   onUpdateTelemetry,
   onInstallDataPack,
   onAskAiInstallDataPack,
+  onOpenUrl,
 }: Readonly<TelemetryEcosystemDeckProps>) {
   const cfg: TelemetryConfig = {
     ...DEFAULT_TELEMETRY_CONFIG,
@@ -100,6 +121,32 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
           </span>
         </div>
 
+        <div className="data-pack-sources">
+          {[COMPACT_SOURCE_META.capsule, COMPACT_SOURCE_META.dashboard].map((src) => (
+            <div key={src.id} className="pack-source-row">
+              <span className="pack-source-name">{src.name}</span>
+              <span className="pack-source-meta">
+                <span className="pack-source-label">{t.dataPackAuthorLabel}:</span>
+                <button
+                  type="button"
+                  className="pack-source-link"
+                  onClick={() => onOpenUrl(src.biliUrl, `${src.author} ${t.dataPackBiliLabel}`)}
+                >
+                  {src.author}
+                </button>
+                <span className="pack-source-sep">·</span>
+                <button
+                  type="button"
+                  className="pack-source-link repo"
+                  onClick={() => onOpenUrl(src.repoUrl, `${src.name} ${t.dataPackRepoLabel}`)}
+                >
+                  {src.repoSlug}
+                </button>
+              </span>
+            </div>
+          ))}
+        </div>
+
         <div className="data-pack-actions">
           <button
             type="button"
@@ -110,8 +157,10 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
           >
             {installingDataPack
               ? t.dataPackInstallingBtn
-              : bothInstalled && !needsUpgrade
-                ? t.dataPackUpdateBtn
+              : bothInstalled
+                ? needsUpgrade
+                  ? t.dataPackUpgradeBtn
+                  : t.dataPackUpdateBtn
                 : t.dataPackInstallBtn}
           </button>
           {canMessage && dataPackResult && !dataPackResult.ok && (
@@ -153,7 +202,35 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
 
       <div className={`telemetry-modules-grid ${!cfg.unifyEnabled ? 'is-dimmed' : ''}`}>
         <div className="telemetry-module-group">
-          <div className="field-label">{t.telemetryPulseGroupLabel}</div>
+          <div className="telemetry-group-head">
+            <div className="field-label">{t.telemetryPulseGroupLabel}</div>
+            <div className="telemetry-group-links">
+              <button
+                type="button"
+                className="pack-source-link"
+                onClick={() =>
+                  onOpenUrl(
+                    COMPACT_SOURCE_META.dashboard.biliUrl,
+                    `${COMPACT_SOURCE_META.dashboard.author} ${t.dataPackBiliLabel}`
+                  )
+                }
+              >
+                {COMPACT_SOURCE_META.dashboard.author}
+              </button>
+              <button
+                type="button"
+                className="pack-source-link repo"
+                onClick={() =>
+                  onOpenUrl(
+                    COMPACT_SOURCE_META.dashboard.repoUrl,
+                    `${COMPACT_SOURCE_META.dashboard.name} ${t.dataPackRepoLabel}`
+                  )
+                }
+              >
+                GitHub
+              </button>
+            </div>
+          </div>
           <div className="telemetry-pill-row">
             {PULSE_KEYS.map((key) => {
               const active = Boolean(cfg[key]);
@@ -176,7 +253,35 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
         </div>
 
         <div className="telemetry-module-group">
-          <div className="field-label">{t.telemetryCapsuleGroupLabel}</div>
+          <div className="telemetry-group-head">
+            <div className="field-label">{t.telemetryCapsuleGroupLabel}</div>
+            <div className="telemetry-group-links">
+              <button
+                type="button"
+                className="pack-source-link"
+                onClick={() =>
+                  onOpenUrl(
+                    COMPACT_SOURCE_META.capsule.biliUrl,
+                    `${COMPACT_SOURCE_META.capsule.author} ${t.dataPackBiliLabel}`
+                  )
+                }
+              >
+                {COMPACT_SOURCE_META.capsule.author}
+              </button>
+              <button
+                type="button"
+                className="pack-source-link repo"
+                onClick={() =>
+                  onOpenUrl(
+                    COMPACT_SOURCE_META.capsule.repoUrl,
+                    `${COMPACT_SOURCE_META.capsule.name} ${t.dataPackRepoLabel}`
+                  )
+                }
+              >
+                GitHub
+              </button>
+            </div>
+          </div>
           <div className="telemetry-pill-row">
             {CAPSULE_KEYS.map((key) => {
               const active = Boolean(cfg[key]);

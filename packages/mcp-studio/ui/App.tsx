@@ -166,6 +166,7 @@ export function App() {
           }
           onInstallDataPack={() => void installDataDisplayPack()}
           onAskAiInstallDataPack={() => void askAiInstallDataPack()}
+          onOpenUrl={(url, label) => void openExternalUrl(url, label)}
         />
 
         <EpigraphWorkshop

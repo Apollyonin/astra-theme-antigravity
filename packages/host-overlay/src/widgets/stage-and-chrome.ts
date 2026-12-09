@@ -50,7 +50,7 @@ function buildCornerRegistrationMarks(): string {
 function hasHomeScreenContent(main: HTMLElement): boolean {
   if (
     main.querySelector(
-      '[data-testid="home-screen"], .surface-composer ~ div h1, .ag-cs-home-panel, [data-ag-cs-home-sheet="1"]'
+      '[data-testid="home-screen"], .surface-composer ~ div h1, .ag-cs-home-panel, [data-ag-cs-home-sheet="1"], iframe, webview'
     ) !== null
   ) {
     return true;
