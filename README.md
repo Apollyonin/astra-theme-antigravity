@@ -1,4 +1,4 @@
-# Ad Astra // LONE TRAIL (孤星) v1.1.1 — Stitch-Driven Avionics Workbench
+# Ad Astra // LONE TRAIL (孤星) v1.2.0 — Stitch-Driven Avionics Workbench
 
 基于《明日方舟：孤星》的 **NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **Dieter Rams 磁带盒未来主义** 美学，先经 **Google Stitch MCP** 确立设计规范（`.stitch/DESIGN.md`）并生成三张桌面航电工作台蓝本，再以**路线一双轨解耦架构**彻底重构 Google Antigravity 桌面客户端。
 
@@ -75,3 +75,7 @@ npm run dry-run:asar
 - **100% 官方原生通信**：无 MITM 代理、不修改 `CLOUD_CODE_URL`、不劫持官方核心业务 JS 与 IPC。
 - **零常驻守护进程**：仅静态构建产物注入，支持官方基线校验归档与一键 `--restore` 无损恢复。
 - **宿主隔离与静默降级**：自定义顶栏徽章挂载于独立 Shadow DOM，任何模块异常静默降级，不影响原版聊天与代码编辑功能。
+
+## 生态兼容与友情链接
+
+- **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)**（[@RMvdesi](https://github.com/RMvdesi)）：Antigravity 光学外观与流光扩展。Ad Astra 在不修改 Obsidian Prism 任何源码的前提下，通过外部样式与宿主变量桥接完整适配其 `v1.0.9+` 的极光底栏、对话流光边框、控制中心 Hub、明暗极性同步、速率小窗及旁路状态协同；感谢作者在 [RMvdesi/obsidian-prism#373](https://github.com/RMvdesi/obsidian-prism/issues/373) 中提供 `palette: "host"` 宿主配色接口。

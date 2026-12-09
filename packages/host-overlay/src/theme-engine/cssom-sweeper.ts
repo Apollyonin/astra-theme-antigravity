@@ -7,7 +7,14 @@ export interface CssomSweepReport {
 }
 
 const IGNORE_VAR_RX =
-  /^--(astra|adastra|diff|git|syntax|token|hljs|shiki|monaco|editor|ansi|terminal|tw)-/i;
+  /^--(?:_|(?:astra|adastra|ag|dock|ces|prism|p2|diff|git|syntax|token|hljs|shiki|monaco|editor|ansi|terminal|tw)-)/i;
+
+const PRISM_STYLE_ID_RX = /^(?:ag-prism-|ag-cs-|ag-codex-)/i;
+
+function isIgnoredStyleSheet(sheet: CSSStyleSheet & { ownerNode?: Element | null }): boolean {
+  const ownerId = sheet?.ownerNode ? String((sheet.ownerNode as Element).id || '') : '';
+  return ownerId === OVERRIDE_STYLE_ID || PRISM_STYLE_ID_RX.test(ownerId);
+}
 
 const NON_COLOR_PROP_RX =
   /(radius|width|height|size|spacing|gap|padding|margin|weight|family|duration|delay|z-index|index|opacity|scale|blur|shadow|font|leading|tracking|line-height|aspect|columns|rows|offset|top|left|right|bottom|inset|transform|transition|timing|ease|clamp|order|flex|grid|scroll|min-|max-|ratio|count|step|depth|position|clip|overflow|cursor|display|speed|rate|percent)/i;
@@ -200,7 +207,7 @@ export function scanAndOverrideHostVars(
     const lengths: number[] = [];
     for (let i = 0; i < sheets.length; i += 1) {
       const sheet = sheets[i] as CSSStyleSheet & { ownerNode?: Element | null };
-      if (sheet?.ownerNode && (sheet.ownerNode as Element).id === OVERRIDE_STYLE_ID) {
+      if (isIgnoredStyleSheet(sheet)) {
         continue;
       }
       try {
@@ -216,7 +223,7 @@ export function scanAndOverrideHostVars(
       const skipped = new Set<string>();
       for (let i = 0; i < sheets.length; i += 1) {
         const sheet = sheets[i] as CSSStyleSheet & { ownerNode?: Element | null };
-        if (sheet?.ownerNode && (sheet.ownerNode as Element).id === OVERRIDE_STYLE_ID) {
+        if (isIgnoredStyleSheet(sheet)) {
           continue;
         }
         let rules: CSSRuleList;

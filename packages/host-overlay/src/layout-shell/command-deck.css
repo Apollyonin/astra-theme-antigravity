@@ -26,10 +26,10 @@ html[data-astra-engine="on"][data-astra-dark="1"] .surface-composer:focus-within
     var(--astra-shadow-composer) !important;
 }
 
-/* Req 3 Fix: Full-width 3-color Cassette Stripe clipped cleanly inside .surface-composer-card curvature */
+/* Req 3 Fix: Full-width 3-color Cassette Stripe clipped cleanly to .surface-composer-card curvature without blocking hover popovers */
 html[data-astra-engine="on"] .surface-composer-card {
   position: relative !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   border: none !important;
   border-radius: calc(var(--astra-radius-lg) - 1.5px) !important;
   background: transparent !important;
@@ -40,32 +40,35 @@ html[data-astra-engine="on"] .surface-composer-card {
 html[data-astra-engine="on"] .surface-composer-card::before {
   content: "" !important;
   position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: 4px !important;
-  transform-origin: top center;
-  transform: scaleY(0.875);
-  background: var(--astra-tri-stripe) !important;
-  background-size: 100% 100% !important;
+  inset: 0 !important;
+  height: auto !important;
+  border-radius: inherit !important;
+  background-color: transparent !important;
+  background-image: var(--astra-tri-stripe) !important;
+  background-size: 100% 3.5px !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
   z-index: 3 !important;
   pointer-events: none !important;
-  transition: transform var(--astra-dur-fast, 150ms) var(--astra-ease-out), filter var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
+  transition: filter var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
 }
 
 html[data-astra-engine="on"] .surface-composer:focus-within .surface-composer-card::before {
-  transform: scaleY(1);
+  background-size: 100% 4px !important;
   filter: saturate(1.12) brightness(1.06);
 }
 
 html[data-astra-engine="on"][data-astra-streaming="1"] .surface-composer-card::before {
-  right: auto !important;
-  width: 200% !important;
-  transform: scaleY(1);
-  background: linear-gradient(90deg, var(--astra-accent) 0 18%, var(--astra-ochre) 18% 36%, var(--astra-teal) 36% 52%, var(--astra-accent) 52% 70%, var(--astra-ochre) 70% 86%, var(--astra-teal) 86% 100%) !important;
-  background-size: 100% 100% !important;
-  will-change: transform;
-  animation: adastraStripeSlide 1.4s linear infinite !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(90deg, var(--astra-accent) 0 18%, var(--astra-ochre) 18% 36%, var(--astra-teal) 36% 52%, var(--astra-accent) 52% 70%, var(--astra-ochre) 70% 86%, var(--astra-teal) 86% 100%) !important;
+  background-size: 200% 4px !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
+  will-change: background-position;
+  animation: adastraStripeFlow 1.4s linear infinite !important;
 }
 
 html[data-astra-engine="on"] .surface-composer-card p.pointer-events-none {

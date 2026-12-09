@@ -11,6 +11,9 @@ html[data-astra-engine="on"] .theme-dark,
 html[data-astra-engine="on"] .theme-light,
 html[data-astra-engine="on"] [data-theme] {
   --background: var(--astra-bg) !important;
+  --content: var(--astra-bg) !important;
+  --shell: var(--astra-bg) !important;
+  --body-background: var(--astra-bg) !important;
   --bg-canvas: var(--astra-bg) !important;
   --bg-primary: var(--astra-bg) !important;
   --bg-secondary: var(--astra-bg-2) !important;
@@ -42,6 +45,7 @@ html[data-astra-engine="on"] [data-theme] {
   --sidebar-accent-foreground: var(--astra-ink) !important;
   --sidebar-border: var(--astra-side-border) !important;
   --card: var(--astra-side-elev) !important;
+  --card-border: var(--astra-line) !important;
   --card-foreground: var(--astra-ink) !important;
   --color-card: var(--astra-side-elev) !important;
   --popover: var(--astra-pop-bg) !important;
@@ -51,6 +55,9 @@ html[data-astra-engine="on"] [data-theme] {
   --secondary-foreground: var(--astra-ink) !important;
   --muted: var(--astra-bg-2) !important;
   --muted-foreground: var(--astra-ink-2) !important;
+  --placeholder: var(--astra-ink-3) !important;
+  --link: var(--astra-accent) !important;
+  --scrim: rgba(16, 18, 22, 0.42) !important;
   --accent: var(--astra-accent-soft) !important;
   --accent-foreground: var(--astra-ink) !important;
   --border: var(--astra-line) !important;
@@ -107,6 +114,7 @@ html[data-astra-engine="on"] [data-theme] {
 }
 
 html[data-astra-engine="on"][data-astra-dark="1"] {
+  --scrim: rgba(6, 8, 12, 0.68) !important;
   --astra-diff-add-bg: rgba(102, 168, 156, 0.095);
   --astra-diff-add-char: rgba(102, 168, 156, 0.185);
   --astra-diff-add-gutter: rgba(102, 168, 156, 0.06);
@@ -139,7 +147,17 @@ html[data-astra-engine="on"] .border-border {
   border-color: var(--astra-line) !important;
 }
 
-/* Base Canvas, 24px/144px Caliper Drafting Grid, Typography & Scrollbar */
+/* Base Canvas, Color-Scheme Polarity, 24px/144px Caliper Drafting Grid, Typography & Scrollbar */
+html[data-astra-engine="on"],
+html[data-astra-engine="on"] body {
+  color-scheme: light !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"],
+html[data-astra-engine="on"][data-astra-dark="1"] body {
+  color-scheme: dark !important;
+}
+
 html[data-astra-engine="on"] {
   background-color: var(--astra-bg) !important;
   color: var(--astra-ink) !important;

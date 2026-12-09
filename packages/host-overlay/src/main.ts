@@ -6,7 +6,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
-import { isInternalResizePulse, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
+import { hasDetachedCrtMonitor, isInternalResizePulse, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -27,6 +27,7 @@ import { scanAndOverrideHostVars, type CssomSweepReport } from './theme-engine/c
 import { ScheduleWatcher } from './theme-engine/schedule-watcher';
 import { AstraStateStore, type ActivityOverride } from './theme-engine/state';
 import { refreshStageClock, syncEmptyHero, syncSidebarCrest, syncStageLayer } from './widgets/stage-and-chrome';
+import { resetObsidianPrismInterop, syncObsidianPrismInterop } from './widgets/prism-interop';
 import { mountOrUpdateTopbarBadge, resetTopbarBadgeCache } from './widgets/topbar-badge';
 import { syncLoginHud, syncVintageDecks } from './widgets/vintage-decks';
 
@@ -119,6 +120,9 @@ class AdAstraRuntime {
   private interactTimer = 0;
   private resizeDebounceTimer = 0;
   private lastViewMode: 'none' | 'login' | 'loading' | 'workstation' = 'none';
+  private lastPrismPresetId = '';
+  private prismResizePulse = false;
+  private prismRimRaf = 0;
   private eventsBound = false;
   private eventAbort: AbortController | null = null;
 
@@ -154,6 +158,13 @@ class AdAstraRuntime {
       window.clearTimeout(this.resizeDebounceTimer);
       this.resizeDebounceTimer = 0;
     }
+    if (this.prismRimRaf) {
+      window.cancelAnimationFrame(this.prismRimRaf);
+      this.prismRimRaf = 0;
+    }
+    this.lastPrismPresetId = '';
+    this.prismResizePulse = false;
+    resetObsidianPrismInterop();
     document.documentElement.classList.remove('adastra-interacting');
     document.documentElement.classList.remove('adastra-unfocused');
     document.documentElement.removeAttribute('data-astra-login-state');
@@ -240,6 +251,8 @@ class AdAstraRuntime {
     safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
+    safeRun('prismRimSync', () => this.notifyPrismRimRadiusChange(cfg.enabled, preset.id));
+    safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
     if (withWave && cfg.enabled) {
@@ -293,6 +306,36 @@ class AdAstraRuntime {
         playRelaySound(sound, 'phase');
       }
     }
+  }
+
+  private notifyPrismRimRadiusChange(enabled: boolean, presetId: PhaseId): void {
+    const docEl = document.documentElement;
+    if (!docEl.hasAttribute('data-ag-cs-style') && !docEl.hasAttribute('data-ag-prism')) {
+      return;
+    }
+    if (!enabled) {
+      this.lastPrismPresetId = '';
+      return;
+    }
+    if (presetId === this.lastPrismPresetId) return;
+    this.lastPrismPresetId = presetId;
+
+    if (this.prismRimRaf) {
+      window.cancelAnimationFrame(this.prismRimRaf);
+    }
+    this.prismRimRaf = window.requestAnimationFrame(() => {
+      this.prismRimRaf = 0;
+      this.prismResizePulse = true;
+      try {
+        window.dispatchEvent(new Event('resize'));
+        window.dispatchEvent(new Event('ag-prism-composer-geom-dirty'));
+        (window as unknown as { __agPrismRimSync?: () => void }).__agPrismRimSync?.();
+      } catch {
+        // Silent degradation
+      } finally {
+        this.prismResizePulse = false;
+      }
+    });
   }
 
   private resolveStreamingState(): boolean {
@@ -405,7 +448,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.1.1',
+      version: '1.2.0',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -681,7 +724,7 @@ class AdAstraRuntime {
     window.addEventListener(
       'resize',
       () => {
-        if (isInternalResizePulse()) return;
+        if (isInternalResizePulse() || this.prismResizePulse) return;
         const cfg = this.store.getConfig();
         if (cfg.enabled) {
           this.beginInteractionYield(280);
@@ -739,6 +782,7 @@ class AdAstraRuntime {
       safeRun('obsViewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
       safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
+      safeRun('obsPrismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
     };
 
     const handleUrgentViewSwitch = (): boolean => {
@@ -749,7 +793,8 @@ class AdAstraRuntime {
       );
       const currentView = document.documentElement.getAttribute('data-astra-view');
       const loginGone = currentView === 'login' && !document.querySelector('[data-astra-login-btn]');
-      if (!hasWorkstationDom && !loginGone) {
+      const detachedCrt = hasDetachedCrtMonitor();
+      if (!hasWorkstationDom && !loginGone && !detachedCrt) {
         return false;
       }
       syncHostUiNow(false);

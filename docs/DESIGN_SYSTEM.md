@@ -1,4 +1,4 @@
-# Ad Astra // LONE TRAIL Design System Spec (v1.1.1)
+# Ad Astra // LONE TRAIL Design System Spec (v1.2.0)
 
 > 美学基底：基于《明日方舟：孤星》的 **NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **Dieter Rams 磁带盒未来主义**。
 > 本规范为 Monorepo 唯一事实来源（SSOT），由 `@ad-astra/design-tokens` 导出为 CSS Variables 与 TypeScript 常量，供 Track A（`host-overlay`）与 Track B（`mcp-studio`）共享消费。

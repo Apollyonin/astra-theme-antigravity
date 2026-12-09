@@ -12,7 +12,8 @@ const studioPkg = JSON.parse(
 );
 const agyMarket = JSON.parse(fs.readFileSync(path.join(repoRoot, "agy-market.json"), "utf8"));
 
-const version = studioPkg.version;
+const pkgVersion = String(studioPkg.version);
+const version = pkgVersion.replace(/-beta\.(\d+)$/, ".$1");
 const serverSrc = path.join(repoRoot, "packages", "mcp-studio", "dist", "server.mjs");
 const studioHtmlSrc = path.join(repoRoot, "packages", "mcp-studio", "dist", "studio.html");
 const overlayJsSrc = path.join(repoRoot, "packages", "host-overlay", "dist", "overlay.js");
@@ -91,7 +92,7 @@ try {
   fs.writeFileSync(path.join(stageDir, "mcp_config.json"), JSON.stringify(MCP_CONFIG_JSON, null, 2) + "\n", "utf8");
   fs.writeFileSync(
     path.join(stageDir, "package.json"),
-    JSON.stringify({ name: PLUGIN_JSON.name, version, private: true, type: "module" }, null, 2) + "\n",
+    JSON.stringify({ name: PLUGIN_JSON.name, version: pkgVersion, private: true, type: "module" }, null, 2) + "\n",
     "utf8"
   );
   fs.writeFileSync(path.join(stageDir, "assets", "logo.svg"), LOGO_SVG, "utf8");
