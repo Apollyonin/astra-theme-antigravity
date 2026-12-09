@@ -83,15 +83,25 @@ export function syncNativeTitleBarOverlay(enabled: boolean, preset: PhasePreset)
   if (!api || typeof api.setTitleBarOverlay !== 'function') return;
   if (api.customWindowControls === true) return;
 
-  const color = preset.palette.side;
+  const titlebarShell = document.querySelector('[data-astra-module="titlebar-shell"]');
+  const color = titlebarShell instanceof HTMLElement ? preset.palette.side : preset.palette.bg;
   const symbolColor = preset.palette.ink;
 
   let height: number | undefined;
-  const titlebarShell = document.querySelector('[data-astra-module="titlebar-shell"]');
   if (titlebarShell instanceof HTMLElement) {
     const rect = titlebarShell.getBoundingClientRect();
     if (rect.height >= 24 && rect.height <= 64) {
       height = Math.max(20, Math.min(64, Math.round(rect.height) - 1));
+    }
+  } else {
+    const floatingRef =
+      document.querySelector('[data-astra-module="topbar-pill-left"]') ||
+      document.querySelector('[data-astra-module="window-controls"]');
+    if (floatingRef instanceof HTMLElement) {
+      const rect = floatingRef.getBoundingClientRect();
+      if (rect.height >= 24 && rect.height <= 64) {
+        height = Math.max(30, Math.min(48, Math.round(rect.height)));
+      }
     }
   }
 

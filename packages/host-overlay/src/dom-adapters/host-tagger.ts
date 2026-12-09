@@ -7,6 +7,9 @@ const CRT_MODE_ATTR = 'data-astra-crt-mode';
 const SEND_BTN_ATTR = 'data-astra-send-btn';
 const USER_BUBBLE_ATTR = 'data-astra-user-bubble';
 const WIN_BTN_ATTR = 'data-astra-win-btn';
+const TOP_CHROME_CLEAR_ATTR = 'data-astra-top-chrome-clear';
+const TOP_ACTION_ATTR = 'data-astra-top-action';
+const PILL_INSET_ATTR = 'data-astra-pill-inset';
 const LOGIN_BTN_ATTR = 'data-astra-login-btn';
 const LOGIN_TITLE_ATTR = 'data-astra-login-title';
 const LOGIN_HELP_ATTR = 'data-astra-login-help';
@@ -136,6 +139,9 @@ function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${LOGIN_BTN_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_BTN_ATTR));
   document.querySelectorAll(`[${LOGIN_TITLE_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_TITLE_ATTR));
   document.querySelectorAll(`[${LOGIN_HELP_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_HELP_ATTR));
+  document.querySelectorAll(`[${TOP_CHROME_CLEAR_ATTR}]`).forEach((el) => el.removeAttribute(TOP_CHROME_CLEAR_ATTR));
+  document.querySelectorAll(`[${TOP_ACTION_ATTR}]`).forEach((el) => el.removeAttribute(TOP_ACTION_ATTR));
+  document.querySelectorAll(`[${PILL_INSET_ATTR}]`).forEach((el) => el.removeAttribute(PILL_INSET_ATTR));
   document.documentElement.removeAttribute('data-astra-view');
   document.documentElement.removeAttribute('data-astra-has-aux');
   removeRootVar('--astra-deck-top');
@@ -175,6 +181,9 @@ function clearAllTags(): void {
   document.querySelectorAll(`[${SEND_BTN_ATTR}]`).forEach((el) => el.removeAttribute(SEND_BTN_ATTR));
   document.querySelectorAll(`[${USER_BUBBLE_ATTR}]`).forEach((el) => el.removeAttribute(USER_BUBBLE_ATTR));
   document.querySelectorAll(`[${WIN_BTN_ATTR}]`).forEach((el) => el.removeAttribute(WIN_BTN_ATTR));
+  document.querySelectorAll(`[${TOP_CHROME_CLEAR_ATTR}]`).forEach((el) => el.removeAttribute(TOP_CHROME_CLEAR_ATTR));
+  document.querySelectorAll(`[${TOP_ACTION_ATTR}]`).forEach((el) => el.removeAttribute(TOP_ACTION_ATTR));
+  document.querySelectorAll(`[${PILL_INSET_ATTR}]`).forEach((el) => el.removeAttribute(PILL_INSET_ATTR));
   document.querySelectorAll(`[${TASK_INDICATOR_ATTR}]`).forEach((el) => el.removeAttribute(TASK_INDICATOR_ATTR));
   document.querySelectorAll(`[${TASK_ROW_STATUS_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_STATUS_ATTR));
   document.querySelectorAll(`[${TASK_ROW_FALLBACK_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_FALLBACK_ATTR));
@@ -925,7 +934,7 @@ function collectWindowControlsTags(split: HTMLElement | null): WindowControlsMat
   return { buttons, groupEl, wrapEl };
 }
 
-function resolveTitlebarShell(split: HTMLElement, winControlsGroup: HTMLElement | null): HTMLElement | null {
+function resolveTitlebarShell(split: HTMLElement): HTMLElement | null {
   let titlebarShell =
     lastTitlebarRef && lastTitlebarRef.isConnected && !lastTitlebarRef.contains(split)
       ? lastTitlebarRef
@@ -935,30 +944,17 @@ function resolveTitlebarShell(split: HTMLElement, winControlsGroup: HTMLElement 
     const titleSeed =
       document.querySelector('[data-testid="title-menu-bar"]') ||
       document.querySelector('[data-testid="title-menu-bar-item"]');
-    titlebarShell = findOutermostTopRow(
+    const candidate = findOutermostTopRow(
       titleSeed instanceof HTMLElement ? titleSeed : null,
       split,
       6,
       -2,
       46
     );
-  }
-
-  if (!titlebarShell) {
-    const mergedSeed =
-      document.querySelector(
-        '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], header, [data-testid="title-bar"], .titlebar'
-      ) || winControlsGroup;
-    const candidate = findOutermostTopRow(
-      mergedSeed instanceof HTMLElement ? mergedSeed : null,
-      split,
-      8,
-      -2,
-      56
-    );
+    const minFullW = Math.max(240, (window.innerWidth || 800) * 0.5);
     if (candidate && !candidate.contains(split)) {
       const cr = candidate.getBoundingClientRect();
-      if (cr.top <= 8 && cr.height >= 24 && cr.height <= 56) {
+      if (cr.width >= minFullW && cr.top <= 6 && cr.height >= 24 && cr.height <= 46) {
         titlebarShell = candidate;
       }
     }
@@ -968,10 +964,160 @@ function resolveTitlebarShell(split: HTMLElement, winControlsGroup: HTMLElement 
   return titlebarShell;
 }
 
+interface FloatingTopChromeMatch {
+  leftPillEl: HTMLElement | null;
+  topActionBtns: Map<HTMLElement, string>;
+  clearAncestors: Map<HTMLElement, string>;
+  pillInsets: Map<HTMLElement, string>;
+}
+
+const TOP_LEFT_KNOWN_SELECTORS =
+  '[data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-testid="app-icon-new-conversation-button"], [data-testid="nav-back-button"]';
+
+function isKnownTopLeftControl(el: HTMLElement): boolean {
+  const tid = el.getAttribute('data-testid') || '';
+  return (
+    tid === 'sidebar-toggle' ||
+    tid === 'sidebar-search-button' ||
+    tid === 'app-icon-new-conversation-button' ||
+    tid === 'nav-back-button'
+  );
+}
+
+function collectFloatingTopChrome(
+  split: HTMLElement | null,
+  titlebarShell: HTMLElement | null,
+  winControls: WindowControlsMatch
+): FloatingTopChromeMatch {
+  const topActionBtns = new Map<HTMLElement, string>();
+  const clearAncestors = new Map<HTMLElement, string>();
+  const pillInsets = new Map<HTMLElement, string>();
+  let leftPillEl: HTMLElement | null = null;
+
+  const markTopBandAncestors = (startEl: HTMLElement | null, skipEl?: HTMLElement | null): void => {
+    let cur = startEl ? startEl.parentElement : null;
+    while (
+      cur &&
+      cur !== document.body &&
+      cur !== document.documentElement &&
+      cur.id !== 'root'
+    ) {
+      if ((split && cur.contains(split)) || (titlebarShell && cur === titlebarShell)) break;
+      const r = cur.getBoundingClientRect();
+      if (r.height > 0 && r.height <= 58 && r.top >= -4 && r.top <= 16 && cur !== skipEl) {
+        clearAncestors.set(cur, '1');
+      }
+      cur = cur.parentElement;
+    }
+  };
+
+  if (!titlebarShell) {
+    const winW = window.innerWidth || 1280;
+    const allInteractives = document.querySelectorAll('button, [role="button"], a');
+
+    const leftMaxRight = Math.min(440, winW * 0.45);
+    const leftButtons: HTMLElement[] = [];
+    let hasKnownLeft = false;
+
+    for (let i = 0; i < allInteractives.length; i += 1) {
+      const el = allInteractives[i];
+      if (!(el instanceof HTMLElement)) continue;
+      if (isAdAstraOwnElement(el) || winControls.buttons.has(el)) continue;
+      if (split && split.contains(el)) continue;
+      if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
+
+      const r = el.getBoundingClientRect();
+      if (
+        r.width >= 16 &&
+        r.width <= 120 &&
+        r.height >= 16 &&
+        r.height <= 48 &&
+        r.top >= -2 &&
+        r.top <= 24 &&
+        r.bottom <= 56 &&
+        r.left >= 0 &&
+        r.right <= leftMaxRight
+      ) {
+        leftButtons.push(el);
+        if (isKnownTopLeftControl(el) || el.querySelector(TOP_LEFT_KNOWN_SELECTORS)) {
+          hasKnownLeft = true;
+        }
+      }
+    }
+
+    if (leftButtons.length >= 2 || (leftButtons.length === 1 && hasKnownLeft)) {
+      let lca: HTMLElement | null =
+        leftButtons.length === 1 ? leftButtons[0].parentElement : leftButtons[0];
+      for (let i = 1; i < leftButtons.length && lca; i += 1) {
+        lca = findLowestCommonAncestor(lca, leftButtons[i]);
+      }
+
+      if (
+        lca &&
+        lca !== document.body &&
+        lca !== document.documentElement &&
+        lca.id !== 'root' &&
+        (!split || !lca.contains(split))
+      ) {
+        const gr = lca.getBoundingClientRect();
+        if (
+          gr.height > 0 &&
+          gr.height <= 56 &&
+          gr.width >= 40 &&
+          gr.width <= Math.min(460, winW * 0.48) &&
+          gr.top <= 16
+        ) {
+          leftPillEl = lca;
+          if (gr.top <= 2 && gr.height >= 36) {
+            pillInsets.set(leftPillEl, 'left');
+          }
+          markTopBandAncestors(leftPillEl, leftPillEl);
+        }
+      }
+    }
+
+    const rightMinRight = winW - 360;
+    for (let i = 0; i < allInteractives.length; i += 1) {
+      const el = allInteractives[i];
+      if (!(el instanceof HTMLElement)) continue;
+      if (isAdAstraOwnElement(el) || winControls.buttons.has(el)) continue;
+      if (split && split.contains(el)) continue;
+      if (leftPillEl && (el === leftPillEl || leftPillEl.contains(el))) continue;
+      if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
+
+      const r = el.getBoundingClientRect();
+      if (
+        r.width >= 20 &&
+        r.width <= 46 &&
+        r.height >= 20 &&
+        r.height <= 44 &&
+        r.top >= -2 &&
+        r.top <= 24 &&
+        r.bottom <= 56 &&
+        r.right >= rightMinRight
+      ) {
+        topActionBtns.set(el, '1');
+        markTopBandAncestors(el, winControls.groupEl);
+      }
+    }
+  }
+
+  if (winControls.groupEl) {
+    markTopBandAncestors(winControls.groupEl, winControls.groupEl);
+    const wr = winControls.groupEl.getBoundingClientRect();
+    if (wr.top <= 2 && wr.height >= 36) {
+      pillInsets.set(winControls.groupEl, 'right');
+    }
+  }
+
+  return { leftPillEl, topActionBtns, clearAncestors, pillInsets };
+}
+
 function computeTopControlBottom(
   titlebarShell: HTMLElement | null,
   mainHeader: HTMLElement | null,
-  winControlsGroup: HTMLElement | null
+  winControlsGroup: HTMLElement | null,
+  leftPillEl: HTMLElement | null
 ): number {
   let maxBottom = 0;
 
@@ -979,6 +1125,13 @@ function computeTopControlBottom(
     const tr = titlebarShell.getBoundingClientRect();
     if (tr.width > 0 && tr.height >= 24 && tr.height <= 56 && tr.top <= 8 && tr.bottom < 92) {
       maxBottom = Math.max(maxBottom, tr.bottom);
+    }
+  }
+
+  if (leftPillEl) {
+    const lr = leftPillEl.getBoundingClientRect();
+    if (lr.width > 0 && lr.height >= 20 && lr.height <= 56 && lr.top <= 16 && lr.bottom < 92) {
+      maxBottom = Math.max(maxBottom, lr.bottom);
     }
   }
 
@@ -1414,6 +1567,7 @@ function tagAppShellAndTopChrome(
   breadcrumbEl: HTMLElement | null,
   titlebarShell: HTMLElement | null,
   winControls: WindowControlsMatch,
+  floatingChrome: FloatingTopChromeMatch,
   desiredShells: Map<HTMLElement, string>,
   desiredModules: Map<HTMLElement, string>
 ): void {
@@ -1441,6 +1595,8 @@ function tagAppShellAndTopChrome(
 
   if (titlebarShell) {
     desiredModules.set(titlebarShell, 'titlebar-shell');
+  } else if (floatingChrome.leftPillEl) {
+    desiredModules.set(floatingChrome.leftPillEl, 'topbar-pill-left');
   }
 
   if (winControls.groupEl && winControls.groupEl !== titlebarShell) {
@@ -1469,7 +1625,12 @@ function tagAppShellAndTopChrome(
       }
       cur = cur.parentElement;
     }
-    if (chosen !== titlebarShell && !desiredModules.has(chosen)) {
+    if (
+      chosen !== titlebarShell &&
+      chosen !== floatingChrome.leftPillEl &&
+      chosen !== winControls.groupEl &&
+      !desiredModules.has(chosen)
+    ) {
       desiredModules.set(chosen, 'breadcrumb-bar');
     }
   }
@@ -1477,16 +1638,18 @@ function tagAppShellAndTopChrome(
   const topToolSeed = document.querySelector(
     '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"]'
   );
-  const seedInsideTitlebar =
+  const seedInsideKnownTop =
     topToolSeed instanceof HTMLElement &&
-    titlebarShell &&
-    (topToolSeed === titlebarShell || titlebarShell.contains(topToolSeed));
+    ((titlebarShell && (topToolSeed === titlebarShell || titlebarShell.contains(topToolSeed))) ||
+      (floatingChrome.leftPillEl &&
+        (topToolSeed === floatingChrome.leftPillEl || floatingChrome.leftPillEl.contains(topToolSeed))));
 
-  if (!seedInsideTitlebar) {
+  if (!seedInsideKnownTop) {
     let topToolRow =
       lastTopToolRef &&
       lastTopToolRef.isConnected &&
       lastTopToolRef !== titlebarShell &&
+      lastTopToolRef !== floatingChrome.leftPillEl &&
       !lastTopToolRef.contains(split)
         ? lastTopToolRef
         : null;
@@ -1649,6 +1812,8 @@ function detectAndTagLoginScreen(): boolean {
   if (helpEl) desiredLoginHelps.set(helpEl, '1');
 
   const winControls = collectWindowControlsTags(null);
+  const floatingChrome = collectFloatingTopChrome(null, null, winControls);
+  if (floatingChrome.leftPillEl) desiredModules.set(floatingChrome.leftPillEl, 'topbar-pill-left');
   if (winControls.groupEl) desiredModules.set(winControls.groupEl, 'window-controls');
   if (winControls.wrapEl && winControls.wrapEl !== winControls.groupEl && !desiredModules.has(winControls.wrapEl)) {
     desiredModules.set(winControls.wrapEl, 'window-controls-wrap');
@@ -1658,6 +1823,9 @@ function detectAndTagLoginScreen(): boolean {
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, new Map());
   reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
+  reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
+  reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
+  reconcileAttribute(PILL_INSET_ATTR, floatingChrome.pillInsets);
   reconcileAttribute(LOGIN_BTN_ATTR, desiredLoginBtns);
   reconcileAttribute(LOGIN_TITLE_ATTR, desiredLoginTitles);
   reconcileAttribute(LOGIN_HELP_ATTR, desiredLoginHelps);
@@ -1697,6 +1865,8 @@ function detectAndTagLoadingScreen(): boolean {
 
   const desiredModules = new Map<HTMLElement, string>();
   const winControls = collectWindowControlsTags(null);
+  const floatingChrome = collectFloatingTopChrome(null, null, winControls);
+  if (floatingChrome.leftPillEl) desiredModules.set(floatingChrome.leftPillEl, 'topbar-pill-left');
   if (winControls.groupEl) desiredModules.set(winControls.groupEl, 'window-controls');
   if (winControls.wrapEl && winControls.wrapEl !== winControls.groupEl && !desiredModules.has(winControls.wrapEl)) {
     desiredModules.set(winControls.wrapEl, 'window-controls-wrap');
@@ -1706,6 +1876,9 @@ function detectAndTagLoadingScreen(): boolean {
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, new Map());
   reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
+  reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
+  reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
+  reconcileAttribute(PILL_INSET_ATTR, floatingChrome.pillInsets);
   reconcileAttribute(LOGIN_BTN_ATTR, new Map());
   reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
   reconcileAttribute(LOGIN_HELP_ATTR, new Map());
@@ -1799,9 +1972,15 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
   const winControls = collectWindowControlsTags(split);
-  const titlebarShell = resolveTitlebarShell(split, winControls.groupEl);
+  const titlebarShell = resolveTitlebarShell(split);
+  const floatingChrome = collectFloatingTopChrome(split, titlebarShell, winControls);
   const mainHeader = resolveMainHeader(mainCol, crtMonitor, breadcrumbEl);
-  const deckTop = computeTopControlBottom(titlebarShell, mainHeader, winControls.groupEl);
+  const deckTop = computeTopControlBottom(
+    titlebarShell,
+    mainHeader,
+    winControls.groupEl,
+    floatingChrome.leftPillEl
+  );
 
   const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, mainHeader, deckTop);
   if (auxMatch) {
@@ -1825,6 +2004,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
     mainHeader,
     titlebarShell,
     winControls,
+    floatingChrome,
     desiredShells,
     desiredModules
   );
@@ -1913,6 +2093,9 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
   reconcileAttribute(USER_BUBBLE_ATTR, desiredUserBubbles);
   reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
+  reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
+  reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
+  reconcileAttribute(PILL_INSET_ATTR, floatingChrome.pillInsets);
   reconcileAttribute(SHELL_ATTR, desiredShells);
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
