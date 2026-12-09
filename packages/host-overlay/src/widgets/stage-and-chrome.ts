@@ -256,37 +256,41 @@ function buildVintageTvStageMarkup(isDark: boolean): string {
   );
 }
 
+const PRISM_FILTER_VER = '2';
+
 function ensurePrismFilterDefs(enabled: boolean): void {
   const existing = document.getElementById('adastra-prism-filters');
   if (!enabled || !document.body) {
     existing?.remove();
     return;
   }
-  if (existing) return;
+  if (existing && existing.getAttribute('data-astra-prism-ver') === PRISM_FILTER_VER) return;
 
   const svg =
-    typeof document.createElementNS === 'function'
+    existing ||
+    (typeof document.createElementNS === 'function'
       ? document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-      : document.createElement('svg');
+      : document.createElement('svg'));
   svg.id = 'adastra-prism-filters';
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-astra-prism-ver', PRISM_FILTER_VER);
   svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none;overflow:hidden';
   svg.innerHTML =
     '<defs>' +
       '<filter id="adastra-prism-lunar" color-interpolation-filters="sRGB">' +
-        '<feColorMatrix type="hueRotate" values="140"/>' +
+        '<feColorMatrix type="matrix" values="-0.031 0.191 0.44 0 0.36  0.44 -0.031 0.191 0 0.35  0.191 0.44 -0.031 0 0.32  0 0 0 1 0"/>' +
       '</filter>' +
       '<filter id="adastra-prism-starfield" color-interpolation-filters="sRGB">' +
-        '<feColorMatrix type="hueRotate" values="144"/>' +
+        '<feColorMatrix type="matrix" values="-0.035 0.32 0.675 0 0  0.675 -0.035 0.32 0 0  0.32 0.675 -0.035 0 0  0 0 0 1 0"/>' +
       '</filter>' +
       '<filter id="adastra-prism-rhine" color-interpolation-filters="sRGB">' +
-        '<feColorMatrix type="matrix" values="0.90 0.28 0.36 0 0  0.34 0.50 0.22 0 0  0.06 0.10 0.12 0 0  0 0 0 1 0"/>' +
+        '<feColorMatrix type="matrix" values="0.28 0.18 0.24 0 0.46  0.14 0.22 0.16 0 0.40  0.08 0.16 0.10 0 0.36  0 0 0 1 0"/>' +
       '</filter>' +
       '<filter id="adastra-prism-stasis" color-interpolation-filters="sRGB">' +
-        '<feColorMatrix type="matrix" values="0.85 0.35 0.45 0 0  0.36 0.52 0.26 0 0  0.06 0.14 0.10 0 0  0 0 0 1 0"/>' +
+        '<feColorMatrix type="matrix" values="0.54 0.38 0.48 0 0  0.32 0.36 0.30 0 0  0.22 0.26 0.22 0 0  0 0 0 1 0"/>' +
       '</filter>' +
     '</defs>';
-  document.body.appendChild(svg);
+  if (!existing) document.body.appendChild(svg);
 }
 
 export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {

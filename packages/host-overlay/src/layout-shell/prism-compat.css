@@ -396,90 +396,90 @@ html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-
 }
 
 /* 8. Per-Phase Flowing Prism & Aura Color Adaptation (All 6 Lone Trail Styles) */
-/* Style 1: RL-01 TRIMOUNT DOME (lunar) - Vibrant Crimson + Ochre Gold Dominant, Subtle Clean Teal */
+/* Style 1: RL-01 TRIMOUNT DOME (lunar) - Restrained Vermilion + Soft Ochre + Clean Mineral Teal */
 html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
 html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
-  --ag-prism-cobalt: #d6453a !important;
-  --ag-prism-iris: #e86b3a !important;
-  --ag-prism-coral: #f0a43c !important;
-  --ag-prism-amber: #4eb8a6 !important;
-  --_ps: #d6453a, #e86b3a 32%, #f0a43c 68%, #4eb8a6 92%, #0000 !important;
-  --_x4: conic-gradient(#d6453a, #e86b3a 95deg, #f0a43c 195deg, #4eb8a6 285deg, #d6453a) !important;
+  --ag-prism-cobalt: #cc7266 !important;
+  --ag-prism-iris: #d99668 !important;
+  --ag-prism-coral: #dfb472 !important;
+  --ag-prism-amber: #7abdb3 !important;
+  --_ps: #cc7266, #d99668 32%, #dfb472 68%, #7abdb3 92%, #0000 !important;
+  --_x4: conic-gradient(#cc7266, #d99668 95deg, #dfb472 195deg, #7abdb3 285deg, #cc7266) !important;
 }
 html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
-  filter: url(#adastra-prism-lunar) saturate(1.26) brightness(1.04) contrast(1.03) !important;
+  filter: url(#adastra-prism-lunar) !important;
 }
 
-/* Style 2: RL-02 LONE TRAIL VOID (starfield) - Radiant Crimson/Amber Dominant, Crisp Teal */
+/* Style 2: RL-02 LONE TRAIL VOID (starfield) - Clean Muted Vermilion/Ochre + Mineral Teal, Zero Muddy Halo */
 html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
 html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
-  --ag-prism-cobalt: #e24e42 !important;
-  --ag-prism-iris: #f07642 !important;
-  --ag-prism-coral: #f5b046 !important;
-  --ag-prism-amber: #5ec4b4 !important;
-  --_ps: #fff4e8eb, #e24e42 26%, #f07642 54%, #f5b046 78%, #5ec4b4 94%, #0000 !important;
-  --_x4: conic-gradient(#e24e42, #f07642 95deg, #f5b046 195deg, #5ec4b4 285deg, #e24e42) !important;
+  --ag-prism-cobalt: #d46e63 !important;
+  --ag-prism-iris: #df8f62 !important;
+  --ag-prism-coral: #e3b46e !important;
+  --ag-prism-amber: #7dc0b5 !important;
+  --_ps: #f7efe6e0, #d46e63 26%, #df8f62 54%, #e3b46e 78%, #7dc0b5 94%, #0000 !important;
+  --_x4: conic-gradient(#d46e63, #df8f62 95deg, #e3b46e 195deg, #7dc0b5 285deg, #d46e63) !important;
 }
 html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
-  filter: url(#adastra-prism-starfield) saturate(1.28) brightness(1.06) contrast(1.04) !important;
+  filter: url(#adastra-prism-starfield) brightness(1.04) !important;
 }
 
-/* Style 3: RL-03 PIONEER CODEX (rhine) */
+/* Style 3: RL-03 PIONEER CODEX (rhine) - Clean Archival Apricot + Warm Terracotta + Ivory Sand */
 html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
 html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
-  --ag-prism-cobalt: #4a8b7c !important;
-  --ag-prism-iris: #e0641e !important;
-  --ag-prism-coral: #c85218 !important;
-  --ag-prism-amber: #d89c3c !important;
-  --_ps: #4a8b7c, #e0641e 32%, #c85218 66%, #d89c3c 90%, #0000 !important;
-  --_x4: conic-gradient(#4a8b7c, #e0641e 95deg, #c85218 185deg, #d89c3c 275deg, #4a8b7c) !important;
+  --ag-prism-cobalt: #cf865c !important;
+  --ag-prism-iris: #dc9c6b !important;
+  --ag-prism-coral: #d4a878 !important;
+  --ag-prism-amber: #bfa07a !important;
+  --_ps: #cf865c, #dc9c6b 34%, #d4a878 68%, #bfa07a 92%, #0000 !important;
+  --_x4: conic-gradient(#cf865c, #dc9c6b 95deg, #d4a878 190deg, #bfa07a 280deg, #cf865c) !important;
 }
 html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
-  filter: url(#adastra-prism-rhine) saturate(1.16) brightness(1.03) !important;
+  filter: url(#adastra-prism-rhine) !important;
 }
 
-/* Style 4: RL-04 ENERGY WELL (stasis) */
+/* Style 4: RL-04 ENERGY WELL (stasis) - Luminous Restrained Copper-Amber, Zero Muddy Brown */
 html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
 html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
-  --ag-prism-cobalt: #f7bf78 !important;
-  --ag-prism-iris: #eb7626 !important;
-  --ag-prism-coral: #d95d1e !important;
-  --ag-prism-amber: #f4a853 !important;
-  --_ps: #fff4e8, #f7bf78 24%, #eb7626 52%, #d95d1e 76%, #f4a853 92%, #0000 !important;
-  --_x4: conic-gradient(#f7bf78, #eb7626 95deg, #d95d1e 185deg, #f4a853 275deg, #f7bf78) !important;
+  --ag-prism-cobalt: #d99062 !important;
+  --ag-prism-iris: #e2a46f !important;
+  --ag-prism-coral: #cc7f54 !important;
+  --ag-prism-amber: #e0b47c !important;
+  --_ps: #f8efe4e0, #d99062 24%, #e2a46f 52%, #cc7f54 76%, #e0b47c 92%, #0000 !important;
+  --_x4: conic-gradient(#d99062, #e2a46f 95deg, #cc7f54 185deg, #e0b47c 275deg, #d99062) !important;
 }
 html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
-  filter: url(#adastra-prism-stasis) saturate(1.22) brightness(1.05) !important;
+  filter: url(#adastra-prism-stasis) brightness(1.04) !important;
 }
 
-/* Style 5: GI-DB PRESERVER MONOCHROME (monochrome) */
+/* Style 5: GI-DB PRESERVER MONOCHROME (monochrome) - Clean Silvery Ash-Gray, Zero Dirty Charcoal Cast */
 html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
 html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
-  --ag-prism-cobalt: #5a5a5a !important;
-  --ag-prism-iris: #2a2a2a !important;
-  --ag-prism-coral: #7a7a7a !important;
-  --ag-prism-amber: #a8a8a8 !important;
-  --_ps: #5a5a5a, #2a2a2a 32%, #7a7a7a 66%, #a8a8a8 90%, #0000 !important;
-  --_x4: conic-gradient(#262626, #666666 120deg, #b8b8b8 230deg, #404040 310deg, #262626) !important;
-  --_rr: conic-gradient(#262626, #666666 120deg, #b8b8b8 230deg, #404040 310deg, #262626) !important;
-  --_rb: linear-gradient(#2a2a2a, #666666, #a8a8a8) !important;
+  --ag-prism-cobalt: #8f8f8f !important;
+  --ag-prism-iris: #6b6b6b !important;
+  --ag-prism-coral: #a8a8a8 !important;
+  --ag-prism-amber: #c8c8c8 !important;
+  --_ps: #8f8f8f, #6b6b6b 32%, #a8a8a8 66%, #c8c8c8 90%, #0000 !important;
+  --_x4: conic-gradient(#646464, #969696 120deg, #cccccc 230deg, #7a7a7a 310deg, #646464) !important;
+  --_rr: conic-gradient(#646464, #969696 120deg, #cccccc 230deg, #7a7a7a 310deg, #646464) !important;
+  --_rb: linear-gradient(#6b6b6b, #969696, #c8c8c8) !important;
 }
 html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
-  filter: grayscale(1) contrast(1.08) brightness(0.94) !important;
+  filter: grayscale(1) brightness(1.22) contrast(0.88) !important;
 }
 
-/* Style 6: ARC-01 FRISTON CATHODE (cathode) */
+/* Style 6: ARC-01 FRISTON CATHODE (cathode) - Clean Phosphor Silver-White */
 html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
 html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
-  --ag-prism-cobalt: #e6e6e6 !important;
-  --ag-prism-iris: #a6a6a6 !important;
-  --ag-prism-coral: #d0d0d0 !important;
-  --ag-prism-amber: #ffffff !important;
-  --_ps: #ffffffeb, #e6e6e6 26%, #a6a6a6 54%, #d0d0d0 78%, #ffffff 92%, #0000 !important;
-  --_x4: conic-gradient(#787878, #d4d4d4 120deg, #ffffff 230deg, #9a9a9a 310deg, #787878) !important;
-  --_rr: conic-gradient(#787878, #d4d4d4 120deg, #ffffff 230deg, #9a9a9a 310deg, #787878) !important;
-  --_rb: linear-gradient(#9a9a9a, #d4d4d4, #ffffff) !important;
+  --ag-prism-cobalt: #dcdcdc !important;
+  --ag-prism-iris: #aeaeae !important;
+  --ag-prism-coral: #c8c8c8 !important;
+  --ag-prism-amber: #f2f2f2 !important;
+  --_ps: #f5f5f5e6, #dcdcdc 26%, #aeaeae 54%, #c8c8c8 78%, #f2f2f2 92%, #0000 !important;
+  --_x4: conic-gradient(#888888, #cccccc 120deg, #f2f2f2 230deg, #a6a6a6 310deg, #888888) !important;
+  --_rr: conic-gradient(#888888, #cccccc 120deg, #f2f2f2 230deg, #a6a6a6 310deg, #888888) !important;
+  --_rb: linear-gradient(#a6a6a6, #cccccc, #f2f2f2) !important;
 }
 html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
-  filter: grayscale(1) contrast(1.18) brightness(1.14) !important;
+  filter: grayscale(1) brightness(1.12) contrast(0.98) !important;
 }
