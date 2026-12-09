@@ -65,3 +65,53 @@ html[data-astra-engine="on"] :is([data-agy-capsule-main], [data-agy-capsule-suba
 html[data-astra-engine="on"][data-astra-dark="1"] :is([data-agy-capsule-main], [data-agy-capsule-subagent]) {
   color-scheme: dark;
 }
+
+/* 3. Unified Composer Bottom-Bar Docking (Move AGY Capsule beside Antigrative Dashboard in the lower row) */
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] {
+  overflow: visible !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] [data-agy-capsule-main] {
+  display: inline-flex !important;
+  position: absolute !important;
+  left: var(--astra-dock-left, 24px) !important;
+  bottom: var(--astra-dock-bottom, 10px) !important;
+  height: var(--astra-dock-h, 26px) !important;
+  align-items: center !important;
+  z-index: 6 !important;
+  pointer-events: auto !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] [data-agy-capsule-main]::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin-left: 8px;
+  background: var(--astra-line);
+  opacity: 0.85;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar)[data-own-row="true"] {
+  padding-left: calc(var(--astra-capsule-dock-w, 84px) + 28px) !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] .agy-composer-footer button[data-deck-turbo-collapsed="true"] {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 4px 8px !important;
+  gap: 5px !important;
+  justify-content: flex-start !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] .agy-composer-footer button[data-deck-turbo-collapsed="true"] > :not(:first-child) {
+  display: inline-flex !important;
+}
+
+html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] .agy-composer-footer button[data-deck-turbo-collapsed="true"] > svg:first-child {
+  width: 14px !important;
+  height: 14px !important;
+}

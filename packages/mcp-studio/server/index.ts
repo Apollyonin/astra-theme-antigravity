@@ -22,6 +22,7 @@ import {
 } from './config-store.js';
 import { checkForUpdates, STUDIO_VERSION } from './update-checker.js';
 import { installLatestUpdate } from './updater.js';
+import { installDataDisplayPack } from './companions.js';
 
 const APP_URI = 'ui://ad-astra/studio.html';
 const SERVER_INFO = { name: 'ad-astra-studio', version: STUDIO_VERSION };
@@ -180,6 +181,18 @@ const TOOLS = [
     },
     _meta: META_APP_ONLY,
   },
+  {
+    name: 'ad_astra_install_data_display_pack',
+    title: 'Install & Adapt Data Display Optimization Pack (App Only)',
+    description:
+      'App-only tool that downloads and installs AGY Capsule and Antigrative Dashboard from their official GitHub releases and automatically enables Ad Astra telemetry fusion.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+      additionalProperties: false,
+    },
+    _meta: META_APP_ONLY,
+  },
 ];
 
 function resolveStudioHtmlPath(): string {
@@ -324,6 +337,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         ? args.channel
         : (readConfig().updateChannel ?? 'stable');
     const result = await installLatestUpdate({ force, channel });
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(result),
+        },
+      ],
+      structuredContent: result,
+    };
+  }
+
+  if (name === 'ad_astra_install_data_display_pack') {
+    const result = await installDataDisplayPack();
     return {
       content: [
         {

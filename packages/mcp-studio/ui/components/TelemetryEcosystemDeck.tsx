@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { DEFAULT_TELEMETRY_CONFIG, type TelemetryConfig } from '@ad-astra/design-tokens';
-import type { CompanionPluginStatus } from '../hooks/useFlightControl';
+import type { CompanionPluginStatus, DataPackInstallResult } from '../hooks/useFlightControl';
 import type { StudioStrings } from '../i18n/translations';
 
 export interface TelemetryEcosystemDeckProps {
@@ -9,10 +9,12 @@ export interface TelemetryEcosystemDeckProps {
   readonly highlighted: boolean;
   readonly canMessage: boolean;
   readonly saving: boolean;
+  readonly installingDataPack: boolean;
+  readonly dataPackResult: DataPackInstallResult | null;
   readonly t: StudioStrings;
   readonly onUpdateTelemetry: (next: TelemetryConfig, label: string) => void;
-  readonly onOpenUrl: (url: string, label: string) => void;
-  readonly onAskAiInstall: (companion: CompanionPluginStatus) => void;
+  readonly onInstallDataPack: () => void;
+  readonly onAskAiInstallDataPack: () => void;
 }
 
 const PULSE_KEYS: ReadonlyArray<keyof Omit<TelemetryConfig, 'unifyEnabled'>> = [
@@ -33,10 +35,12 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
   highlighted,
   canMessage,
   saving,
+  installingDataPack,
+  dataPackResult,
   t,
   onUpdateTelemetry,
-  onOpenUrl,
-  onAskAiInstall,
+  onInstallDataPack,
+  onAskAiInstallDataPack,
 }: Readonly<TelemetryEcosystemDeckProps>) {
   const cfg: TelemetryConfig = {
     ...DEFAULT_TELEMETRY_CONFIG,
@@ -51,6 +55,19 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
     onUpdateTelemetry(next, t.noticeTelemetryLabel);
   };
 
+  const capsule = companions.find((c) => c.id === 'agy-capsule');
+  const dashboard = companions.find((c) => c.id === 'antigravity-pulse');
+  const bothInstalled = Boolean(capsule?.installed && dashboard?.installed);
+  const anyInstalled = Boolean(capsule?.installed || dashboard?.installed);
+  const needsUpgrade = Boolean(dashboard?.installed && dashboard.supportsNativeApi === false);
+
+  const packBadgeText = bothInstalled
+    ? t.dataPackReadyBadge
+    : anyInstalled
+      ? t.dataPackPartialBadge
+      : t.dataPackNotInstalledBadge;
+  const packBadgeClass = bothInstalled ? 'ok' : anyInstalled ? 'partial' : 'missing';
+
   return (
     <section className={`studio-block ${highlighted ? 'highlighted' : ''}`}>
       <div className="block-head">
@@ -59,6 +76,62 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
           <h2 className="block-title">{t.telemetrySectionTitle}</h2>
         </div>
         <span className="block-readout">{t.telemetrySectionReadout}</span>
+      </div>
+
+      {/* Unified Optional Pack: 《数据显示优化》 */}
+      <div className={`data-pack-card ${bothInstalled ? 'installed' : ''}`}>
+        <div className="data-pack-head">
+          <div>
+            <div className="well-title">{t.dataPackTitle}</div>
+            <div className="well-sub">{t.dataPackSub}</div>
+          </div>
+          <span className={`companion-badge ${packBadgeClass}`}>{packBadgeText}</span>
+        </div>
+
+        <div className="data-pack-versions">
+          <span className={`pack-chip ${capsule?.installed ? 'ok' : ''}`}>
+            AGY Capsule: {capsule?.installed ? `v${capsule.version || 'OK'}` : t.companionMissingBadge}
+          </span>
+          <span className={`pack-chip ${dashboard?.installed ? 'ok' : ''}`}>
+            Antigrative Dashboard: {dashboard?.installed ? `v${dashboard.version || 'OK'}` : t.companionMissingBadge}
+            {dashboard?.installed
+              ? ` · ${dashboard.supportsNativeApi ? t.companionNativeApiBadge : t.companionFallbackApiBadge}`
+              : ''}
+          </span>
+        </div>
+
+        <div className="data-pack-actions">
+          <button
+            type="button"
+            id="studio-install-data-pack-btn"
+            className="btn-charcoal data-pack-btn"
+            disabled={saving || installingDataPack}
+            onClick={onInstallDataPack}
+          >
+            {installingDataPack
+              ? t.dataPackInstallingBtn
+              : bothInstalled && !needsUpgrade
+                ? t.dataPackUpdateBtn
+                : t.dataPackInstallBtn}
+          </button>
+          {canMessage && dataPackResult && !dataPackResult.ok && (
+            <button
+              type="button"
+              className="btn-outline"
+              disabled={saving || installingDataPack}
+              onClick={onAskAiInstallDataPack}
+            >
+              {t.dataPackFallbackAiBtn}
+            </button>
+          )}
+        </div>
+
+        {dataPackResult && (
+          <div className={`data-pack-result ${dataPackResult.ok ? 'ok' : 'err'}`}>
+            {dataPackResult.ok ? `${t.dataPackRestartNote} · ` : ''}
+            {dataPackResult.message}
+          </div>
+        )}
       </div>
 
       <div className="toggle-well">
@@ -125,62 +198,6 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
           </div>
         </div>
       </div>
-
-      {companions.length > 0 && (
-        <div className="companion-wrap">
-          <div className="field-label">{t.companionSectionLabel}</div>
-          <div className="companion-grid">
-            {companions.map((item) => {
-              const needsApiUpgrade = item.id === 'antigravity-pulse' && item.installed && item.supportsNativeApi === false;
-              return (
-                <div key={item.id} className={`companion-card ${item.installed ? 'installed' : ''}`}>
-                  <div className="companion-card-top">
-                    <span className="companion-name">{item.name}</span>
-                    <span className={`companion-badge ${item.installed ? 'ok' : 'missing'}`}>
-                      {item.installed
-                        ? `${t.companionInstalledBadge} ${item.version ? `v${item.version}` : ''}`.trim()
-                        : t.companionMissingBadge}
-                    </span>
-                  </div>
-
-                  {item.id === 'antigravity-pulse' && item.installed && (
-                    <div className={`companion-api-note ${item.supportsNativeApi ? 'native' : 'fallback'}`}>
-                      {item.supportsNativeApi ? t.companionNativeApiBadge : t.companionFallbackApiBadge}
-                    </div>
-                  )}
-
-                  <div className="companion-actions">
-                    <button
-                      type="button"
-                      className="btn-outline companion-btn"
-                      onClick={() => onOpenUrl(item.repoUrl, item.name)}
-                    >
-                      {t.companionOpenRepoBtn}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-outline companion-btn"
-                      onClick={() => onOpenUrl(item.releaseUrl, `${item.name} Releases`)}
-                    >
-                      {t.companionOpenReleaseBtn}
-                    </button>
-                    {canMessage && (!item.installed || needsApiUpgrade) && (
-                      <button
-                        type="button"
-                        className="btn-charcoal companion-btn"
-                        disabled={saving}
-                        onClick={() => onAskAiInstall(item)}
-                      >
-                        {item.installed ? t.companionAskAiUpdateBtn : t.companionAskAiInstallBtn}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </section>
   );
 });

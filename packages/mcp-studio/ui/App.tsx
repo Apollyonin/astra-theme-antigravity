@@ -39,7 +39,10 @@ export function App() {
     setUpdateChannel,
     sendSummaryToChat,
     openExternalUrl,
-    askAiInstallCompanion,
+    installingDataPack,
+    dataPackResult,
+    installDataDisplayPack,
+    askAiInstallDataPack,
   } = useFlightControl();
 
   return (
@@ -155,12 +158,14 @@ export function App() {
           highlighted={focusSection === 'telemetry'}
           canMessage={canMessage}
           saving={saving}
+          installingDataPack={installingDataPack}
+          dataPackResult={dataPackResult}
           t={t}
           onUpdateTelemetry={(nextTelemetry, label) =>
             void updatePatch({ telemetry: nextTelemetry }, label)
           }
-          onOpenUrl={(url, label) => void openExternalUrl(url, label)}
-          onAskAiInstall={(companion) => void askAiInstallCompanion(companion)}
+          onInstallDataPack={() => void installDataDisplayPack()}
+          onAskAiInstallDataPack={() => void askAiInstallDataPack()}
         />
 
         <EpigraphWorkshop
@@ -204,6 +209,7 @@ export function App() {
         onAskAiDeploy={() => void askAiToDeployUpdate()}
         onCopyRepoUrl={() => void copyRepoUrl()}
         onStarRepo={() => void openRepoToStar()}
+        onOpenUrl={(url, label) => void openExternalUrl(url, label)}
         onRefresh={() => void refreshConfig()}
         onResetDefaults={() => void runAction('reset_defaults', t.noticeResetDefaultsLabel)}
         onSendSummary={() => void sendSummaryToChat()}

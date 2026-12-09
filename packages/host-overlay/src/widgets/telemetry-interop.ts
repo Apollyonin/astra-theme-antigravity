@@ -38,6 +38,7 @@ let lastKnownArgs: {
 let readyListenerAttached = false;
 let readyListenerFn: ((ev: Event) => void) | null = null;
 let capturedHostThemeClass: 'dark' | 'light' | null = null;
+let dockRemeasureRaf = 0;
 
 function syncHostPolarityClass(enabled: boolean, preset: PhasePreset, activeCompanion: boolean): void {
   const docEl = document.documentElement;
@@ -317,11 +318,13 @@ function buildCapsuleCompatCss(
   preset: PhasePreset,
   isMainHost: boolean,
   unifyEnabled: boolean,
-  vis: { quota: boolean; context: boolean }
+  vis: { quota: boolean; context: boolean },
+  isBottomDocked: boolean
 ): string {
   const isDark = preset.polarity === 'dark';
   const p = preset.palette;
   const radii = getCornerRadii(preset);
+  const mutedFg = isDark ? 'rgba(242, 236, 224, 0.78)' : p.ink2;
   const popShadow = isDark
     ? '0 16px 38px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04)'
     : '0 12px 30px rgba(24, 26, 31, 0.16)';
@@ -339,6 +342,23 @@ function buildCapsuleCompatCss(
     }
   }
 
+  const dockStripCss = isBottomDocked
+    ? `#deck-metrics-strip{margin:0!important;gap:4px!important;height:26px!important;align-items:center!important;}` +
+      `#deck-metrics-strip.dk-hide-all{display:inline-flex!important;}` +
+      (vis.quota
+        ? `#deck-metrics-strip.dk-hide-quota [data-el="grpQuota"]:not([hidden]){display:inline-flex!important;}` +
+          `#deck-metrics-strip.dk-hide-wk [data-el="pairWk"]:not([hidden]),#deck-metrics-strip.dk-hide-5h [data-el="pair5h"]:not([hidden]){display:inline-flex!important;}` +
+          `#deck-metrics-strip[class*="dk-hide-"] .dk-pill-quota{gap:10px!important;}` +
+          `#deck-metrics-strip.dk-hide-qval [data-el="grpQuota"] .dk-val{display:inline!important;}` +
+          `#deck-metrics-strip.dk-hide-qval [data-el="grpQuota"] .dk-q-pair{gap:4px!important;}`
+        : '') +
+      (vis.context
+        ? `#deck-metrics-strip.dk-hide-ctx [data-el="grpCtx"]:not([hidden]){display:inline-flex!important;}` +
+          `#deck-metrics-strip.dk-hide-cval [data-el="grpCtx"] .dk-val{display:inline!important;}`
+        : '') +
+      `#deck-metrics-strip .dk-pill{padding:3px 5px!important;gap:5px!important;}`
+    : '';
+
   return (
     `:host{` +
       `color-scheme:${preset.polarity} !important;` +
@@ -346,18 +366,21 @@ function buildCapsuleCompatCss(
       `--popover:${p.pop} !important;` +
       `--background:${p.bg} !important;` +
       `--foreground:${p.ink} !important;` +
-      `--muted-foreground:${p.ink2} !important;` +
+      `--muted-foreground:${mutedFg} !important;` +
       `--secondary:${p.bg2} !important;` +
       `--secondary-foreground:${p.ink} !important;` +
       `--border:${p.line} !important;` +
       `--dk-pop-shadow:${popShadow} !important;` +
     `}` +
-    `#deck-metrics-strip{font-family:var(--astra-font-mono,'IBM Plex Mono',monospace) !important;font-variant-numeric:tabular-nums !important;}` +
-    `#deck-metrics-strip .dk-pill{border-radius:${radii.chip} !important;}` +
+    `#deck-metrics-strip{font-family:var(--astra-font-ui,'Space Grotesk','Noto Sans SC',system-ui,sans-serif) !important;font-size:11px !important;line-height:18px !important;font-variant-numeric:tabular-nums !important;color:${p.ink} !important;}` +
+    `#deck-metrics-strip .dk-pill{border-radius:${radii.chip} !important;color:${p.ink} !important;line-height:18px !important;}` +
     `#deck-metrics-strip .dk-pill:hover{background:${p.sideHover} !important;color:${p.ink} !important;}` +
+    `#deck-metrics-strip .dk-q-pair{gap:4px !important;}` +
+    `#deck-metrics-strip .dk-svg{width:13px !important;height:13px !important;color:${mutedFg} !important;}` +
+    `#deck-metrics-strip .dk-val{font-size:11px !important;font-weight:550 !important;color:${p.ink} !important;}` +
     `#deck-metrics-strip .dk-pop{background:${p.pop} !important;color:${p.ink2} !important;border:1px solid ${p.sideBorder} !important;border-radius:${radii.card} !important;box-shadow:${popShadow} !important;}` +
-    `#deck-metrics-strip .dk-val{color:${p.ink} !important;}` +
-    hideCss
+    hideCss +
+    dockStripCss
   );
 }
 
@@ -516,9 +539,40 @@ export function syncTelemetryInterop(
     }
   }
 
+  const clearCardDock = (card: HTMLElement): void => {
+    if (card.hasAttribute('data-astra-bottom-dock')) {
+      card.removeAttribute('data-astra-bottom-dock');
+    }
+    card.style.removeProperty('--astra-dock-bottom');
+    card.style.removeProperty('--astra-dock-left');
+    card.style.removeProperty('--astra-dock-h');
+    card.style.removeProperty('--astra-capsule-dock-w');
+  };
+
+  const dockedCards = new Set<HTMLElement>();
+  const canDockBottom =
+    enabled &&
+    cfg.unifyEnabled &&
+    (eff.capsule.quota || eff.capsule.context) &&
+    (eff.pulse.speed || eff.pulse.cache || eff.pulse.context);
+
+  const syncedCards = new WeakSet<HTMLElement>();
   if (capsuleHosts && capsuleHosts.length > 0) {
     for (let i = 0; i < capsuleHosts.length; i += 1) {
       const host = capsuleHosts[i] as HTMLElement;
+      const isMainHost = host.hasAttribute('data-agy-capsule-main');
+      const card = isMainHost ? (host.closest('.surface-composer-card') as HTMLElement | null) : null;
+      const pulse =
+        card && canDockBottom
+          ? (card.querySelector('[data-ag-pulse-bar="true"][data-own-row="true"], #ag-pulse-status-bar[data-own-row="true"]') as HTMLElement | null)
+          : null;
+      const pulseRect = pulse?.getBoundingClientRect?.();
+      const shouldDock = Boolean(card && pulse && pulseRect && pulseRect.height >= 16);
+      if (shouldDock && card) {
+        dockedCards.add(card);
+        syncedCards.add(card);
+      }
+
       const sr = host.shadowRoot;
       if (!sr) continue;
 
@@ -527,11 +581,48 @@ export function syncTelemetryInterop(
         continue;
       }
 
-      const isMainHost = host.hasAttribute('data-agy-capsule-main');
-      const key = `${preset.id}:${preset.polarity}:${isMainHost ? 1 : 0}:${cfg.unifyEnabled ? 1 : 0}:${eff.capsule.quota ? 1 : 0}${eff.capsule.context ? 1 : 0}`;
-      const cssText = buildCapsuleCompatCss(preset, isMainHost, cfg.unifyEnabled, eff.capsule);
+      const key = `${preset.id}:${preset.polarity}:${isMainHost ? 1 : 0}:${cfg.unifyEnabled ? 1 : 0}:${eff.capsule.quota ? 1 : 0}${eff.capsule.context ? 1 : 0}:${shouldDock ? 1 : 0}`;
+      const cssText = buildCapsuleCompatCss(preset, isMainHost, cfg.unifyEnabled, eff.capsule, shouldDock);
       upsertShadowStyle(sr, CAPSULE_COMPAT_STYLE_ID, key, cssText);
+
+      if (shouldDock && card && pulse && pulseRect) {
+        const cardRect = card.getBoundingClientRect();
+        const strip = sr.getElementById ? sr.getElementById('deck-metrics-strip') : sr.querySelector('#deck-metrics-strip');
+        const stripRect = strip?.getBoundingClientRect?.();
+        const rawW = stripRect ? Math.ceil(stripRect.width) : 0;
+        const capW = rawW > 0 ? Math.max(48, Math.min(260, rawW)) : 84;
+        const dockBottom = Math.max(0, Math.round(cardRect.bottom - pulseRect.bottom));
+        const dockLeft = Math.max(8, Math.round(pulseRect.left - cardRect.left + 10));
+        const dockH = Math.max(22, Math.round(pulseRect.height));
+        if (card.getAttribute('data-astra-bottom-dock') !== '1') {
+          card.setAttribute('data-astra-bottom-dock', '1');
+        }
+        card.style.setProperty('--astra-dock-bottom', `${dockBottom}px`);
+        card.style.setProperty('--astra-dock-left', `${dockLeft}px`);
+        card.style.setProperty('--astra-dock-h', `${dockH}px`);
+        card.style.setProperty('--astra-capsule-dock-w', `${capW}px`);
+        if (rawW === 0 && !dockRemeasureRaf && typeof window.requestAnimationFrame === 'function') {
+          dockRemeasureRaf = window.requestAnimationFrame(() => {
+            dockRemeasureRaf = 0;
+            if (lastKnownArgs) {
+              syncTelemetryInterop(lastKnownArgs.enabled, lastKnownArgs.preset, lastKnownArgs.telemetry);
+            }
+          });
+        }
+      }
     }
+  }
+
+  try {
+    const allCards = document.querySelectorAll('.surface-composer-card[data-astra-bottom-dock="1"]');
+    for (let i = 0; i < allCards.length; i += 1) {
+      const card = allCards[i] as HTMLElement;
+      if (!syncedCards.has(card) || !dockedCards.has(card)) {
+        clearCardDock(card);
+      }
+    }
+  } catch {
+    // Ignore DOM cleanup errors
   }
 }
 
@@ -539,6 +630,23 @@ export function resetTelemetryInterop(): void {
   lastAppliedThemePreset = null;
   lastAppliedVisibilityKey = null;
   lastKnownArgs = null;
+  if (dockRemeasureRaf && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(dockRemeasureRaf);
+    dockRemeasureRaf = 0;
+  }
+  try {
+    const allCards = document.querySelectorAll('.surface-composer-card[data-astra-bottom-dock="1"]');
+    for (let i = 0; i < allCards.length; i += 1) {
+      const card = allCards[i] as HTMLElement;
+      card.removeAttribute('data-astra-bottom-dock');
+      card.style.removeProperty('--astra-dock-bottom');
+      card.style.removeProperty('--astra-dock-left');
+      card.style.removeProperty('--astra-dock-h');
+      card.style.removeProperty('--astra-capsule-dock-w');
+    }
+  } catch {
+    // Ignore
+  }
   if (readyListenerAttached && readyListenerFn && typeof window.removeEventListener === 'function') {
     window.removeEventListener('antigrative-dashboard:ready', readyListenerFn);
     readyListenerAttached = false;
