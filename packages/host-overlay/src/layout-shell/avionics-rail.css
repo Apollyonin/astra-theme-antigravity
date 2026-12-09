@@ -156,10 +156,10 @@ html[data-astra-engine="on"] [data-astra-module="window-controls"] {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  margin: 5px 8px 5px 4px !important;
+  margin: var(--astra-win-controls-top, 8px) 8px 0 4px !important;
   padding: 0 2px !important;
   align-items: center !important;
-  align-self: center !important;
+  align-self: flex-start !important;
   box-sizing: border-box !important;
 }
 

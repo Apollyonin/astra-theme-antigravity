@@ -1,5 +1,5 @@
 import { HOST_SELECTORS, queryFirst } from './selectors';
-import { getSidebarNav } from './host-adapter';
+import { findSidebarPluginsSection, getSidebarNav } from './host-adapter';
 
 const SHELL_ATTR = 'data-astra-shell';
 const MODULE_ATTR = 'data-astra-module';
@@ -35,6 +35,7 @@ interface CachedNavTags {
   childCount: number;
   firstChild: Element | null;
   lastChild: Element | null;
+  hasPluginsSection: boolean;
   tags: Array<{ el: HTMLElement; tag: string }>;
 }
 const navChildTagCache = new WeakMap<HTMLElement, CachedNavTags>();
@@ -151,6 +152,7 @@ function clearShellAndModuleTags(): void {
   removeRootVar('--astra-aux-top');
   removeRootVar('--astra-aux-header');
   removeRootVar('--astra-titlebar-height');
+  removeRootVar('--astra-win-controls-top');
   if (auxResizeTimer) {
     window.clearTimeout(auxResizeTimer);
     auxResizeTimer = 0;
@@ -965,6 +967,7 @@ interface FloatingTopChromeMatch {
   leftPillEl: HTMLElement | null;
   topActionBtns: Map<HTMLElement, string>;
   clearAncestors: Map<HTMLElement, string>;
+  winControlsTopOffset: number | null;
 }
 
 const TOP_LEFT_KNOWN_SELECTORS =
@@ -1094,8 +1097,49 @@ function collectFloatingTopChrome(
     }
   }
 
+  let winControlsTopOffset: number | null = null;
   if (winControls.groupEl) {
     markTopBandAncestors(winControls.groupEl, winControls.groupEl);
+
+    let sumY = 0;
+    let countY = 0;
+    topActionBtns.forEach((_v, btn) => {
+      const r = btn.getBoundingClientRect();
+      if (r.width >= 24 && r.height >= 24 && r.height <= 42) {
+        sumY += (r.top + r.bottom) / 2;
+        countY += 1;
+      }
+    });
+    if (countY === 0 && topActionBtns.size > 0) {
+      topActionBtns.forEach((_v, btn) => {
+        const r = btn.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          sumY += (r.top + r.bottom) / 2;
+          countY += 1;
+        }
+      });
+    }
+
+    let targetCenterY: number | null = countY > 0 ? sumY / countY : null;
+    if (targetCenterY === null && leftPillEl) {
+      const lr = leftPillEl.getBoundingClientRect();
+      if (lr.height > 0 && lr.height <= 48) {
+        targetCenterY = (lr.top + lr.bottom) / 2;
+      }
+    }
+
+    if (targetCenterY !== null) {
+      const wr = winControls.groupEl.getBoundingClientRect();
+      let curMarginTop = 0;
+      try {
+        const parsed = parseFloat(window.getComputedStyle(winControls.groupEl).marginTop || '0');
+        if (Number.isFinite(parsed)) curMarginTop = parsed;
+      } catch {
+        curMarginTop = 0;
+      }
+      const naturalTop = wr.top - curMarginTop;
+      winControlsTopOffset = Math.max(-8, Math.min(20, Math.round(targetCenterY - 15 - naturalTop)));
+    }
   }
 
   if (!titlebarShell || winControls.groupEl) {
@@ -1187,7 +1231,7 @@ function collectFloatingTopChrome(
     }
   }
 
-  return { leftPillEl, topActionBtns, clearAncestors };
+  return { leftPillEl, topActionBtns, clearAncestors, winControlsTopOffset };
 }
 
 function computeTopControlBottom(
@@ -1517,6 +1561,7 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
     cached.firstChild === firstChild &&
     cached.lastChild === lastChild &&
     cached.tags.length > 0 &&
+    (cached.hasPluginsSection || !findSidebarPluginsSection(nav)) &&
     cached.tags.every((t) => t.el.isConnected && t.el.getAttribute(MODULE_ATTR) === t.tag)
   ) {
     for (let i = 0; i < cached.tags.length; i += 1) {
@@ -1596,10 +1641,34 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
     }
   }
 
+  const pluginsSection = findSidebarPluginsSection(nav);
+  if (pluginsSection && !desiredModules.has(pluginsSection)) {
+    pushTag(pluginsSection, 'parked-native');
+    if (pluginsSection.parentElement === nav) {
+      const idx = children.indexOf(pluginsSection);
+      const adj = [
+        idx > 0 ? children[idx - 1] : null,
+        idx >= 0 && idx + 1 < children.length ? children[idx + 1] : null,
+      ];
+      for (let a = 0; a < adj.length; a += 1) {
+        const sib = adj[a];
+        if (
+          sib &&
+          !desiredModules.has(sib) &&
+          !sib.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
+          (sib.getAttribute(MODULE_ATTR) === 'parked-spacer' || sib.getBoundingClientRect().height <= 4)
+        ) {
+          pushTag(sib, 'parked-spacer');
+        }
+      }
+    }
+  }
+
   navChildTagCache.set(nav, {
     childCount: children.length,
     firstChild,
     lastChild,
+    hasPluginsSection: Boolean(pluginsSection),
     tags: resolvedTags,
   });
 }
@@ -2173,6 +2242,12 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   reconcileAttribute(SHELL_ATTR, desiredShells);
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
+
+  if (floatingChrome.winControlsTopOffset !== null) {
+    setRootVarIfChanged('--astra-win-controls-top', `${floatingChrome.winControlsTopOffset}px`);
+  } else {
+    removeRootVar('--astra-win-controls-top');
+  }
 
   if (!options?.skipUnchangedGeometry || now - lastSidebarTaskSyncTs >= 240) {
     syncSidebarTaskStatuses(true, nav);

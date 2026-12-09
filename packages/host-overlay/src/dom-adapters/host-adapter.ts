@@ -16,6 +16,86 @@ export function getSidebarNav(): HTMLElement | null {
   return queryFirst(HOST_SELECTORS.sidebarNav);
 }
 
+const PLUGINS_HEADING_RX = /^(plugins|插件|已安装插件|plugin\s*hub)$/i;
+const PLUGINS_HEADING_OR_OPT_RX = /^(plugins|插件|已安装插件|plugin\s*hub|more\s*options|plugins\s*options|options\s*for|更多选项)$/i;
+
+function isSafePluginsSection(el: HTMLElement, rootNav: HTMLElement): boolean {
+  if (el === rootNav || el === document.body || el === document.documentElement) {
+    return false;
+  }
+  if (el.closest('[data-testid="conversation-list-sidebar"]')) {
+    return false;
+  }
+  if (
+    el.querySelector(
+      '[data-testid="conversation-list-sidebar"], div[data-testid="conversation-row-sidebar"], [data-testid="sidebar-navigation-items"], a[data-testid="new-conversation-button"], [data-testid="settings-button"]'
+    )
+  ) {
+    return false;
+  }
+
+  const actions = el.querySelectorAll('a, button, [role="button"]');
+  for (let i = 0; i < actions.length; i += 1) {
+    const act = actions[i];
+    if (!(act instanceof HTMLElement)) continue;
+    if (act.getAttribute('aria-haspopup') === 'menu') continue;
+    const text = (act.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text) continue;
+    if (!PLUGINS_HEADING_OR_OPT_RX.test(text)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function findSidebarPluginsSection(nav?: HTMLElement | null): HTMLElement | null {
+  const rootNav = nav || getSidebarNav();
+  if (!rootNav) return null;
+
+  // Pass A: Explicit sidebar plugin container testids
+  const explicitMatches = rootNav.querySelectorAll(
+    '[data-testid*="sidebar-plugin"], [data-testid*="plugin-section"], [data-testid*="plugins-section"], [data-testid*="plugin-hub"]'
+  );
+  for (let i = 0; i < explicitMatches.length; i += 1) {
+    const el = explicitMatches[i];
+    if (el instanceof HTMLElement && isSafePluginsSection(el, rootNav)) {
+      return el;
+    }
+  }
+
+  // Pass B: Leaf-like "Plugins" / "插件" section header inside sidebar (Antigravity 2.39.0)
+  const headingCandidates = rootNav.querySelectorAll('h2, h3, span, div, p, button');
+  for (let i = 0; i < headingCandidates.length; i += 1) {
+    const node = headingCandidates[i];
+    if (!(node instanceof HTMLElement)) continue;
+    if (node.children.length > 2) continue;
+    if (node.closest('[data-testid="sidebar-navigation-items"], [data-testid="conversation-list-sidebar"]')) {
+      continue;
+    }
+    const txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!PLUGINS_HEADING_RX.test(txt)) continue;
+
+    let cur: HTMLElement | null = node.parentElement;
+    let best: HTMLElement | null = null;
+    while (cur && cur !== rootNav && cur !== document.body && cur !== document.documentElement) {
+      if (
+        cur.querySelector(
+          '[data-testid="conversation-list-sidebar"], div[data-testid="conversation-row-sidebar"], [data-testid="sidebar-navigation-items"], a[data-testid="new-conversation-button"], [data-testid="settings-button"]'
+        )
+      ) {
+        break;
+      }
+      if (isSafePluginsSection(cur, rootNav)) {
+        best = cur;
+      }
+      cur = cur.parentElement;
+    }
+    if (best) return best;
+  }
+
+  return null;
+}
+
 export function getMainWorkspace(): HTMLElement | null {
   const directMain = document.querySelector('main');
   if (directMain instanceof HTMLElement) return directMain;
