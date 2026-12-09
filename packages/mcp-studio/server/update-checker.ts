@@ -1,7 +1,7 @@
 import type { UpdateChannel } from '@ad-astra/design-tokens';
 
 export type { UpdateChannel };
-export const STUDIO_VERSION = '1.1.5';
+export const STUDIO_VERSION = '1.1.6';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 

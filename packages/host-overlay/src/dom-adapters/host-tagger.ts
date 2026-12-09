@@ -9,7 +9,6 @@ const USER_BUBBLE_ATTR = 'data-astra-user-bubble';
 const WIN_BTN_ATTR = 'data-astra-win-btn';
 const TOP_CHROME_CLEAR_ATTR = 'data-astra-top-chrome-clear';
 const TOP_ACTION_ATTR = 'data-astra-top-action';
-const PILL_INSET_ATTR = 'data-astra-pill-inset';
 const LOGIN_BTN_ATTR = 'data-astra-login-btn';
 const LOGIN_TITLE_ATTR = 'data-astra-login-title';
 const LOGIN_HELP_ATTR = 'data-astra-login-help';
@@ -141,7 +140,6 @@ function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${LOGIN_HELP_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_HELP_ATTR));
   document.querySelectorAll(`[${TOP_CHROME_CLEAR_ATTR}]`).forEach((el) => el.removeAttribute(TOP_CHROME_CLEAR_ATTR));
   document.querySelectorAll(`[${TOP_ACTION_ATTR}]`).forEach((el) => el.removeAttribute(TOP_ACTION_ATTR));
-  document.querySelectorAll(`[${PILL_INSET_ATTR}]`).forEach((el) => el.removeAttribute(PILL_INSET_ATTR));
   document.documentElement.removeAttribute('data-astra-view');
   document.documentElement.removeAttribute('data-astra-has-aux');
   removeRootVar('--astra-deck-top');
@@ -183,7 +181,6 @@ function clearAllTags(): void {
   document.querySelectorAll(`[${WIN_BTN_ATTR}]`).forEach((el) => el.removeAttribute(WIN_BTN_ATTR));
   document.querySelectorAll(`[${TOP_CHROME_CLEAR_ATTR}]`).forEach((el) => el.removeAttribute(TOP_CHROME_CLEAR_ATTR));
   document.querySelectorAll(`[${TOP_ACTION_ATTR}]`).forEach((el) => el.removeAttribute(TOP_ACTION_ATTR));
-  document.querySelectorAll(`[${PILL_INSET_ATTR}]`).forEach((el) => el.removeAttribute(PILL_INSET_ATTR));
   document.querySelectorAll(`[${TASK_INDICATOR_ATTR}]`).forEach((el) => el.removeAttribute(TASK_INDICATOR_ATTR));
   document.querySelectorAll(`[${TASK_ROW_STATUS_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_STATUS_ATTR));
   document.querySelectorAll(`[${TASK_ROW_FALLBACK_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_FALLBACK_ATTR));
@@ -968,7 +965,6 @@ interface FloatingTopChromeMatch {
   leftPillEl: HTMLElement | null;
   topActionBtns: Map<HTMLElement, string>;
   clearAncestors: Map<HTMLElement, string>;
-  pillInsets: Map<HTMLElement, string>;
 }
 
 const TOP_LEFT_KNOWN_SELECTORS =
@@ -991,8 +987,8 @@ function collectFloatingTopChrome(
 ): FloatingTopChromeMatch {
   const topActionBtns = new Map<HTMLElement, string>();
   const clearAncestors = new Map<HTMLElement, string>();
-  const pillInsets = new Map<HTMLElement, string>();
   let leftPillEl: HTMLElement | null = null;
+  const winW = window.innerWidth || 1280;
 
   const markTopBandAncestors = (startEl: HTMLElement | null, skipEl?: HTMLElement | null): void => {
     let cur = startEl ? startEl.parentElement : null;
@@ -1004,7 +1000,7 @@ function collectFloatingTopChrome(
     ) {
       if ((split && cur.contains(split)) || (titlebarShell && cur === titlebarShell)) break;
       const r = cur.getBoundingClientRect();
-      if (r.height > 0 && r.height <= 58 && r.top >= -4 && r.top <= 16 && cur !== skipEl) {
+      if (r.height > 0 && r.height <= 64 && r.top >= -4 && r.top <= 20 && cur !== skipEl) {
         clearAncestors.set(cur, '1');
       }
       cur = cur.parentElement;
@@ -1012,7 +1008,6 @@ function collectFloatingTopChrome(
   };
 
   if (!titlebarShell) {
-    const winW = window.innerWidth || 1280;
     const allInteractives = document.querySelectorAll('button, [role="button"], a');
 
     const leftMaxRight = Math.min(440, winW * 0.45);
@@ -1068,9 +1063,6 @@ function collectFloatingTopChrome(
           gr.top <= 16
         ) {
           leftPillEl = lca;
-          if (gr.top <= 2 && gr.height >= 36) {
-            pillInsets.set(leftPillEl, 'left');
-          }
           markTopBandAncestors(leftPillEl, leftPillEl);
         }
       }
@@ -1104,13 +1096,98 @@ function collectFloatingTopChrome(
 
   if (winControls.groupEl) {
     markTopBandAncestors(winControls.groupEl, winControls.groupEl);
-    const wr = winControls.groupEl.getBoundingClientRect();
-    if (wr.top <= 2 && wr.height >= 36) {
-      pillInsets.set(winControls.groupEl, 'right');
+  }
+
+  if (!titlebarShell || winControls.groupEl) {
+    const maybeClearTopRightBackdrop = (el: Element | null): void => {
+      if (!(el instanceof HTMLElement)) return;
+      if (
+        el === document.documentElement ||
+        el === document.body ||
+        el.id === 'root' ||
+        el === split ||
+        el === titlebarShell ||
+        el === winControls.groupEl ||
+        el === leftPillEl ||
+        isAdAstraOwnElement(el) ||
+        winControls.buttons.has(el) ||
+        topActionBtns.has(el)
+      ) {
+        return;
+      }
+      if (split && split.contains(el)) return;
+      if (leftPillEl && leftPillEl.contains(el)) return;
+      const tag = (el.tagName || '').toUpperCase();
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'SVG' || tag === 'PATH') return;
+      if (el.getAttribute('role') === 'button') return;
+
+      const r = el.getBoundingClientRect();
+      if (
+        r.top >= -4 &&
+        r.top <= 20 &&
+        r.bottom <= 64 &&
+        r.right >= winW - 12 &&
+        r.width >= 24 &&
+        r.width <= 360 &&
+        r.height >= 16 &&
+        r.height <= 64
+      ) {
+        clearAncestors.set(el, '1');
+      }
+    };
+
+    // 1) Siblings along the window-controls ancestor chain (up to 4 levels)
+    let level: HTMLElement | null = winControls.groupEl;
+    for (let depth = 0; depth < 4 && level; depth += 1) {
+      const parent = level.parentElement;
+      if (!parent || parent === document.documentElement) break;
+      for (let i = 0; i < parent.children.length; i += 1) {
+        maybeClearTopRightBackdrop(parent.children[i]);
+      }
+      if (parent === document.body || parent.id === 'root' || (split && parent.contains(split))) {
+        break;
+      }
+      level = parent;
+    }
+
+    // 2) Direct children of body and #root
+    if (document.body) {
+      for (let i = 0; i < document.body.children.length; i += 1) {
+        maybeClearTopRightBackdrop(document.body.children[i]);
+      }
+    }
+    const rootEl = document.getElementById('root');
+    if (rootEl) {
+      for (let i = 0; i < rootEl.children.length; i += 1) {
+        maybeClearTopRightBackdrop(rootEl.children[i]);
+      }
+    }
+
+    // 3) Probe exact top-right corner stack when elementsFromPoint is available
+    const docAny = document as unknown as {
+      elementsFromPoint?: (x: number, y: number) => Element[];
+    };
+    if (typeof docAny.elementsFromPoint === 'function') {
+      const probes: Array<[number, number]> = [
+        [Math.max(0, winW - 10), 6],
+        [Math.max(0, winW - 64), 2],
+        [Math.max(0, winW - 130), 34],
+      ];
+      for (let p = 0; p < probes.length; p += 1) {
+        try {
+          const stack = docAny.elementsFromPoint(probes[p][0], probes[p][1]);
+          if (!Array.isArray(stack)) continue;
+          for (let s = 0; s < stack.length; s += 1) {
+            maybeClearTopRightBackdrop(stack[s]);
+          }
+        } catch {
+          // Ignore probing errors
+        }
+      }
     }
   }
 
-  return { leftPillEl, topActionBtns, clearAncestors, pillInsets };
+  return { leftPillEl, topActionBtns, clearAncestors };
 }
 
 function computeTopControlBottom(
@@ -1165,7 +1242,7 @@ function computeTopControlBottom(
   if (maxBottom <= 0) {
     return 70;
   }
-  return Math.max(40, Math.min(78, Math.round(maxBottom + 6)));
+  return Math.max(44, Math.min(78, Math.round(maxBottom + 6)));
 }
 
 function resolveSplitAndColumns(nav: HTMLElement): {
@@ -1825,7 +1902,6 @@ function detectAndTagLoginScreen(): boolean {
   reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
   reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
   reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
-  reconcileAttribute(PILL_INSET_ATTR, floatingChrome.pillInsets);
   reconcileAttribute(LOGIN_BTN_ATTR, desiredLoginBtns);
   reconcileAttribute(LOGIN_TITLE_ATTR, desiredLoginTitles);
   reconcileAttribute(LOGIN_HELP_ATTR, desiredLoginHelps);
@@ -1878,7 +1954,6 @@ function detectAndTagLoadingScreen(): boolean {
   reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
   reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
   reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
-  reconcileAttribute(PILL_INSET_ATTR, floatingChrome.pillInsets);
   reconcileAttribute(LOGIN_BTN_ATTR, new Map());
   reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
   reconcileAttribute(LOGIN_HELP_ATTR, new Map());
@@ -2095,7 +2170,6 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
   reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
   reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
-  reconcileAttribute(PILL_INSET_ATTR, floatingChrome.pillInsets);
   reconcileAttribute(SHELL_ATTR, desiredShells);
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
