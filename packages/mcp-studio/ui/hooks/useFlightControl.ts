@@ -14,6 +14,17 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { STUDIO_STRINGS, type StudioStrings } from '../i18n/translations';
 
+export interface CompanionPluginStatus {
+  id: 'agy-capsule' | 'antigravity-pulse' | 'obsidian-prism';
+  name: string;
+  installed: boolean;
+  version: string;
+  repoUrl: string;
+  releaseUrl: string;
+  supportsNativeApi?: boolean;
+  recommendedMinVersion?: string;
+}
+
 export interface RuntimeStatus {
   homeDir: string;
   configPath: string;
@@ -23,6 +34,7 @@ export interface RuntimeStatus {
   antigravityVersion: string;
   studioVersion: string;
   updatedAt: string;
+  companions?: CompanionPluginStatus[];
 }
 
 export interface StudioSnapshot {
@@ -86,7 +98,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '1.1.2.1',
+  studioVersion: '1.1.2.2',
   updatedAt: '',
 };
 
@@ -178,7 +190,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.1.2.1' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.1.2.2' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -375,8 +387,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.2.1',
-          latestVersion: status.studioVersion || '1.1.2.1',
+          currentVersion: status.studioVersion || '1.1.2.2',
+          latestVersion: status.studioVersion || '1.1.2.2',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -430,8 +442,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.2.1',
-          latestVersion: status.studioVersion || '1.1.2.1',
+          currentVersion: status.studioVersion || '1.1.2.2',
+          latestVersion: status.studioVersion || '1.1.2.2',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -507,8 +519,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '1.1.2.1',
-        installedVersion: status.studioVersion || '1.1.2.1',
+        previousVersion: status.studioVersion || '1.1.2.2',
+        installedVersion: status.studioVersion || '1.1.2.2',
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -530,7 +542,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '1.1.2.1';
+    const currentVer = status.studioVersion || '1.1.2.2';
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
@@ -653,6 +665,76 @@ export function useFlightControl() {
     setNotice(stringsRef.current.noticeSummarySent);
   }, [activePreset, canMessage, config, locale, status]);
 
+  const openExternalUrl = useCallback(async (url: string, label?: string) => {
+    const app = appRef.current;
+    const suffix = label ? ` (${label})` : '';
+    if (app && connectedRef.current) {
+      try {
+        const res = await app.openLink({ url });
+        if (!res?.isError) {
+          setNotice(`${stringsRef.current.noticeCompanionOpened}${suffix}`);
+          return;
+        }
+      } catch {
+        // Fall through to window.open / clipboard fallback
+      }
+    }
+    try {
+      const popup = window.open(url, '_blank', 'noopener,noreferrer');
+      if (popup) {
+        setNotice(`${stringsRef.current.noticeCompanionOpened}${suffix}`);
+        return;
+      }
+    } catch {
+      // Ignore popup restrictions
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch {
+      // Ignore clipboard failures
+    }
+    setNotice(`${stringsRef.current.noticeCompanionCopied}: ${url}`);
+  }, []);
+
+  const askAiInstallCompanion = useCallback(
+    async (companion: CompanionPluginStatus) => {
+      const app = appRef.current;
+      if (!app || !canMessage) return;
+      const isUpgrade = companion.installed;
+      const text =
+        locale === 'zh'
+          ? [
+              `[Ad Astra 生态协同请求 // ${companion.name}]`,
+              isUpgrade
+                ? `请帮我从官方仓库把本地 ${companion.name} 插件（当前 v${companion.version || 'unknown'}）升级到最新版${companion.recommendedMinVersion ? `（建议 >= v${companion.recommendedMinVersion}）` : ''}：`
+                : `请帮我从官方仓库下载并安装 ${companion.name} 插件（仅从官方渠道安装，不修改其源码）：`,
+              `- 官方仓库: ${companion.repoUrl}`,
+              `- Releases 下载: ${companion.releaseUrl}`,
+              `- 本地插件目录: ~/.gemini/config/plugins/${companion.id}`,
+              '请按官方仓库 README 中的安装/更新脚本安全部署并保持原仓库文件未被篡改。',
+            ].join('\n')
+          : [
+              `[Ad Astra Companion Request // ${companion.name}]`,
+              isUpgrade
+                ? `Please help upgrade my local ${companion.name} plugin (currently v${companion.version || 'unknown'}) from its official repository${companion.recommendedMinVersion ? ` (recommended >= v${companion.recommendedMinVersion})` : ''}:`
+                : `Please help install ${companion.name} from its official repository (do not alter its source code):`,
+              `- Official Repo: ${companion.repoUrl}`,
+              `- Releases: ${companion.releaseUrl}`,
+              `- Local Plugin Dir: ~/.gemini/config/plugins/${companion.id}`,
+              'Follow the official repository README install/update steps cleanly.',
+            ].join('\n');
+
+      await app.sendMessage({
+        role: 'user',
+        content: [{ type: 'text', text }],
+      });
+      setNotice(`${stringsRef.current.noticeCompanionPromptSent} (${companion.name})`);
+    },
+    [canMessage, locale]
+  );
+
   return {
     config,
     locale,
@@ -683,5 +765,7 @@ export function useFlightControl() {
     updateChannel,
     setUpdateChannel,
     sendSummaryToChat,
+    openExternalUrl,
+    askAiInstallCompanion,
   };
 }

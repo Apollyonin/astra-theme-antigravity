@@ -28,6 +28,7 @@ import { ScheduleWatcher } from './theme-engine/schedule-watcher';
 import { AstraStateStore, type ActivityOverride } from './theme-engine/state';
 import { refreshStageClock, syncEmptyHero, syncSidebarCrest, syncStageLayer } from './widgets/stage-and-chrome';
 import { resetObsidianPrismInterop, syncObsidianPrismInterop } from './widgets/prism-interop';
+import { resetTelemetryInterop, syncTelemetryInterop } from './widgets/telemetry-interop';
 import { mountOrUpdateTopbarBadge, resetTopbarBadgeCache } from './widgets/topbar-badge';
 import { syncLoginHud, syncVintageDecks } from './widgets/vintage-decks';
 
@@ -165,6 +166,7 @@ class AdAstraRuntime {
     this.lastPrismPresetId = '';
     this.prismResizePulse = false;
     resetObsidianPrismInterop();
+    resetTelemetryInterop();
     document.documentElement.classList.remove('adastra-interacting');
     document.documentElement.classList.remove('adastra-unfocused');
     document.documentElement.removeAttribute('data-astra-login-state');
@@ -253,6 +255,7 @@ class AdAstraRuntime {
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
     safeRun('prismRimSync', () => this.notifyPrismRimRadiusChange(cfg.enabled, preset.id));
     safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
+    safeRun('telemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
     if (withWave && cfg.enabled) {
@@ -448,7 +451,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.1.2.1',
+      version: '1.1.2.2',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -783,6 +786,7 @@ class AdAstraRuntime {
       safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
       safeRun('obsPrismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
+      safeRun('obsTelemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     };
 
     const handleUrgentViewSwitch = (): boolean => {

@@ -91,6 +91,34 @@ export interface StudioStrings {
   epigraphFieldLabel: string;
   epigraphRestore: string;
   epigraphSave: string;
+  // Telemetry Fusion & Companion Ecosystem
+  telemetrySectionTitle: string;
+  telemetrySectionReadout: string;
+  telemetryUnifyTitle: string;
+  telemetryUnifySub: string;
+  noticeTelemetryLabel: string;
+  telemetryPulseGroupLabel: string;
+  telemetryCapsuleGroupLabel: string;
+  telemetryModules: {
+    pulseSpeed: string;
+    pulseCache: string;
+    pulseContext: string;
+    pulseQuota: string;
+    capsuleQuota: string;
+    capsuleContext: string;
+  };
+  companionSectionLabel: string;
+  companionInstalledBadge: string;
+  companionMissingBadge: string;
+  companionNativeApiBadge: string;
+  companionFallbackApiBadge: string;
+  companionOpenRepoBtn: string;
+  companionOpenReleaseBtn: string;
+  companionAskAiInstallBtn: string;
+  companionAskAiUpdateBtn: string;
+  noticeCompanionOpened: string;
+  noticeCompanionCopied: string;
+  noticeCompanionPromptSent: string;
   // Telemetry & Update Checker
   antigravityVerLabel: string;
   overlayAssetsLabel: string;
@@ -240,6 +268,34 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     epigraphFieldLabel: '启动序幕题铭语句',
     epigraphRestore: '恢复阶段默认',
     epigraphSave: '保存至当前阶段',
+    telemetrySectionTitle: '遥测协同与扩展生态',
+    telemetrySectionReadout: 'NON-INVASIVE // FUSION',
+    telemetryUnifyTitle: '双插件智能统合与去重',
+    telemetryUnifySub:
+      '自动协同 Antigrative Dashboard 与 agy-capsule，并同步 6 套主题配色；默认由 Capsule 保留 5h/周额度，Dashboard 专注 TTFT 速率、用量与上下文窗口',
+    noticeTelemetryLabel: '遥测协同配置',
+    telemetryPulseGroupLabel: 'Antigrative Dashboard 模块',
+    telemetryCapsuleGroupLabel: 'AGY Capsule 模块',
+    telemetryModules: {
+      pulseSpeed: 'TTFT 与速率',
+      pulseCache: '用量与缓存',
+      pulseContext: '上下文窗口',
+      pulseQuota: '内置额度块',
+      capsuleQuota: '5h/周额度胶囊',
+      capsuleContext: '上下文/速率段',
+    },
+    companionSectionLabel: '推荐协同插件（跳转官方仓库或由 AI 协助安装，零捆绑）',
+    companionInstalledBadge: '已安装',
+    companionMissingBadge: '未安装',
+    companionNativeApiBadge: 'v0.9.25+ 原生接口',
+    companionFallbackApiBadge: '兼容隐藏模式 · 建议升级 v0.9.25+',
+    companionOpenRepoBtn: '官方仓库',
+    companionOpenReleaseBtn: '下载更新',
+    companionAskAiInstallBtn: 'AI 协助安装',
+    companionAskAiUpdateBtn: 'AI 协助升级',
+    noticeCompanionOpened: '已打开官方仓库页面',
+    noticeCompanionCopied: '已复制官方仓库地址',
+    noticeCompanionPromptSent: '已将安装/升级指引发送至对话',
     antigravityVerLabel: 'Antigravity 版本',
     overlayAssetsLabel: '主题资源',
     assetsSynced: '已同步',
@@ -386,6 +442,34 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     epigraphFieldLabel: 'STARTUP EPIGRAPH SENTENCE',
     epigraphRestore: 'RESTORE PHASE DEFAULT',
     epigraphSave: 'SAVE TO ACTIVE PHASE',
+    telemetrySectionTitle: 'Telemetry Fusion & Companion Ecosystem',
+    telemetrySectionReadout: 'NON-INVASIVE // FUSION',
+    telemetryUnifyTitle: 'Smart Telemetry Deduplication & Theme Sync',
+    telemetryUnifySub:
+      'Coordinates Antigrative Dashboard + agy-capsule under all 6 phases; by default Capsule keeps 5h/weekly quota while Dashboard focuses on TTFT speed, usage & context window',
+    noticeTelemetryLabel: 'Telemetry Config',
+    telemetryPulseGroupLabel: 'Antigrative Dashboard Modules',
+    telemetryCapsuleGroupLabel: 'AGY Capsule Modules',
+    telemetryModules: {
+      pulseSpeed: 'TTFT & Speed',
+      pulseCache: 'Token & Cache',
+      pulseContext: 'Context Window',
+      pulseQuota: 'Embedded Quota',
+      capsuleQuota: '5h/Weekly Quota',
+      capsuleContext: 'Context & Speed',
+    },
+    companionSectionLabel: 'Compatible Plugins (official repos only, zero third-party bundling)',
+    companionInstalledBadge: 'INSTALLED',
+    companionMissingBadge: 'NOT INSTALLED',
+    companionNativeApiBadge: 'v0.9.25+ NATIVE API',
+    companionFallbackApiBadge: 'CSS FALLBACK · v0.9.25+ AVAIL',
+    companionOpenRepoBtn: 'Official Repo',
+    companionOpenReleaseBtn: 'Releases',
+    companionAskAiInstallBtn: 'Ask AI Install',
+    companionAskAiUpdateBtn: 'Ask AI Upgrade',
+    noticeCompanionOpened: 'Opened official repository',
+    noticeCompanionCopied: 'Copied official repository URL',
+    noticeCompanionPromptSent: 'Sent companion install/upgrade request to chat',
     antigravityVerLabel: 'Antigravity Version',
     overlayAssetsLabel: 'Overlay Assets',
     assetsSynced: 'SYNCED',

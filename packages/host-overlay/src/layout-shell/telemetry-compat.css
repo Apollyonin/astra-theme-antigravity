@@ -1,0 +1,67 @@
+/* Telemetry Companion Integration Layer (Antigrative Dashboard v0.9.12+ & AGY Capsule)
+ * Non-invasive CSS variable & Shadow ::part() harmonizer; zero edits to external plugin files.
+ */
+
+/* 1. Antigrative Dashboard Zero-!important Token & Shadow ::part() Contract */
+html[data-astra-engine="on"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar, [data-ag-prism-pulse-bar="true"], #ag-prism-pulse-bar) {
+  --pulse-scheme: light;
+  --pulse-page: var(--astra-bg);
+  --pulse-background: var(--astra-bg);
+  --pulse-card: var(--astra-pop-bg);
+  --pulse-card-end: var(--astra-side-elev);
+  --pulse-menu: var(--astra-pop-bg);
+  --pulse-foreground: var(--astra-ink);
+  --pulse-chip: var(--astra-ink);
+  --pulse-muted: var(--astra-ink-2);
+  --pulse-subtle: var(--astra-ink-3);
+  --pulse-label: var(--astra-ink-2);
+  --pulse-border: var(--astra-line);
+  --pulse-separator: var(--astra-line);
+  --pulse-hover: var(--astra-side-hover);
+  --pulse-hover-text: var(--astra-ink);
+  --pulse-control-text: var(--astra-ink);
+  --pulse-accent: var(--astra-accent);
+  --pulse-emphasis: var(--astra-ochre);
+  --pulse-ring: var(--astra-accent);
+  --pulse-font: var(--astra-font-ui, 'Space Grotesk', sans-serif);
+  --pulse-font-mono: var(--astra-font-mono, 'IBM Plex Mono', monospace);
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] :is([data-ag-pulse-bar="true"], #ag-pulse-status-bar, [data-ag-prism-pulse-bar="true"], #ag-prism-pulse-bar) {
+  --pulse-scheme: dark;
+}
+
+html[data-astra-engine="on"] [data-ag-pulse-bar="true"][data-own-row="true"] {
+  border-top-color: var(--astra-line-soft) !important;
+  color: var(--astra-ink);
+}
+
+html[data-astra-engine="on"][data-astra-preset="rhine"] [data-ag-pulse-bar="true"]::part(card) {
+  border-radius: 6px;
+}
+
+html[data-astra-engine="on"][data-astra-preset="rhine"] [data-ag-pulse-bar="true"]::part(chip) {
+  border-radius: 4.5px;
+}
+
+html[data-astra-engine="on"][data-astra-preset="stasis"] [data-ag-pulse-bar="true"]::part(card),
+html[data-astra-engine="on"][data-astra-preset="stasis"] [data-ag-pulse-bar="true"]::part(chip) {
+  border-radius: 4px;
+}
+
+/* 2. AGY Capsule Stable Host Attribute Variable Bridge ([data-agy-capsule-main] & [data-agy-capsule-subagent]) */
+html[data-astra-engine="on"] :is([data-agy-capsule-main], [data-agy-capsule-subagent]) {
+  color-scheme: light;
+  --card: var(--astra-pop-bg);
+  --popover: var(--astra-pop-bg);
+  --background: var(--astra-bg);
+  --foreground: var(--astra-ink);
+  --muted-foreground: var(--astra-ink-2);
+  --secondary: var(--astra-bg-2);
+  --secondary-foreground: var(--astra-ink);
+  --border: var(--astra-line);
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"] :is([data-agy-capsule-main], [data-agy-capsule-subagent]) {
+  color-scheme: dark;
+}

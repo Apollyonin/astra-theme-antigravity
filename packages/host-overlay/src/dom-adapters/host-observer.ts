@@ -6,6 +6,8 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-prism-filters',
   'adastra-prism-dock-compat',
   'adastra-pulse-compat',
+  'adastra-pulse-usage-compat',
+  'adastra-capsule-compat',
   'adastra-topbar-badge-host',
   'adastra-command-deck-host',
   'adastra-utility-pod-host',

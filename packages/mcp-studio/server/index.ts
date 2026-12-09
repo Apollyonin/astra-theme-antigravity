@@ -51,7 +51,7 @@ const TOOLS = [
       properties: {
         focusSection: {
           type: 'string',
-          enum: ['phases', 'medallions', 'schedule', 'epigraph', 'status'],
+          enum: ['phases', 'medallions', 'schedule', 'telemetry', 'epigraph', 'status'],
           description: 'Optional studio section to highlight on open.',
         },
       },
@@ -106,6 +106,18 @@ const TOOLS = [
             nightPreset: { type: 'string', enum: ['lunar', 'starfield', 'rhine', 'stasis', 'monochrome', 'cathode'] },
             dayStartHour: { type: 'number' },
             nightStartHour: { type: 'number' },
+          },
+        },
+        telemetry: {
+          type: 'object',
+          properties: {
+            unifyEnabled: { type: 'boolean' },
+            pulseSpeed: { type: 'boolean' },
+            pulseCache: { type: 'boolean' },
+            pulseContext: { type: 'boolean' },
+            pulseQuota: { type: 'boolean' },
+            capsuleQuota: { type: 'boolean' },
+            capsuleContext: { type: 'boolean' },
           },
         },
         customEpigraphs: {

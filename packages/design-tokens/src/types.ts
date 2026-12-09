@@ -67,6 +67,26 @@ export interface ScheduleConfig {
   nightStartHour: number;
 }
 
+export interface TelemetryConfig {
+  unifyEnabled: boolean;
+  pulseSpeed: boolean;
+  pulseCache: boolean;
+  pulseContext: boolean;
+  pulseQuota: boolean;
+  capsuleQuota: boolean;
+  capsuleContext: boolean;
+}
+
+export const DEFAULT_TELEMETRY_CONFIG: TelemetryConfig = {
+  unifyEnabled: true,
+  pulseSpeed: true,
+  pulseCache: true,
+  pulseContext: true,
+  pulseQuota: false,
+  capsuleQuota: true,
+  capsuleContext: false,
+};
+
 export interface PendingCommand {
   id: string;
   type: 'replay_boot';
@@ -88,6 +108,7 @@ export interface AstraConfig {
   lowPower?: boolean;
   locale?: StudioLocale;
   updateChannel?: UpdateChannel;
+  telemetry?: TelemetryConfig;
   customEpigraphs: Partial<Record<PhaseId, string>>;
   pendingCommand?: PendingCommand | null;
 }
@@ -113,6 +134,7 @@ export const DEFAULT_ASTRA_CONFIG: AstraConfig = {
   lowPower: false,
   locale: 'zh',
   updateChannel: 'stable',
+  telemetry: { ...DEFAULT_TELEMETRY_CONFIG },
   customEpigraphs: {},
   pendingCommand: null,
 };

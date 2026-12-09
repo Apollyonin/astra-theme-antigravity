@@ -1,5 +1,6 @@
 import {
   DEFAULT_ASTRA_CONFIG,
+  DEFAULT_TELEMETRY_CONFIG,
   PHASE_ORDER,
   PRESET_MAP,
   PRESETS,
@@ -90,6 +91,7 @@ export class AstraStateStore {
       density: ov?.density ?? this.baseConfig.density,
       constellation: typeof ov?.constellation === 'boolean' ? ov.constellation : this.baseConfig.constellation,
       lowPower: typeof ov?.lowPower === 'boolean' ? ov.lowPower : Boolean(this.baseConfig.lowPower),
+      telemetry: { ...DEFAULT_TELEMETRY_CONFIG, ...(this.baseConfig.telemetry ?? {}) },
     };
   }
 
@@ -139,6 +141,10 @@ export class AstraStateStore {
       schedule: {
         ...DEFAULT_ASTRA_CONFIG.schedule,
         ...(next.schedule ?? {}),
+      },
+      telemetry: {
+        ...DEFAULT_TELEMETRY_CONFIG,
+        ...(next.telemetry ?? {}),
       },
       customEpigraphs: {
         ...(next.customEpigraphs ?? {}),

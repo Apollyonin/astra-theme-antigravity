@@ -3,6 +3,7 @@ import { FaceplateHeader } from './components/FaceplateHeader';
 import { MedallionRow } from './components/MedallionRow';
 import { PhaseSelectorGrid } from './components/PhaseSelectorGrid';
 import { ScheduleAndDensityDeck } from './components/ScheduleAndDensityDeck';
+import { TelemetryEcosystemDeck } from './components/TelemetryEcosystemDeck';
 import { TelemetryFooter } from './components/TelemetryFooter';
 import { useFlightControl } from './hooks/useFlightControl';
 
@@ -37,6 +38,8 @@ export function App() {
     updateChannel,
     setUpdateChannel,
     sendSummaryToChat,
+    openExternalUrl,
+    askAiInstallCompanion,
   } = useFlightControl();
 
   return (
@@ -144,6 +147,20 @@ export function App() {
             void updatePatch({ constellation: !config.constellation }, t.noticeConstellationLabel)
           }
           onTriggerShockwave={() => void runAction('test_shockwave', t.noticeShockwaveLabel)}
+        />
+
+        <TelemetryEcosystemDeck
+          telemetry={config.telemetry}
+          companions={status.companions}
+          highlighted={focusSection === 'telemetry'}
+          canMessage={canMessage}
+          saving={saving}
+          t={t}
+          onUpdateTelemetry={(nextTelemetry, label) =>
+            void updatePatch({ telemetry: nextTelemetry }, label)
+          }
+          onOpenUrl={(url, label) => void openExternalUrl(url, label)}
+          onAskAiInstall={(companion) => void askAiInstallCompanion(companion)}
         />
 
         <EpigraphWorkshop
