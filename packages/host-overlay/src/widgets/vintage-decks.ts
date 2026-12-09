@@ -1,4 +1,5 @@
 import { RHINE_INFINITY_SVG, type PhasePreset } from '@ad-astra/design-tokens';
+import { findSidebarPluginsSection } from '../dom-adapters/host-adapter';
 import { HOST_SELECTORS, queryFirst } from '../dom-adapters/selectors';
 
 const COMMAND_DECK_HOST_ID = 'adastra-command-deck-host';
@@ -151,16 +152,14 @@ function shouldFilterOutNavItem(el: HTMLElement, rawText: string): boolean {
   return rawText.length === 0;
 }
 
-function collectModuleTabs(): NativeNavItem[] {
-  const container =
-    queryFirst(HOST_SELECTORS.sidebarNavItems) ||
-    queryFirst(HOST_SELECTORS.newChatButton)?.parentElement;
-  if (!container) return [];
+const PLUGINS_GROUP_TITLE_RX = /^(plugins|插件|已安装插件|plugin\s*hub)$/i;
 
-  const candidates = container.querySelectorAll('a, button');
-  const items: NativeNavItem[] = [];
-  const seenLabels = new Set<string>();
-
+function appendTabCandidates(
+  candidates: NodeListOf<Element>,
+  items: NativeNavItem[],
+  seenLabels: Set<string>,
+  skipPluginsHeading: boolean
+): void {
   for (let i = 0; i < candidates.length; i += 1) {
     const el = candidates[i];
     if (!(el instanceof HTMLElement)) continue;
@@ -169,10 +168,15 @@ function collectModuleTabs(): NativeNavItem[] {
 
     const label = cleanShortcutLabel(rawText);
     if (!label || seenLabels.has(label)) continue;
+    if (skipPluginsHeading && PLUGINS_GROUP_TITLE_RX.test(label)) continue;
     seenLabels.add(label);
 
     const img = el.querySelector('img');
     const svg = el.querySelector('svg');
+    const imgSrc =
+      img instanceof HTMLElement
+        ? ((img as { src?: string }).src || img.getAttribute('src') || null)
+        : null;
     const isActive =
       el.getAttribute('aria-selected') === 'true' ||
       el.getAttribute('data-selected') === 'true' ||
@@ -184,8 +188,31 @@ function collectModuleTabs(): NativeNavItem[] {
       label,
       isActive,
       iconSvg: svg instanceof SVGElement ? svg : null,
-      iconImgSrc: img instanceof HTMLImageElement && img.src ? img.src : null,
+      iconImgSrc: imgSrc || null,
     });
+  }
+}
+
+function collectModuleTabs(): NativeNavItem[] {
+  const container =
+    queryFirst(HOST_SELECTORS.sidebarNavItems) ||
+    queryFirst(HOST_SELECTORS.newChatButton)?.parentElement;
+  const pluginsSection = findSidebarPluginsSection();
+  if (!container && !pluginsSection) return [];
+
+  const items: NativeNavItem[] = [];
+  const seenLabels = new Set<string>();
+
+  if (container) {
+    appendTabCandidates(container.querySelectorAll('a, button'), items, seenLabels, false);
+  }
+  if (pluginsSection && pluginsSection !== container) {
+    appendTabCandidates(
+      pluginsSection.querySelectorAll('a, button, [role="button"]'),
+      items,
+      seenLabels,
+      true
+    );
   }
 
   return items;

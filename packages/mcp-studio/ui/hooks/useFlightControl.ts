@@ -50,6 +50,9 @@ export interface UpdateCheckResult {
   bundleAssetSize?: number;
   manifestAssetUrl?: string;
   canDirectInstall?: boolean;
+  mandatory?: boolean;
+  minSupportedVersion?: string;
+  mandatoryReason?: string;
   errorCode?: 'NETWORK_ERROR' | 'RATE_LIMITED' | 'TIMEOUT';
   errorMessage?: string;
 }
@@ -83,11 +86,22 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '1.1.0',
+  studioVersion: '1.1.1',
   updatedAt: '',
 };
 
 const REPO_FALLBACK_URL = 'https://github.com/Apollyonin/astra-theme-antigravity';
+
+function extractToolErrorText(res: unknown): string {
+  if (!res || typeof res !== 'object') return '';
+  const obj = res as { content?: Array<{ type?: string; text?: string }> };
+  if (!Array.isArray(obj.content)) return '';
+  return obj.content
+    .map((item) => (item && typeof item.text === 'string' ? item.text : ''))
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+}
 
 function mergePresets(remote?: readonly PhasePreset[]): PhasePreset[] {
   const base = PRESETS.map((p) => ({ ...p, palette: { ...p.palette } }));
@@ -164,7 +178,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.1.0' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.1.1' }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -198,12 +212,43 @@ export function useFlightControl() {
           name: 'ad_astra_get_config',
           arguments: {},
         });
-        applySnapshot(res.structuredContent);
-        const nextLocale: StudioLocale =
-          (res.structuredContent as Partial<StudioSnapshot> | undefined)?.config?.locale === 'en'
-            ? 'en'
-            : 'zh';
-        setNotice(STUDIO_STRINGS[nextLocale].noticeLinkEstablished);
+        const snap = res.structuredContent as Partial<StudioSnapshot> | undefined;
+        applySnapshot(snap);
+        const nextLocale: StudioLocale = snap?.config?.locale === 'en' ? 'en' : 'zh';
+        const serverVer = snap?.runtimeStatus?.studioVersion;
+        if (serverVer && serverVer !== DEFAULT_STATUS.studioVersion) {
+          setNotice(STUDIO_STRINGS[nextLocale].noticeServerRestartRequired);
+        } else {
+          setNotice(STUDIO_STRINGS[nextLocale].noticeLinkEstablished);
+        }
+
+        const startupChannel: UpdateChannel = snap?.config?.updateChannel === 'beta' ? 'beta' : 'stable';
+        void app
+          .callServerTool({
+            name: 'ad_astra_check_updates',
+            arguments: { channel: startupChannel },
+          })
+          .then((updRes) => {
+            const parsed = updRes.structuredContent as UpdateCheckResult | undefined;
+            if (!parsed || typeof parsed !== 'object') return;
+            const normalized: UpdateCheckResult = {
+              ...parsed,
+              channel: parsed.channel ?? startupChannel,
+            };
+            if (normalized.status === 'update_available') {
+              setUpdateResult(normalized);
+              if (normalized.mandatory) {
+                const s = stringsRef.current;
+                const chText =
+                  normalized.channel === 'beta' ? s.updateChannelBeta : s.updateChannelStable;
+                const verText = normalized.releaseTag || `v${normalized.latestVersion}`;
+                setNotice(`${chText} · ${s.noticeMandatoryUpdate}: ${verText}`);
+              }
+            }
+          })
+          .catch(() => {
+            // Silent background update check failure
+          });
       } catch (err) {
         connectedRef.current = false;
         const msg = err instanceof Error ? err.message : 'Standalone';
@@ -223,6 +268,15 @@ export function useFlightControl() {
           name: 'ad_astra_update_config',
           arguments: patch,
         });
+        const toolErr = res.isError ? extractToolErrorText(res) : '';
+        if (res.isError || !res.structuredContent) {
+          if (/unrecognized|invalid config patch|additional/i.test(toolErr)) {
+            setNotice(stringsRef.current.noticeServerRestartRequired);
+          } else {
+            setNotice(`ERROR: ${toolErr || 'Server rejected config update'}`);
+          }
+          return;
+        }
         applySnapshot(res.structuredContent);
         const nextLocale: StudioLocale =
           patch.locale === 'en' || patch.locale === 'zh'
@@ -230,9 +284,19 @@ export function useFlightControl() {
             : ((res.structuredContent as Partial<StudioSnapshot> | undefined)?.config?.locale === 'en'
                 ? 'en'
                 : 'zh');
-        setNotice(`${STUDIO_STRINGS[nextLocale].noticeApplied} // ${label}`);
+        const snap = res.structuredContent as Partial<StudioSnapshot>;
+        if (snap.runtimeStatus?.studioVersion && snap.runtimeStatus.studioVersion !== DEFAULT_STATUS.studioVersion) {
+          setNotice(STUDIO_STRINGS[nextLocale].noticeServerRestartRequired);
+        } else {
+          setNotice(`${STUDIO_STRINGS[nextLocale].noticeApplied} // ${label}`);
+        }
       } catch (err) {
-        setNotice(`ERROR: ${err instanceof Error ? err.message : String(err)}`);
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/unrecognized|invalid config patch|additional/i.test(msg)) {
+          setNotice(stringsRef.current.noticeServerRestartRequired);
+        } else {
+          setNotice(`ERROR: ${msg}`);
+        }
       } finally {
         setSaving(false);
       }
@@ -263,6 +327,11 @@ export function useFlightControl() {
           name: 'ad_astra_trigger_action',
           arguments: { action },
         });
+        if (res.isError || !res.structuredContent) {
+          const toolErr = extractToolErrorText(res);
+          setNotice(`ERROR: ${toolErr || 'Action failed'}`);
+          return;
+        }
         applySnapshot(res.structuredContent);
         setNotice(`${stringsRef.current.noticeDispatched} // ${label}`);
       } catch (err) {
@@ -306,8 +375,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.0',
-          latestVersion: status.studioVersion || '1.1.0',
+          currentVersion: status.studioVersion || '1.1.1',
+          latestVersion: status.studioVersion || '1.1.1',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -344,8 +413,11 @@ export function useFlightControl() {
           if (resultNormalized.status === 'up_to_date') {
             setNotice(`${parsedChLabel} · ${stringsRef.current.noticeUpToDate} (${verLabel})`);
           } else if (resultNormalized.status === 'update_available') {
+            const statusLabel = resultNormalized.mandatory
+              ? stringsRef.current.noticeMandatoryUpdate
+              : stringsRef.current.noticeUpdateAvailable;
             setNotice(
-              `${parsedChLabel} · ${stringsRef.current.noticeUpdateAvailable}: ${verLabel}${resultNormalized.latestCommitSha ? ` (${resultNormalized.latestCommitSha})` : ''}`
+              `${parsedChLabel} · ${statusLabel}: ${verLabel}${resultNormalized.latestCommitSha ? ` (${resultNormalized.latestCommitSha})` : ''}`
             );
           } else {
             setNotice(
@@ -358,8 +430,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.1.0',
-          latestVersion: status.studioVersion || '1.1.0',
+          currentVersion: status.studioVersion || '1.1.1',
+          latestVersion: status.studioVersion || '1.1.1',
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -435,8 +507,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '1.1.0',
-        installedVersion: status.studioVersion || '1.1.0',
+        previousVersion: status.studioVersion || '1.1.1',
+        installedVersion: status.studioVersion || '1.1.1',
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -458,7 +530,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '1.1.0';
+    const currentVer = status.studioVersion || '1.1.1';
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
@@ -476,6 +548,11 @@ export function useFlightControl() {
             `[${stringsRef.current.updatePromptHeader}]`,
             `请帮我把本地 Ad Astra // LONE TRAIL 从 v${currentVer} 更新/部署至${chTag}最新版 v${targetVer}：`,
             `- 更新通道: ${chTag}`,
+            ...(updateResult?.mandatory
+              ? [
+                  `- 更新级别: 强制更新 (${updateResult.mandatoryReason || stringsRef.current.mandatoryBannerDefaultReason})`,
+                ]
+              : []),
             `- GitHub Release / 仓库地址: ${relUrl}`,
             `- 本地数据目录 (AD_ASTRA_HOME): ${status.homeDir}`,
             `- 配置路径: ${status.configPath}`,
@@ -488,6 +565,11 @@ export function useFlightControl() {
         : [
             `[${stringsRef.current.updatePromptHeader}]`,
             `Please update/deploy local Ad Astra // LONE TRAIL from v${currentVer} to v${targetVer}:`,
+            ...(updateResult?.mandatory
+              ? [
+                  `- Update Level: MANDATORY (${updateResult.mandatoryReason || stringsRef.current.mandatoryBannerDefaultReason})`,
+                ]
+              : []),
             `- GitHub Release / Repo URL: ${relUrl}`,
             `- Local Home (AD_ASTRA_HOME): ${status.homeDir}`,
             `- Config Path: ${status.configPath}`,
@@ -559,7 +641,7 @@ export function useFlightControl() {
     if (!app || !canMessage) return;
     const text = [
       `[${stringsRef.current.summaryHeader} | rev #${config.revision}]`,
-      `Engine: ${config.enabled ? 'ONLINE' : 'BYPASS'} | Phase: ${activePreset.name} (${activePreset.code}) | Locale: ${locale.toUpperCase()}`,
+      `Engine: ${config.enabled ? 'ONLINE' : 'BYPASS'} | Phase: ${activePreset.name} (${activePreset.code}) | Power: ${config.lowPower ? 'ECO' : 'FULL'} | Locale: ${locale.toUpperCase()}`,
       `Schedule: ${config.schedule.enabled ? `${config.schedule.dayStartHour}:00 ${config.schedule.dayPreset} / ${config.schedule.nightStartHour}:00 ${config.schedule.nightPreset}` : 'MANUAL'} | Density: ${config.density}`,
       `Track A ASAR: ${status.asarPatched ? 'Patched' : 'Not Patched'} (${status.antigravityVersion}) | Studio: v${status.studioVersion}`,
     ].join('\n');

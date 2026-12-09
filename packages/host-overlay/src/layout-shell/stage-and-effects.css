@@ -414,6 +414,18 @@ html.adastra-paused .adastra-tv-rollbar,
 html.adastra-paused [data-astra-task-indicator]::before,
 html.adastra-paused [data-astra-task-indicator]::after,
 html.adastra-paused [data-astra-row-badge-fallback="1"]::after,
+html.adastra-unfocused .adastra-stage-ripples .adastra-spin-slow,
+html.adastra-unfocused .adastra-stage-ripples .adastra-spin-rev,
+html.adastra-unfocused .adastra-stage-compass .adastra-compass-outer,
+html.adastra-unfocused .adastra-stage-compass .adastra-compass-inner,
+html.adastra-unfocused .adastra-stage-scanline,
+html.adastra-unfocused .adastra-cm-accent,
+html.adastra-unfocused .adastra-rib-beacon,
+html.adastra-unfocused .adastra-rib-eq i,
+html.adastra-unfocused .adastra-tv-rollbar,
+html.adastra-unfocused [data-astra-task-indicator]::before,
+html.adastra-unfocused [data-astra-task-indicator]::after,
+html.adastra-unfocused [data-astra-row-badge-fallback="1"]::after,
 html.adastra-interacting .adastra-stage-ripples .adastra-spin-slow,
 html.adastra-interacting .adastra-stage-ripples .adastra-spin-rev,
 html.adastra-interacting .adastra-stage-compass .adastra-compass-outer,
@@ -1500,6 +1512,50 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   0% { transform: scale(0.86); opacity: 0.56; }
   48% { transform: scale(1.26); opacity: 0; }
   100% { transform: scale(1.26); opacity: 0; }
+}
+
+html[data-astra-engine="on"][data-astra-power="low"] #adastra-fx-canvas,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-scanline,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-tv-rollbar {
+  display: none !important;
+}
+
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-ripples,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-compass,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-horizon,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-vernier,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-station,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-satellite,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-medallion,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-counter-ring,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-survey-arc,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-tv-testcard {
+  will-change: auto !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-ripples .adastra-spin-slow,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-ripples .adastra-spin-rev,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-compass .adastra-compass-outer,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-compass .adastra-compass-inner,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-scanline,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-cm-accent,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-rib-beacon,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-rib-eq i,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-tv-rollbar,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-eh-rings,
+html[data-astra-engine="on"][data-astra-power="low"] .adastra-eh-stripe {
+  animation: none !important;
+  will-change: auto !important;
+}
+
+/* Under Low-Power Mode, swap heavy glow shadows in wave/wipe transitions for ultra-light CSS GPU fades/slides */
+html[data-astra-engine="on"][data-astra-power="low"] #adastra-phase-wave .adastra-pw-ring,
+html[data-astra-engine="on"][data-astra-power="low"] #adastra-phase-wave .adastra-pw-ring-2,
+html[data-astra-engine="on"][data-astra-power="low"] #adastra-phase-wave .adastra-pw-beam,
+html[data-astra-engine="on"][data-astra-power="low"] #adastra-crt-wipe .adastra-crt-beam-down {
+  box-shadow: none !important;
 }
 
 html[data-astra-engine="on"][data-astra-motion="off"] [data-astra-task-indicator="updated"]::after,

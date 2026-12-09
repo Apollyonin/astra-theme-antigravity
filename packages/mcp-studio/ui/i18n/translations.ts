@@ -23,6 +23,7 @@ export interface StudioStrings {
   noticeCheckingUpdates: string;
   noticeUpToDate: string;
   noticeUpdateAvailable: string;
+  noticeMandatoryUpdate: string;
   noticeUpdateFailed: string;
   noticeLocalOnlyUpdate: string;
   noticeInstallingUpdate: string;
@@ -30,6 +31,7 @@ export interface StudioStrings {
   noticeUpdateInstalledNeedsAsar: string;
   noticeUpdateInstallFailed: string;
   noticeUpdatePromptSent: string;
+  noticeServerRestartRequired: string;
   updatePromptHeader: string;
   noticeReplayBootLabel: string;
   noticeShockwaveLabel: string;
@@ -62,6 +64,11 @@ export interface StudioStrings {
   medallionStateEngaged: string;
   medallionStateStandby: string;
   medallionStateReady: string;
+  lowPowerTitle: string;
+  lowPowerSub: string;
+  lowPowerBadgeOn: string;
+  lowPowerBadgeOff: string;
+  noticeLowPowerLabel: string;
   // Schedule & Density
   scheduleKicker: string;
   scheduleTitle: string;
@@ -98,6 +105,12 @@ export interface StudioStrings {
   updateChecking: string;
   updateUpToDate: string;
   updateAvailable: string;
+  updateMandatoryBadge: string;
+  mandatoryBaselineBadge: string;
+  mandatoryBaselineTitle: string;
+  mandatoryBannerTitle: string;
+  mandatoryBannerDefaultReason: string;
+  mandatoryInstallBtn: string;
   updateError: string;
   updateCheckBtn: string;
   updateInstallBtn: string;
@@ -145,6 +158,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeCheckingUpdates: '正在连接 GitHub 检查最新版本...',
     noticeUpToDate: '版本检查完成 // 已是最新版本',
     noticeUpdateAvailable: '发现可用更新',
+    noticeMandatoryUpdate: '检测到强制更新（建议立即升级）',
     noticeUpdateFailed: '检查更新失败',
     noticeLocalOnlyUpdate: '当前为独立预览模式，请在 Antigravity 中检查更新',
     noticeInstallingUpdate: '正在下载预编译包并校验 SHA-256...',
@@ -152,6 +166,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeUpdateInstalledNeedsAsar: '已更新外置资源与插件；检测到 ASAR 尚未注入，可点击「交由 AI 修复补丁」完成注入',
     noticeUpdateInstallFailed: '本地直装失败，可点击「交由 AI 协助部署」继续',
     noticeUpdatePromptSent: '部署更新指令已发送至 AI 对话',
+    noticeServerRestartRequired: '检测到 Studio 后端为旧版进程，请重启 Antigravity（或在插件管理中重载 Ad Astra Studio）后重试',
     updatePromptHeader: 'Ad Astra 一键更新部署请求',
     noticeReplayBootLabel: '重播 5 阶段序幕',
     noticeShockwaveLabel: '触发冲击波自检',
@@ -196,6 +211,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     medallionStateEngaged: '已启用',
     medallionStateStandby: '待机',
     medallionStateReady: '就绪',
+    lowPowerTitle: '低功耗模式（动效转轻量动画）',
+    lowPowerSub: '关闭全屏 Canvas 粒子与鼠标视差，保留轻量纯 GPU CSS 动画，显著降低 CPU/GPU 占用',
+    lowPowerBadgeOn: 'ECO // 轻量动画',
+    lowPowerBadgeOff: '全效动效',
+    noticeLowPowerLabel: '低功耗模式',
     scheduleKicker: '模块 A // 时序',
     scheduleTitle: '昼夜自动日程',
     scheduleAuto: '自动',
@@ -233,6 +253,13 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateChecking: '正在检查...',
     updateUpToDate: '已是最新版本',
     updateAvailable: '发现新版本',
+    updateMandatoryBadge: '强制更新',
+    mandatoryBaselineBadge: '强制更新基线',
+    mandatoryBaselineTitle:
+      'v1.1.1 为 Antigravity 2.39.0 强制更新基线版本：修复单行悬浮顶栏、Windows 窗口控制按钮、侧栏插件回迁顶栏导轨及低功耗模式',
+    mandatoryBannerTitle: '检测到强制更新',
+    mandatoryBannerDefaultReason: '当前版本与新版 Antigravity 界面存在兼容性变更，请立即升级以确保界面与功能正常。',
+    mandatoryInstallBtn: '立即强制更新',
     updateError: '检查失败',
     updateCheckBtn: '检查更新',
     updateInstallBtn: '一键下载更新',
@@ -277,6 +304,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeCheckingUpdates: 'CHECKING GITHUB FOR UPDATES...',
     noticeUpToDate: 'UP TO DATE // LATEST RELEASE',
     noticeUpdateAvailable: 'UPDATE AVAILABLE',
+    noticeMandatoryUpdate: 'MANDATORY UPDATE REQUIRED',
     noticeUpdateFailed: 'UPDATE CHECK FAILED',
     noticeLocalOnlyUpdate: 'Standalone preview mode — check updates inside Antigravity',
     noticeInstallingUpdate: 'DOWNLOADING PREBUILT BUNDLE & VERIFYING SHA-256...',
@@ -284,6 +312,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeUpdateInstalledNeedsAsar: 'ASSETS & PLUGIN UPDATED — ASAR NOT PATCHED YET; CLICK "ASK AI TO PATCH"',
     noticeUpdateInstallFailed: 'DIRECT INSTALL FAILED — USE "ASK AI TO DEPLOY" AS FALLBACK',
     noticeUpdatePromptSent: 'UPDATE DEPLOYMENT PROMPT SENT TO AI',
+    noticeServerRestartRequired: 'Studio MCP server is running an older build — restart Antigravity (or reload Ad Astra Studio) and retry',
     updatePromptHeader: 'Ad Astra Update & Deploy Request',
     noticeReplayBootLabel: 'Replay 5-Stage Liftoff',
     noticeShockwaveLabel: 'Trigger Shockwave',
@@ -328,6 +357,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     medallionStateEngaged: 'ENGAGED',
     medallionStateStandby: 'STANDBY',
     medallionStateReady: 'READY',
+    lowPowerTitle: 'Low-Power Mode (CSS Animations Only)',
+    lowPowerSub: 'Disables fullscreen Canvas & mouse parallax while keeping lightweight GPU CSS animations to save CPU/GPU',
+    lowPowerBadgeOn: 'ECO // CSS ANIM',
+    lowPowerBadgeOff: 'FULL FX',
+    noticeLowPowerLabel: 'Low-Power Mode',
     scheduleKicker: 'MODULE A // TEMPORAL',
     scheduleTitle: 'Circadian Auto-Schedule',
     scheduleAuto: 'AUTO',
@@ -365,6 +399,14 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateChecking: 'CHECKING...',
     updateUpToDate: 'UP TO DATE',
     updateAvailable: 'UPDATE AVAILABLE',
+    updateMandatoryBadge: 'MANDATORY',
+    mandatoryBaselineBadge: 'MANDATORY BASELINE',
+    mandatoryBaselineTitle:
+      'v1.1.1 is the mandatory baseline for Antigravity 2.39.0: floating topbar, Windows caption controls, sidebar plugins deck & low-power mode',
+    mandatoryBannerTitle: 'MANDATORY UPDATE REQUIRED',
+    mandatoryBannerDefaultReason:
+      'This release includes required compatibility fixes for the latest Antigravity update. Please update now.',
+    mandatoryInstallBtn: 'INSTALL MANDATORY UPDATE',
     updateError: 'CHECK FAILED',
     updateCheckBtn: 'Check Updates',
     updateInstallBtn: 'INSTALL UPDATE',

@@ -1,11 +1,14 @@
 import { HOST_SELECTORS, queryFirst } from './selectors';
-import { getSidebarNav } from './host-adapter';
+import { findSidebarPluginsSection, getSidebarNav } from './host-adapter';
 
 const SHELL_ATTR = 'data-astra-shell';
 const MODULE_ATTR = 'data-astra-module';
 const CRT_MODE_ATTR = 'data-astra-crt-mode';
 const SEND_BTN_ATTR = 'data-astra-send-btn';
 const USER_BUBBLE_ATTR = 'data-astra-user-bubble';
+const WIN_BTN_ATTR = 'data-astra-win-btn';
+const TOP_CHROME_CLEAR_ATTR = 'data-astra-top-chrome-clear';
+const TOP_ACTION_ATTR = 'data-astra-top-action';
 const LOGIN_BTN_ATTR = 'data-astra-login-btn';
 const LOGIN_TITLE_ATTR = 'data-astra-login-title';
 const LOGIN_HELP_ATTR = 'data-astra-login-help';
@@ -32,6 +35,7 @@ interface CachedNavTags {
   childCount: number;
   firstChild: Element | null;
   lastChild: Element | null;
+  hasPluginsSection: boolean;
   tags: Array<{ el: HTMLElement; tag: string }>;
 }
 const navChildTagCache = new WeakMap<HTMLElement, CachedNavTags>();
@@ -135,6 +139,8 @@ function clearShellAndModuleTags(): void {
   document.querySelectorAll(`[${LOGIN_BTN_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_BTN_ATTR));
   document.querySelectorAll(`[${LOGIN_TITLE_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_TITLE_ATTR));
   document.querySelectorAll(`[${LOGIN_HELP_ATTR}]`).forEach((el) => el.removeAttribute(LOGIN_HELP_ATTR));
+  document.querySelectorAll(`[${TOP_CHROME_CLEAR_ATTR}]`).forEach((el) => el.removeAttribute(TOP_CHROME_CLEAR_ATTR));
+  document.querySelectorAll(`[${TOP_ACTION_ATTR}]`).forEach((el) => el.removeAttribute(TOP_ACTION_ATTR));
   document.documentElement.removeAttribute('data-astra-view');
   document.documentElement.removeAttribute('data-astra-has-aux');
   removeRootVar('--astra-deck-top');
@@ -145,6 +151,8 @@ function clearShellAndModuleTags(): void {
   removeRootVar('--astra-monitor-header');
   removeRootVar('--astra-aux-top');
   removeRootVar('--astra-aux-header');
+  removeRootVar('--astra-titlebar-height');
+  removeRootVar('--astra-win-controls-top');
   if (auxResizeTimer) {
     window.clearTimeout(auxResizeTimer);
     auxResizeTimer = 0;
@@ -172,6 +180,9 @@ function clearAllTags(): void {
   lastSidebarTaskSyncTs = 0;
   document.querySelectorAll(`[${SEND_BTN_ATTR}]`).forEach((el) => el.removeAttribute(SEND_BTN_ATTR));
   document.querySelectorAll(`[${USER_BUBBLE_ATTR}]`).forEach((el) => el.removeAttribute(USER_BUBBLE_ATTR));
+  document.querySelectorAll(`[${WIN_BTN_ATTR}]`).forEach((el) => el.removeAttribute(WIN_BTN_ATTR));
+  document.querySelectorAll(`[${TOP_CHROME_CLEAR_ATTR}]`).forEach((el) => el.removeAttribute(TOP_CHROME_CLEAR_ATTR));
+  document.querySelectorAll(`[${TOP_ACTION_ATTR}]`).forEach((el) => el.removeAttribute(TOP_ACTION_ATTR));
   document.querySelectorAll(`[${TASK_INDICATOR_ATTR}]`).forEach((el) => el.removeAttribute(TASK_INDICATOR_ATTR));
   document.querySelectorAll(`[${TASK_ROW_STATUS_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_STATUS_ATTR));
   document.querySelectorAll(`[${TASK_ROW_FALLBACK_ATTR}]`).forEach((el) => el.removeAttribute(TASK_ROW_FALLBACK_ATTR));
@@ -811,21 +822,471 @@ function isSettingsElement(el: Element): boolean {
   return txt === '设置' || txt === 'Settings' || aria === 'Settings' || aria === '设置';
 }
 
-function computeTopControlBottom(): number {
-  let maxBottom = 64;
+interface WindowControlsMatch {
+  buttons: Map<HTMLElement, string>;
+  groupEl: HTMLElement | null;
+  wrapEl: HTMLElement | null;
+}
+
+function collectWindowControlsTags(split: HTMLElement | null): WindowControlsMatch {
+  const buttons = new Map<HTMLElement, string>();
+  const winW = window.innerWidth || 1280;
+  const candidates = document.querySelectorAll('button, [role="button"], a');
+
+  type WinBtnKind = 'minimize' | 'maximize' | 'close';
+  const bestByKind: Partial<Record<WinBtnKind, { el: HTMLElement; right: number }>> = {};
+
+  for (let i = 0; i < candidates.length; i += 1) {
+    const el = candidates[i];
+    if (!(el instanceof HTMLElement)) continue;
+    if (isAdAstraOwnElement(el)) continue;
+    if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
+
+    const rect = el.getBoundingClientRect();
+    if (
+      rect.width < 18 ||
+      rect.width > 68 ||
+      rect.height < 18 ||
+      rect.height > 56 ||
+      rect.top < -2 ||
+      rect.top > 24 ||
+      rect.bottom > 58 ||
+      rect.right < winW - 220
+    ) {
+      continue;
+    }
+
+    const meta = [
+      el.getAttribute('aria-label') || '',
+      el.getAttribute('title') || '',
+      el.getAttribute('data-testid') || '',
+    ]
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!meta) continue;
+
+    let kind: WinBtnKind | null = null;
+    if (/\b(minimize|minimise)\b|最小化/i.test(meta)) {
+      kind = 'minimize';
+    } else if (/\b(maximize|maximise|unmaximize|restore)\b|最大化|还原|向下还原|恢复窗口/i.test(meta)) {
+      kind = 'maximize';
+    } else if ((/\bclose\b|关闭/i.test(meta)) && rect.right >= winW - 72) {
+      kind = 'close';
+    }
+
+    if (!kind) continue;
+    const prev = bestByKind[kind];
+    if (!prev || rect.right >= prev.right) {
+      bestByKind[kind] = { el, right: rect.right };
+    }
+  }
+
+  const found: Array<{ kind: WinBtnKind; el: HTMLElement }> = [];
+  (['minimize', 'maximize', 'close'] as WinBtnKind[]).forEach((k) => {
+    const hit = bestByKind[k];
+    if (hit) found.push({ kind: k, el: hit.el });
+  });
+
+  if (found.length < 2) {
+    return { buttons, groupEl: null, wrapEl: null };
+  }
+
+  for (let i = 0; i < found.length; i += 1) {
+    buttons.set(found[i].el, found[i].kind);
+  }
+
+  let lca: HTMLElement | null = findLowestCommonAncestor(found[0].el, found[1].el);
+  if (lca && found[2]) {
+    lca = findLowestCommonAncestor(lca, found[2].el);
+  }
+
+  let groupEl: HTMLElement | null = null;
+  if (
+    lca &&
+    lca !== document.body &&
+    lca !== document.documentElement &&
+    lca.id !== 'root' &&
+    (!split || !lca.contains(split))
+  ) {
+    const gr = lca.getBoundingClientRect();
+    if (gr.height > 0 && gr.height <= 56 && gr.width <= 260 && gr.top <= 16) {
+      groupEl = lca;
+    }
+  }
+
+  let wrapEl: HTMLElement | null = null;
+  const parent = groupEl?.parentElement ?? null;
+  if (
+    parent &&
+    parent !== document.body &&
+    parent !== document.documentElement &&
+    parent.id !== 'root' &&
+    (!split || !parent.contains(split))
+  ) {
+    const pr = parent.getBoundingClientRect();
+    if (pr.height > 0 && pr.height <= 56 && pr.width <= 380 && pr.top <= 16) {
+      wrapEl = parent;
+    }
+  }
+
+  return { buttons, groupEl, wrapEl };
+}
+
+function resolveTitlebarShell(split: HTMLElement): HTMLElement | null {
+  let titlebarShell =
+    lastTitlebarRef && lastTitlebarRef.isConnected && !lastTitlebarRef.contains(split)
+      ? lastTitlebarRef
+      : null;
+
+  if (!titlebarShell) {
+    const titleSeed =
+      document.querySelector('[data-testid="title-menu-bar"]') ||
+      document.querySelector('[data-testid="title-menu-bar-item"]');
+    const candidate = findOutermostTopRow(
+      titleSeed instanceof HTMLElement ? titleSeed : null,
+      split,
+      6,
+      -2,
+      46
+    );
+    const minFullW = Math.max(240, (window.innerWidth || 800) * 0.5);
+    if (candidate && !candidate.contains(split)) {
+      const cr = candidate.getBoundingClientRect();
+      if (cr.width >= minFullW && cr.top <= 6 && cr.height >= 24 && cr.height <= 46) {
+        titlebarShell = candidate;
+      }
+    }
+  }
+
+  lastTitlebarRef = titlebarShell;
+  return titlebarShell;
+}
+
+interface FloatingTopChromeMatch {
+  leftPillEl: HTMLElement | null;
+  topActionBtns: Map<HTMLElement, string>;
+  clearAncestors: Map<HTMLElement, string>;
+  winControlsTopOffset: number | null;
+}
+
+const TOP_LEFT_KNOWN_SELECTORS =
+  '[data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-testid="app-icon-new-conversation-button"], [data-testid="nav-back-button"]';
+
+function isKnownTopLeftControl(el: HTMLElement): boolean {
+  const tid = el.getAttribute('data-testid') || '';
+  return (
+    tid === 'sidebar-toggle' ||
+    tid === 'sidebar-search-button' ||
+    tid === 'app-icon-new-conversation-button' ||
+    tid === 'nav-back-button'
+  );
+}
+
+function collectFloatingTopChrome(
+  split: HTMLElement | null,
+  titlebarShell: HTMLElement | null,
+  winControls: WindowControlsMatch
+): FloatingTopChromeMatch {
+  const topActionBtns = new Map<HTMLElement, string>();
+  const clearAncestors = new Map<HTMLElement, string>();
+  let leftPillEl: HTMLElement | null = null;
+  const winW = window.innerWidth || 1280;
+
+  const markTopBandAncestors = (startEl: HTMLElement | null, skipEl?: HTMLElement | null): void => {
+    let cur = startEl ? startEl.parentElement : null;
+    while (
+      cur &&
+      cur !== document.body &&
+      cur !== document.documentElement &&
+      cur.id !== 'root'
+    ) {
+      if ((split && cur.contains(split)) || (titlebarShell && cur === titlebarShell)) break;
+      const r = cur.getBoundingClientRect();
+      if (r.height > 0 && r.height <= 64 && r.top >= -4 && r.top <= 20 && cur !== skipEl) {
+        clearAncestors.set(cur, '1');
+      }
+      cur = cur.parentElement;
+    }
+  };
+
+  if (!titlebarShell) {
+    const allInteractives = document.querySelectorAll('button, [role="button"], a');
+
+    const leftMaxRight = Math.min(440, winW * 0.45);
+    const leftButtons: HTMLElement[] = [];
+    let hasKnownLeft = false;
+
+    for (let i = 0; i < allInteractives.length; i += 1) {
+      const el = allInteractives[i];
+      if (!(el instanceof HTMLElement)) continue;
+      if (isAdAstraOwnElement(el) || winControls.buttons.has(el)) continue;
+      if (split && split.contains(el)) continue;
+      if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
+
+      const r = el.getBoundingClientRect();
+      if (
+        r.width >= 16 &&
+        r.width <= 120 &&
+        r.height >= 16 &&
+        r.height <= 48 &&
+        r.top >= -2 &&
+        r.top <= 24 &&
+        r.bottom <= 56 &&
+        r.left >= 0 &&
+        r.right <= leftMaxRight
+      ) {
+        leftButtons.push(el);
+        if (isKnownTopLeftControl(el) || el.querySelector(TOP_LEFT_KNOWN_SELECTORS)) {
+          hasKnownLeft = true;
+        }
+      }
+    }
+
+    if (leftButtons.length >= 2 || (leftButtons.length === 1 && hasKnownLeft)) {
+      let lca: HTMLElement | null =
+        leftButtons.length === 1 ? leftButtons[0].parentElement : leftButtons[0];
+      for (let i = 1; i < leftButtons.length && lca; i += 1) {
+        lca = findLowestCommonAncestor(lca, leftButtons[i]);
+      }
+
+      if (
+        lca &&
+        lca !== document.body &&
+        lca !== document.documentElement &&
+        lca.id !== 'root' &&
+        (!split || !lca.contains(split))
+      ) {
+        const gr = lca.getBoundingClientRect();
+        if (
+          gr.height > 0 &&
+          gr.height <= 56 &&
+          gr.width >= 40 &&
+          gr.width <= Math.min(460, winW * 0.48) &&
+          gr.top <= 16
+        ) {
+          leftPillEl = lca;
+          markTopBandAncestors(leftPillEl, leftPillEl);
+        }
+      }
+    }
+
+    const rightMinRight = winW - 360;
+    for (let i = 0; i < allInteractives.length; i += 1) {
+      const el = allInteractives[i];
+      if (!(el instanceof HTMLElement)) continue;
+      if (isAdAstraOwnElement(el) || winControls.buttons.has(el)) continue;
+      if (split && split.contains(el)) continue;
+      if (leftPillEl && (el === leftPillEl || leftPillEl.contains(el))) continue;
+      if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
+
+      const r = el.getBoundingClientRect();
+      if (
+        r.width >= 20 &&
+        r.width <= 46 &&
+        r.height >= 20 &&
+        r.height <= 44 &&
+        r.top >= -2 &&
+        r.top <= 24 &&
+        r.bottom <= 56 &&
+        r.right >= rightMinRight
+      ) {
+        topActionBtns.set(el, '1');
+        markTopBandAncestors(el, winControls.groupEl);
+      }
+    }
+  }
+
+  let winControlsTopOffset: number | null = null;
+  if (winControls.groupEl) {
+    markTopBandAncestors(winControls.groupEl, winControls.groupEl);
+
+    let sumY = 0;
+    let countY = 0;
+    topActionBtns.forEach((_v, btn) => {
+      const r = btn.getBoundingClientRect();
+      if (r.width >= 24 && r.height >= 24 && r.height <= 42) {
+        sumY += (r.top + r.bottom) / 2;
+        countY += 1;
+      }
+    });
+    if (countY === 0 && topActionBtns.size > 0) {
+      topActionBtns.forEach((_v, btn) => {
+        const r = btn.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          sumY += (r.top + r.bottom) / 2;
+          countY += 1;
+        }
+      });
+    }
+
+    let targetCenterY: number | null = countY > 0 ? sumY / countY : null;
+    if (targetCenterY === null && leftPillEl) {
+      const lr = leftPillEl.getBoundingClientRect();
+      if (lr.height > 0 && lr.height <= 48) {
+        targetCenterY = (lr.top + lr.bottom) / 2;
+      }
+    }
+
+    if (targetCenterY !== null) {
+      const wr = winControls.groupEl.getBoundingClientRect();
+      let curMarginTop = 0;
+      try {
+        const parsed = parseFloat(window.getComputedStyle(winControls.groupEl).marginTop || '0');
+        if (Number.isFinite(parsed)) curMarginTop = parsed;
+      } catch {
+        curMarginTop = 0;
+      }
+      const naturalTop = wr.top - curMarginTop;
+      winControlsTopOffset = Math.max(-8, Math.min(20, Math.round(targetCenterY - 15 - naturalTop)));
+    }
+  }
+
+  if (!titlebarShell || winControls.groupEl) {
+    const maybeClearTopRightBackdrop = (el: Element | null): void => {
+      if (!(el instanceof HTMLElement)) return;
+      if (
+        el === document.documentElement ||
+        el === document.body ||
+        el.id === 'root' ||
+        el === split ||
+        el === titlebarShell ||
+        el === winControls.groupEl ||
+        el === leftPillEl ||
+        isAdAstraOwnElement(el) ||
+        winControls.buttons.has(el) ||
+        topActionBtns.has(el)
+      ) {
+        return;
+      }
+      if (split && split.contains(el)) return;
+      if (leftPillEl && leftPillEl.contains(el)) return;
+      const tag = (el.tagName || '').toUpperCase();
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'SVG' || tag === 'PATH') return;
+      if (el.getAttribute('role') === 'button') return;
+
+      const r = el.getBoundingClientRect();
+      if (
+        r.top >= -4 &&
+        r.top <= 20 &&
+        r.bottom <= 64 &&
+        r.right >= winW - 12 &&
+        r.width >= 24 &&
+        r.width <= 360 &&
+        r.height >= 16 &&
+        r.height <= 64
+      ) {
+        clearAncestors.set(el, '1');
+      }
+    };
+
+    // 1) Siblings along the window-controls ancestor chain (up to 4 levels)
+    let level: HTMLElement | null = winControls.groupEl;
+    for (let depth = 0; depth < 4 && level; depth += 1) {
+      const parent = level.parentElement;
+      if (!parent || parent === document.documentElement) break;
+      for (let i = 0; i < parent.children.length; i += 1) {
+        maybeClearTopRightBackdrop(parent.children[i]);
+      }
+      if (parent === document.body || parent.id === 'root' || (split && parent.contains(split))) {
+        break;
+      }
+      level = parent;
+    }
+
+    // 2) Direct children of body and #root
+    if (document.body) {
+      for (let i = 0; i < document.body.children.length; i += 1) {
+        maybeClearTopRightBackdrop(document.body.children[i]);
+      }
+    }
+    const rootEl = document.getElementById('root');
+    if (rootEl) {
+      for (let i = 0; i < rootEl.children.length; i += 1) {
+        maybeClearTopRightBackdrop(rootEl.children[i]);
+      }
+    }
+
+    // 3) Probe exact top-right corner stack when elementsFromPoint is available
+    const docAny = document as unknown as {
+      elementsFromPoint?: (x: number, y: number) => Element[];
+    };
+    if (typeof docAny.elementsFromPoint === 'function') {
+      const probes: Array<[number, number]> = [
+        [Math.max(0, winW - 10), 6],
+        [Math.max(0, winW - 64), 2],
+        [Math.max(0, winW - 130), 34],
+      ];
+      for (let p = 0; p < probes.length; p += 1) {
+        try {
+          const stack = docAny.elementsFromPoint(probes[p][0], probes[p][1]);
+          if (!Array.isArray(stack)) continue;
+          for (let s = 0; s < stack.length; s += 1) {
+            maybeClearTopRightBackdrop(stack[s]);
+          }
+        } catch {
+          // Ignore probing errors
+        }
+      }
+    }
+  }
+
+  return { leftPillEl, topActionBtns, clearAncestors, winControlsTopOffset };
+}
+
+function computeTopControlBottom(
+  titlebarShell: HTMLElement | null,
+  mainHeader: HTMLElement | null,
+  winControlsGroup: HTMLElement | null,
+  leftPillEl: HTMLElement | null
+): number {
+  let maxBottom = 0;
+
+  if (titlebarShell) {
+    const tr = titlebarShell.getBoundingClientRect();
+    if (tr.width > 0 && tr.height >= 24 && tr.height <= 56 && tr.top <= 8 && tr.bottom < 92) {
+      maxBottom = Math.max(maxBottom, tr.bottom);
+    }
+  }
+
+  if (leftPillEl) {
+    const lr = leftPillEl.getBoundingClientRect();
+    if (lr.width > 0 && lr.height >= 20 && lr.height <= 56 && lr.top <= 16 && lr.bottom < 92) {
+      maxBottom = Math.max(maxBottom, lr.bottom);
+    }
+  }
+
+  if (mainHeader) {
+    const hr = mainHeader.getBoundingClientRect();
+    if (hr.width > 0 && hr.height >= 20 && hr.height <= 64 && hr.top >= 0 && hr.top < 84 && hr.bottom < 92) {
+      maxBottom = Math.max(maxBottom, hr.bottom);
+    }
+  }
+
+  if (winControlsGroup) {
+    const wr = winControlsGroup.getBoundingClientRect();
+    if (wr.width > 0 && wr.height >= 20 && wr.height <= 56 && wr.top >= 0 && wr.top < 48 && wr.bottom < 92) {
+      maxBottom = Math.max(maxBottom, wr.bottom);
+    }
+  }
+
   const topControls = document.querySelectorAll(
-    '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], header button, .titlebar button'
+    '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"], [data-testid="nav-back-button"], header button, .titlebar button'
   );
   for (let i = 0; i < topControls.length; i += 1) {
     const btn = topControls[i];
     if (!(btn instanceof HTMLElement)) continue;
     const rect = btn.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) continue;
-    if (rect.top >= 24 && rect.top < 84 && rect.bottom < 92) {
+    if (rect.top >= 0 && rect.top < 84 && rect.bottom >= 20 && rect.bottom < 92) {
       maxBottom = Math.max(maxBottom, rect.bottom);
     }
   }
-  return Math.max(66, Math.min(78, Math.round(maxBottom + 6)));
+
+  if (maxBottom <= 0) {
+    return 70;
+  }
+  return Math.max(44, Math.min(78, Math.round(maxBottom + 6)));
 }
 
 function resolveSplitAndColumns(nav: HTMLElement): {
@@ -1100,6 +1561,7 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
     cached.firstChild === firstChild &&
     cached.lastChild === lastChild &&
     cached.tags.length > 0 &&
+    (cached.hasPluginsSection || !findSidebarPluginsSection(nav)) &&
     cached.tags.every((t) => t.el.isConnected && t.el.getAttribute(MODULE_ATTR) === t.tag)
   ) {
     for (let i = 0; i < cached.tags.length; i += 1) {
@@ -1179,10 +1641,34 @@ function collectNavChildTags(nav: HTMLElement, desiredModules: Map<HTMLElement, 
     }
   }
 
+  const pluginsSection = findSidebarPluginsSection(nav);
+  if (pluginsSection && !desiredModules.has(pluginsSection)) {
+    pushTag(pluginsSection, 'parked-native');
+    if (pluginsSection.parentElement === nav) {
+      const idx = children.indexOf(pluginsSection);
+      const adj = [
+        idx > 0 ? children[idx - 1] : null,
+        idx >= 0 && idx + 1 < children.length ? children[idx + 1] : null,
+      ];
+      for (let a = 0; a < adj.length; a += 1) {
+        const sib = adj[a];
+        if (
+          sib &&
+          !desiredModules.has(sib) &&
+          !sib.querySelector('button, a, [data-testid="conversation-list-sidebar"]') &&
+          (sib.getAttribute(MODULE_ATTR) === 'parked-spacer' || sib.getBoundingClientRect().height <= 4)
+        ) {
+          pushTag(sib, 'parked-spacer');
+        }
+      }
+    }
+  }
+
   navChildTagCache.set(nav, {
     childCount: children.length,
     firstChild,
     lastChild,
+    hasPluginsSection: Boolean(pluginsSection),
     tags: resolvedTags,
   });
 }
@@ -1225,6 +1711,9 @@ function tagAppShellAndTopChrome(
   mainCol: HTMLElement,
   auxRoot: HTMLElement | null,
   breadcrumbEl: HTMLElement | null,
+  titlebarShell: HTMLElement | null,
+  winControls: WindowControlsMatch,
+  floatingChrome: FloatingTopChromeMatch,
   desiredShells: Map<HTMLElement, string>,
   desiredModules: Map<HTMLElement, string>
 ): void {
@@ -1250,31 +1739,29 @@ function tagAppShellAndTopChrome(
     }
   }
 
-  let titlebarShell =
-    lastTitlebarRef && lastTitlebarRef.isConnected && !lastTitlebarRef.contains(split)
-      ? lastTitlebarRef
-      : null;
-  if (!titlebarShell) {
-    const titleSeed =
-      document.querySelector('[data-testid="title-menu-bar"]') ||
-      document.querySelector('[data-testid="title-menu-bar-item"]');
-    titlebarShell = findOutermostTopRow(
-      titleSeed instanceof HTMLElement ? titleSeed : null,
-      split,
-      6,
-      -2,
-      46
-    );
-    lastTitlebarRef = titlebarShell;
-  }
   if (titlebarShell) {
     desiredModules.set(titlebarShell, 'titlebar-shell');
+  } else if (floatingChrome.leftPillEl) {
+    desiredModules.set(floatingChrome.leftPillEl, 'topbar-pill-left');
+  }
+
+  if (winControls.groupEl && winControls.groupEl !== titlebarShell) {
+    desiredModules.set(winControls.groupEl, 'window-controls');
+  }
+
+  if (
+    winControls.wrapEl &&
+    winControls.wrapEl !== titlebarShell &&
+    winControls.wrapEl !== winControls.groupEl &&
+    !desiredModules.has(winControls.wrapEl)
+  ) {
+    desiredModules.set(winControls.wrapEl, 'window-controls-wrap');
   }
 
   if (breadcrumbEl) {
     let cur: HTMLElement | null = breadcrumbEl;
     let chosen: HTMLElement = breadcrumbEl;
-    while (cur && cur !== mainCol) {
+    while (cur && cur !== mainCol && cur !== titlebarShell) {
       if (cur.querySelector('.surface-composer, [data-testid="conversation-navigator"]')) {
         break;
       }
@@ -1284,34 +1771,50 @@ function tagAppShellAndTopChrome(
       }
       cur = cur.parentElement;
     }
-    if (!desiredModules.has(chosen)) {
+    if (
+      chosen !== titlebarShell &&
+      chosen !== floatingChrome.leftPillEl &&
+      chosen !== winControls.groupEl &&
+      !desiredModules.has(chosen)
+    ) {
       desiredModules.set(chosen, 'breadcrumb-bar');
     }
   }
 
-  let topToolRow =
-    lastTopToolRef &&
-    lastTopToolRef.isConnected &&
-    lastTopToolRef !== titlebarShell &&
-    !lastTopToolRef.contains(split)
-      ? lastTopToolRef
-      : null;
-  if (!topToolRow) {
-    const topToolSeed = document.querySelector(
-      '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"]'
-    );
-    topToolRow = findOutermostTopRow(
-      topToolSeed instanceof HTMLElement ? topToolSeed : null,
-      split,
-      48,
-      18,
-      64,
-      titlebarShell
-    );
-    lastTopToolRef = topToolRow;
-  }
-  if (topToolRow && !desiredModules.has(topToolRow)) {
-    desiredModules.set(topToolRow, 'breadcrumb-bar');
+  const topToolSeed = document.querySelector(
+    '[data-testid="app-icon-new-conversation-button"], [data-testid="sidebar-toggle"], [data-testid="sidebar-search-button"]'
+  );
+  const seedInsideKnownTop =
+    topToolSeed instanceof HTMLElement &&
+    ((titlebarShell && (topToolSeed === titlebarShell || titlebarShell.contains(topToolSeed))) ||
+      (floatingChrome.leftPillEl &&
+        (topToolSeed === floatingChrome.leftPillEl || floatingChrome.leftPillEl.contains(topToolSeed))));
+
+  if (!seedInsideKnownTop) {
+    let topToolRow =
+      lastTopToolRef &&
+      lastTopToolRef.isConnected &&
+      lastTopToolRef !== titlebarShell &&
+      lastTopToolRef !== floatingChrome.leftPillEl &&
+      !lastTopToolRef.contains(split)
+        ? lastTopToolRef
+        : null;
+    if (!topToolRow) {
+      topToolRow = findOutermostTopRow(
+        topToolSeed instanceof HTMLElement ? topToolSeed : null,
+        split,
+        48,
+        18,
+        64,
+        titlebarShell
+      );
+      lastTopToolRef = topToolRow;
+    }
+    if (topToolRow && !desiredModules.has(topToolRow)) {
+      desiredModules.set(topToolRow, 'breadcrumb-bar');
+    }
+  } else {
+    lastTopToolRef = null;
   }
 }
 
@@ -1454,9 +1957,20 @@ function detectAndTagLoginScreen(): boolean {
   if (titleEl) desiredLoginTitles.set(titleEl, '1');
   if (helpEl) desiredLoginHelps.set(helpEl, '1');
 
+  const winControls = collectWindowControlsTags(null);
+  const floatingChrome = collectFloatingTopChrome(null, null, winControls);
+  if (floatingChrome.leftPillEl) desiredModules.set(floatingChrome.leftPillEl, 'topbar-pill-left');
+  if (winControls.groupEl) desiredModules.set(winControls.groupEl, 'window-controls');
+  if (winControls.wrapEl && winControls.wrapEl !== winControls.groupEl && !desiredModules.has(winControls.wrapEl)) {
+    desiredModules.set(winControls.wrapEl, 'window-controls-wrap');
+  }
+
   reconcileAttribute(SHELL_ATTR, desiredShells);
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, new Map());
+  reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
+  reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
+  reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
   reconcileAttribute(LOGIN_BTN_ATTR, desiredLoginBtns);
   reconcileAttribute(LOGIN_TITLE_ATTR, desiredLoginTitles);
   reconcileAttribute(LOGIN_HELP_ATTR, desiredLoginHelps);
@@ -1494,9 +2008,21 @@ function detectAndTagLoadingScreen(): boolean {
     (document.body.firstElementChild instanceof HTMLElement ? document.body.firstElementChild : document.body);
   desiredShells.set(shellRoot, 'loading-screen');
 
+  const desiredModules = new Map<HTMLElement, string>();
+  const winControls = collectWindowControlsTags(null);
+  const floatingChrome = collectFloatingTopChrome(null, null, winControls);
+  if (floatingChrome.leftPillEl) desiredModules.set(floatingChrome.leftPillEl, 'topbar-pill-left');
+  if (winControls.groupEl) desiredModules.set(winControls.groupEl, 'window-controls');
+  if (winControls.wrapEl && winControls.wrapEl !== winControls.groupEl && !desiredModules.has(winControls.wrapEl)) {
+    desiredModules.set(winControls.wrapEl, 'window-controls-wrap');
+  }
+
   reconcileAttribute(SHELL_ATTR, desiredShells);
-  reconcileAttribute(MODULE_ATTR, new Map());
+  reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, new Map());
+  reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
+  reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
+  reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
   reconcileAttribute(LOGIN_BTN_ATTR, new Map());
   reconcileAttribute(LOGIN_TITLE_ATTR, new Map());
   reconcileAttribute(LOGIN_HELP_ATTR, new Map());
@@ -1589,8 +2115,16 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   desiredModules.set(crtMonitor, 'crt-monitor');
   desiredCrtModes.set(crtMonitor, resolveCrtMode(crtMonitor));
 
-  const deckTop = computeTopControlBottom();
+  const winControls = collectWindowControlsTags(split);
+  const titlebarShell = resolveTitlebarShell(split);
+  const floatingChrome = collectFloatingTopChrome(split, titlebarShell, winControls);
   const mainHeader = resolveMainHeader(mainCol, crtMonitor, breadcrumbEl);
+  const deckTop = computeTopControlBottom(
+    titlebarShell,
+    mainHeader,
+    winControls.groupEl,
+    floatingChrome.leftPillEl
+  );
 
   const auxMatch = resolveAuxBay(split, navCol, mainCol, crtMonitor, mainHeader, deckTop);
   if (auxMatch) {
@@ -1612,12 +2146,15 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
     mainCol,
     auxMatch ? auxMatch.auxRoot : null,
     mainHeader,
+    titlebarShell,
+    winControls,
+    floatingChrome,
     desiredShells,
     desiredModules
   );
 
   const currentAuxBay = auxMatch ? auxMatch.auxBay : null;
-  const geomKey = `${winW}x${winH}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}`;
+  const geomKey = `${winW}x${winH}:${split.children.length}:${mainCol.children.length}:${auxMatch ? '1' : '0'}:${deckTop}`;
   const shouldMeasureGeometry = !(
     options?.skipUnchangedGeometry &&
     nav === lastNavRef &&
@@ -1648,7 +2185,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
     targetContentTop = deckBottom + 16;
 
     const splitTop = split.getBoundingClientRect().top;
-    archiveTopGap = Math.max(58, Math.min(148, Math.round(targetContentTop - splitTop)));
+    archiveTopGap = Math.max(46, Math.min(148, Math.round(targetContentTop - splitTop)));
 
     const monitorAnchor =
       crtMonitor === mainCol
@@ -1699,9 +2236,18 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
 
   reconcileAttribute(SEND_BTN_ATTR, desiredSendBtns);
   reconcileAttribute(USER_BUBBLE_ATTR, desiredUserBubbles);
+  reconcileAttribute(WIN_BTN_ATTR, winControls.buttons);
+  reconcileAttribute(TOP_CHROME_CLEAR_ATTR, floatingChrome.clearAncestors);
+  reconcileAttribute(TOP_ACTION_ATTR, floatingChrome.topActionBtns);
   reconcileAttribute(SHELL_ATTR, desiredShells);
   reconcileAttribute(MODULE_ATTR, desiredModules);
   reconcileAttribute(CRT_MODE_ATTR, desiredCrtModes);
+
+  if (floatingChrome.winControlsTopOffset !== null) {
+    setRootVarIfChanged('--astra-win-controls-top', `${floatingChrome.winControlsTopOffset}px`);
+  } else {
+    removeRootVar('--astra-win-controls-top');
+  }
 
   if (!options?.skipUnchangedGeometry || now - lastSidebarTaskSyncTs >= 240) {
     syncSidebarTaskStatuses(true, nav);

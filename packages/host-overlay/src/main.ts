@@ -83,6 +83,7 @@ export interface AdAstraPublicApi {
   setPreset: (presetId: PhaseId) => PhaseId;
   togglePolarity: () => PhaseId;
   setMotion: (on: boolean) => boolean;
+  setLowPower: (on: boolean) => boolean;
   setSound: (on: boolean) => boolean;
   setBootOnStart: (on: boolean) => boolean;
   setDensity: (density: DensityId) => DensityId;
@@ -154,6 +155,7 @@ class AdAstraRuntime {
       this.resizeDebounceTimer = 0;
     }
     document.documentElement.classList.remove('adastra-interacting');
+    document.documentElement.classList.remove('adastra-unfocused');
     document.documentElement.removeAttribute('data-astra-login-state');
     if (this.clockTimer) {
       window.clearInterval(this.clockTimer);
@@ -216,10 +218,17 @@ class AdAstraRuntime {
 
     safeRun('stageLayer', () => syncStageLayer(cfg.enabled, preset));
     safeRun('canvasFx', () => {
-      if (cfg.enabled && cfg.motion) {
+      if (cfg.enabled && cfg.motion && !cfg.lowPower) {
         this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
       } else {
-        this.canvasFx.stop();
+        this.canvasFx.stop(true);
+        if (cfg.lowPower) {
+          const stage = document.getElementById('adastra-stage-layer');
+          if (stage) {
+            stage.style.setProperty('--astra-mx', '0');
+            stage.style.setProperty('--astra-my', '0');
+          }
+        }
       }
     });
 
@@ -294,6 +303,9 @@ class AdAstraRuntime {
   private syncStreamingAttr(enabled: boolean, streaming: boolean): void {
     if (enabled && streaming) {
       document.documentElement.setAttribute('data-astra-streaming', '1');
+      if (!this.store.getConfig().lowPower) {
+        this.canvasFx.wake();
+      }
     } else {
       document.documentElement.removeAttribute('data-astra-streaming');
     }
@@ -393,7 +405,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.1.0',
+      version: '1.1.1',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -424,6 +436,11 @@ class AdAstraRuntime {
       },
       setMotion: (on: boolean) => {
         this.store.patchLocal({ motion: !!on });
+        this.sync(false);
+        return !!on;
+      },
+      setLowPower: (on: boolean) => {
+        this.store.patchLocal({ lowPower: !!on });
         this.sync(false);
         return !!on;
       },
@@ -495,8 +512,9 @@ class AdAstraRuntime {
       'mousemove',
       (e) => {
         const cfg = this.store.getConfig();
-        if (!cfg.enabled || !cfg.motion) return;
+        if (!cfg.enabled || !cfg.motion || cfg.lowPower) return;
         if (document.documentElement.classList.contains('adastra-interacting')) return;
+        this.canvasFx.wake();
         const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
         const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
         lastMouseX = nx;
@@ -520,12 +538,31 @@ class AdAstraRuntime {
       { passive: true, signal }
     );
 
-    window.addEventListener('focus', () => this.canvasFx.setWindowFocused(true), { signal });
-    window.addEventListener('blur', () => this.canvasFx.setWindowFocused(false), { signal });
+    window.addEventListener(
+      'focus',
+      () => {
+        document.documentElement.classList.remove('adastra-unfocused');
+        this.canvasFx.setWindowFocused(true);
+        safeRun('focusClock', () => refreshStageClock());
+      },
+      { signal }
+    );
+    window.addEventListener(
+      'blur',
+      () => {
+        document.documentElement.classList.add('adastra-unfocused');
+        this.canvasFx.setWindowFocused(false);
+      },
+      { signal }
+    );
 
     document.addEventListener(
       'keydown',
       (e) => {
+        const keyCfg = this.store.getConfig();
+        if (keyCfg.enabled && keyCfg.motion && !keyCfg.lowPower) {
+          this.canvasFx.wake();
+        }
         if ((e.ctrlKey || e.metaKey) && !e.altKey) {
           const k = String(e.key || '').toLowerCase();
           if (k === 'n' && !e.shiftKey) {
@@ -606,6 +643,9 @@ class AdAstraRuntime {
         }
 
         if (!cfg.motion) return;
+        if (!cfg.lowPower) {
+          this.canvasFx.wake();
+        }
 
         if (
           target.closest(
@@ -660,6 +700,7 @@ class AdAstraRuntime {
             resetTopbarBadgeCache();
             safeRun('resizeTagger', () => tagHostModules(latestCfg.enabled));
             safeRun('resizeBadge', () => this.syncTopbarBadge(latestCfg.enabled, streaming, preset));
+            safeRun('resizeTitlebarOverlay', () => syncNativeTitleBarOverlay(latestCfg.enabled, preset));
             safeRun('resizeHero', () => syncEmptyHero(latestCfg.enabled, latestCfg.constellation, preset));
           });
         }, 64);
@@ -672,8 +713,8 @@ class AdAstraRuntime {
       () => {
         document.documentElement.classList.toggle('adastra-paused', document.hidden);
         const cfg = this.store.getConfig();
-        if (document.hidden) {
-          this.canvasFx.stop();
+        if (document.hidden || !cfg.enabled || !cfg.motion || cfg.lowPower) {
+          this.canvasFx.stop(false);
         } else {
           this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
         }
@@ -732,7 +773,16 @@ class AdAstraRuntime {
     });
 
     if (!this.clockTimer) {
+      let clockTickCount = 0;
       this.clockTimer = window.setInterval(() => {
+        if (document.hidden || document.documentElement.classList.contains('adastra-unfocused')) {
+          return;
+        }
+        clockTickCount += 1;
+        const cfg = this.store.getConfig();
+        if (cfg.lowPower && clockTickCount % 15 !== 0) {
+          return;
+        }
         safeRun('clockTick', () => refreshStageClock());
       }, 1000);
     }

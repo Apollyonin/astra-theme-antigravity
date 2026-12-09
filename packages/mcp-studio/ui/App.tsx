@@ -59,6 +59,42 @@ export function App() {
       <main className="studio-canvas">
         <div className="studio-notice">{notice}</div>
 
+        {updateResult?.status === 'update_available' && updateResult.mandatory && !installResult?.ok && (
+          <section className="studio-mandatory-banner" role="alert">
+            <div className="mandatory-banner-meta">
+              <div className="mandatory-banner-title">
+                [!] {t.mandatoryBannerTitle} ·{' '}
+                {updateResult.releaseTag || `v${updateResult.latestVersion}`}
+              </div>
+              <div className="mandatory-banner-reason">
+                {updateResult.mandatoryReason || t.mandatoryBannerDefaultReason}
+              </div>
+            </div>
+            <div className="mandatory-banner-actions">
+              {updateResult.canDirectInstall && (
+                <button
+                  type="button"
+                  className="update-action-btn mandatory"
+                  disabled={saving || checkingUpdate || installingUpdate}
+                  onClick={() => void installUpdate()}
+                >
+                  {installingUpdate ? t.updateInstalling : t.mandatoryInstallBtn}
+                </button>
+              )}
+              {canMessage && (
+                <button
+                  type="button"
+                  className="update-action-btn ai"
+                  disabled={saving || installingUpdate}
+                  onClick={() => void askAiToDeployUpdate()}
+                >
+                  {!status.asarPatched ? t.updateAskAiPatchBtn : t.updateAskAiBtn}
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
         <PhaseSelectorGrid
           presets={presets}
           activePresetId={config.preset}
@@ -85,6 +121,9 @@ export function App() {
           saving={saving}
           t={t}
           onToggleChannel={(key) => void updatePatch({ [key]: !config[key] }, t.medallionLabels[key])}
+          onToggleLowPower={() =>
+            void updatePatch({ lowPower: !config.lowPower }, t.noticeLowPowerLabel)
+          }
           onReplayBoot={() => void runAction('replay_boot', t.noticeReplayBootLabel)}
         />
 

@@ -54,10 +54,13 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   onResetDefaults,
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
-  const studioVer = status.studioVersion || '1.1.0';
+  const studioVer = status.studioVersion || '1.1.1';
   const resultChannel = updateResult?.channel ?? updateChannel;
   const chLabel = resultChannel === 'beta' ? t.updateChannelBeta : t.updateChannelStable;
   const versionBadge = updateResult?.releaseTag || (updateResult ? `v${updateResult.latestVersion}` : '');
+  const isMandatoryUpdate = Boolean(
+    updateResult?.status === 'update_available' && updateResult.mandatory
+  );
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
   if (installingUpdate) {
@@ -75,8 +78,9 @@ export const TelemetryFooter = memo(function TelemetryFooter({
       pillClass = 'update-pill ok';
       pillText = `${chLabel} · ${t.updateUpToDate} (${versionBadge})`;
     } else if (updateResult.status === 'update_available') {
-      pillClass = 'update-pill avail';
-      pillText = `${chLabel} · ${t.updateAvailable}: ${versionBadge}`;
+      pillClass = isMandatoryUpdate ? 'update-pill mandatory' : 'update-pill avail';
+      const badgeLabel = isMandatoryUpdate ? t.updateMandatoryBadge : t.updateAvailable;
+      pillText = `${chLabel} · ${badgeLabel}: ${versionBadge}`;
     } else {
       pillClass = 'update-pill err';
       pillText = `${chLabel} · ${t.updateError}${updateResult.errorCode ? ` [${updateResult.errorCode}]` : ''}`;
@@ -112,6 +116,9 @@ export const TelemetryFooter = memo(function TelemetryFooter({
           <div className="update-bar">
             <span className="update-ver">
               {t.studioVersionLabel}: v{studioVer}
+            </span>
+            <span className="update-mandatory-baseline" title={t.mandatoryBaselineTitle}>
+              {t.mandatoryBaselineBadge}
             </span>
             <div className="update-channel-seg" role="group" aria-label={t.updateChannelAriaLabel}>
               <button
@@ -151,13 +158,13 @@ export const TelemetryFooter = memo(function TelemetryFooter({
             {showDirectInstallBtn && (
               <button
                 type="button"
-                className="update-action-btn primary"
+                className={isMandatoryUpdate ? 'update-action-btn mandatory' : 'update-action-btn primary'}
                 disabled={saving || checkingUpdate || installingUpdate}
                 onClick={onInstallUpdate}
               >
                 {installingUpdate
                   ? t.updateInstalling
-                  : `${t.updateInstallBtn}${formatBytesMb(updateResult?.bundleAssetSize)}`}
+                  : `${isMandatoryUpdate ? t.mandatoryInstallBtn : t.updateInstallBtn}${formatBytesMb(updateResult?.bundleAssetSize)}`}
               </button>
             )}
             {showAskAiBtn && (

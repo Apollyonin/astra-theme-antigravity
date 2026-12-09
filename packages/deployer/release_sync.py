@@ -224,7 +224,12 @@ def load_sync_plugin_module():
     return mod
 
 
-def build_runtime_release_assets(version: str) -> tuple[Path, Path]:
+def build_runtime_release_assets(
+    version: str,
+    mandatory: bool = False,
+    min_supported_version: str | None = None,
+    mandatory_reason: str | None = None,
+) -> tuple[Path, Path]:
     sync_mod = load_sync_plugin_module()
     plugin_json = {**sync_mod.PLUGIN_JSON, "version": version}
 
@@ -294,15 +299,22 @@ def build_runtime_release_assets(version: str) -> tuple[Path, Path]:
     bundle_sha = sha256_bytes(bundle_bytes)
 
     bundle_path.write_bytes(bundle_bytes)
-    manifest_payload = {
+    manifest_payload: dict[str, object] = {
         "schemaVersion": 1,
         "version": version,
         "generatedAt": generated_at,
         "bundleName": bundle_path.name,
         "bundleSha256": bundle_sha,
         "bundleSize": len(bundle_bytes),
+        "mandatory": bool(mandatory),
         "files": manifest_files,
     }
+    if mandatory:
+        manifest_payload["minSupportedVersion"] = (min_supported_version or version).strip()
+        manifest_payload["mandatoryReason"] = (
+            mandatory_reason
+            or f"v{version} 为强制更新版本，包含关键界面与兼容性修复，请立即升级。"
+        )
     manifest_path.write_text(json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"[release-bundle] built {bundle_path.name} ({len(bundle_bytes)} bytes, sha256={bundle_sha[:12]}) + ad-astra-manifest.json")
     return bundle_path, manifest_path
@@ -327,7 +339,12 @@ def build_market_release_tarball() -> Path:
     return tarball_path
 
 
-def run_build_and_sync(version: str) -> None:
+def run_build_and_sync(
+    version: str,
+    mandatory: bool = False,
+    min_supported_version: str | None = None,
+    mandatory_reason: str | None = None,
+) -> None:
     run_step(["npm", "run", "typecheck"])
     run_step(["npm", "run", "build"])
     run_step(["node", "--check", "packages/host-overlay/dist/overlay.js"])
@@ -336,7 +353,12 @@ def run_build_and_sync(version: str) -> None:
     run_step([sys.executable, "packages/deployer/patch_asar.py", "--dry-run"])
     run_step([sys.executable, "packages/deployer/sync_plugin.py", "--sync"])
     run_step([sys.executable, "packages/deployer/sync_plugin.py", "--check"])
-    build_runtime_release_assets(version)
+    build_runtime_release_assets(
+        version,
+        mandatory=mandatory,
+        min_supported_version=min_supported_version,
+        mandatory_reason=mandatory_reason,
+    )
     build_market_release_tarball()
 
 
@@ -462,6 +484,9 @@ def push_and_release(
     channel: str = "beta",
     branch: str | None = None,
     publish_release: bool = True,
+    mandatory: bool = False,
+    min_supported_version: str | None = None,
+    mandatory_reason: str | None = None,
 ) -> tuple[str, str]:
     target_branch = branch or ("beta" if channel == "beta" else "main")
     parent_sha = ensure_branch_ref(target_branch)
@@ -546,6 +571,17 @@ def push_and_release(
         default_body = f"## Ad Astra // LONE TRAIL {tag}\n\n- {commit_msg}\n"
 
     body_text = release_notes or default_body
+    if mandatory:
+        resolved_reason = (
+            mandatory_reason
+            or f"v{version} 为强制更新版本，包含关键界面与兼容性修复，请立即升级。"
+        )
+        if "[MANDATORY_UPDATE]" not in body_text:
+            body_text = (
+                f"> **[MANDATORY_UPDATE]** 强制更新（最低兼容基线：v{(min_supported_version or version).strip()}）\n"
+                f"> 强制更新说明: {resolved_reason}\n\n"
+                + body_text
+            )
 
     check_rel = subprocess.run(
         ["gh", "api", f"repos/{GITHUB_REPO}/releases/tags/{tag}"],
@@ -588,7 +624,12 @@ def push_and_release(
 
     release_url = str(rel_out.get("html_url", f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}"))
     print(f"[release] published {tag} ({channel}, prerelease={is_prerelease}) -> {release_url}")
-    bundle_path, manifest_path = build_runtime_release_assets(version)
+    bundle_path, manifest_path = build_runtime_release_assets(
+        version,
+        mandatory=mandatory,
+        min_supported_version=min_supported_version,
+        mandatory_reason=mandatory_reason,
+    )
     tarball_path = build_market_release_tarball()
     upload_release_assets(tag, [bundle_path, manifest_path, tarball_path])
     return new_sha, release_url
@@ -611,8 +652,16 @@ def main() -> int:
     ap.add_argument("--no-release", action="store_true", help="Skip creating/updating a GitHub Release when --push is set")
     ap.add_argument("--message", help="Commit message when pushing")
     ap.add_argument("--notes", help="Optional release notes body")
+    ap.add_argument("--mandatory", action="store_true", help="Mark release as mandatory update in manifest and release notes")
+    ap.add_argument("--min-supported-version", help="Minimum supported version (X.Y.Z); defaults to target version when --mandatory is set")
+    ap.add_argument("--mandatory-reason", help="Optional mandatory update reason written to manifest & release notes")
     ap.add_argument("--dry-run", action="store_true", help="Preview version changes without writing or pushing")
     args = ap.parse_args()
+
+    if args.min_supported_version and not SEMVER_RE.match(args.min_supported_version.strip()):
+        raise SystemExit(
+            f"Invalid --min-supported-version format (expected X.Y.Z): {args.min_supported_version!r}"
+        )
 
     target_branch = args.branch or ("beta" if args.channel == "beta" else "main")
     current_ver = read_current_version()
@@ -639,7 +688,12 @@ def main() -> int:
         return 0
 
     if args.build:
-        run_build_and_sync(target_ver)
+        run_build_and_sync(
+            target_ver,
+            mandatory=args.mandatory,
+            min_supported_version=args.min_supported_version,
+            mandatory_reason=args.mandatory_reason,
+        )
 
     if args.push:
         default_msg = (
@@ -655,6 +709,9 @@ def main() -> int:
             channel=args.channel,
             branch=target_branch,
             publish_release=not args.no_release,
+            mandatory=args.mandatory,
+            min_supported_version=args.min_supported_version,
+            mandatory_reason=args.mandatory_reason,
         )
 
     return 0

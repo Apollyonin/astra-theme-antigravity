@@ -266,6 +266,41 @@ body,
   color: var(--astra-teal, #74b8ae);
 }
 
+.studio-mandatory-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--astra-radius-sm, 10px);
+  border: 1.5px solid var(--astra-accent, #b93a32);
+  border-left: 4px solid var(--astra-accent, #b93a32);
+  background: color-mix(in srgb, var(--astra-accent, #b93a32) 10%, var(--astra-side-elev));
+}
+.mandatory-banner-meta {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.mandatory-banner-title {
+  font-family: var(--astra-font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--astra-accent, #b93a32);
+}
+.mandatory-banner-reason {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--astra-ink);
+}
+.mandatory-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .studio-block.highlighted,
 .deck-card.highlighted,
 .telemetry-footer.highlighted {
@@ -526,6 +561,40 @@ body,
 .medallion-state.active {
   color: var(--astra-teal);
   font-weight: 700;
+}
+
+.low-power-well {
+  margin-top: 10px;
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), background-color var(--astra-dur-fast, 150ms) var(--astra-ease-out);
+}
+.low-power-well.active {
+  border-color: var(--astra-teal);
+  background: color-mix(in srgb, var(--astra-teal) 8%, var(--astra-bg-2));
+}
+.low-power-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.low-power-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.low-power-badge {
+  padding: 2px 7px;
+  border-radius: var(--astra-radius-xs, 6px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-side-elev);
+  color: var(--astra-ink-2);
+  font-family: var(--astra-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.low-power-badge.active {
+  border-color: var(--astra-teal);
+  color: var(--astra-teal);
 }
 
 /* 4. Two-Column Instrument Grid */
@@ -880,6 +949,16 @@ body,
   color: rgba(244, 242, 234, 0.88);
   font-weight: 700;
 }
+.update-mandatory-baseline {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(214, 73, 63, 0.58);
+  background: rgba(185, 58, 50, 0.22);
+  color: #ffb8b2;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
 .update-channel-seg {
   display: inline-flex;
   align-items: center;
@@ -936,6 +1015,11 @@ body,
   border-color: rgba(229, 154, 56, 0.65);
   background: rgba(229, 154, 56, 0.18);
   color: #f6bf6c;
+}
+.update-pill.mandatory {
+  border-color: rgba(214, 73, 63, 0.78);
+  background: rgba(185, 58, 50, 0.28);
+  color: #ffc2bc;
 }
 .update-pill.err {
   border-color: rgba(198, 86, 78, 0.6);
@@ -1000,6 +1084,15 @@ body,
 .update-action-btn.primary:hover:not(:disabled) {
   background: rgba(229, 154, 56, 0.34);
   border-color: #f6bf6c;
+}
+.update-action-btn.mandatory {
+  border-color: var(--astra-accent, #b93a32);
+  background: rgba(185, 58, 50, 0.32);
+  color: #ffe2df;
+}
+.update-action-btn.mandatory:hover:not(:disabled) {
+  background: rgba(214, 73, 63, 0.48);
+  border-color: #ff8e84;
 }
 .update-action-btn.ai {
   border-color: var(--astra-teal, #74b8ae);

@@ -85,6 +85,7 @@ export interface AstraConfig {
   sound: boolean;
   density: DensityId;
   constellation: boolean;
+  lowPower?: boolean;
   locale?: StudioLocale;
   updateChannel?: UpdateChannel;
   customEpigraphs: Partial<Record<PhaseId, string>>;
@@ -109,6 +110,7 @@ export const DEFAULT_ASTRA_CONFIG: AstraConfig = {
   sound: false,
   density: 'standard',
   constellation: true,
+  lowPower: false,
   locale: 'zh',
   updateChannel: 'stable',
   customEpigraphs: {},

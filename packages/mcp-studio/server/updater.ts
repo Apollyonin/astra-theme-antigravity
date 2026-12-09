@@ -42,6 +42,9 @@ interface ManifestPayload {
   bundleName?: string;
   bundleSha256: string;
   bundleSize?: number;
+  mandatory?: boolean;
+  minSupportedVersion?: string;
+  mandatoryReason?: string;
   files: Record<string, string>;
 }
 

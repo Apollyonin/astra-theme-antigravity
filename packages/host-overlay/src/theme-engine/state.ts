@@ -23,6 +23,7 @@ export interface LocalOverrides {
   bootOnStart?: boolean;
   density?: DensityId;
   constellation?: boolean;
+  lowPower?: boolean;
 }
 
 export function resolveEffectivePresetId(config: AstraConfig, now = new Date()): PhaseId {
@@ -88,6 +89,7 @@ export class AstraStateStore {
       bootOnStart: typeof ov?.bootOnStart === 'boolean' ? ov.bootOnStart : this.baseConfig.bootOnStart,
       density: ov?.density ?? this.baseConfig.density,
       constellation: typeof ov?.constellation === 'boolean' ? ov.constellation : this.baseConfig.constellation,
+      lowPower: typeof ov?.lowPower === 'boolean' ? ov.lowPower : Boolean(this.baseConfig.lowPower),
     };
   }
 
@@ -215,6 +217,11 @@ export class AstraStateStore {
     root.setAttribute('data-astra-preset', preset.id);
     root.setAttribute('data-astra-density', cfg.density || 'standard');
     root.setAttribute('data-astra-motion', cfg.motion ? 'on' : 'off');
+    if (cfg.lowPower) {
+      root.setAttribute('data-astra-power', 'low');
+    } else {
+      root.removeAttribute('data-astra-power');
+    }
     if (preset.polarity === 'dark') {
       root.setAttribute('data-astra-dark', '1');
     } else {

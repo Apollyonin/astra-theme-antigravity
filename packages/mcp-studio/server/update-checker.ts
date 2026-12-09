@@ -1,7 +1,8 @@
 import type { UpdateChannel } from '@ad-astra/design-tokens';
 
 export type { UpdateChannel };
-export const STUDIO_VERSION = '1.1.0';
+export const STUDIO_VERSION = '1.1.1';
+export const MANDATORY_BASELINE_VERSION = '1.1.1';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 
@@ -23,6 +24,9 @@ export interface UpdateCheckResult {
   bundleAssetSize?: number;
   manifestAssetUrl?: string;
   canDirectInstall?: boolean;
+  mandatory?: boolean;
+  minSupportedVersion?: string;
+  mandatoryReason?: string;
   errorCode?: 'NETWORK_ERROR' | 'RATE_LIMITED' | 'TIMEOUT';
   errorMessage?: string;
 }
@@ -36,6 +40,7 @@ interface GithubReleaseAsset {
 interface GithubReleasePayload {
   tag_name?: string;
   html_url?: string;
+  body?: string;
   published_at?: string;
   created_at?: string;
   prerelease?: boolean;
@@ -135,6 +140,7 @@ function selectReleaseForChannel(
 function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
   releaseTag: string;
   releaseUrl: string;
+  releaseBody: string;
   releasePublished: string;
   isPrerelease: boolean;
   bundleAssetName?: string;
@@ -144,6 +150,7 @@ function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
 } {
   let releaseTag = '';
   let releaseUrl = REPO_URL;
+  let releaseBody = '';
   let releasePublished = '';
   let isPrerelease = false;
   let bundleAssetName: string | undefined;
@@ -152,10 +159,11 @@ function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
   let manifestAssetUrl: string | undefined;
 
   if (!relObj) {
-    return { releaseTag, releaseUrl, releasePublished, isPrerelease };
+    return { releaseTag, releaseUrl, releaseBody, releasePublished, isPrerelease };
   }
 
   releaseTag = typeof relObj.tag_name === 'string' ? relObj.tag_name : '';
+  releaseBody = typeof relObj.body === 'string' ? relObj.body : '';
   isPrerelease = Boolean(relObj.prerelease);
   if (typeof relObj.html_url === 'string' && relObj.html_url) {
     releaseUrl = relObj.html_url;
@@ -181,6 +189,7 @@ function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
   return {
     releaseTag,
     releaseUrl,
+    releaseBody,
     releasePublished,
     isPrerelease,
     bundleAssetName,
@@ -313,6 +322,61 @@ export async function checkForUpdates(
       }
     }
 
+    const mandatoryFromBody = /\[MANDATORY_UPDATE\]|\[REQUIRED_UPDATE\]|强制更新/i.test(
+      releaseMeta.releaseBody
+    );
+    const bodyReasonMatch = releaseMeta.releaseBody.match(
+      /(?:mandatory\s*reason|强制更新说明)\s*[:：]\s*(.+)/i
+    );
+    let mandatoryFromManifest = false;
+    let mandatoryFromMinVer = false;
+    let minSupportedVersion: string | undefined;
+    let mandatoryReason: string | undefined = bodyReasonMatch?.[1]?.trim() || undefined;
+
+    if (
+      updateAvailable &&
+      releaseMeta.manifestAssetUrl &&
+      isAllowedGithubDownloadUrl(releaseMeta.manifestAssetUrl)
+    ) {
+      try {
+        const manRes = await fetch(releaseMeta.manifestAssetUrl, {
+          headers: {
+            Accept: 'application/json',
+            'User-Agent': `ad-astra-studio/${STUDIO_VERSION}`,
+          },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(4000),
+        });
+        if (manRes.ok && (!manRes.url || isAllowedGithubDownloadUrl(manRes.url))) {
+          const manJson = (await manRes.json()) as {
+            mandatory?: unknown;
+            minSupportedVersion?: unknown;
+            mandatoryReason?: unknown;
+          };
+          if (manJson.mandatory === true) {
+            mandatoryFromManifest = true;
+          }
+          if (typeof manJson.minSupportedVersion === 'string' && manJson.minSupportedVersion.trim()) {
+            const minSemver = parseSemver(manJson.minSupportedVersion);
+            if (minSemver) {
+              minSupportedVersion = normalizeVersionLabel(manJson.minSupportedVersion);
+              if (compareSemver(minSemver, currentSemver) > 0) {
+                mandatoryFromMinVer = true;
+              }
+            }
+          }
+          if (typeof manJson.mandatoryReason === 'string' && manJson.mandatoryReason.trim()) {
+            mandatoryReason = manJson.mandatoryReason.trim();
+          }
+        }
+      } catch {
+        // Silent fallback to release body metadata
+      }
+    }
+
+    const isMandatory =
+      updateAvailable && (mandatoryFromManifest || mandatoryFromMinVer || mandatoryFromBody);
+
     return {
       status: updateAvailable ? 'update_available' : 'up_to_date',
       channel,
@@ -331,6 +395,9 @@ export async function checkForUpdates(
       bundleAssetSize: releaseMeta.bundleAssetSize,
       manifestAssetUrl: releaseMeta.manifestAssetUrl,
       canDirectInstall: Boolean(releaseMeta.bundleAssetUrl && releaseMeta.manifestAssetUrl),
+      mandatory: isMandatory,
+      minSupportedVersion,
+      mandatoryReason,
     };
   } catch (err) {
     const isTimeout =
