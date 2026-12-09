@@ -175,10 +175,115 @@ export function readConfig(): AstraConfig {
   };
 }
 
+interface LiveAsarInfo {
+  antigravityVersion: string;
+  asarPatched: boolean;
+}
+
+function findInstalledInstallDir(): string | null {
+  const envDir = process.env.ANTIGRAVITY_INSTALL_DIR?.trim();
+  const candidates: string[] = [];
+  if (envDir) candidates.push(path.resolve(envDir));
+  const localApp = process.env.LOCALAPPDATA?.trim() || path.join(os.homedir(), 'AppData', 'Local');
+  const progFiles = process.env.ProgramFiles?.trim();
+  candidates.push(
+    path.join(localApp, 'Programs', 'antigravity'),
+    path.join(localApp, 'Programs', 'Antigravity')
+  );
+  if (progFiles) {
+    candidates.push(path.join(progFiles, 'Antigravity'));
+  }
+  if (process.platform === 'darwin') {
+    candidates.push('/Applications/Antigravity.app/Contents');
+  }
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, 'resources', 'app.asar'))) {
+      return dir;
+    }
+  }
+  return null;
+}
+
+function inspectInstalledAsar(): LiveAsarInfo | null {
+  const installDir = findInstalledInstallDir();
+  if (!installDir) return null;
+  const asarPath = path.join(installDir, 'resources', 'app.asar');
+  const versionFile = path.join(installDir, 'version');
+
+  let shellVer = 'unknown';
+  try {
+    if (fs.existsSync(versionFile)) {
+      const rawVer = fs.readFileSync(versionFile, 'utf8').trim();
+      if (rawVer) shellVer = rawVer;
+    }
+  } catch {
+    // Ignore version file read error
+  }
+
+  let fd: number | null = null;
+  try {
+    fd = fs.openSync(asarPath, 'r');
+    const hdrBuf = Buffer.alloc(16);
+    if (fs.readSync(fd, hdrBuf, 0, 16, 0) < 16) return null;
+    const outerSize = hdrBuf.readUInt32LE(4);
+    const jsonSize = hdrBuf.readUInt32LE(12);
+    if (jsonSize === 0 || jsonSize > 16 * 1024 * 1024) return null;
+
+    const jsonBuf = Buffer.alloc(jsonSize);
+    if (fs.readSync(fd, jsonBuf, 0, jsonSize, 16) < jsonSize) return null;
+    const header = JSON.parse(jsonBuf.toString('utf8')) as {
+      files?: {
+        dist?: { files?: Record<string, { offset?: string; size?: number; unpacked?: boolean }> };
+        'package.json'?: { offset?: string; size?: number; unpacked?: boolean };
+      };
+    };
+
+    const hasV3Main = Boolean(header.files?.dist?.files?.['ad-astra-main.js']);
+    let appVer: string | null = null;
+    const pkgEntry = header.files?.['package.json'];
+    if (
+      pkgEntry &&
+      !pkgEntry.unpacked &&
+      typeof pkgEntry.offset === 'string' &&
+      typeof pkgEntry.size === 'number' &&
+      pkgEntry.size > 0 &&
+      pkgEntry.size <= 65536
+    ) {
+      const dataBase = 8 + outerSize;
+      const pkgOffset = dataBase + Number.parseInt(pkgEntry.offset, 10);
+      if (Number.isFinite(pkgOffset) && pkgOffset >= dataBase) {
+        const pkgBuf = Buffer.alloc(pkgEntry.size);
+        if (fs.readSync(fd, pkgBuf, 0, pkgEntry.size, pkgOffset) === pkgEntry.size) {
+          const pkgJson = JSON.parse(pkgBuf.toString('utf8')) as { version?: unknown };
+          if (typeof pkgJson.version === 'string' && pkgJson.version.trim()) {
+            appVer = pkgJson.version.trim();
+          }
+        }
+      }
+    }
+
+    return {
+      antigravityVersion: appVer ? `${appVer}+${shellVer}` : shellVer,
+      asarPatched: hasV3Main,
+    };
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // Ignore close errors
+      }
+    }
+  }
+}
+
 export function readRuntimeStatus(): RuntimeStatus {
   const homeDir = getAdAstraHome();
   const deploy = readJsonSafe(path.join(homeDir, 'deploy.json'));
   const state = readJsonSafe(path.join(homeDir, 'state.json'));
+  const liveAsar = inspectInstalledAsar();
 
   return {
     homeDir,
@@ -186,9 +291,12 @@ export function readRuntimeStatus(): RuntimeStatus {
     deploySynced: Boolean(deploy && typeof deploy.overlayDistDir === 'string'),
     overlayDistDir:
       deploy && typeof deploy.overlayDistDir === 'string' ? deploy.overlayDistDir : '',
-    asarPatched: Boolean(state && typeof state.patched_sha256 === 'string'),
-    antigravityVersion:
-      state && typeof state.version === 'string' ? state.version : 'unknown',
+    asarPatched: liveAsar ? liveAsar.asarPatched : Boolean(state && typeof state.patched_sha256 === 'string'),
+    antigravityVersion: liveAsar
+      ? liveAsar.antigravityVersion
+      : state && typeof state.version === 'string'
+        ? state.version
+        : 'unknown',
     studioVersion: STUDIO_VERSION,
     updatedAt:
       (deploy && typeof deploy.updatedAt === 'string' && deploy.updatedAt) ||
