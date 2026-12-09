@@ -1,7 +1,7 @@
 import type { UpdateChannel } from '@ad-astra/design-tokens';
 
 export type { UpdateChannel };
-export const STUDIO_VERSION = '1.1.1';
+export const STUDIO_VERSION = '1.1.1.1';
 export const MANDATORY_BASELINE_VERSION = '1.1.1';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
@@ -73,17 +73,22 @@ const REQUEST_HEADERS = {
   'User-Agent': `ad-astra-studio/${STUDIO_VERSION}`,
 };
 
-export function parseSemver(raw: string): [number, number, number] | null {
-  const m = raw.trim().match(/v?(\d+)\.(\d+)(?:\.(\d+))?/i);
+export function parseSemver(raw: string): [number, number, number, number] | null {
+  const m = raw.trim().match(/v?(\d+)\.(\d+)(?:\.(\d+))?(?:(?:\.|-beta\.)(\d+))?/i);
   if (!m) return null;
-  return [Number(m[1]), Number(m[2]), m[3] !== undefined ? Number(m[3]) : 0];
+  return [
+    Number(m[1]),
+    Number(m[2]),
+    m[3] !== undefined ? Number(m[3]) : 0,
+    m[4] !== undefined ? Number(m[4]) : 0,
+  ];
 }
 
 export function compareSemver(
-  a: [number, number, number],
-  b: [number, number, number]
+  a: [number, number, number, number],
+  b: [number, number, number, number]
 ): number {
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 4; i += 1) {
     if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;
   }
   return 0;
@@ -92,7 +97,9 @@ export function compareSemver(
 function normalizeVersionLabel(raw: string): string {
   const parsed = parseSemver(raw);
   if (!parsed) return raw.trim() || STUDIO_VERSION;
-  return `${parsed[0]}.${parsed[1]}.${parsed[2]}`;
+  return parsed[3] > 0
+    ? `${parsed[0]}.${parsed[1]}.${parsed[2]}.${parsed[3]}`
+    : `${parsed[0]}.${parsed[1]}.${parsed[2]}`;
 }
 
 function selectReleaseForChannel(
@@ -125,12 +132,14 @@ function selectReleaseForChannel(
 
   const betaSemver = parseSemver(latestBeta.tag_name || '')!;
   const anySemver = newestAny ? parseSemver(newestAny.tag_name || '') : null;
+  const betaTime = Date.parse(latestBeta.published_at || latestBeta.created_at || '') || 0;
+  const anyTime = newestAny ? Date.parse(newestAny.published_at || newestAny.created_at || '') || 0 : 0;
   if (
     newestAny &&
     newestAny !== latestBeta &&
     !newestAny.prerelease &&
     anySemver &&
-    compareSemver(anySemver, betaSemver) > 0
+    (compareSemver(anySemver, betaSemver) > 0 || anyTime > betaTime)
   ) {
     return newestAny;
   }
@@ -296,7 +305,7 @@ export async function checkForUpdates(
 
     const currentSemver = parseSemver(STUDIO_VERSION)!;
     const relSemver = releaseMeta.releaseTag ? parseSemver(releaseMeta.releaseTag) : null;
-    const msgVerMatch = commitMsg.match(/v\d+\.\d+(?:\.\d+)?/i);
+    const msgVerMatch = commitMsg.match(/v\d+\.\d+(?:\.\d+){0,2}/i);
     const msgSemver = msgVerMatch ? parseSemver(msgVerMatch[0]) : null;
 
     let latestVersion = STUDIO_VERSION;

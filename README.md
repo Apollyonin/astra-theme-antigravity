@@ -1,4 +1,4 @@
-# Ad Astra // LONE TRAIL (孤星) v1.1.1 — Stitch-Driven Avionics Workbench
+# Ad Astra // LONE TRAIL (孤星) v1.1.1.1 — Stitch-Driven Avionics Workbench
 
 基于《明日方舟：孤星》的 **NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **Dieter Rams 磁带盒未来主义** 美学，先经 **Google Stitch MCP** 确立设计规范（`.stitch/DESIGN.md`）并生成三张桌面航电工作台蓝本，再以**路线一双轨解耦架构**彻底重构 Google Antigravity 桌面客户端。
 

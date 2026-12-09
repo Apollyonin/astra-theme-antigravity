@@ -2,6 +2,9 @@ import { getSidebarNav } from './host-adapter';
 
 const AD_ASTRA_OWN_IDS = new Set([
   'adastra-stage-layer',
+  'adastra-prism-filters',
+  'adastra-prism-dock-compat',
+  'adastra-pulse-compat',
   'adastra-topbar-badge-host',
   'adastra-command-deck-host',
   'adastra-utility-pod-host',
@@ -23,11 +26,24 @@ const THROTTLE_STREAMING_MS = 280;
 const THROTTLE_INTERACTING_MS = 240;
 const SIDEBAR_THROTTLE_MS = 120;
 
+const PRISM_ID_PREFIX_RX = /^(?:ag-prism-|ag-cs-|ag-codex-)/i;
+const PRISM_CLASS_PREFIX_RX = /(?:^|\s)(?:ag-cs-|ag-prism-|ag-pp-)/;
+const IGNORED_ATTR_PREFIX_RX = /^data-(?:astra|ag|dock|op)-/;
+
 function isOwnNode(node: Node | null): boolean {
   let cur: Node | null = node;
   while (cur) {
-    if (cur instanceof Element && cur.id && AD_ASTRA_OWN_IDS.has(cur.id)) {
-      return true;
+    if (cur instanceof Element) {
+      if (cur.id && (AD_ASTRA_OWN_IDS.has(cur.id) || PRISM_ID_PREFIX_RX.test(cur.id))) {
+        return true;
+      }
+      if (cur.getAttribute('data-ag-owned') === '1') {
+        return true;
+      }
+      const cls = cur.getAttribute('class');
+      if (cls && PRISM_CLASS_PREFIX_RX.test(cls)) {
+        return true;
+      }
     }
     cur = cur.parentNode;
   }
@@ -36,6 +52,9 @@ function isOwnNode(node: Node | null): boolean {
 
 function isRelevantMutation(record: MutationRecord): boolean {
   if (isOwnNode(record.target)) return false;
+  if (record.type === 'attributes' && record.attributeName && IGNORED_ATTR_PREFIX_RX.test(record.attributeName)) {
+    return false;
+  }
   if (record.type === 'childList') {
     const targetEl = record.target instanceof Element ? record.target : record.target.parentElement;
     if (
@@ -61,7 +80,7 @@ function isRelevantMutation(record: MutationRecord): boolean {
 function isRelevantSidebarMutation(record: MutationRecord): boolean {
   if (isOwnNode(record.target)) return false;
   if (record.type === 'attributes') {
-    if (record.attributeName && record.attributeName.startsWith('data-astra-')) {
+    if (record.attributeName && IGNORED_ATTR_PREFIX_RX.test(record.attributeName)) {
       return false;
     }
     const targetEl = record.target instanceof Element ? record.target : record.target.parentElement;

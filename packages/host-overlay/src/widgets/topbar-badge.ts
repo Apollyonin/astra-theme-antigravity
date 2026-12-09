@@ -12,14 +12,16 @@ let lastRenderKey = '';
 let lastPositionKey = '';
 let lastMeasuredBarKey = '';
 
-function positionBadgeHost(host: HTMLElement, bar: HTMLElement | null): void {
-  const barKey = `${window.innerWidth}:${bar ? bar.children?.length ?? 0 : 0}`;
-  if (barKey === lastMeasuredBarKey && lastPositionKey) return;
-  lastMeasuredBarKey = barKey;
+function positionBadgeHost(host: HTMLElement, bar: HTMLElement | null, enabled: boolean): void {
+  const modeKey = `${window.innerWidth}:${bar ? bar.children?.length ?? 0 : 'float'}:${enabled ? '1' : '0'}`;
+  if (modeKey === lastMeasuredBarKey && lastPositionKey) return;
+  lastMeasuredBarKey = modeKey;
 
-  let lastRight = 252;
+  let left = 264;
+  let top = 3;
 
   if (bar) {
+    let lastRight = 252;
     let items = bar.querySelectorAll('[data-testid="title-menu-bar-item"]');
     const isFallback = items.length === 0;
     if (isFallback) {
@@ -39,10 +41,31 @@ function positionBadgeHost(host: HTMLElement, bar: HTMLElement | null): void {
     if (maxRight > 0) {
       lastRight = maxRight;
     }
+    left = Math.max(220, Math.min(Math.max(220, window.innerWidth - 440), Math.round(lastRight + 12)));
+    top = 3;
+  } else {
+    // Antigravity 2.39.0 floating topbar (only shown when Ad Astra is BYPASSED so user can re-enable)
+    let minRightClusterLeft = window.innerWidth - 280;
+    const rightCandidates = document.querySelectorAll(
+      'button, [role="button"], #ag-prism-theme-toggle, [data-testid="ag-prism-dock-trigger"]'
+    );
+    for (let i = 0; i < rightCandidates.length; i += 1) {
+      const el = rightCandidates[i];
+      if (!(el instanceof HTMLElement) || el.id === BADGE_HOST_ID || host.contains(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || r.top >= 48 || r.left < window.innerWidth * 0.55) continue;
+      if (r.left < minRightClusterLeft) {
+        minRightClusterLeft = r.left;
+      }
+    }
+    const measuredW = Math.round(host.getBoundingClientRect().width || 0);
+    const badgeWidth = measuredW >= 120 ? measuredW : 244;
+    left = Math.max(
+      220,
+      Math.min(window.innerWidth - badgeWidth - 16, Math.round(minRightClusterLeft - badgeWidth - 14))
+    );
+    top = 12;
   }
-
-  const left = Math.max(220, Math.min(Math.max(220, window.innerWidth - 440), Math.round(lastRight + 12)));
-  const top = 3;
 
   const posKey = `${left}:${top}`;
   if (posKey === lastPositionKey) return;
@@ -76,7 +99,7 @@ export function mountOrUpdateTopbarBadge(
       'position:fixed',
       'top:3px',
       'left:264px',
-      'z-index:25',
+      'z-index:9995',
       'display:inline-flex',
       'align-items:center',
       'flex-shrink:0',
@@ -132,12 +155,15 @@ export function mountOrUpdateTopbarBadge(
           transform: translateY(1px);
         }
         .capsule[data-enabled="off"] {
-          background: rgba(128, 128, 128, 0.16);
-          color: #71717a;
-          border-color: rgba(128, 128, 128, 0.3);
+          background: rgba(24, 26, 31, 0.86);
+          color: #f4f2ea;
+          border-color: rgba(229, 154, 56, 0.55);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
         }
         .capsule[data-enabled="off"]::after {
-          opacity: 0.25;
+          opacity: 0.5;
         }
         .reticle {
           width: 14px;
@@ -146,7 +172,7 @@ export function mountOrUpdateTopbarBadge(
           color: var(--badge-ink, #181a1f);
         }
         .capsule[data-enabled="off"] .reticle {
-          color: #71717a;
+          color: #e59a38;
         }
         .ring {
           transform-origin: 12px 12px;
@@ -186,8 +212,9 @@ export function mountOrUpdateTopbarBadge(
           color: var(--badge-ochre, #e59a38);
         }
         .status-pill[data-enabled="off"] {
-          background: rgba(128, 128, 128, 0.16);
-          color: #71717a;
+          background: rgba(185, 58, 50, 0.88);
+          color: #f4f2ea;
+          border-color: rgba(229, 154, 56, 0.55);
         }
       </style>
       <button type="button" class="capsule">
@@ -209,7 +236,7 @@ export function mountOrUpdateTopbarBadge(
       capsule.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if ((e as MouseEvent).altKey) {
+        if ((e as MouseEvent).altKey || capsule.getAttribute('data-enabled') === 'off') {
           callbacks.onToggleEnabled();
         } else {
           callbacks.onCyclePhase();
@@ -238,12 +265,14 @@ export function mountOrUpdateTopbarBadge(
     document.body.appendChild(host);
   }
 
-  // Only show when a title menu bar exists in the window
-  const shouldShow = Boolean(bar);
+  // Legacy Antigravity <= 2.38 has title-menu-bar; 2.39.0 hides badge while enabled (Deck holds BYPASS),
+  // but keeps it visible when bypassed so user can always restore Ad Astra over Obsidian Prism!
+  const shouldShow = Boolean(bar) || !enabled;
   host.style.display = shouldShow ? 'inline-flex' : 'none';
+  host.style.zIndex = '9995';
   if (!shouldShow) return;
 
-  positionBadgeHost(host, bar);
+  positionBadgeHost(host, bar, enabled);
 
   const renderKey = `${enabled ? '1' : '0'}:${streaming ? '1' : '0'}:${preset.id}`;
   if (renderKey === lastRenderKey) return;
@@ -269,7 +298,7 @@ export function mountOrUpdateTopbarBadge(
   capsule.style.setProperty('--badge-ochre', preset.palette.ochre);
   capsule.style.setProperty('--badge-teal', preset.palette.teal);
 
-  labelEl.textContent = enabled ? `Ad Astra · ${preset.english}` : 'Ad Astra · BYPASS';
+  labelEl.textContent = enabled ? `Ad Astra · ${preset.english}` : 'Ad Astra · OFF';
 
   statusPill.setAttribute('data-enabled', enabled ? 'on' : 'off');
   statusPill.setAttribute('data-streaming', streaming && enabled ? '1' : '0');
@@ -282,9 +311,9 @@ export function mountOrUpdateTopbarBadge(
   );
   statusPill.style.setProperty('--badge-teal', preset.palette.teal);
   statusPill.style.setProperty('--badge-ochre', preset.palette.ochre);
-  statusPill.title = '点击切换 ONLINE / BYPASS (Alt+Shift+A)';
+  statusPill.title = enabled ? '点击旁路 Ad Astra (Alt+Shift+A)' : '点击恢复启用 Ad Astra (Alt+Shift+A)';
   statusPill.textContent = !enabled
-    ? '[status: BYPASS]'
+    ? '[启用 Ad Astra]'
     : streaming
       ? '[status: STREAMING]'
       : '[status: NOMINAL]';

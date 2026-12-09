@@ -48,7 +48,11 @@ function buildCornerRegistrationMarks(): string {
 }
 
 function hasHomeScreenContent(main: HTMLElement): boolean {
-  if (main.querySelector('[data-testid="home-screen"], .surface-composer ~ div h1') !== null) {
+  if (
+    main.querySelector(
+      '[data-testid="home-screen"], .surface-composer ~ div h1, .ag-cs-home-panel, [data-ag-cs-home-sheet="1"]'
+    ) !== null
+  ) {
     return true;
   }
   const headings = main.querySelectorAll('h1, h2');
@@ -252,7 +256,41 @@ function buildVintageTvStageMarkup(isDark: boolean): string {
   );
 }
 
+function ensurePrismFilterDefs(enabled: boolean): void {
+  const existing = document.getElementById('adastra-prism-filters');
+  if (!enabled || !document.body) {
+    existing?.remove();
+    return;
+  }
+  if (existing) return;
+
+  const svg =
+    typeof document.createElementNS === 'function'
+      ? document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      : document.createElement('svg');
+  svg.id = 'adastra-prism-filters';
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none;overflow:hidden';
+  svg.innerHTML =
+    '<defs>' +
+      '<filter id="adastra-prism-lunar" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="hueRotate" values="140"/>' +
+      '</filter>' +
+      '<filter id="adastra-prism-starfield" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="hueRotate" values="144"/>' +
+      '</filter>' +
+      '<filter id="adastra-prism-rhine" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="matrix" values="0.90 0.28 0.36 0 0  0.34 0.50 0.22 0 0  0.06 0.10 0.12 0 0  0 0 0 1 0"/>' +
+      '</filter>' +
+      '<filter id="adastra-prism-stasis" color-interpolation-filters="sRGB">' +
+        '<feColorMatrix type="matrix" values="0.85 0.35 0.45 0 0  0.36 0.52 0.26 0 0  0.06 0.14 0.10 0 0  0 0 0 1 0"/>' +
+      '</filter>' +
+    '</defs>';
+  document.body.appendChild(svg);
+}
+
 export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
+  ensurePrismFilterDefs(enabled);
   if (!enabled || !document.body) {
     document.getElementById('adastra-stage-layer')?.remove();
     document.getElementById('adastra-cinema-ribbon')?.remove();

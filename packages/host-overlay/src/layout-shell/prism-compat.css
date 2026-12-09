@@ -1,0 +1,472 @@
+/* Obsidian Prism (v1.0.9+) Non-Invasive Coexistence Layer
+ * Strictly scoped under [data-ag-cs-style] / [data-ag-prism] so zero side-effects when Prism is absent.
+ * Safety Invariants:
+ *  - NEVER set `opacity: 1 !important`, `position`, or `z-index` on `[role="dialog"]` or `.agy-overlay`
+ *  - NEVER mutate Obsidian Prism DOM attributes from JS
+ *  - Preserve Ad Astra's 6 orbital phases, translucent floating chrome, and drafting grid stage
+ */
+
+/* 1. Obsidian Prism Surface/Tonal Variable Bridge (All 6 Phases: works with palette="obsidian" | "warm" | "host") */
+/* 5-attribute selector beats Prism's (0,4,1) light/dark rules in both User Origin & Author Origin preview */
+html[data-astra-engine="on"][data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
+html[data-astra-engine="on"][data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
+  --background: var(--astra-bg) !important;
+  --content: var(--astra-bg) !important;
+  --shell: var(--astra-bg) !important;
+  --body-background: var(--astra-bg) !important;
+  --sidebar: var(--astra-side) !important;
+  --sidebar-muted: var(--astra-bg-2) !important;
+  --sidebar-secondary: var(--astra-row-active-bg) !important;
+  --card: var(--astra-side-elev) !important;
+  --card-border: var(--astra-line) !important;
+  --border: var(--astra-line) !important;
+  --secondary: var(--astra-bg-2) !important;
+  --muted: var(--astra-bg-2) !important;
+  --foreground: var(--astra-ink) !important;
+  --secondary-foreground: var(--astra-ink) !important;
+  --muted-foreground: var(--astra-ink-2) !important;
+  --placeholder: var(--astra-ink-3) !important;
+  --primary: var(--astra-accent) !important;
+  --primary-foreground: var(--astra-accent-ink, #f4f2ea) !important;
+  --link: var(--astra-accent) !important;
+  --_cv: var(--astra-bg) !important;
+  --ag-cs-sidebar: var(--astra-side) !important;
+  --ag-cs-tonal-0: var(--astra-side) !important;
+  --ag-cs-tonal-1: var(--astra-bg) !important;
+  --ag-cs-tonal-2: var(--astra-side-elev) !important;
+  --ag-cs-tonal-3: var(--astra-bg-2) !important;
+  --ag-cs-tonal-4: var(--astra-pop-bg) !important;
+  --_k0: var(--astra-side-elev) !important;
+  --_k1: var(--astra-bg-2) !important;
+  --_k2: var(--astra-pop-bg) !important;
+  --_kh: var(--astra-side-hover) !important;
+  --_kb: var(--astra-line) !important;
+  --_kd: var(--astra-line-soft) !important;
+  --_cg: var(--astra-side-elev) !important;
+  --ag-cs-panel-bg: var(--astra-pop-bg) !important;
+  --ag-cs-popover-bg: var(--astra-pop-bg) !important;
+  --ag-cs-pill-bg: var(--astra-bg-2) !important;
+  --ag-cs-menu-bg: var(--astra-pop-bg) !important;
+  --ag-cs-menu-bg-l: var(--astra-pop-bg) !important;
+  --ag-cs-dlg-bg: var(--astra-pop-bg) !important;
+  --ag-cs-dlg-nav-bg: var(--astra-side) !important;
+  --ag-cs-dlg-nav-hov: var(--astra-side-hover) !important;
+  --ag-cs-dlg-nav-act: var(--astra-side-elev) !important;
+  --ag-cs-border-1: var(--astra-line) !important;
+  --ag-cs-border-2: var(--astra-side-border) !important;
+  --_pd: var(--astra-line) !important;
+  --ag-cs-hover-wash: var(--astra-side-hover) !important;
+  --_sv: var(--astra-side-hover) !important;
+  --_tb: var(--astra-side-elev) !important;
+  --_td: var(--astra-line) !important;
+  --ag-cs-bubble: var(--astra-side-elev) !important;
+  --ag-cs-accent: var(--astra-accent) !important;
+  --_di: var(--astra-accent) !important;
+  --_cw: var(--astra-bg-2) !important;
+  --_sb: linear-gradient(var(--astra-ochre), var(--astra-accent)) !important;
+  --_sg: 0 0 6px var(--astra-accent-soft) !important;
+  --_nd: var(--astra-ink-3) !important;
+  --_na: var(--astra-accent) !important;
+  --_ng: 0 0 6px var(--astra-accent-soft) !important;
+}
+
+/* Keep host shell & drafting stage transparent beneath floating topbar & CRT chassis */
+html[data-astra-engine="on"][data-ag-cs-style] :is(.agy-sheet, .agy-shell, [data-ag-cs-conv-seat="1"]):not([data-has-browser-hole="true"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Keep Ad Astra's 3-color Cassette Stripe crisp above Prism's z-index:7 rim canvas */
+html[data-astra-engine="on"][data-ag-cs-style] .surface-composer-card::before {
+  z-index: 8 !important;
+}
+
+/* 2. Hide Duplicate Prism Light/Dark Toggle & Unify Dock Trigger Pill ([data-testid="ag-prism-dock-trigger"]) */
+html[data-astra-engine="on"] #ag-prism-theme-toggle {
+  display: none !important;
+}
+
+html[data-astra-engine="on"][data-ag-prism] [data-testid="ag-prism-dock-trigger"],
+html[data-astra-engine="on"][data-ag-cs-style] [data-testid="ag-prism-dock-trigger"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  outline: none !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  box-sizing: border-box !important;
+  background: var(--astra-topbar-pill-bg) !important;
+  background-color: var(--astra-topbar-pill-bg) !important;
+  background-image: none !important;
+  border: 1px solid var(--astra-topbar-pill-border) !important;
+  border-radius: var(--astra-topbar-pill-radius, 999px) !important;
+  box-shadow: var(--astra-topbar-pill-shadow) !important;
+  backdrop-filter: blur(8px) saturate(1.12) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.12) !important;
+  color: var(--astra-ink-2) !important;
+  transition: background-color var(--astra-dur-fast, 140ms) var(--astra-ease-out, ease),
+              border-color var(--astra-dur-fast, 140ms) var(--astra-ease-out, ease),
+              color var(--astra-dur-fast, 140ms) var(--astra-ease-out, ease) !important;
+}
+
+html[data-astra-engine="on"][data-ag-prism] [data-testid="ag-prism-dock-trigger"]:hover,
+html[data-astra-engine="on"][data-ag-cs-style] [data-testid="ag-prism-dock-trigger"]:hover {
+  background: var(--astra-side-elev) !important;
+  background-color: var(--astra-side-elev) !important;
+  border-color: var(--astra-topbar-pill-border-hover) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-ag-prism] [data-testid="ag-prism-dock-trigger"][data-dock-open="1"],
+html[data-astra-engine="on"][data-ag-cs-style] [data-testid="ag-prism-dock-trigger"][data-dock-open="1"] {
+  border-color: var(--astra-accent) !important;
+  color: var(--astra-accent) !important;
+}
+
+html[data-astra-engine="on"][data-astra-power="low"][data-ag-prism] [data-testid="ag-prism-dock-trigger"],
+html[data-astra-engine="on"][data-astra-power="low"][data-ag-cs-style] [data-testid="ag-prism-dock-trigger"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 3. Dark-Phase Polarity Override (starfield / stasis / cathode even if data-ag-cs-theme="light") */
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .agy-overlay[data-hover-card-popup],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-glass,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [role="menu"]:not([data-testid="model-selector-panel"]):not(.ag-cs-ctx-menu):not(.ag-cs-diff-ctx-menu),
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="model-selector-panel"],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="context-menu-popup"],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="context-menu-submenu-popup"],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="side-question-panel"],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-ag-cs-overview-shell="1"],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .animate-overview-panel,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .aux-drawer-popup,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] div[role="dialog"]:not(#adastra-splash-root):not([data-state="closed"]):not(.agy-overlay):not(.ces-set) {
+  background: var(--astra-pop-bg) !important;
+  background-color: var(--astra-pop-bg) !important;
+  border-color: var(--astra-side-border) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-ag-cs-overview-shell="1"]::before,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .animate-overview-panel::before,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .agy-overlay:not([data-hover-card-popup]):not([data-testid="model-selector-panel"])::before,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"]::before,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="context-menu-popup"]::before,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="context-menu-submenu-popup"]::before {
+  background-color: var(--astra-pop-bg) !important;
+  background-image: none !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="model-selector-panel"] :is([role="menuitem"], [data-ces-orch-row="1"])[data-ces-model-selected="true"] {
+  background: color-mix(in srgb, var(--astra-accent) 20%, var(--astra-side-elev)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--astra-accent) 42%, transparent) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="model-selector-panel"] :is(.agy-overlay-item, [role="menuitem"]) .rounded-full:not(:empty):not([role="switch"]):not([role="switch"] .rounded-full) {
+  background: color-mix(in srgb, var(--astra-accent) 18%, var(--astra-bg-2)) !important;
+  border-color: color-mix(in srgb, var(--astra-accent) 36%, transparent) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.agy-overlay-item, [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):not(.ag-cs-ctx-item):not(.ag-cs-diff-ctx-item):not([data-ces-orch-row="1"]):not([data-testid="orchestrator-picker-row"]):not([data-testid^="permissions-preset-option-"]):is(:hover, [data-highlighted]) {
+  background: var(--astra-side-hover) !important;
+  color: var(--astra-ink) !important;
+}
+
+/* Readable Duotone Permission Menu Items & "From settings" Pill (Light & Dark Polarities) */
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"] [data-testid^="permissions-preset-option-"] {
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style]:not([data-ag-prism-perm-tone="duotone"]) [data-testid="permissions-menu"] [data-testid^="permissions-preset-option-"]:is(:hover, [data-highlighted], [aria-selected="true"], [data-selected="true"], [aria-checked="true"], [data-ag-perm-selected="1"]) {
+  background: color-mix(in srgb, var(--astra-accent) 12%, var(--astra-pop-bg)) !important;
+  background-color: color-mix(in srgb, var(--astra-accent) 12%, var(--astra-pop-bg)) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-prism-perm-tone="duotone"][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"] [data-testid^="permissions-preset-option-"]:is(:hover, [data-highlighted], [aria-selected="true"], [data-selected="true"], [aria-checked="true"], [data-ag-perm-selected="1"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"] [data-testid^="permissions-preset-option-"] :is(span, div, p, strong):not(.rounded-full):not(.rounded-md):not([class*="bg-muted"]):not([class*="bg-secondary"]) {
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"] [data-testid^="permissions-preset-option-"] :is(.text-muted-foreground, [class*="text-muted"], p) {
+  color: color-mix(in srgb, var(--astra-ink) 74%, var(--astra-pop-bg)) !important;
+  opacity: 1 !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"] [data-testid^="permissions-preset-option-"] :is(span.rounded-full, span.rounded-md, span[class*="bg-muted"], span[class*="bg-secondary"]) {
+  background-color: color-mix(in srgb, var(--astra-ink) 11%, var(--astra-pop-bg)) !important;
+  color: var(--astra-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--astra-ink) 20%, transparent) !important;
+  opacity: 1 !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="permissions-menu"] [data-testid^="permissions-preset-option-"] svg:is(.lucide-check, [data-testid*="check"]) {
+  color: var(--astra-accent) !important;
+  opacity: 1 !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="model-selector-panel"] [data-testid="orchestrator-effort-bar"] {
+  background: var(--astra-bg-2) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 242, 234, 0.08), inset 0 0 0 1px var(--astra-line) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .ag-cs-orch-track {
+  background: linear-gradient(var(--astra-side), var(--astra-bg)) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 0 0 1px var(--astra-side-border) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-orch-value, .ces-ag-effort-row[data-ag-orch-p] .ces-ag-effort-value) {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: var(--astra-teal) !important;
+  -webkit-text-fill-color: var(--astra-teal) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .ces-ag-effort-row[data-ag-orch-p] .ces-knob {
+  background: linear-gradient(var(--astra-side-elev), var(--astra-bg-2)) !important;
+  border: 1px solid var(--astra-accent) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .agy-sheet .rounded-xl.bg-card:not([data-ag-cs-overview-shell="1"]):not(.animate-overview-panel),
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="step-plan"] {
+  background: var(--astra-side-elev) !important;
+  background-color: var(--astra-side-elev) !important;
+  background-image: none !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .agy-composer-footer > div:nth-child(1) > button[aria-haspopup="menu"] {
+  background: var(--astra-bg-2) !important;
+  background-color: var(--astra-bg-2) !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink-2) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 242, 234, 0.08) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .agy-composer-footer > div:nth-child(1) > button[aria-haspopup="menu"]:hover {
+  background: var(--astra-side-hover) !important;
+  background-color: var(--astra-side-hover) !important;
+  border-color: var(--astra-side-border) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .proceed-button {
+  background: var(--astra-bg-2) !important;
+  background-color: var(--astra-bg-2) !important;
+  border-color: var(--astra-side-border) !important;
+  color: var(--astra-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(244, 242, 234, 0.08) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .proceed-button:hover {
+  background: var(--astra-side-hover) !important;
+  background-color: var(--astra-side-hover) !important;
+  border-color: var(--astra-accent) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is([data-testid="side-question-panel"] .agy-card, .ag-prism-thought-raw-toggle, .agy-select-trigger:is(:hover, :focus), :is(.agy-dialog, div[role="dialog"]) :is(.agy-select-trigger, input.agy-field):is(:hover, :focus)) {
+  background: var(--astra-side-elev) !important;
+  background-color: var(--astra-side-elev) !important;
+  border-color: var(--astra-side-border) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] kbd,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .agy-shortcut-keycap {
+  background: var(--astra-bg-2) !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink) !important;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .ag-pp-mini-keycap {
+  background: color-mix(in srgb, var(--astra-teal) 18%, var(--astra-bg-2)) !important;
+  border-color: var(--astra-side-border) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .ag-cs-nav-outline-trigger {
+  background: var(--astra-side-elev) !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink-2) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(#ag-prism-pulse-bar, [data-ag-prism-pulse-bar], #ag-pulse-status-bar) {
+  color: var(--astra-ink-2) !important;
+}
+
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] #ag-prism-periodic-picker-root {
+  --p2-float-bg: var(--astra-pop-bg);
+  --p2-glass-bg: var(--astra-side-elev);
+  --p2-glass-bd: var(--astra-side-border);
+  --p2-fg: var(--astra-ink);
+  --p2-sub: var(--astra-ink-2);
+  --p2-dim: var(--astra-ink-3);
+  --p2-idle-bg: var(--astra-bg-2);
+  --p2-idle-hover: var(--astra-side-hover);
+  --p2-hover-wash: var(--astra-side-hover);
+}
+
+/* 4. Light-Phase Harmonization (lunar / rhine / monochrome) */
+html[data-astra-engine="on"]:not([data-astra-dark="1"])[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .ag-cs-nav-outline-trigger {
+  background: var(--astra-side-elev) !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink-2) !important;
+}
+
+html[data-astra-engine="on"]:not([data-astra-dark="1"])[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is([data-testid="model-selector-panel"], .agy-overlay[data-hover-card-popup], .agy-overlay:not([data-hover-card-popup]):not([data-testid="model-selector-panel"])) {
+  background: var(--astra-pop-bg) !important;
+  background-color: var(--astra-pop-bg) !important;
+  border-color: var(--astra-side-border) !important;
+}
+
+/* 5. Obsidian Prism Wallpaper Yield */
+html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] #adastra-stage-layer,
+html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] body::before {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] [data-astra-module="crt-monitor"],
+html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] [data-astra-module="archive-drive"],
+html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] [data-testid="aux-pane"],
+html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] .agy-aux-pane {
+  background-color: color-mix(in srgb, var(--astra-bg) 76%, transparent) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+/* 6. Align Lower Conv Aura Flush with CRT Monitor Frame & Corners (Zero Clipping) */
+html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] {
+  padding-bottom: 0 !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] .ag-cs-conv-aura-host {
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 34% !important;
+  border-bottom-left-radius: inherit !important;
+  border-bottom-right-radius: inherit !important;
+}
+
+/* 6b. Hide Obsidian Prism Hub Corner Style Control While Ad Astra Owns Geometry */
+html[data-astra-engine="on"][data-ag-cs-style] :is([data-testid="prism-dock-ctrl-cornerStyle"], [data-prism-control="cornerStyle"], [data-field-id="cornerStyle"]) {
+  display: none !important;
+}
+
+/* 7. Sync Composer & Rim Canvas Square Corner Radius on Style 3/4 (rhine / stasis) */
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer {
+  border-radius: 6px !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer-card,
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer-card > .ag-cs-prism-rim-cv {
+  border-radius: 4.5px !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer,
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer-card,
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer-card > .ag-cs-prism-rim-cv {
+  border-radius: 4px !important;
+}
+
+/* 8. Per-Phase Flowing Prism & Aura Color Adaptation (All 6 Lone Trail Styles) */
+/* Style 1: RL-01 TRIMOUNT DOME (lunar) - Vibrant Crimson + Ochre Gold Dominant, Subtle Clean Teal */
+html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
+html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
+  --ag-prism-cobalt: #d6453a !important;
+  --ag-prism-iris: #e86b3a !important;
+  --ag-prism-coral: #f0a43c !important;
+  --ag-prism-amber: #4eb8a6 !important;
+  --_ps: #d6453a, #e86b3a 32%, #f0a43c 68%, #4eb8a6 92%, #0000 !important;
+  --_x4: conic-gradient(#d6453a, #e86b3a 95deg, #f0a43c 195deg, #4eb8a6 285deg, #d6453a) !important;
+}
+html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+  filter: url(#adastra-prism-lunar) saturate(1.26) brightness(1.04) contrast(1.03) !important;
+}
+
+/* Style 2: RL-02 LONE TRAIL VOID (starfield) - Radiant Crimson/Amber Dominant, Crisp Teal */
+html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
+html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
+  --ag-prism-cobalt: #e24e42 !important;
+  --ag-prism-iris: #f07642 !important;
+  --ag-prism-coral: #f5b046 !important;
+  --ag-prism-amber: #5ec4b4 !important;
+  --_ps: #fff4e8eb, #e24e42 26%, #f07642 54%, #f5b046 78%, #5ec4b4 94%, #0000 !important;
+  --_x4: conic-gradient(#e24e42, #f07642 95deg, #f5b046 195deg, #5ec4b4 285deg, #e24e42) !important;
+}
+html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+  filter: url(#adastra-prism-starfield) saturate(1.28) brightness(1.06) contrast(1.04) !important;
+}
+
+/* Style 3: RL-03 PIONEER CODEX (rhine) */
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
+  --ag-prism-cobalt: #4a8b7c !important;
+  --ag-prism-iris: #e0641e !important;
+  --ag-prism-coral: #c85218 !important;
+  --ag-prism-amber: #d89c3c !important;
+  --_ps: #4a8b7c, #e0641e 32%, #c85218 66%, #d89c3c 90%, #0000 !important;
+  --_x4: conic-gradient(#4a8b7c, #e0641e 95deg, #c85218 185deg, #d89c3c 275deg, #4a8b7c) !important;
+}
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+  filter: url(#adastra-prism-rhine) saturate(1.16) brightness(1.03) !important;
+}
+
+/* Style 4: RL-04 ENERGY WELL (stasis) */
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
+  --ag-prism-cobalt: #f7bf78 !important;
+  --ag-prism-iris: #eb7626 !important;
+  --ag-prism-coral: #d95d1e !important;
+  --ag-prism-amber: #f4a853 !important;
+  --_ps: #fff4e8, #f7bf78 24%, #eb7626 52%, #d95d1e 76%, #f4a853 92%, #0000 !important;
+  --_x4: conic-gradient(#f7bf78, #eb7626 95deg, #d95d1e 185deg, #f4a853 275deg, #f7bf78) !important;
+}
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+  filter: url(#adastra-prism-stasis) saturate(1.22) brightness(1.05) !important;
+}
+
+/* Style 5: GI-DB PRESERVER MONOCHROME (monochrome) */
+html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
+html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
+  --ag-prism-cobalt: #5a5a5a !important;
+  --ag-prism-iris: #2a2a2a !important;
+  --ag-prism-coral: #7a7a7a !important;
+  --ag-prism-amber: #a8a8a8 !important;
+  --_ps: #5a5a5a, #2a2a2a 32%, #7a7a7a 66%, #a8a8a8 90%, #0000 !important;
+  --_x4: conic-gradient(#262626, #666666 120deg, #b8b8b8 230deg, #404040 310deg, #262626) !important;
+  --_rr: conic-gradient(#262626, #666666 120deg, #b8b8b8 230deg, #404040 310deg, #262626) !important;
+  --_rb: linear-gradient(#2a2a2a, #666666, #a8a8a8) !important;
+}
+html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
+  filter: grayscale(1) contrast(1.08) brightness(0.94) !important;
+}
+
+/* Style 6: ARC-01 FRISTON CATHODE (cathode) */
+html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style],
+html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] body {
+  --ag-prism-cobalt: #e6e6e6 !important;
+  --ag-prism-iris: #a6a6a6 !important;
+  --ag-prism-coral: #d0d0d0 !important;
+  --ag-prism-amber: #ffffff !important;
+  --_ps: #ffffffeb, #e6e6e6 26%, #a6a6a6 54%, #d0d0d0 78%, #ffffff 92%, #0000 !important;
+  --_x4: conic-gradient(#787878, #d4d4d4 120deg, #ffffff 230deg, #9a9a9a 310deg, #787878) !important;
+  --_rr: conic-gradient(#787878, #d4d4d4 120deg, #ffffff 230deg, #9a9a9a 310deg, #787878) !important;
+  --_rb: linear-gradient(#9a9a9a, #d4d4d4, #ffffff) !important;
+}
+html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
+  filter: grayscale(1) contrast(1.18) brightness(1.14) !important;
+}

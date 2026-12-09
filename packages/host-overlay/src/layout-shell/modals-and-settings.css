@@ -30,13 +30,18 @@ html[data-astra-engine="on"] [cmdk-root] {
   box-shadow: var(--astra-shadow-popover) !important;
 }
 
-html[data-astra-engine="on"] [role="menuitem"][data-highlighted],
-html[data-astra-engine="on"] [role="option"][aria-selected="true"],
-html[data-astra-engine="on"] [cmdk-item][aria-selected="true"],
-html[data-astra-engine="on"] [cmdk-item][data-selected="true"] {
+html[data-astra-engine="on"] [role="menuitem"][data-highlighted]:not([data-testid^="permissions-preset-option-"]),
+html[data-astra-engine="on"] [role="option"][aria-selected="true"]:not([data-testid^="permissions-preset-option-"]),
+html[data-astra-engine="on"] [cmdk-item][aria-selected="true"]:not([data-testid^="permissions-preset-option-"]),
+html[data-astra-engine="on"] [cmdk-item][data-selected="true"]:not([data-testid^="permissions-preset-option-"]) {
   background-color: var(--astra-row-active-bg) !important;
   color: var(--astra-row-active-ink) !important;
   border-radius: var(--astra-radius-xs) !important;
+}
+
+html[data-astra-engine="on"] :is([role="menuitem"][data-highlighted], [role="option"][aria-selected="true"], [cmdk-item][aria-selected="true"], [cmdk-item][data-selected="true"]):not([data-testid^="permissions-preset-option-"]) :is(.text-muted-foreground, [class*="text-muted"]) {
+  color: var(--astra-row-active-ink) !important;
+  opacity: 0.84 !important;
 }
 
 /* Primary Dialogs & Settings Window Frame (preserve native position, z-index, opacity & overflow) */

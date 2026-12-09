@@ -4,14 +4,14 @@ AD ASTRA // Automatic Version Bumper, Builder, GitHub Sync & Release Publisher
 -----------------------------------------------------------------------------
 Automatically bumps semantic versions across the monorepo, docs, deployer, and
 Studio plugin, builds/verifies assets, pushes cleanly to GitHub (`beta` or `main`),
-and creates or updates the matching GitHub Pre-release (`vX.Y.Z-beta`) or Stable
-Latest Release (`vX.Y.0`).
+and creates or updates the matching GitHub Pre-release (`vX.Y.Z.N-beta`) or Stable
+Latest Release (`vX.Y.Z`).
 
 Usage:
-  python packages/deployer/release_sync.py --channel beta --bump patch --build --push
+  python packages/deployer/release_sync.py --channel beta --build --push
   python packages/deployer/release_sync.py --channel stable --bump minor --build --push
   python packages/deployer/release_sync.py --no-bump --channel beta --push --no-release --message "chore(beta): sync"
-  python packages/deployer/release_sync.py --channel beta --bump patch --dry-run
+  python packages/deployer/release_sync.py --channel beta --dry-run
 """
 
 from __future__ import annotations
@@ -54,22 +54,46 @@ EXCLUDE_FILES = {
 
 EXCLUDE_SUFFIXES = (".tsbuildinfo", ".log", ".pyc", ".mkv", ".mp4")
 
-SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+DISPLAY_VER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
+PKG_VER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:(?:\.|-beta\.)(\d+))?$")
+VER_PAT = r"\d+\.\d+\.\d+(?:\.\d+)?"
+PKG_VER_PAT = r"\d+\.\d+\.\d+(?:(?:\.|-beta\.)\d+)?"
+
+
+def normalize_display_version(raw: str) -> str:
+    m = PKG_VER_RE.match(raw.strip())
+    if not m:
+        raise SystemExit(f"Invalid version format: {raw!r}")
+    major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    beta = int(m.group(4)) if m.group(4) is not None else 0
+    return f"{major}.{minor}.{patch}.{beta}" if beta > 0 else f"{major}.{minor}.{patch}"
+
+
+def to_npm_version(display_ver: str) -> str:
+    m = DISPLAY_VER_RE.match(display_ver.strip())
+    if not m:
+        raise SystemExit(f"Invalid display version format: {display_ver!r}")
+    major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    beta = int(m.group(4)) if m.group(4) is not None else 0
+    return f"{major}.{minor}.{patch}-beta.{beta}" if beta > 0 else f"{major}.{minor}.{patch}"
 
 
 def read_current_version() -> str:
     pkg = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))
     ver = str(pkg.get("version", "")).strip()
-    if not SEMVER_RE.match(ver):
+    if not PKG_VER_RE.match(ver):
         raise SystemExit(f"Invalid current root version in package.json: {ver!r}")
-    return ver
+    return normalize_display_version(ver)
 
 
 def compute_next_version(current: str, mode: str) -> str:
-    m = SEMVER_RE.match(current)
+    m = DISPLAY_VER_RE.match(current.strip())
     if not m:
-        raise SystemExit(f"Invalid semver: {current!r}")
+        raise SystemExit(f"Invalid version: {current!r}")
     major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    beta_num = int(m.group(4)) if m.group(4) is not None else 0
+    if mode == "beta":
+        return f"{major}.{minor}.{patch}.{beta_num + 1}"
     if mode == "major":
         return f"{major + 1}.0.0"
     if mode == "minor":
@@ -78,110 +102,111 @@ def compute_next_version(current: str, mode: str) -> str:
 
 
 def build_version_rules(ver: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    npm_ver = to_npm_version(ver)
     return [
         (
             "package.json",
             [
-                (r'("version"\s*:\s*")\d+\.\d+\.\d+(")', rf"\g<1>{ver}\g<2>"),
-                (r'(Ad Astra // LONE TRAIL )v\d+\.\d+\.\d+', rf"\g<1>v{ver}"),
+                (rf'("version"\s*:\s*"){PKG_VER_PAT}(")', rf"\g<1>{npm_ver}\g<2>"),
+                (rf'(Ad Astra // LONE TRAIL )v{VER_PAT}', rf"\g<1>v{ver}"),
             ],
         ),
         (
             "packages/design-tokens/package.json",
-            [(r'("version"\s*:\s*")\d+\.\d+\.\d+(")', rf"\g<1>{ver}\g<2>")],
+            [(rf'("version"\s*:\s*"){PKG_VER_PAT}(")', rf"\g<1>{npm_ver}\g<2>")],
         ),
         (
             "packages/host-overlay/package.json",
-            [(r'("version"\s*:\s*")\d+\.\d+\.\d+(")', rf"\g<1>{ver}\g<2>")],
+            [(rf'("version"\s*:\s*"){PKG_VER_PAT}(")', rf"\g<1>{npm_ver}\g<2>")],
         ),
         (
             "packages/playground/package.json",
-            [(r'("version"\s*:\s*")\d+\.\d+\.\d+(")', rf"\g<1>{ver}\g<2>")],
+            [(rf'("version"\s*:\s*"){PKG_VER_PAT}(")', rf"\g<1>{npm_ver}\g<2>")],
         ),
         (
             "packages/mcp-studio/package.json",
-            [(r'("version"\s*:\s*")\d+\.\d+\.\d+(")', rf"\g<1>{ver}\g<2>")],
+            [(rf'("version"\s*:\s*"){PKG_VER_PAT}(")', rf"\g<1>{npm_ver}\g<2>")],
         ),
         (
             "packages/host-overlay/src/main.ts",
-            [(r"(version\s*:\s*')\d+\.\d+\.\d+(')", rf"\g<1>{ver}\g<2>")],
+            [(rf"(version\s*:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>")],
         ),
         (
             "packages/host-overlay/src/layout-shell/decorations.css",
             [
-                (r"(CRT-01 // AD ASTRA · )\d+\.\d+(?:\.\d+)?", rf"\g<1>{ver}"),
-                (r"(GI-DB // DOSSIER · )\d+\.\d+(?:\.\d+)?", rf"\g<1>{ver}"),
-                (r"(ARC-01 // STASIS · )\d+\.\d+(?:\.\d+)?", rf"\g<1>{ver}"),
+                (r"(CRT-01 // AD ASTRA · )\d+\.\d+(?:\.\d+){0,2}", rf"\g<1>{ver}"),
+                (r"(GI-DB // DOSSIER · )\d+\.\d+(?:\.\d+){0,2}", rf"\g<1>{ver}"),
+                (r"(ARC-01 // STASIS · )\d+\.\d+(?:\.\d+){0,2}", rf"\g<1>{ver}"),
             ],
         ),
         (
             "packages/mcp-studio/server/update-checker.ts",
-            [(r"(STUDIO_VERSION\s*=\s*')\d+\.\d+\.\d+(')", rf"\g<1>{ver}\g<2>")],
+            [(rf"(STUDIO_VERSION\s*=\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>")],
         ),
         (
             "packages/mcp-studio/ui/hooks/useFlightControl.ts",
             [
-                (r"(studioVersion\s*:\s*')\d+\.\d+\.\d+(')", rf"\g<1>{ver}\g<2>"),
-                (r"(name:\s*'Ad Astra Studio',\s*version:\s*')\d+\.\d+\.\d+(')", rf"\g<1>{ver}\g<2>"),
-                (r"(status\.studioVersion \|\|\s*')\d+\.\d+\.\d+(')", rf"\g<1>{ver}\g<2>"),
+                (rf"(studioVersion\s*:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
+                (rf"(name:\s*'Ad Astra Studio',\s*version:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
+                (rf"(status\.studioVersion \|\|\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
             ],
         ),
         (
             "packages/mcp-studio/ui/components/TelemetryFooter.tsx",
-            [(r"(status\.studioVersion \|\|\s*')\d+\.\d+\.\d+(')", rf"\g<1>{ver}\g<2>")],
+            [(rf"(status\.studioVersion \|\|\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>")],
         ),
         (
             "packages/playground/index.html",
-            [(r"(Ad Astra // LONE TRAIL )v\d+\.\d+\.\d+", rf"\g<1>v{ver}")],
+            [(rf"(Ad Astra // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}")],
         ),
         (
             "packages/deployer/ad-astra-main.js",
             [
-                (r"(AD ASTRA OVERLAY )v\d+\.\d+\.\d+", rf"\g<1>v{ver}"),
-                (r"(version:\s*')\d+\.\d+\.\d+(')", rf"\g<1>{ver}\g<2>"),
+                (rf"(AD ASTRA OVERLAY )v{VER_PAT}", rf"\g<1>v{ver}"),
+                (rf"(version:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
             ],
         ),
         (
             "packages/deployer/patch_asar.py",
             [
                 # Strictly preserve MARK_V3, V3_SNIPPET, V3_SNIPPET_RE, PATCHER_VERSION!
-                (r"(AD ASTRA )v\d+\.\d+\.\d+( // Lossless)", rf"\g<1>v{ver}\g<2>"),
-                (r"(\[ensure\] Ad Astra )v\d+\.\d+\.\d+", rf"\g<1>v{ver}"),
-                (r"(\[OK\] Ad Astra )v\d+\.\d+\.\d+( deployed)", rf"\g<1>v{ver}\g<2>"),
-                (r'(description="Ad Astra )v\d+\.\d+\.\d+( Lossless)', rf"\g<1>v{ver}\g<2>"),
-                (r'(help="Inject Ad Astra )v\d+\.\d+\.\d+( into app\.asar")', rf"\g<1>v{ver}\g<2>"),
+                (rf"(AD ASTRA )v{VER_PAT}( // Lossless)", rf"\g<1>v{ver}\g<2>"),
+                (rf"(\[ensure\] Ad Astra )v{VER_PAT}", rf"\g<1>v{ver}"),
+                (rf"(\[OK\] Ad Astra )v{VER_PAT}( deployed)", rf"\g<1>v{ver}\g<2>"),
+                (rf'(description="Ad Astra )v{VER_PAT}( Lossless)', rf"\g<1>v{ver}\g<2>"),
+                (rf'(help="Inject Ad Astra )v{VER_PAT}( into app\.asar")', rf"\g<1>v{ver}\g<2>"),
             ],
         ),
         (
             "packages/deployer/sync_plugin.py",
             [
-                (r'("version"\s*:\s*")\d+\.\d+\.\d+(")', rf"\g<1>{ver}\g<2>"),
-                (r"(Ad Astra // LONE TRAIL )v\d+\.\d+\.\d+", rf"\g<1>v{ver}"),
+                (rf'("version"\s*:\s*"){VER_PAT}(")', rf"\g<1>{ver}\g<2>"),
+                (rf"(Ad Astra // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}"),
             ],
         ),
         (
             "README.md",
-            [(r"(# Ad Astra // LONE TRAIL \(孤星\) )v\d+\.\d+\.\d+", rf"\g<1>v{ver}")],
+            [(rf"(# Ad Astra // LONE TRAIL \(孤星\) )v{VER_PAT}", rf"\g<1>v{ver}")],
         ),
         (
             "docs/ACCEPTANCE_CHECKLIST.md",
-            [(r"(# Ad Astra // LONE TRAIL )v\d+\.\d+\.\d+", rf"\g<1>v{ver}")],
+            [(rf"(# Ad Astra // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}")],
         ),
         (
             "docs/DESIGN_SYSTEM.md",
-            [(r"(# Ad Astra // LONE TRAIL Design System Spec \()v\d+\.\d+\.\d+(\))", rf"\g<1>v{ver}\g<2>")],
+            [(rf"(# Ad Astra // LONE TRAIL Design System Spec \()v{VER_PAT}(\))", rf"\g<1>v{ver}\g<2>")],
         ),
         (
             "ad-astra-xhs/cards.html",
             [
-                (r"(Ad Astra // LONE TRAIL )v\d+\.\d+\.\d+", rf"\g<1>v{ver}"),
-                (r"(AD ASTRA // LONE TRAIL )v\d+\.\d+\.\d+", rf"\g<1>v{ver}"),
-                (r"(AD ASTRA STUDIO )v\d+\.\d+\.\d+", rf"\g<1>v{ver}"),
+                (rf"(Ad Astra // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}"),
+                (rf"(AD ASTRA // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}"),
+                (rf"(AD ASTRA STUDIO )v{VER_PAT}", rf"\g<1>v{ver}"),
             ],
         ),
         (
             "ad-astra-xhs/copy.md",
-            [(r"(# Ad Astra // LONE TRAIL )v\d+\.\d+\.\d+", rf"\g<1>v{ver}")],
+            [(rf"(# Ad Astra // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}")],
         ),
     ]
 
@@ -644,23 +669,23 @@ def main() -> int:
         help="Release channel: beta (default, pushes `beta` branch as pre-release) or stable (`main` branch Latest release)",
     )
     ap.add_argument("--branch", help="Optional explicit branch override (default: beta for beta channel, main for stable)")
-    ap.add_argument("--bump", choices=["patch", "minor", "major"], default=None, help="Semver bump level (defaults: patch for beta, minor for stable)")
-    ap.add_argument("--version", help="Explicit target version X.Y.Z")
-    ap.add_argument("--no-bump", action="store_true", help="Keep current package.json version")
+    ap.add_argument("--bump", choices=["beta", "patch", "minor", "major"], default=None, help="Version bump level (defaults: beta for beta, minor for stable)")
+    ap.add_argument("--version", help="Explicit target version X.Y.Z or X.Y.Z.N")
+    ap.add_argument("--no-bump", action="store_true", help="Keep current version")
     ap.add_argument("--build", action="store_true", help="Run typecheck, build, ASAR & plugin sync checks")
     ap.add_argument("--push", action="store_true", help="Push target branch and create/update GitHub Release")
     ap.add_argument("--no-release", action="store_true", help="Skip creating/updating a GitHub Release when --push is set")
     ap.add_argument("--message", help="Commit message when pushing")
     ap.add_argument("--notes", help="Optional release notes body")
     ap.add_argument("--mandatory", action="store_true", help="Mark release as mandatory update in manifest and release notes")
-    ap.add_argument("--min-supported-version", help="Minimum supported version (X.Y.Z); defaults to target version when --mandatory is set")
+    ap.add_argument("--min-supported-version", help="Minimum supported version (X.Y.Z or X.Y.Z.N); defaults to target version when --mandatory is set")
     ap.add_argument("--mandatory-reason", help="Optional mandatory update reason written to manifest & release notes")
     ap.add_argument("--dry-run", action="store_true", help="Preview version changes without writing or pushing")
     args = ap.parse_args()
 
-    if args.min_supported_version and not SEMVER_RE.match(args.min_supported_version.strip()):
+    if args.min_supported_version and not DISPLAY_VER_RE.match(args.min_supported_version.strip()):
         raise SystemExit(
-            f"Invalid --min-supported-version format (expected X.Y.Z): {args.min_supported_version!r}"
+            f"Invalid --min-supported-version format (expected X.Y.Z or X.Y.Z.N): {args.min_supported_version!r}"
         )
 
     target_branch = args.branch or ("beta" if args.channel == "beta" else "main")
@@ -668,17 +693,23 @@ def main() -> int:
     if args.no_bump:
         target_ver = current_ver
     elif args.version:
-        if not SEMVER_RE.match(args.version.strip()):
-            raise SystemExit(f"Invalid --version format (expected X.Y.Z): {args.version!r}")
-        target_ver = args.version.strip()
+        if not DISPLAY_VER_RE.match(args.version.strip()):
+            raise SystemExit(f"Invalid --version format (expected X.Y.Z or X.Y.Z.N): {args.version!r}")
+        target_ver = normalize_display_version(args.version)
     else:
-        bump_mode = args.bump or ("patch" if args.channel == "beta" else "minor")
+        bump_mode = args.bump or ("beta" if args.channel == "beta" else "minor")
         target_ver = compute_next_version(current_ver, bump_mode)
 
+    target_match = DISPLAY_VER_RE.match(target_ver)
+    if args.channel == "stable" and target_match and target_match.group(4) is not None:
+        raise SystemExit(f"Stable channel releases must use 3-segment X.Y.Z versions, got {target_ver!r}")
+
+    npm_ver = to_npm_version(target_ver)
+    npm_info = f" (npm={npm_ver})" if npm_ver != target_ver else ""
     preview_tag = f"v{target_ver}-beta" if args.channel == "beta" else f"v{target_ver}"
     print(
         f"[version] channel={args.channel} branch={target_branch} "
-        f"current={current_ver} -> target={target_ver} tag={preview_tag}"
+        f"current={current_ver} -> target={target_ver}{npm_info} tag={preview_tag}"
     )
     changed = apply_version(target_ver, dry_run=args.dry_run)
     for rel in changed:
