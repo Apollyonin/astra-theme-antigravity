@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ad Astra // LONE TRAIL v1.1.2.5 — Offline Showcase Stage</title>
+  <style id="mock-antigravity-host">
+    :root, .light {
+      --background: #ffffff;
+      --bg-canvas: #ffffff;
+      --surface-primary: #f7f7f8;
+      --surface-secondary: #ececf1;
+      --color-brand-primary: #1a73e8;
+      --bg-sidebar: #f4f4f5;
+      --foreground: #18181b;
+      --muted-foreground: #71717a;
+      --border: #e4e4e7;
+      --border-radius: 8px;
+      --line-height: 1.65;
+    }
+    .dark, [data-theme="dark"] {
+      --background: #0f111a;
+      --bg-canvas: #0f111a;
+      --surface-primary: #161926;
+      --surface-secondary: #1e2233;
+      --color-brand-primary: #6366f1;
+      --bg-sidebar: #0b0d14;
+      --foreground: #f4f4f5;
+      --muted-foreground: #a1a1aa;
+      --border: #27272a;
+      --border-radius: 8px;
+      --line-height: 1.65;
+    }
+    .token.keyword { color: #c792ea; }
+    .token.string { color: #c3e88d; }
+    .token.function { color: #82aaff; }
+    .token.comment { color: #697098; font-style: italic; }
+    .diff-del { background: rgba(185, 58, 50, 0.14); color: #b93a32; }
+    .diff-add { background: rgba(116, 184, 174, 0.18); color: #2f7a6f; }
+    html[data-astra-dark="1"] .diff-del { background: rgba(214, 73, 63, 0.18); color: #ff9c94; }
+    html[data-astra-dark="1"] .diff-add { background: rgba(126, 197, 186, 0.16); color: #8fd4c9; }
+  </style>
+  <link rel="stylesheet" href="./src/showcase.css" />
+</head>
+<body class="theme-dark">
+  <div class="app-shell">
+    <!-- Top Avionics Titlebar -->
+    <header class="titlebar" data-testid="title-bar">
+      <div class="titlebar-left">
+        <div class="nav-top-strip">
+          <button type="button" aria-label="Toggle Sidebar">[|]</button>
+          <button type="button" aria-label="Back">←</button>
+          <button type="button" aria-label="Forward">→</button>
+          <button type="button" aria-label="Search">⌕</button>
+        </div>
+        <span class="titlebar-dot"></span>
+      </div>
+
+      <nav class="agy-aux-tabs aux-tabs" aria-label="Auxiliary View Tabs">
+        <button class="agy-aux-tab" type="button" aria-selected="false">Files</button>
+        <button class="agy-aux-tab" type="button" aria-selected="true" data-active="true">
+          <span>Code Diff</span>
+          <span class="agy-hover-actions"><button type="button" aria-label="Close">×</button></span>
+        </button>
+        <button class="agy-aux-tab" type="button" aria-selected="false">Browser</button>
+        <button class="agy-aux-tab" type="button" aria-selected="false">Ad Astra Studio</button>
+      </nav>
+
+      <div data-testid="title-menu-bar" id="sc-title-menu-bar"></div>
+    </header>
+
+    <div class="workspace-body" data-testid="sidebar-split">
+      <!-- Left Navigation Rail Slot (constrains archive-drive width: calc(100% - 16px)) -->
+      <div class="sc-sidebar-slot">
+      <div role="navigation" aria-label="Sidebar" class="bg-sidebar">
+        <div class="mock-function-deck" data-testid="sidebar-navigation-items">
+          <a data-testid="new-conversation-button" class="agy-button-custom" href="#new">
+            <span aria-hidden="true">+</span>
+            <span>新建任务对话</span>
+          </a>
+          <div class="mock-deck-subbuttons">
+            <button class="agy-button-custom" type="button">自动化工作流</button>
+            <button class="agy-button-custom" type="button">Ad Astra Studio</button>
+            <button class="agy-button-custom" type="button">插件扩展管理</button>
+            <button class="agy-button-custom" type="button" id="sc-sidebar-mode-btn">工作区遥测</button>
+          </div>
+        </div>
+
+        <div class="archive-wrap" data-testid="conversation-list-sidebar">
+          <div class="section-hdr group/section-header">
+            <span class="text-xs">项目列表 · LONE-TRAIL</span>
+          </div>
+          <div data-testid="conversation-row-sidebar" data-selected="true" class="bg-sidebar-secondary">
+            <div class="inner-row-box">
+              <span id="sc-active-conv">遥测底栏双扩展适配验证</span>
+              <span class="row-idx">实时</span>
+            </div>
+          </div>
+          <div data-testid="conversation-row-sidebar">
+            <div class="inner-row-box">
+              <span>六阶段极性色板无损接管</span>
+              <span class="row-idx">12m</span>
+            </div>
+          </div>
+          <div data-testid="conversation-row-sidebar">
+            <div class="inner-row-box">
+              <span>Shadow DOM 部件变量桥接</span>
+              <span class="row-idx">38m</span>
+            </div>
+          </div>
+
+          <div class="section-hdr group/section-header">
+            <span class="text-xs">历史记录</span>
+          </div>
+          <div data-testid="conversation-row-sidebar">
+            <div class="inner-row-box">
+              <span>零代理原生 ASAR 构建清单</span>
+              <span class="row-idx">2h</span>
+            </div>
+          </div>
+          <div data-testid="conversation-row-sidebar">
+            <div class="inner-row-box">
+              <span>Obsidian Prism 明暗同步协议</span>
+              <span class="row-idx">1d</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer-actions">
+          <button class="agy-button-custom" type="button" data-testid="settings-button">⚙ 外观与兼容设置</button>
+        </div>
+      </div>
+      </div>
+
+      <!-- Center Conversation & Composer Stage -->
+      <main id="sc-main-stage">
+        <div class="chat-scroll">
+          <div class="chat-col" id="preview-chat-col">
+            <div data-testid="user-message" class="user-msg">
+              <div class="directive-head">
+                <span>DIRECTIVE // WORKSPACE TELEMETRY</span>
+                <span id="sc-mode-tag">MODE: DATA_PACK_COMPAT</span>
+              </div>
+              <div class="directive-body" id="sc-directive-body">
+                验证《数据显示优化》拓展包（AGY Capsule + Antigrative Dashboard）在六套孤星阶段下的统一底栏停靠与 Shadow DOM 变量映射表现。
+              </div>
+            </div>
+
+            <details data-testid="thinking-block" class="astra-thinking-card" open>
+              <summary style="cursor:pointer;font-weight:700;font-size:11px;letter-spacing:0.1em;">
+                COMPATIBILITY PIPELINE // VERIFIED
+              </summary>
+              <ol class="thought-steps" id="sc-thought-steps">
+                <li>Injected CSSOM variable bridge and Shadow <code>::part(bar|chip|card)</code> styles without modifying plugin files.</li>
+                <li>Unified bottom composer dock aligned <code>5H / Weekly</code> quota and real-time <code>tok/s</code> telemetry in one tray.</li>
+                <li>Synchronized light/dark polarity and phase corner geometry across <code>RL-01</code> through <code>RL-06</code>.</li>
+              </ol>
+            </details>
+
+            <div data-testid="tool-call-card" class="astra-tool-card">
+              <div class="tool-row">
+                <div>
+                  <div class="tool-sig" id="sc-tool-sig">syncTelemetryInterop :: shadow-dom-bridge</div>
+                  <div class="tool-meta" id="sc-tool-meta">[verified] · zero-patch · 0.4ms overhead</div>
+                </div>
+                <div class="tool-actions">
+                  <button type="button" class="tool-btn">Inspect Bridge</button>
+                  <button type="button" class="tool-btn primary">Active</button>
+                </div>
+              </div>
+            </div>
+
+            <div data-quotable="true">
+              <div data-testid="planner-response-text" class="markdown-body">
+                <h2 id="sc-resp-heading">双扩展融合底栏自适应状态</h2>
+                <p id="sc-resp-para">
+                  通过纯 CSS 变量桥接与 Shadow DOM 样式注入，第三方状态栏与悬浮卡片在深浅双极六套主题之间切换时保持可读对比度与统一圆角尺度。
+                </p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>COMPONENT</th>
+                      <th>MOUNT_TARGET</th>
+                      <th>THEME_CONTRACT</th>
+                      <th>STATE</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sc-table-body">
+                    <tr><td>AGY Capsule</td><td>#deck-metrics-strip</td><td>--card / --foreground</td><td>[DOCKED]</td></tr>
+                    <tr><td>Antigrative Dashboard</td><td>::part(bar|chip|card)</td><td>--pulse-* / #speed-card</td><td>[HARMONIZED]</td></tr>
+                  </tbody>
+                </table>
+                <div class="darkroom-term-head">
+                  <span id="sc-code-title">telemetry-interop.ts</span>
+                  <span>SHADOW-CSS</span>
+                </div>
+                <pre style="margin-top:0;border-top:none;"><code id="sc-code-block"><span class="token keyword">export function</span> <span class="token function">syncTelemetryInterop</span>(enabled, preset) {
+  syncHostPolarityClass(enabled, preset, hasCapsule || hasPulse);
+  upsertShadowStyle(sr, PULSE_COMPAT_STYLE_ID, styleKey, <span class="token function">buildPulseCompatCss</span>(preset));
+  card.<span class="token function">setAttribute</span>(<span class="token string">'data-astra-bottom-dock'</span>, <span class="token string">'1'</span>);
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Composer Deck (Host for Mode A DataPack OR Mode B Obsidian Prism Widgets) -->
+        <div class="composer-wrap" id="sc-composer-wrap">
+          <div class="surface-composer" id="sc-surface-composer">
+            <div class="surface-composer-card" id="sc-composer-card">
+              <!-- Mode B Prism rim & mascots injected here dynamically -->
+              <textarea class="composer-input" readonly>输入工程指令、@ 引用工作区文件或 / 执行自动化工作流...</textarea>
+              <div class="composer-bar" id="sc-composer-bar">
+                <div class="composer-meta" id="sc-composer-meta">
+                  <span class="deck-pill">Gemini 2.5 Pro ▾</span>
+                  <span class="deck-pill">Planning</span>
+                  <span data-testid="voice-live-pill" style="padding:2px 8px;" id="sc-phase-pill">RL-01 TRIMOUNT</span>
+                </div>
+                <div class="sc-composer-right" id="sc-composer-right">
+                  <button data-testid="input-send-button" type="button">↑</button>
+                </div>
+              </div>
+              <!-- Mode A DataPack Shadow Hosts injected here by showcase.ts -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode B Subtle Bottom Conv Aura (Only populated in prism mode) -->
+        <div class="ag-cs-conv-aura-host" id="sc-conv-aura-host" hidden>
+          <div class="ag-cs-conv-glow"></div>
+        </div>
+      </main>
+
+      <!-- Right Auxiliary Pane (Shown in Mode A, yields gracefully alongside Prism Dock in Mode B) -->
+      <aside class="agy-aux-pane" data-testid="aux-pane" id="sc-aux-pane">
+        <div class="aux-head">
+          <span>telemetry-compat.css</span>
+          <div class="aux-switch">
+            <span class="active">DIFF</span>
+            <span>RAW</span>
+          </div>
+        </div>
+        <div class="aux-diff-body">
+          <div class="diff-line"><span class="ln">82</span><span>:is([data-agy-capsule-main]) {</span></div>
+          <div class="diff-line diff-add"><span class="ln">84</span><span>+ --card: var(--astra-pop-bg);</span></div>
+          <div class="diff-line diff-add"><span class="ln">87</span><span>+ --foreground: var(--astra-ink);</span></div>
+          <div class="diff-line"><span class="ln">103</span><span>[data-astra-bottom-dock="1"] {</span></div>
+          <div class="diff-line diff-add"><span class="ln">105</span><span>+ bottom: var(--astra-dock-bottom);</span></div>
+          <div class="diff-line diff-add"><span class="ln">107</span><span>+ --pulse-accent: var(--astra-accent);</span></div>
+          <div class="diff-line"><span class="ln">108</span><span>}</span></div>
+        </div>
+        <div class="aux-foot">
+          <span>FICTIONAL WORKSPACE</span>
+          <span>AD ASTRA v1.1.2.5</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Mode B Obsidian Prism Dock Overlay Portal (Only mounted in mode=prism) -->
+  <div id="ag-prism-overlay-portal"></div>
+
+  <script type="module" src="./src/showcase.ts"></script>
+</body>
+</html>

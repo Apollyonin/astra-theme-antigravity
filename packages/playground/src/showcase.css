@@ -1,0 +1,238 @@
+@import './playground.css';
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden !important;
+}
+
+.app-shell {
+  width: 100vw;
+  height: 100vh;
+}
+
+.sc-sidebar-slot {
+  width: 288px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.agy-aux-pane {
+  width: 340px !important;
+}
+
+/* Generous readability scaling for 1920x1080 offline capture */
+.chat-scroll {
+  padding: 20px 36px 10px;
+}
+
+.chat-col {
+  max-width: 900px;
+  gap: 14px;
+}
+
+.composer-wrap {
+  padding: 10px 36px 26px;
+}
+
+.surface-composer {
+  max-width: 900px;
+  position: relative;
+}
+
+.surface-composer-card {
+  position: relative;
+  padding: 12px 16px !important;
+}
+
+.directive-head {
+  padding-right: 14px;
+}
+
+.composer-input {
+  min-height: 30px;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.sc-composer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Highlight subtle active streaming pulse badge */
+html[data-astra-streaming="1"] #sc-phase-pill {
+  box-shadow: 0 0 0 1px var(--astra-accent);
+}
+
+/* ============================================================
+ * MODE B: Obsidian Prism Native Surface Layout Helpers
+ * Styled dynamically by Ad Astra's prism-compat.css!
+ * ============================================================ */
+.sc-prism-rim-frame {
+  position: relative;
+}
+
+.sc-prism-rim-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: var(--_x4, conic-gradient(#cc7266, #d99668 95deg, #dfb472 195deg, #7abdb3 285deg, #cc7266));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.82;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.ag-cs-conv-aura-host {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ag-cs-conv-glow {
+  position: absolute;
+  inset: 25% 12% -22% 12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 80%,
+    var(--ag-prism-cobalt, #cc7266) 0%,
+    var(--ag-prism-iris, #d99668) 38%,
+    var(--ag-prism-amber, #7abdb3) 72%,
+    transparent 100%
+  );
+  opacity: 0.24;
+  filter: blur(44px);
+}
+
+/* 512K Context Vial widget */
+.sc-prism-vial-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ag-cs-border-2, var(--astra-line));
+  background: var(--ag-cs-pill-bg, var(--astra-bg-2));
+  color: var(--foreground, var(--astra-ink));
+  font-family: var(--astra-font-mono, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-vial-glass {
+  position: relative;
+  width: 9px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid var(--ag-cs-border-2, var(--astra-side-border));
+  background: var(--recessed, rgba(0, 0, 0, 0.16));
+  overflow: hidden;
+}
+
+.sc-vial-fluid {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 54%;
+  border-radius: 1.5px;
+  background: var(--_sb, linear-gradient(var(--astra-ochre), var(--astra-accent)));
+  box-shadow: var(--_sg, 0 0 6px var(--astra-accent-soft));
+}
+
+/* Reasoning Effort Crystal Bar */
+.ces-ag-effort-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--ag-cs-border-1, var(--astra-line));
+  background: var(--ag-cs-pill-bg, var(--astra-bg-2));
+  font-family: var(--astra-font-mono, monospace);
+  font-size: 10.5px;
+}
+
+.ag-cs-orch-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+
+.sc-orch-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ag-cs-accent, var(--astra-accent));
+  opacity: 0.25;
+}
+
+.sc-orch-dot.is-lit {
+  opacity: 1;
+  box-shadow: 0 0 6px var(--ag-cs-accent, var(--astra-accent));
+}
+
+.ag-cs-orch-value {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* Pixel Mascot Pair perched on composer right edge */
+.sc-prism-mascots {
+  position: absolute;
+  right: 26px;
+  top: -28px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.sc-mascot-svg {
+  width: 30px;
+  height: 28px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+}
+
+/* Right-Hand Prism Dock Container positioned over right edge cleanly */
+#ag-prism-overlay-portal {
+  position: fixed;
+  top: 40px;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+#ag-prism-overlay-portal [data-testid="ag-prism-dock-host"] {
+  display: block;
+  height: 100%;
+  pointer-events: auto;
+}
+
+html[data-ag-cs-style] main {
+  padding-right: 402px;
+  transition: padding-right 180ms ease;
+}
+
+html[data-ag-cs-style] #sc-aux-pane {
+  display: none !important;
+}
