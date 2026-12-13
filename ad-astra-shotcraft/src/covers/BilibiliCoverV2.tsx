@@ -33,7 +33,7 @@ export const BilibiliCoverV2: React.FC = () => (
         }}
       >
         <AstraMark size={30} color="#f4f2ea" ringColor={PALETTE.ochre} />
-        OPEN SOURCE · LONE TRAIL v1.1.2.5
+        OPEN SOURCE · LONE TRAIL v1.2.0
       </div>
 
       <div style={{ marginTop: 34, fontSize: 82, fontWeight: 800, color: PALETTE.cream, lineHeight: 1.12, letterSpacing: '-0.02em' }}>
@@ -72,11 +72,11 @@ export const BilibiliCoverV2: React.FC = () => (
       </div>
     </div>
 
-    {/* Right Dual-Focus Stack */}
-    <div style={{ position: 'absolute', left: 966, top: 118, width: 854, display: 'flex', flexDirection: 'column', gap: 26 }}>
+    {/* Right Dual-Focus Stack (Exact 16:9 800x450 cards -> zero edge cropping) */}
+    <div style={{ position: 'absolute', left: 996, top: 76, width: 800, display: 'flex', flexDirection: 'column', gap: 28 }}>
       <div
         style={{
-          height: 410,
+          height: 450,
           borderRadius: 18,
           overflow: 'hidden',
           position: 'relative',
@@ -84,7 +84,7 @@ export const BilibiliCoverV2: React.FC = () => (
           boxShadow: '0 26px 60px rgba(0,0,0,0.85)',
         }}
       >
-        <Img src={staticFile('textures/real_dp_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 96%' }} />
+        <Img src={staticFile('textures/real_dp_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         <div
           style={{
             position: 'absolute',
@@ -106,7 +106,7 @@ export const BilibiliCoverV2: React.FC = () => (
 
       <div
         style={{
-          height: 410,
+          height: 450,
           borderRadius: 18,
           overflow: 'hidden',
           position: 'relative',
@@ -114,7 +114,7 @@ export const BilibiliCoverV2: React.FC = () => (
           boxShadow: '0 26px 60px rgba(0,0,0,0.85)',
         }}
       >
-        <Img src={staticFile('textures/real_prism_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 58%' }} />
+        <Img src={staticFile('textures/real_prism_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         <div
           style={{
             position: 'absolute',

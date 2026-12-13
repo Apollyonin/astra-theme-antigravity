@@ -10,8 +10,8 @@ export const CreditRibbon: React.FC<{
 }> = ({ mode, vertical = false, bottomOffset }) => {
   const bottom = bottomOffset ?? (vertical ? 276 : 24);
   const side = vertical ? 44 : 56;
-  const fsMain = vertical ? 21 : 20;
-  const fsRepo = vertical ? 18 : 18;
+  const fsMain = vertical ? 21 : mode === 'all' ? 18 : 20;
+  const fsRepo = vertical ? 18 : mode === 'all' ? 16 : 18;
 
   return (
     <div

@@ -302,6 +302,43 @@ html[data-astra-engine="on"] [data-testid="sidebar-search-button"]:hover {
   color: var(--astra-ink) !important;
 }
 
+html[data-astra-engine="on"] #adastra-topbar-drag-strip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--astra-deck-top, 46px);
+  z-index: 0;
+  background: transparent;
+  pointer-events: auto;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+html[data-astra-engine="off"] #adastra-topbar-drag-strip {
+  display: none !important;
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="topbar-pill-left"],
+html[data-astra-engine="on"] [data-astra-module="topbar-pill-left"] button,
+html[data-astra-engine="on"] [data-astra-module="breadcrumb-bar"] :is(button, a, [role="button"], [data-testid="breadcrumb-segment"], [data-testid="app-update-button"], [data-testid="ag-prism-dock-trigger"]),
+html[data-astra-engine="on"] [data-astra-top-action="1"],
+html[data-astra-engine="on"] [data-astra-win-btn] {
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+}
+
+html[data-astra-engine="on"] [data-astra-module="aux-bay"] [data-testid="side-panel-drag-spacer"],
+html[data-astra-engine="on"] [data-astra-module="crt-monitor"] .shrink-0,
+html[data-astra-engine="on"] [data-astra-module="crt-monitor"] .shrink-0 *,
+html[data-astra-engine="on"] [data-astra-module="crt-monitor"] [data-testid="pane-titlebar-toolbar"],
+html[data-astra-engine="on"] [data-astra-module="crt-monitor"] [data-testid="side-panel-drag-spacer"] {
+  -webkit-app-region: no-drag !important;
+  app-region: no-drag !important;
+}
+
 /* Segmented Aux Tab Strip (Files | Code Diff | Browser | Studio) */
 html[data-astra-engine="on"] .agy-aux-tabs,
 html[data-astra-engine="on"] .aux-tabs {

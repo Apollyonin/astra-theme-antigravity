@@ -24,7 +24,7 @@ const Shot07: FC<Record<string, unknown>> = () => React.createElement(ShotV2Outr
 const COMPONENTS = [Shot01, Shot02, Shot03, Shot04, Shot05, Shot06, Shot07];
 
 export const WORKBENCH = {
-  name: 'Ad Astra // LONE TRAIL v1.1.2.5 (Offline PV)',
+  name: 'Ad Astra // LONE TRAIL v1.2.0 (2K 实机 PV)',
   fps: FPS,
   width: 1920,
   height: 1080,

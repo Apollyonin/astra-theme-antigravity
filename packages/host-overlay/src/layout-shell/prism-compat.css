@@ -347,6 +347,23 @@ html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] .agy-aux-pane {
   -webkit-backdrop-filter: blur(10px) !important;
 }
 
+/* Prism's glass treatment must also yield when its pane is the native browser
+ * hole. Keep the effect for ordinary panels and disable it only on hole paths. */
+html[data-astra-engine="on"]
+  :is(
+    [data-testid="aux-pane"],
+    .agy-aux-pane,
+    [data-astra-module="crt-monitor"],
+    [data-astra-module="crt-bezel"]
+  ):is([data-has-browser-hole="true"], :has([data-browser-hole]:not([data-browser-hole="false"]))) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
 /* 6. Align Lower Conv Aura Flush with CRT Monitor Frame & Corners (Zero Clipping) */
 html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] {
   padding-bottom: 0 !important;

@@ -157,7 +157,7 @@ export const ShotV2HeroOpen: React.FC<{ duration: number; vertical?: boolean }> 
                 color: PALETTE.ochre,
               }}
             >
-              AD ASTRA // LONE TRAIL v1.1.2.5
+              AD ASTRA // LONE TRAIL v1.2.0
             </span>
           </div>
           <div
@@ -611,7 +611,7 @@ export const ShotV2Matrix6: React.FC<{
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  objectPosition: isPrism ? '50% 60%' : '50% 96%',
+                  objectPosition: '50% 50%',
                 }}
               />
               <div
@@ -1092,7 +1092,7 @@ export const ShotV2PairPortrait: React.FC<{
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
-                objectPosition: isPrism ? '50% 62%' : '50% 96%',
+                objectPosition: '50% 50%',
               }}
             />
             <div
@@ -1166,7 +1166,7 @@ export const ShotV2Outro: React.FC<{ duration: number; vertical?: boolean }> = (
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
           <AstraMark size={vertical ? 44 : 52} color={PALETTE.crimsonDeep} ringColor={PALETTE.ink} />
           <span style={{ fontFamily: FONT_MONO, fontSize: vertical ? 24 : 22, fontWeight: 700, letterSpacing: '0.16em', color: PALETTE.crimsonDeep }}>
-            AD ASTRA // LONE TRAIL v1.1.2.5
+            AD ASTRA // LONE TRAIL v1.2.0
           </span>
         </div>
 
@@ -1223,7 +1223,7 @@ export const ShotV2Outro: React.FC<{ duration: number; vertical?: boolean }> = (
             author: ECOSYSTEM_CREDITS.capsule.author,
             url: ECOSYSTEM_CREDITS.capsule.repoUrl,
             thumb: 'textures/real_dp_1.jpg',
-            pos: '50% 96%',
+            pos: '50% 50%',
             accent: PALETTE.crimsonDeep,
           },
           {
@@ -1232,7 +1232,7 @@ export const ShotV2Outro: React.FC<{ duration: number; vertical?: boolean }> = (
             author: ECOSYSTEM_CREDITS.pulse.author,
             url: ECOSYSTEM_CREDITS.pulse.repoUrl,
             thumb: 'textures/real_dp_2.jpg',
-            pos: '50% 96%',
+            pos: '50% 50%',
             accent: '#b85c19',
           },
           {
@@ -1240,8 +1240,8 @@ export const ShotV2Outro: React.FC<{ duration: number; vertical?: boolean }> = (
             name: ECOSYSTEM_CREDITS.prism.name,
             author: ECOSYSTEM_CREDITS.prism.author,
             url: ECOSYSTEM_CREDITS.prism.repoUrl,
-            thumb: 'textures/real_prism_2.jpg',
-            pos: '50% 56%',
+            thumb: 'textures/real_prism_dock.jpg',
+            pos: '50% 50%',
             accent: '#236a60',
           },
         ].map((c) => (
@@ -1292,7 +1292,7 @@ export const ShotV2Outro: React.FC<{ duration: number; vertical?: boolean }> = (
           color: PALETTE.inkSoft,
         }}
       >
-        2K 60FPS 实机演示 · AD ASTRA // LONE TRAIL v1.1.2.5 · 原生零代理生态兼容
+        2K 60FPS 实机演示 · AD ASTRA // LONE TRAIL v1.2.0 · 原生零代理生态兼容
       </div>
 
       <Grain opacity={0.025} />

@@ -2,6 +2,7 @@ import { getSidebarNav } from './host-adapter';
 import { hasDetachedCrtMonitor } from './host-tagger';
 
 const AD_ASTRA_OWN_IDS = new Set([
+  'adastra-topbar-drag-strip',
   'adastra-stage-layer',
   'adastra-prism-filters',
   'adastra-prism-dock-compat',
