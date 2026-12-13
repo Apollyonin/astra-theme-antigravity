@@ -3,6 +3,7 @@
 This repository uses a two-channel release model managed via `packages/deployer/release_sync.py`:
 
 ## 1. Beta Channel (`beta` branch — Default for All Upcoming Updates)
+- **Automatic Beta Push by Gemini / Antigravity**: Whenever repository updates (implemented by Antigravity or delegated to Codex/GPT) pass build & verification, Antigravity automatically runs `python packages/deployer/release_sync.py --channel beta --build --push` to sync local assets and publish the `X.Y.Z.N` Beta pre-release without waiting for extra user confirmation.
 - All subsequent updates **must ship as Beta pre-releases first** using the 4-segment **`X.Y.Z.N`** (`1.1.1.x`) format anchored to the current stable release on the `beta` branch (`1.1.1` -> `1.1.1.1`, `1.1.1.2`, ...; after future stable `1.1.2` / `1.2.0` -> `1.1.2.1` / `1.2.0.1`).
 - Command:
   ```bash

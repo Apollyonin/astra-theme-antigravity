@@ -318,7 +318,19 @@ html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-s
   --p2-hover-wash: var(--astra-side-hover);
 }
 
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"])[data-ag-cs-row-running="1"],
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"])[data-ag-cs-row-running="1"] *,
+html[data-astra-engine="on"][data-astra-dark="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"])[data-ag-cs-row-running="1"] .truncate {
+  color: var(--astra-ink) !important;
+}
+
 /* 4. Light-Phase Harmonization (lunar / rhine / monochrome) */
+html[data-astra-engine="on"]:not([data-astra-dark="1"])[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"])[data-ag-cs-row-running="1"],
+html[data-astra-engine="on"]:not([data-astra-dark="1"])[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"])[data-ag-cs-row-running="1"] *,
+html[data-astra-engine="on"]:not([data-astra-dark="1"])[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] div[data-testid="conversation-row-sidebar"]:is([data-selected="true"], .bg-sidebar-secondary, [aria-selected="true"])[data-ag-cs-row-running="1"] .truncate {
+  color: var(--astra-row-active-ink) !important;
+}
+
 html[data-astra-engine="on"]:not([data-astra-dark="1"])[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .ag-cs-nav-outline-trigger {
   background: var(--astra-side-elev) !important;
   border-color: var(--astra-line) !important;
@@ -347,9 +359,40 @@ html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] .agy-aux-pane {
   -webkit-backdrop-filter: blur(10px) !important;
 }
 
+/* Prism's glass treatment must also yield when its pane is the native browser
+ * hole. Keep the effect for ordinary panels and disable it only on hole paths. */
+html[data-astra-engine="on"]
+  :is(
+    [data-testid="aux-pane"],
+    .agy-aux-pane,
+    [data-astra-module="crt-monitor"],
+    [data-astra-module="crt-bezel"]
+  ):is([data-has-browser-hole="true"], :has([data-browser-hole]:not([data-browser-hole="false"]))) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
 /* 6. Align Lower Conv Aura Flush with CRT Monitor Frame & Corners (Zero Clipping) */
 html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] {
   padding-bottom: 0 !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-astra-module="crt-monitor"] {
+  margin: var(--astra-monitor-top, 60px) 12px 34px 6px !important;
+  border-radius: var(--astra-radius-lg) !important;
+}
+
+html[data-astra-engine="on"][data-astra-has-aux="1"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-astra-module="crt-monitor"] {
+  margin-right: 6px !important;
+}
+
+html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-astra-module="aux-bay"] {
+  margin: var(--astra-aux-top, var(--astra-monitor-top, 60px)) 12px 34px 6px !important;
+  border-radius: var(--astra-radius-lg) !important;
 }
 
 html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] :is(.ag-cs-conv-aura-host, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"]) {
@@ -400,6 +443,14 @@ html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-a
 html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer,
 html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer-card,
 html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] .surface-composer-card > .ag-cs-prism-rim-cv {
+  border-radius: 4px !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is([data-astra-module="crt-monitor"], [data-astra-module="aux-bay"]) {
+  border-radius: 6px !important;
+}
+
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is([data-astra-module="crt-monitor"], [data-astra-module="aux-bay"]) {
   border-radius: 4px !important;
 }
 

@@ -193,6 +193,33 @@ html[data-astra-engine="on"] body::before {
   background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
 }
 
+/* Antigravity's native browser is a WebContentsView below this document. Its
+ * browser-hole contract marks body and each hole ancestor while that view is
+ * visible. Release the document canvas and the full-window ambient layer only
+ * in that state. Non-hole panes keep their own themed backgrounds. */
+html[data-astra-engine="on"]:has(> body:is(
+  [data-has-browser-hole="true"],
+  [data-has-drawer-browser-hole="true"]
+)) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html[data-astra-engine="on"]:has(> body:is(
+  [data-has-browser-hole="true"],
+  [data-has-drawer-browser-hole="true"]
+)) body::before,
+html[data-astra-engine="on"]:has(> body:is(
+  [data-has-browser-hole="true"],
+  [data-has-drawer-browser-hole="true"]
+)) #adastra-stage-layer {
+  background: transparent !important;
+  background-image: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
 html[data-astra-engine="on"] ::selection {
   background: var(--astra-accent-soft) !important;
   color: var(--astra-ink) !important;

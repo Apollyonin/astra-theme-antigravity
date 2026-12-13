@@ -5,7 +5,7 @@ export { BEAT_F, FPS };
 // Verified Ecosystem Author Credits (SSOT)
 export const ECOSYSTEM_CREDITS = {
   project: {
-    name: 'Ad Astra // LONE TRAIL v1.1.2.5',
+    name: 'Ad Astra // LONE TRAIL v1.2.0',
     repoUrl: 'https://github.com/Apollyonin/astra-theme-antigravity',
     repoShort: 'github.com/Apollyonin/astra-theme-antigravity',
   },
@@ -23,7 +23,7 @@ export const ECOSYSTEM_CREDITS = {
   },
   prism: {
     name: 'Obsidian Prism',
-    author: 'RMvdesi',
+    author: 'RMvdesi / 泷MvI-ng',
     repoUrl: 'https://github.com/RMvdesi/obsidian-prism',
     repoShort: 'github.com/RMvdesi/obsidian-prism',
   },

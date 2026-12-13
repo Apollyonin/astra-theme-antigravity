@@ -407,7 +407,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateMandatoryBadge: '强制更新',
     mandatoryBaselineBadge: '强制更新基线',
     mandatoryBaselineTitle:
-      'v1.1.1 为 Antigravity 2.39.0 强制更新基线版本：修复单行悬浮顶栏、Windows 窗口控制按钮、侧栏插件回迁顶栏导轨及低功耗模式',
+      'v1.2.1 为 Antigravity 2.40.0 强制更新基线版本：适配 2.40.0 界面架构，修复内置浏览器透视、顶栏全宽拖动及 Obsidian Prism 兼容问题',
     mandatoryBannerTitle: '检测到强制更新',
     mandatoryBannerDefaultReason: '当前版本与新版 Antigravity 界面存在兼容性变更，请立即升级以确保界面与功能正常。',
     mandatoryInstallBtn: '立即强制更新',
@@ -641,7 +641,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     updateMandatoryBadge: 'MANDATORY',
     mandatoryBaselineBadge: 'MANDATORY BASELINE',
     mandatoryBaselineTitle:
-      'v1.1.1 is the mandatory baseline for Antigravity 2.39.0: floating topbar, Windows caption controls, sidebar plugins deck & low-power mode',
+      'v1.2.1 is the mandatory baseline for Antigravity 2.40.0: 2.40.0 shell adaptation, built-in browser hole-punch, full-width topbar drag & Obsidian Prism compatibility',
     mandatoryBannerTitle: 'MANDATORY UPDATE REQUIRED',
     mandatoryBannerDefaultReason:
       'This release includes required compatibility fixes for the latest Antigravity update. Please update now.',

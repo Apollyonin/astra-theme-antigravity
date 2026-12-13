@@ -26,7 +26,7 @@ export const DouyinCoverV2: React.FC = () => (
         }}
       >
         <AstraMark size={30} color="#f4f2ea" ringColor={PALETTE.ochre} />
-        开源主题 · LONE TRAIL v1.1.2.5
+        开源主题 · LONE TRAIL v1.2.0
       </div>
 
       <div style={{ marginTop: 26, fontSize: 90, fontWeight: 800, color: PALETTE.cream, lineHeight: 1.08, letterSpacing: '-0.02em' }}>
@@ -40,11 +40,11 @@ export const DouyinCoverV2: React.FC = () => (
       </div>
     </div>
 
-    {/* Stacked 2 Preview Plates */}
-    <div style={{ position: 'absolute', left: 60, right: 60, top: 690, display: 'flex', flexDirection: 'column', gap: 26 }}>
+    {/* Stacked 2 Preview Plates (Exact 16:9 800x450 cards -> zero edge cropping) */}
+    <div style={{ position: 'absolute', left: 140, right: 140, top: 626, display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div
         style={{
-          height: 416,
+          height: 450,
           borderRadius: 20,
           overflow: 'hidden',
           position: 'relative',
@@ -52,7 +52,7 @@ export const DouyinCoverV2: React.FC = () => (
           boxShadow: '0 26px 60px rgba(0,0,0,0.85)',
         }}
       >
-        <Img src={staticFile('textures/real_dp_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 96%' }} />
+        <Img src={staticFile('textures/real_dp_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         <div
           style={{
             position: 'absolute',
@@ -74,7 +74,7 @@ export const DouyinCoverV2: React.FC = () => (
 
       <div
         style={{
-          height: 416,
+          height: 450,
           borderRadius: 20,
           overflow: 'hidden',
           position: 'relative',
@@ -82,7 +82,7 @@ export const DouyinCoverV2: React.FC = () => (
           boxShadow: '0 26px 60px rgba(0,0,0,0.85)',
         }}
       >
-        <Img src={staticFile('textures/real_prism_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 58%' }} />
+        <Img src={staticFile('textures/real_prism_2.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         <div
           style={{
             position: 'absolute',

@@ -296,10 +296,26 @@ function ensurePrismFilterDefs(enabled: boolean): void {
 export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
   ensurePrismFilterDefs(enabled);
   if (!enabled || !document.body) {
+    document.getElementById('adastra-topbar-drag-strip')?.remove();
     document.getElementById('adastra-stage-layer')?.remove();
     document.getElementById('adastra-cinema-ribbon')?.remove();
     document.getElementById('adastra-deck-brand')?.remove();
     return;
+  }
+
+  let dragStrip = document.getElementById('adastra-topbar-drag-strip');
+  if (!dragStrip) {
+    dragStrip = document.createElement('div');
+    dragStrip.id = 'adastra-topbar-drag-strip';
+    dragStrip.className = 'notranslate';
+    dragStrip.setAttribute('aria-hidden', 'true');
+  }
+  if (typeof document.body.insertBefore === 'function' && document.body.firstChild) {
+    if (dragStrip.parentElement !== document.body || document.body.firstChild !== dragStrip) {
+      document.body.insertBefore(dragStrip, document.body.firstChild);
+    }
+  } else {
+    document.body.appendChild(dragStrip);
   }
 
   let stage = document.getElementById('adastra-stage-layer');
