@@ -117,6 +117,7 @@ class AdAstraRuntime {
   };
   private clockTimer = 0;
   private hydrationTimer = 0;
+  private deckHydrationTimer = 0;
   private authStateTimer = 0;
   private interactTimer = 0;
   private resizeDebounceTimer = 0;
@@ -178,6 +179,10 @@ class AdAstraRuntime {
       window.clearTimeout(this.hydrationTimer);
       this.hydrationTimer = 0;
     }
+    if (this.deckHydrationTimer) {
+      window.clearTimeout(this.deckHydrationTimer);
+      this.deckHydrationTimer = 0;
+    }
     if (this.eventAbort) {
       this.eventAbort.abort();
       this.eventAbort = null;
@@ -212,8 +217,23 @@ class AdAstraRuntime {
         );
         resetTitleBarCache();
         syncNativeTitleBarOverlay(current.enabled, preset);
+        tagHostModules(current.enabled);
+        this.syncVintageDecksState(current.enabled, this.resolveStreamingState(), preset);
       });
     }, sweepDelay);
+    this.deckHydrationTimer = window.setTimeout(() => {
+      this.deckHydrationTimer = 0;
+      safeRun('deckHydrationRecheck', () => {
+        const current = this.store.getConfig();
+        const host = document.getElementById('adastra-command-deck-host');
+        const rail = host?.shadowRoot?.getElementById('keycap-rail');
+        if (current.enabled && (!rail || rail.children.length === 0)) {
+          const preset = this.store.getActivePreset();
+          tagHostModules(current.enabled);
+          this.syncVintageDecksState(current.enabled, this.resolveStreamingState(), preset);
+        }
+      });
+    }, 2500);
   }
 
   public sync(withWave: boolean): void {
@@ -451,7 +471,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.2.1',
+      version: '1.2.1.1',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -812,6 +832,9 @@ class AdAstraRuntime {
         const cfg = this.store.getConfig();
         if (cfg.enabled) {
           safeRun('obsSidebarTasks', () => syncSidebarTaskStatuses(true));
+          safeRun('obsSidebarDecks', () =>
+            this.syncVintageDecksState(cfg.enabled, this.resolveStreamingState(), this.store.getActivePreset())
+          );
         }
       }
     );
