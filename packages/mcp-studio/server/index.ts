@@ -52,7 +52,7 @@ const TOOLS = [
       properties: {
         focusSection: {
           type: 'string',
-          enum: ['phases', 'medallions', 'schedule', 'telemetry', 'epigraph', 'status'],
+          enum: ['phases', 'medallions', 'schedule', 'telemetry', 'typography', 'epigraph', 'status'],
           description: 'Optional studio section to highlight on open.',
         },
       },
@@ -124,6 +124,19 @@ const TOOLS = [
         customEpigraphs: {
           type: 'object',
           additionalProperties: { type: 'string' },
+        },
+        typography: {
+          type: 'object',
+          properties: {
+            latinFont: { type: 'string' },
+            cjkFont: { type: 'string' },
+            headingFont: { type: 'string' },
+            customLatin: { type: 'string' },
+            customCjk: { type: 'string' },
+            hudBespoke: { type: 'boolean' },
+            ceremonialSerif: { type: 'boolean' },
+          },
+          additionalProperties: false,
         },
       },
       additionalProperties: true,

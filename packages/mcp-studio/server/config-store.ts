@@ -10,6 +10,15 @@ import {
   type StudioLocale,
   type TelemetryConfig,
   type UpdateChannel,
+  DEFAULT_TYPOGRAPHY_CONFIG,
+  LATIN_FONT_OPTIONS,
+  CJK_FONT_OPTIONS,
+  HEADING_FONT_OPTIONS,
+  normalizeLatinFontId,
+  normalizeCjkFontId,
+  normalizeHeadingFontId,
+  sanitizeFontFamily,
+  type TypographyConfig,
 } from '@ad-astra/design-tokens';
 import { z } from 'zod';
 import { STUDIO_VERSION } from './update-checker.js';
@@ -18,6 +27,17 @@ export const PhaseIdSchema = z.enum(['lunar', 'starfield', 'rhine', 'stasis', 'm
 export const DensityIdSchema = z.enum(['compact', 'standard', 'spacious']);
 export const LocaleSchema = z.enum(['zh', 'en']);
 export const UpdateChannelSchema = z.enum(['stable', 'beta']);
+export const TypographyPatchSchema = z
+  .object({
+    latinFont: z.enum(LATIN_FONT_OPTIONS.map((x) => x.id) as [string, ...string[]]).optional(),
+    cjkFont: z.enum(CJK_FONT_OPTIONS.map((x) => x.id) as [string, ...string[]]).optional(),
+    headingFont: z.enum(HEADING_FONT_OPTIONS.map((x) => x.id) as [string, ...string[]]).optional(),
+    customLatin: z.string().max(180).optional(),
+    customCjk: z.string().max(180).optional(),
+    hudBespoke: z.boolean().optional(),
+    ceremonialSerif: z.boolean().optional(),
+  })
+  .strict();
 
 export const SchedulePatchSchema = z
   .object({
@@ -56,6 +76,7 @@ export const ConfigPatchSchema = z
     locale: LocaleSchema.optional(),
     updateChannel: UpdateChannelSchema.optional(),
     customEpigraphs: z.record(PhaseIdSchema, z.string().max(240)).optional(),
+    typography: TypographyPatchSchema.optional(),
   })
   .passthrough();
 
@@ -148,6 +169,7 @@ export function readConfig(): AstraConfig {
   const parsedEpigraphs = raw.customEpigraphs && typeof raw.customEpigraphs === 'object'
     ? (raw.customEpigraphs as AstraConfig['customEpigraphs'])
     : {};
+  const parsedTypography = raw.typography && typeof raw.typography === 'object' ? raw.typography as Partial<TypographyConfig> : {};
 
   return {
     schemaVersion: 1,
@@ -229,6 +251,28 @@ export function readConfig(): AstraConfig {
           : DEFAULT_TELEMETRY_CONFIG.capsuleContext,
     },
     customEpigraphs: { ...parsedEpigraphs },
+    typography: {
+      ...DEFAULT_TYPOGRAPHY_CONFIG,
+      latinFont: normalizeLatinFontId(parsedTypography.latinFont),
+      cjkFont: normalizeCjkFontId(parsedTypography.cjkFont),
+      headingFont: normalizeHeadingFontId(parsedTypography.headingFont),
+      hudBespoke:
+        typeof parsedTypography.hudBespoke === 'boolean'
+          ? parsedTypography.hudBespoke
+          : DEFAULT_TYPOGRAPHY_CONFIG.hudBespoke,
+      ceremonialSerif:
+        typeof parsedTypography.ceremonialSerif === 'boolean'
+          ? parsedTypography.ceremonialSerif
+          : (DEFAULT_TYPOGRAPHY_CONFIG.ceremonialSerif ?? true),
+      customLatin:
+        typeof parsedTypography.customLatin === 'string'
+          ? sanitizeFontFamily(parsedTypography.customLatin)
+          : undefined,
+      customCjk:
+        typeof parsedTypography.customCjk === 'string'
+          ? sanitizeFontFamily(parsedTypography.customCjk)
+          : undefined,
+    },
     pendingCommand:
       raw.pendingCommand && typeof raw.pendingCommand === 'object'
         ? (raw.pendingCommand as AstraConfig['pendingCommand'])
@@ -477,6 +521,7 @@ export function updateConfig(patch: ConfigPatch): StudioSnapshot {
     ...(current.telemetry ?? {}),
     ...(patch.telemetry ?? {}),
   };
+  const nextTypography: TypographyConfig = { ...DEFAULT_TYPOGRAPHY_CONFIG, ...(current.typography ?? {}), ...(patch.typography ?? {}) } as TypographyConfig;
 
   const next: AstraConfig = {
     ...current,
@@ -486,6 +531,7 @@ export function updateConfig(patch: ConfigPatch): StudioSnapshot {
     updatedAt: new Date().toISOString(),
     schedule: nextSchedule,
     telemetry: nextTelemetry,
+    typography: nextTypography,
     customEpigraphs: nextEpigraphs,
     pendingCommand: null,
   };

@@ -170,6 +170,7 @@ class AdAstraRuntime {
     resetTelemetryInterop();
     document.documentElement.classList.remove('adastra-interacting');
     document.documentElement.classList.remove('adastra-unfocused');
+    this.store.clearTypographyOverrides();
     document.documentElement.removeAttribute('data-astra-login-state');
     if (this.clockTimer) {
       window.clearInterval(this.clockTimer);
@@ -251,10 +252,13 @@ class AdAstraRuntime {
 
     safeRun('stageLayer', () => syncStageLayer(cfg.enabled, preset));
     safeRun('canvasFx', () => {
-      if (cfg.enabled && cfg.motion && !cfg.lowPower) {
-        this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
-      } else {
-        this.canvasFx.stop(true);
+      if (cfg.enabled) {
+        this.canvasFx.start(
+          cfg.enabled,
+          cfg.motion,
+          () => this.store.getActivePreset(),
+          Boolean(cfg.lowPower)
+        );
         if (cfg.lowPower) {
           const stage = document.getElementById('adastra-stage-layer');
           if (stage) {
@@ -262,6 +266,8 @@ class AdAstraRuntime {
             stage.style.setProperty('--astra-my', '0');
           }
         }
+      } else {
+        this.canvasFx.stop(true);
       }
     });
 
@@ -471,7 +477,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.2.1.1',
+      version: '1.2.1.2',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -778,11 +784,21 @@ class AdAstraRuntime {
       'visibilitychange',
       () => {
         document.documentElement.classList.toggle('adastra-paused', document.hidden);
+        document.documentElement.classList.toggle('adastra-hidden', document.hidden);
         const cfg = this.store.getConfig();
-        if (document.hidden || !cfg.enabled || !cfg.motion || cfg.lowPower) {
-          this.canvasFx.stop(false);
+        if (document.hidden) {
+          this.canvasFx.setWindowFocused(false);
         } else {
-          this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
+          this.domObserver.flushPendingIfVisible();
+          if (cfg.enabled) {
+            this.canvasFx.setWindowFocused(true);
+            this.canvasFx.start(
+              cfg.enabled,
+              cfg.motion,
+              () => this.store.getActivePreset(),
+              Boolean(cfg.lowPower)
+            );
+          }
         }
       },
       { signal }

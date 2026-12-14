@@ -25,10 +25,10 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-snap-toast',
 ]);
 
-const THROTTLE_IDLE_MS = 160;
-const THROTTLE_STREAMING_MS = 280;
-const THROTTLE_INTERACTING_MS = 240;
-const SIDEBAR_THROTTLE_MS = 120;
+const THROTTLE_IDLE_MS = 180;
+const THROTTLE_STREAMING_MS = 420;
+const THROTTLE_INTERACTING_MS = 280;
+const SIDEBAR_THROTTLE_MS = 150;
 
 const PRISM_ID_PREFIX_RX = /^(?:ag-prism-|ag-cs-|ag-codex-)/i;
 const PRISM_CLASS_PREFIX_RX = /(?:^|\s)(?:ag-cs-|ag-prism-|ag-pp-)/;
@@ -119,6 +119,17 @@ export class HostDomObserver {
   private sidebarRafId = 0;
   private lastSidebarTs = 0;
   private onSidebarStatusCb: (() => void) | null = null;
+  private onBatchCb: (() => void) | null = null;
+  private pendingWhileHidden = false;
+
+  public flushPendingIfVisible(): void {
+    if (document.hidden || !this.pendingWhileHidden) return;
+    this.pendingWhileHidden = false;
+    this.lastRunTs = Date.now();
+    this.onBatchCb?.();
+    this.onSidebarStatusCb?.();
+    this.attachSidebarObserver();
+  }
 
   private attachSidebarObserver(): void {
     const nav = getSidebarNav();
@@ -149,6 +160,10 @@ export class HostDomObserver {
     };
 
     const scheduleSidebar = (): void => {
+      if (document.hidden) {
+        this.pendingWhileHidden = true;
+        return;
+      }
       if (this.sidebarTimerId || this.sidebarRafId) return;
       const elapsed = Date.now() - this.lastSidebarTs;
       const delay = elapsed >= SIDEBAR_THROTTLE_MS ? 16 : SIDEBAR_THROTTLE_MS - elapsed;
@@ -178,12 +193,17 @@ export class HostDomObserver {
     onUrgentViewSwitch?: () => boolean,
     onSidebarStatus?: () => void
   ): void {
+    this.onBatchCb = onBatch;
     this.onSidebarStatusCb = onSidebarStatus ?? null;
     this.attachSidebarObserver();
     if (this.observer || !document.body) return;
 
     const flush = (): void => {
       this.timerId = 0;
+      if (document.hidden) {
+        this.pendingWhileHidden = true;
+        return;
+      }
       if (this.rafId) return;
       this.rafId = window.requestAnimationFrame(() => {
         this.rafId = 0;
@@ -194,6 +214,10 @@ export class HostDomObserver {
     };
 
     const scheduleBatch = (): void => {
+      if (document.hidden) {
+        this.pendingWhileHidden = true;
+        return;
+      }
       if (this.timerId || this.rafId) return;
       const docEl = document.documentElement;
       const throttle =

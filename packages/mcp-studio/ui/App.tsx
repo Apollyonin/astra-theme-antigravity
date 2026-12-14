@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { DEFAULT_TYPOGRAPHY_CONFIG, resolveTypographyStacks } from '@ad-astra/design-tokens';
 import { EpigraphWorkshop } from './components/EpigraphWorkshop';
 import { FaceplateHeader } from './components/FaceplateHeader';
 import { MedallionRow } from './components/MedallionRow';
@@ -5,6 +7,7 @@ import { PhaseSelectorGrid } from './components/PhaseSelectorGrid';
 import { ScheduleAndDensityDeck } from './components/ScheduleAndDensityDeck';
 import { TelemetryEcosystemDeck } from './components/TelemetryEcosystemDeck';
 import { TelemetryFooter } from './components/TelemetryFooter';
+import { TypographyDeck } from './components/TypographyDeck';
 import { useFlightControl } from './hooks/useFlightControl';
 
 export function App() {
@@ -44,6 +47,19 @@ export function App() {
     installDataDisplayPack,
     askAiInstallDataPack,
   } = useFlightControl();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const stacks = resolveTypographyStacks(config.typography);
+    root.style.setProperty('--astra-font-logo', stacks.logo);
+    root.style.setProperty('--astra-font-display', stacks.display);
+    root.style.setProperty('--astra-font-ui', stacks.ui);
+    root.style.setProperty('--astra-font-mono', stacks.mono);
+    root.style.setProperty('--astra-font-stamp', stacks.stamp);
+    root.style.setProperty('--astra-font-serif', stacks.serif);
+    root.style.setProperty('--astra-font-latin', stacks.latin);
+    root.style.setProperty('--astra-font-cjk', stacks.cjk);
+  }, [config.typography]);
 
   return (
     <div className="studio-shell">
@@ -167,6 +183,23 @@ export function App() {
           onInstallDataPack={() => void installDataDisplayPack()}
           onAskAiInstallDataPack={() => void askAiInstallDataPack()}
           onOpenUrl={(url, label) => void openExternalUrl(url, label)}
+        />
+
+        <TypographyDeck
+          value={config.typography}
+          highlighted={focusSection === 'typography'}
+          saving={saving}
+          locale={locale}
+          t={t}
+          onChange={(typography) =>
+            void updatePatch(
+              { typography: { ...(config.typography ?? DEFAULT_TYPOGRAPHY_CONFIG), ...typography } },
+              t.typographyTitle
+            )
+          }
+          onReset={() =>
+            void updatePatch({ typography: { ...DEFAULT_TYPOGRAPHY_CONFIG } }, t.typographyReset)
+          }
         />
 
         <EpigraphWorkshop

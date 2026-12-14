@@ -1632,3 +1632,190 @@ body,
   border-color: rgba(229, 154, 56, 0.45);
   color: var(--astra-ochre, #e59a38);
 }
+.faceplate-wordmark {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  color: #f4f2ea;
+}
+.faceplate-wordmark .astra-wordmark-studio {
+  height: 18px;
+  width: auto;
+  display: block;
+}
+
+.typography-deck {
+  display: grid;
+  gap: 14px;
+}
+.typography-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.typography-reset-btn {
+  padding: 4px 10px;
+  border-radius: var(--astra-radius-xs, 6px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-bg-2);
+  color: var(--astra-ink-2);
+  font-family: var(--astra-font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.typography-reset-btn:hover:not(:disabled) {
+  border-color: var(--astra-accent);
+  color: var(--astra-ink);
+}
+.typography-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 620px) {
+  .typography-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.typography-field {
+  display: grid;
+  gap: 6px;
+}
+.typography-field-label {
+  font-family: var(--astra-font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--astra-ink-2);
+}
+.typography-select,
+.typography-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: var(--astra-radius-xs, 6px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-bg);
+  color: var(--astra-ink);
+  font-family: var(--astra-font-ui);
+  font-size: 12px;
+}
+.typography-select:focus,
+.typography-input:focus {
+  outline: none;
+  border-color: var(--astra-accent);
+  box-shadow: 0 0 0 2px var(--astra-accent-ring);
+}
+.typography-heading-block {
+  display: grid;
+  gap: 7px;
+}
+.typography-seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.typography-seg-btn {
+  padding: 6px 10px;
+  border-radius: var(--astra-radius-xs, 6px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-bg);
+  color: var(--astra-ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.typography-seg-btn:hover:not(:disabled) {
+  border-color: var(--astra-accent);
+  color: var(--astra-ink);
+}
+.typography-seg-btn.active {
+  border-color: var(--astra-accent);
+  background: var(--astra-accent-soft);
+  color: var(--astra-ink);
+}
+.typography-toggles {
+  display: grid;
+  gap: 8px;
+}
+.typography-specimen {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--astra-radius-sm, 10px);
+  border: 1px solid var(--astra-line);
+  background: var(--astra-code-bg);
+}
+.typography-specimen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--astra-ink-3);
+}
+.typography-specimen-badge {
+  color: var(--astra-accent);
+  letter-spacing: 0.1em;
+}
+.typography-specimen-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--astra-ink);
+}
+.typography-specimen-logo svg {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+.typography-specimen-editable-logo {
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  color: var(--astra-accent);
+}
+.typography-specimen-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--astra-bg);
+  border: 1px solid var(--astra-line-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--astra-ink);
+}
+.typography-specimen-pill {
+  font-family: var(--astra-font-mono);
+  font-size: 10px;
+  color: var(--astra-teal);
+  letter-spacing: 0.06em;
+}
+.typography-specimen-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--astra-ink);
+}
+.typography-specimen-mono {
+  font-size: 11.5px;
+  color: var(--astra-ink-2);
+  letter-spacing: 0.04em;
+}
+.typography-specimen-epigraph {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--astra-line);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--astra-ink-2);
+}

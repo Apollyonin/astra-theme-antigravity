@@ -1,11 +1,7 @@
-import type { DensityId } from './types.js';
+import { resolveTypographyStacks, type DensityId } from './types.js';
 
 export const TYPOGRAPHY_TOKENS = {
-  display: "'Space Grotesk', 'Archivo', 'Bahnschrift', 'DIN Alternate', 'Noto Sans SC', sans-serif",
-  ui: "'Archivo', 'Noto Sans SC', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif",
-  mono: "'IBM Plex Mono', 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace",
-  stamp: "'Share Tech Mono', 'IBM Plex Mono', 'OCR A Extended', monospace",
-  serif: "'Source Han Serif SC', Georgia, serif",
+  ...resolveTypographyStacks(),
 } as const;
 
 export const RADIUS_TOKENS = {

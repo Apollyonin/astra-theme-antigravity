@@ -87,6 +87,20 @@ export interface StudioStrings {
   shockwaveCta: string;
   // Epigraph
   epigraphTitle: string;
+  typographyKicker: string;
+  typographyTitle: string;
+  typographyBadge: string;
+  latinFontLabel: string;
+  cjkFontLabel: string;
+  headingFontLabel: string;
+  customLatinPlaceholder: string;
+  customCjkPlaceholder: string;
+  hudBespokeLabel: string;
+  hudBespokeSub: string;
+  ceremonialSerifLabel: string;
+  ceremonialSerifSub: string;
+  typographyPreviewLabel: string;
+  typographyReset: string;
   epigraphTargetPrefix: string;
   epigraphFieldLabel: string;
   epigraphRestore: string;
@@ -298,7 +312,22 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     constellationTitle: '空态轨道星座',
     constellationSub: '标尺十字浮层',
     shockwaveCta: '◎ 触发相位冲击波自检',
-    epigraphTitle: '自定义启动词工坊',
+    
+    epigraphTitle: '轨道铭文 / Epigraph',
+    typographyKicker: '模块 D // 字体系统（中英文分离）',
+    typographyTitle: '五级字体架构与双语替换',
+    typographyBadge: 'EN + ZH SEPARATED',
+    latinFontLabel: '英文字体（Latin / UI 正文与控件）',
+    cjkFontLabel: '中文字体（CJK / 正文与按钮）',
+    headingFontLabel: '导航栏 / 面板标题 / 状态徽章字形',
+    customLatinPlaceholder: '输入英文 CSS 字体名，如 Inter, Space Grotesk',
+    customCjkPlaceholder: '输入中文 CSS 字体名，如 Glow Sans SC, Noto Sans SC',
+    hudBespokeLabel: '自绘 HUD 遥测徽章字体（AstraHUD WOFF2）',
+    hudBespokeSub: '为阶段代码、坐标刻度与遥测徽章启用自绘八角倒角字形；静态 Logo 与启动页采用 Nasalization 风格转曲',
+    ceremonialSerifLabel: '仪式感思源宋体点缀（Noto Serif SC）',
+    ceremonialSerifSub: '仅用于空状态语录、启动页题记与里程碑弹窗，保留史诗反差感且不侵入高频控件',
+    typographyPreviewLabel: '五级层级实时预览（中英文独立生效）',
+    typographyReset: '恢复推荐默认字体方案',
     epigraphTargetPrefix: '目标阶段',
     epigraphFieldLabel: '启动序幕题铭语句',
     epigraphRestore: '恢复阶段默认',
@@ -532,7 +561,22 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     constellationTitle: 'Empty-State Orbital Constellation',
     constellationSub: 'RETICLE OVERLAY',
     shockwaveCta: '◎ TRIGGER SHOCKWAVE CHECK',
-    epigraphTitle: 'Custom Epigraph Workshop',
+    
+    epigraphTitle: 'Orbital Epigraph',
+    typographyKicker: 'MODULE D // TYPOGRAPHY (EN / CJK SPLIT)',
+    typographyTitle: 'Five-Tier Typography & Bilingual Font Deck',
+    typographyBadge: 'EN + ZH SEPARATED',
+    latinFontLabel: 'English / Latin Font (UI Body & Controls)',
+    cjkFontLabel: 'Chinese / CJK Font (Body & Buttons)',
+    headingFontLabel: 'Navigation / Panel Titles / Status Badges',
+    customLatinPlaceholder: 'CSS font family, e.g. Inter, Space Grotesk',
+    customCjkPlaceholder: 'CJK CSS font family, e.g. Glow Sans SC, Noto Sans SC',
+    hudBespokeLabel: 'Bespoke HUD Telemetry Typeface (AstraHUD WOFF2)',
+    hudBespokeSub: 'Applies custom chamfered WOFF2 glyphs to phase stamps & HUD coordinates; static Logo/Boot marks use Nasalization-outlined vector paths',
+    ceremonialSerifLabel: 'Ceremonial Serif Accents (Noto Serif SC)',
+    ceremonialSerifSub: 'Strictly scoped to empty-state epigraphs, boot quotes, and milestone dialogs — never high-frequency controls',
+    typographyPreviewLabel: 'LIVE 5-TIER SPECIMEN (INDEPENDENT EN + ZH)',
+    typographyReset: 'Restore Recommended Defaults',
     epigraphTargetPrefix: 'TARGET',
     epigraphFieldLabel: 'STARTUP EPIGRAPH SENTENCE',
     epigraphRestore: 'RESTORE PHASE DEFAULT',
@@ -670,3 +714,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     summaryHeader: 'Ad Astra Studio Telemetry',
   },
 };
+
+
+
+

@@ -27,6 +27,14 @@ const COLOR_VALUE_RX =
 
 const OVERRIDE_STYLE_ID = 'adastra-host-override';
 
+interface CachedSheetEntry {
+  len: number;
+  discovered: string[];
+  skipped: string[];
+}
+
+const sheetCache = new WeakMap<CSSStyleSheet, CachedSheetEntry>();
+
 let cachedSheetSig = '';
 let cachedScannedSheets = 0;
 let cachedDiscovered: string[] = [];
@@ -234,7 +242,20 @@ export function scanAndOverrideHostVars(
         }
         if (!rules) continue;
         scannedSheets += 1;
-        walkRuleList(rules, discovered, skipped, 0);
+        const cached = sheetCache.get(sheet);
+        if (cached && cached.len === rules.length) {
+          for (let j = 0; j < cached.discovered.length; j += 1) discovered.add(cached.discovered[j]);
+          for (let j = 0; j < cached.skipped.length; j += 1) skipped.add(cached.skipped[j]);
+        } else {
+          const sheetDisc = new Set<string>();
+          const sheetSkip = new Set<string>();
+          walkRuleList(rules, sheetDisc, sheetSkip, 0);
+          const discArr = Array.from(sheetDisc);
+          const skipArr = Array.from(sheetSkip);
+          sheetCache.set(sheet, { len: rules.length, discovered: discArr, skipped: skipArr });
+          for (let j = 0; j < discArr.length; j += 1) discovered.add(discArr[j]);
+          for (let j = 0; j < skipArr.length; j += 1) skipped.add(skipArr[j]);
+        }
       }
       cachedSheetSig = sheetSig;
       cachedScannedSheets = scannedSheets;
