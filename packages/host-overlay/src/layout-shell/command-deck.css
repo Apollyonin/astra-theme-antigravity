@@ -55,9 +55,9 @@ html[data-astra-engine="on"] .surface-composer-card::before {
   height: auto !important;
   border-radius: inherit !important;
   background-color: transparent !important;
-  background-image: var(--astra-tri-stripe) !important;
-  background-size: 100% 3.5px !important;
-  background-position: 0 0 !important;
+  background-image: var(--astra-tri-stripe), var(--astra-fastener), var(--astra-fastener) !important;
+  background-size: 100% 3.5px, 6px 6px, 6px 6px !important;
+  background-position: 0 0, left 6px top 7px, right 6px top 7px !important;
   background-repeat: no-repeat !important;
   z-index: 3 !important;
   pointer-events: none !important;
@@ -65,7 +65,7 @@ html[data-astra-engine="on"] .surface-composer-card::before {
 }
 
 html[data-astra-engine="on"] .surface-composer:focus-within .surface-composer-card::before {
-  background-size: 100% 4px !important;
+  background-size: 100% 4px, 6px 6px, 6px 6px !important;
   filter: saturate(1.12) brightness(1.06);
 }
 
@@ -272,4 +272,21 @@ html[data-astra-engine="on"] .agy-aux-pane {
   box-shadow: var(--astra-chassis-shadow) !important;
   color: var(--astra-ink) !important;
   overflow: hidden !important;
+}
+
+/* Clear dock paint without changing the native input surface or its geometry. */
+html[data-astra-engine="on"]:not(:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"])) [data-astra-composer-veil="1"]:not(
+  [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"]),
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"],
+      [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
+) {
+  &, &::before, &::after {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
 }

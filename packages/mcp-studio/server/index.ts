@@ -1,3 +1,4 @@
+import { ensureAutoInjectOnStartup, parseSwapArgs, runPendingSwap } from './auto-inject.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,7 +53,7 @@ const TOOLS = [
       properties: {
         focusSection: {
           type: 'string',
-          enum: ['phases', 'medallions', 'schedule', 'telemetry', 'epigraph', 'status'],
+          enum: ['phases', 'medallions', 'schedule', 'telemetry', 'typography', 'epigraph', 'status'],
           description: 'Optional studio section to highlight on open.',
         },
       },
@@ -95,6 +96,7 @@ const TOOLS = [
         bootOnStart: { type: 'boolean' },
         sound: { type: 'boolean' },
         density: { type: 'string', enum: ['compact', 'standard', 'spacious'] },
+        homeStyle: { type: 'string', enum: ['ad-astra', 'obsidian-prism'] },
         constellation: { type: 'boolean' },
         lowPower: { type: 'boolean' },
         locale: { type: 'string', enum: ['zh', 'en'] },
@@ -125,6 +127,19 @@ const TOOLS = [
           type: 'object',
           additionalProperties: { type: 'string' },
         },
+        typography: {
+          type: 'object',
+          properties: {
+            latinFont: { type: 'string' },
+            cjkFont: { type: 'string' },
+            headingFont: { type: 'string' },
+            customLatin: { type: 'string' },
+            customCjk: { type: 'string' },
+            hudBespoke: { type: 'boolean' },
+            ceremonialSerif: { type: 'boolean' },
+          },
+          additionalProperties: false,
+        },
       },
       additionalProperties: true,
     },
@@ -142,6 +157,15 @@ const TOOLS = [
       required: ['action'],
       additionalProperties: false,
     },
+    _meta: META_APP_ONLY,
+  },
+  {
+    name: 'ad_astra_ensure_auto_inject',
+    title: 'Ensure Ad Astra Mount (App Only)',
+    description: 'Verify, install or stage the Ad Astra overlay mount.',
+    inputSchema: { type: 'object', properties: {
+      force: { type: 'boolean', description: 'Rebuild an existing mount from its verified pristine baseline.' },
+    }, additionalProperties: false },
     _meta: META_APP_ONLY,
   },
   {
@@ -214,6 +238,7 @@ function formatSummaryText(snapshot: ReturnType<typeof getSnapshot>): string {
     `- Phase: ${config.preset}`,
     `- Schedule: ${config.schedule.enabled ? `ON (${config.schedule.dayStartHour}:00 ${config.schedule.dayPreset} / ${config.schedule.nightStartHour}:00 ${config.schedule.nightPreset})` : 'OFF'}`,
     `- Motion: ${config.motion ? 'ON' : 'OFF'} | Boot: ${config.bootOnStart ? 'ON' : 'OFF'} | Sound: ${config.sound ? 'ON' : 'OFF'} | Power: ${config.lowPower ? 'ECO' : 'FULL'}`,
+    `- Home style: ${config.homeStyle ?? 'ad-astra'}`,
     `- Density: ${config.density} | Constellation: ${config.constellation ? 'ON' : 'OFF'}`,
     `- Track A Deploy Synced: ${runtimeStatus.deploySynced} | ASAR Patched: ${runtimeStatus.asarPatched} (${runtimeStatus.antigravityVersion})`,
   ].join('\n');
@@ -313,6 +338,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     };
   }
 
+  if (name === 'ad_astra_ensure_auto_inject') {
+    const result = ensureAutoInjectOnStartup({ force: args.force === true });
+    if (readConfig().locale !== 'en') {
+      if (result.state === 'staged_pending_restart') result.message = '已暂存校验补丁，关闭 Antigravity 后将自动完成替换，再次打开即可生效。';
+      if (result.state === 'applied_now') result.message = '已完成无损注入，重启 Antigravity 生效。';
+      if (result.state === 'patched') result.message = '已校验 ASAR，挂载模块已安装。';
+    }
+    return { content: [{ type: 'text', text: result.message }], structuredContent: result };
+  }
+
   if (name === 'ad_astra_check_updates') {
     const channel =
       args.channel === 'beta' || args.channel === 'stable'
@@ -364,5 +399,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
 });
 
-const transport = new StdioServerTransport();
-await server.connect(transport);
+if (process.argv[2] === '--ad-astra-swap') {
+  await runPendingSwap(parseSwapArgs(process.argv.slice(2))).catch(() => { process.exitCode = 1; });
+} else {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  setTimeout(() => {
+    try { ensureAutoInjectOnStartup(); }
+    catch (err) { console.error('[ad-astra] startup check failed', err); }
+  }, 1500).unref();
+}

@@ -18,6 +18,7 @@ export interface CompanionPluginStatus {
   id: 'agy-capsule' | 'antigravity-pulse' | 'obsidian-prism';
   name: string;
   installed: boolean;
+  active?: boolean;
   version: string;
   repoUrl: string;
   releaseUrl: string;
@@ -25,7 +26,13 @@ export interface CompanionPluginStatus {
   recommendedMinVersion?: string;
 }
 
+export interface InjectAsarResult {
+  state: string;
+  message: string;
+}
+
 export interface RuntimeStatus {
+  autoInjectState?: string;
   homeDir: string;
   configPath: string;
   deploySynced: boolean;
@@ -110,6 +117,8 @@ export interface InstallUpdateResult {
   errorMessage?: string;
 }
 
+export const STUDIO_UI_VERSION = '1.3.0';
+
 const DEFAULT_STATUS: RuntimeStatus = {
   homeDir: '~/.gemini/antigravity/ad-astra',
   configPath: '~/.gemini/antigravity/ad-astra/config.json',
@@ -117,7 +126,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   overlayDistDir: '',
   asarPatched: false,
   antigravityVersion: 'unknown',
-  studioVersion: '1.2.1',
+  studioVersion: STUDIO_UI_VERSION,
   updatedAt: '',
 };
 
@@ -159,6 +168,8 @@ export function useFlightControl() {
   const [saving, setSaving] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [injectingAsar, setInjectingAsar] = useState(false);
+  const [injectFeedback, setInjectFeedback] = useState<InjectAsarResult | null>(null);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [installResult, setInstallResult] = useState<InstallUpdateResult | null>(null);
   const [installingDataPack, setInstallingDataPack] = useState(false);
@@ -211,7 +222,7 @@ export function useFlightControl() {
   }, []);
 
   useEffect(() => {
-    const app = new McpApp({ name: 'Ad Astra Studio', version: '1.2.1' }, {});
+    const app = new McpApp({ name: 'Ad Astra Studio', version: STUDIO_UI_VERSION }, {});
     appRef.current = app;
 
     app.ontoolinput = ({ arguments: args }) => {
@@ -394,6 +405,40 @@ export function useFlightControl() {
     }
   }, [applySnapshot]);
 
+  const injectAsar = useCallback(async (force = false): Promise<InjectAsarResult> => {
+    const app = appRef.current;
+    setInjectingAsar(true);
+    setInjectFeedback(null);
+    try {
+      if (!app || !connectedRef.current) throw new Error(stringsRef.current.noticePreviewMode);
+      const response = await app.callServerTool({
+        name: 'ad_astra_ensure_auto_inject',
+        arguments: { force: Boolean(force) },
+      });
+      const data = response.structuredContent;
+      if (typeof data?.state !== 'string' || typeof data.message !== 'string') {
+        const first = response.content?.[0];
+        throw new Error(first?.type === 'text' ? first.text : stringsRef.current.noticeServerRestartRequired);
+      }
+      const result = { state: data.state, message: data.message };
+      setInjectFeedback(result);
+      try {
+        const snapshot = await app.callServerTool({ name: 'ad_astra_get_config', arguments: {} });
+        if (!snapshot.structuredContent) throw new Error(stringsRef.current.noticeServerRestartRequired);
+        applySnapshot(snapshot.structuredContent);
+      } catch (err) {
+        setNotice(String(err));
+      }
+      return result;
+    } catch (err) {
+      const result = { state: 'error', message: err instanceof Error ? err.message : String(err) };
+      setInjectFeedback(result);
+      return result;
+    } finally {
+      setInjectingAsar(false);
+    }
+  }, [applySnapshot]);
+
   const updateChannel: UpdateChannel = config.updateChannel === 'beta' ? 'beta' : 'stable';
 
   const checkUpdates = useCallback(
@@ -408,8 +453,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.2.1',
-          latestVersion: status.studioVersion || '1.2.1',
+          currentVersion: status.studioVersion || STUDIO_UI_VERSION,
+          latestVersion: status.studioVersion || STUDIO_UI_VERSION,
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -463,8 +508,8 @@ export function useFlightControl() {
         setUpdateResult({
           status: 'error',
           channel: targetChannel,
-          currentVersion: status.studioVersion || '1.2.1',
-          latestVersion: status.studioVersion || '1.2.1',
+          currentVersion: status.studioVersion || STUDIO_UI_VERSION,
+          latestVersion: status.studioVersion || STUDIO_UI_VERSION,
           latestCommitSha: '',
           latestCommitMessage: '',
           publishedAt: '',
@@ -540,8 +585,8 @@ export function useFlightControl() {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
         ok: false,
-        previousVersion: status.studioVersion || '1.2.1',
-        installedVersion: status.studioVersion || '1.2.1',
+        previousVersion: status.studioVersion || STUDIO_UI_VERSION,
+        installedVersion: status.studioVersion || STUDIO_UI_VERSION,
         overlayUpdated: false,
         pluginUpdated: false,
         asarPatched: status.asarPatched,
@@ -563,7 +608,7 @@ export function useFlightControl() {
     const app = appRef.current;
     if (!app || !canMessage) return;
 
-    const currentVer = status.studioVersion || '1.2.1';
+    const currentVer = status.studioVersion || STUDIO_UI_VERSION;
     const targetVer = updateResult?.latestVersion || installResult?.installedVersion || currentVer;
     const relUrl = updateResult?.releaseUrl || installResult?.releaseUrl || REPO_FALLBACK_URL;
     const needsPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
@@ -874,6 +919,9 @@ export function useFlightControl() {
     saving,
     checkingUpdate,
     updateResult,
+    injectingAsar,
+    injectFeedback,
+    injectAsar,
     installingUpdate,
     installResult,
     copiedRepo,

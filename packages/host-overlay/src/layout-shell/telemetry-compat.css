@@ -179,3 +179,14 @@ html[data-astra-engine="on"] .surface-composer-card[data-astra-bottom-dock="1"] 
   width: 14px !important;
   height: 14px !important;
 }
+
+/* Suppress native and late-mounted shadow hosts even after dock teardown. */
+html[data-astra-engine="on"][data-astra-telemetry-pack="off"] :is(
+  [data-agy-capsule-main], [data-agy-capsule-subagent], #agy-capsule-host,
+  #agy-capsule-root, .agy-capsule-root, [data-ag-pulse-bar], [id^="ag-pulse-status-bar"],
+  [data-ag-prism-pulse-bar="true"], #ag-prism-pulse-bar
+) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

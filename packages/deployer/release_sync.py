@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import time
+import tempfile
 from pathlib import Path
 
 DEPLOYER_DIR = Path(__file__).resolve().parent
@@ -145,15 +146,7 @@ def build_version_rules(ver: str) -> list[tuple[str, list[tuple[str, str]]]]:
         ),
         (
             "packages/mcp-studio/ui/hooks/useFlightControl.ts",
-            [
-                (rf"(studioVersion\s*:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
-                (rf"(name:\s*'Ad Astra Studio',\s*version:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
-                (rf"(status\.studioVersion \|\|\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
-            ],
-        ),
-        (
-            "packages/mcp-studio/ui/components/TelemetryFooter.tsx",
-            [(rf"(status\.studioVersion \|\|\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>")],
+            [(rf"(STUDIO_UI_VERSION\s*=\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>")],
         ),
         (
             "packages/playground/index.html",
@@ -249,6 +242,16 @@ def load_sync_plugin_module():
     return mod
 
 
+def write_release_asset(path: Path, data: bytes) -> None:
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        staged = Path(tmp.name)
+    try:
+        staged.write_bytes(data)
+        os.replace(staged, path)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def build_runtime_release_assets(
     version: str,
     mandatory: bool = False,
@@ -259,6 +262,7 @@ def build_runtime_release_assets(
     plugin_json = {**sync_mod.PLUGIN_JSON, "version": version}
 
     overlay_sources: dict[str, Path] = {
+        "ad-astra-main.js": REPO_ROOT / "packages" / "deployer" / "ad-astra-main.js",
         "overlay.js": REPO_ROOT / "packages" / "host-overlay" / "dist" / "overlay.js",
         "overlay.css": REPO_ROOT / "packages" / "host-overlay" / "dist" / "overlay.css",
     }
@@ -323,7 +327,7 @@ def build_runtime_release_assets(
     manifest_path = RELEASE_DIR / "ad-astra-manifest.json"
     bundle_sha = sha256_bytes(bundle_bytes)
 
-    bundle_path.write_bytes(bundle_bytes)
+    write_release_asset(bundle_path, bundle_bytes)
     manifest_payload: dict[str, object] = {
         "schemaVersion": 1,
         "version": version,
@@ -334,13 +338,14 @@ def build_runtime_release_assets(
         "mandatory": bool(mandatory),
         "files": manifest_files,
     }
-    if mandatory:
+    if mandatory or min_supported_version:
         manifest_payload["minSupportedVersion"] = (min_supported_version or version).strip()
+    if mandatory or mandatory_reason:
         manifest_payload["mandatoryReason"] = (
             mandatory_reason
             or f"v{version} 为强制更新版本，包含关键界面与兼容性修复，请立即升级。"
         )
-    manifest_path.write_text(json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_release_asset(manifest_path, (json.dumps(manifest_payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     print(f"[release-bundle] built {bundle_path.name} ({len(bundle_bytes)} bytes, sha256={bundle_sha[:12]}) + ad-astra-manifest.json")
     return bundle_path, manifest_path
 
@@ -372,6 +377,7 @@ def run_build_and_sync(
 ) -> None:
     run_step(["npm", "run", "typecheck"])
     run_step(["npm", "run", "build"])
+    run_step(["node", "--check", "packages/deployer/ad-astra-main.js"])
     run_step(["node", "--check", "packages/host-overlay/dist/overlay.js"])
     run_step(["node", "--check", "packages/mcp-studio/dist/server.mjs"])
     run_step([sys.executable, "packages/deployer/patch_asar.py", "--sync-assets"])

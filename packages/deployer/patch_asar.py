@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AD ASTRA v1.2.1 // Lossless Antigravity ASAR Deployer
+AD ASTRA v1.3.0 // Lossless Antigravity ASAR Deployer
 --------------------------------------------------
 Manages official ASAR baseline archival, integrity verification, atomic overlay
 injection, upgrade detection, and lossless --restore.
@@ -246,6 +246,7 @@ def inspect_asar(path: Path) -> dict:
         "entries": len(files),
         "unpacked": sum(1 for _, e in files.items() if e.get("unpacked")),
         "has_v3_attach": MARK_V3 in utils,
+        "has_external_loader": "EXTERNAL_MAIN_FILE" in text_of(V3_MAIN_ENTRY),
         "has_v3_main": V3_MAIN_ENTRY in files,
         "has_v1_attach": MARK_V1 in utils,
         "has_v1_main": V1_MAIN_ENTRY in files,
@@ -438,21 +439,37 @@ class AstraDeployer:
 
     def save_json_atomic(self, path: Path, payload: dict) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        os.replace(tmp, path)
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stage:
+            tmp = Path(stage.name)
+        try:
+            tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def sync_assets_and_deploy(self) -> None:
-        for src in (OVERLAY_JS_SRC, OVERLAY_CSS_SRC):
+        for src in (OVERLAY_JS_SRC, OVERLAY_CSS_SRC, MAIN_JS_SRC):
             if not src.exists():
                 raise SystemExit(f"missing built overlay asset: {src} (run `npm run build` first)")
         self.assets_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(OVERLAY_JS_SRC, self.assets_dir / "overlay.js")
-        shutil.copy2(OVERLAY_CSS_SRC, self.assets_dir / "overlay.css")
+        for src in (OVERLAY_JS_SRC, OVERLAY_CSS_SRC, MAIN_JS_SRC):
+            dest = (self.home_dir if src == MAIN_JS_SRC else self.assets_dir) / src.name
+            with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
+                tmp_path = Path(tmp.name)
+            try:
+                shutil.copy2(src, tmp_path)
+                if sha256_file(src) != sha256_file(tmp_path):
+                    raise SystemExit(f"asset copy verification failed: {src}")
+                os.replace(tmp_path, dest)
+            finally:
+                tmp_path.unlink(missing_ok=True)
+        version = json.loads((REPO_ROOT / "package.json").read_text("utf-8"))["version"]
         self.save_json_atomic(
             self.deploy_file,
             {
                 "schemaVersion": 1,
+                "version": version.replace("-beta.", "."),
+                "mainJsSynced": True,
                 "overlayDistDir": str(OVERLAY_DIST_DIR),
                 "fallbackAssetsDir": str(self.assets_dir),
                 "overlayJsSha256": sha256_file(OVERLAY_JS_SRC),
@@ -589,10 +606,10 @@ class AstraDeployer:
                 and info["has_v3_main"]
                 and state.get("version") == version
                 and state.get("patched_sha256") == cur_sha
-                and state.get("main_js_sha256") == sha256_file(MAIN_JS_SRC)
+                and (info["has_external_loader"] or state.get("main_js_sha256") == sha256_file(MAIN_JS_SRC))
                 and (not strip_legacy or (not info["has_v1_attach"] and not info["has_v1_main"]))
             ):
-                print(f"[ensure] Ad Astra v1.2.1 already current (version={version})")
+                print(f"[ensure] Ad Astra v1.3.0 already current (version={version})")
                 return 0
 
             baseline, baseline_sha = self.resolve_clean_baseline(version, cur_sha, info)
@@ -630,7 +647,7 @@ class AstraDeployer:
                     "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 },
             )
-            print(f"[OK] Ad Astra v1.2.1 deployed to {self.asar_path} (version={version})")
+            print(f"[OK] Ad Astra v1.3.0 deployed to {self.asar_path} (version={version})")
             return self.check()
         finally:
             self.release_lock()
@@ -661,7 +678,7 @@ class AstraDeployer:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Ad Astra v1.2.1 Lossless Antigravity ASAR Deployer")
+    ap = argparse.ArgumentParser(description="Ad Astra v1.3.0 Lossless Antigravity ASAR Deployer")
     ap.add_argument("--install-dir", help="Explicit Antigravity install directory")
     ap.add_argument("--home-dir", help="Explicit Ad Astra runtime home directory (for testing)")
     ap.add_argument("--keep-legacy", action="store_true", help="Keep legacy v1/v2 attach hooks if present")
@@ -669,7 +686,7 @@ def main() -> int:
     group.add_argument("--check", action="store_true", help="Inspect current app.asar and Ad Astra state")
     group.add_argument("--sync-assets", action="store_true", help="Sync built overlay assets & deploy.json")
     group.add_argument("--dry-run", action="store_true", help="Build and verify candidate app.asar in temp")
-    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.2.1 into app.asar")
+    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.3.0 into app.asar")
     group.add_argument("--ensure", action="store_true", help="Inject only if missing or updated")
     group.add_argument("--restore", action="store_true", help="Restore official baseline app.asar")
     args = ap.parse_args()

@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { DEFAULT_TYPOGRAPHY_CONFIG, resolveTypographyStacks } from '@ad-astra/design-tokens';
 import { EpigraphWorkshop } from './components/EpigraphWorkshop';
 import { FaceplateHeader } from './components/FaceplateHeader';
 import { MedallionRow } from './components/MedallionRow';
@@ -5,6 +7,7 @@ import { PhaseSelectorGrid } from './components/PhaseSelectorGrid';
 import { ScheduleAndDensityDeck } from './components/ScheduleAndDensityDeck';
 import { TelemetryEcosystemDeck } from './components/TelemetryEcosystemDeck';
 import { TelemetryFooter } from './components/TelemetryFooter';
+import { TypographyDeck } from './components/TypographyDeck';
 import { useFlightControl } from './hooks/useFlightControl';
 
 export function App() {
@@ -20,6 +23,9 @@ export function App() {
     saving,
     checkingUpdate,
     updateResult,
+    injectingAsar,
+    injectFeedback,
+    injectAsar,
     installingUpdate,
     installResult,
     copiedRepo,
@@ -45,6 +51,21 @@ export function App() {
     askAiInstallDataPack,
   } = useFlightControl();
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const stacks = resolveTypographyStacks(config.typography);
+    root.style.setProperty('--astra-font-logo', stacks.logo);
+    root.style.setProperty('--astra-font-display', stacks.display);
+    root.style.setProperty('--astra-font-ui', stacks.ui);
+    root.style.setProperty('--astra-font-mono', stacks.mono);
+    root.style.setProperty('--astra-font-stamp', stacks.stamp);
+    root.style.setProperty('--astra-font-serif', stacks.serif);
+    root.style.setProperty('--astra-font-latin', stacks.latin);
+    root.style.setProperty('--astra-font-cjk', stacks.cjk);
+  }, [config.typography]);
+
+  const staged = status.autoInjectState === 'staged_pending_restart';
+  const prism = status.companions?.find(plugin => plugin.id === 'obsidian-prism');
   return (
     <div className="studio-shell">
       <FaceplateHeader
@@ -101,6 +122,28 @@ export function App() {
           </section>
         )}
 
+        <section className="asar-control" aria-label="Track A · ASAR" aria-busy={injectingAsar}>
+          <div className="asar-meta">
+            <div className="deck-kicker">TRACK A // Antigravity v{status.antigravityVersion}</div>
+            <strong className="asar-badge" data-ready={status.asarPatched && !staged}>
+              {staged ? t.asarStaged : status.asarPatched ? <>ASAR {t.asarPatched}</> : t.asarMissing}
+            </strong>
+          </div>
+          <button
+            type="button"
+            className={status.asarPatched ? 'update-action-btn' : 'update-action-btn primary'}
+            disabled={injectingAsar || installingUpdate || saving || !status.autoInjectState}
+            onClick={() => void injectAsar(status.asarPatched)}
+          >
+            {injectingAsar ? t.injectingAsar : status.asarPatched ? t.reinjectAsar : t.injectAsar}
+          </button>
+          {injectFeedback && (
+            <div role="status" className="asar-feedback" data-state={injectFeedback.state}>
+              {injectFeedback.message}
+            </div>
+          )}
+        </section>
+
         <PhaseSelectorGrid
           presets={presets}
           activePresetId={config.preset}
@@ -132,6 +175,35 @@ export function App() {
           }
           onReplayBoot={() => void runAction('replay_boot', t.noticeReplayBootLabel)}
         />
+
+        {config.enabled === true && prism?.installed && prism.active && (
+          <section className="deck-card" aria-labelledby="home-style-title">
+            <div className="deck-head">
+              <div>
+                <div className="deck-kicker">RL-OS // HOME · 02</div>
+                <h3 className="deck-title" id="home-style-title">{t.homeTitle}</h3>
+              </div>
+            </div>
+            <div className="home-style-options" role="group" aria-labelledby="home-style-title">
+              {(['ad-astra', 'obsidian-prism'] as const).map((homeStyle, index) => {
+                const label = index ? t.homePrism : t.homeAstra;
+                const selected = homeStyle === (config.homeStyle ?? 'ad-astra');
+                return (
+                  <button key={homeStyle} type="button" data-home-style={homeStyle}
+                    aria-pressed={selected} disabled={saving}
+                    onClick={() => !selected && void updatePatch({ homeStyle }, label)}>
+                    <span className="deck-kicker">0{index + 1} // {selected ? '●' : '○'}</span>
+                    <strong>{label}</strong>
+                    {index === 1 && prism.version && (
+                      <span className="deck-badge">v{prism.version.replace(/^v/i, '')}</span>
+                    )}
+                    <span className="well-sub">{!index ? t.homeAstraHint : t.homePrismHint}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <ScheduleAndDensityDeck
           config={config}
@@ -167,6 +239,23 @@ export function App() {
           onInstallDataPack={() => void installDataDisplayPack()}
           onAskAiInstallDataPack={() => void askAiInstallDataPack()}
           onOpenUrl={(url, label) => void openExternalUrl(url, label)}
+        />
+
+        <TypographyDeck
+          value={config.typography}
+          highlighted={focusSection === 'typography'}
+          saving={saving}
+          locale={locale}
+          t={t}
+          onChange={(typography) =>
+            void updatePatch(
+              { typography: { ...(config.typography ?? DEFAULT_TYPOGRAPHY_CONFIG), ...typography } },
+              t.typographyTitle
+            )
+          }
+          onReset={() =>
+            void updatePatch({ typography: { ...DEFAULT_TYPOGRAPHY_CONFIG } }, t.typographyReset)
+          }
         />
 
         <EpigraphWorkshop

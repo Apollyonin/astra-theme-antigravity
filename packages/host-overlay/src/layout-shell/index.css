@@ -5,7 +5,9 @@
 @import './command-deck.css';
 @import './modals-and-settings.css';
 @import './login-screen.css';
+@import './home-terminal.css';
 @import './stage-and-effects.css';
 @import './decorations.css';
 @import './prism-compat.css';
 @import './telemetry-compat.css';
+@import './update-banner.css';

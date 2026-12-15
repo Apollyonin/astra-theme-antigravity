@@ -1,4 +1,4 @@
-import type { PhasePreset } from '@ad-astra/design-tokens';
+import { NASALIZATION_AD_ASTRA_SVG, NASALIZATION_LONE_TRAIL_SVG, type PhasePreset } from '@ad-astra/design-tokens';
 import {
   IDENTITY_HEADER_SVG,
   RHINE_CORNER_WORDMARK_SVG,
@@ -9,10 +9,12 @@ import { playRelaySound } from './audio';
 import { isPrefersReducedMotion } from './canvas-fx';
 
 const BOOT_SESSION_KEY = 'adastra-engine:booted:v36';
-let bootTimers: number[] = [];
+let frame = 0;
+const bootTimers: number[] = [];
 let enterTimer = 0;
 
 function clearBootTimers(): void {
+  window.cancelAnimationFrame(frame);
   while (bootTimers.length > 0) {
     const id = bootTimers.pop();
     if (id !== undefined) window.clearTimeout(id);
@@ -38,36 +40,42 @@ export function hasBootedInSession(): boolean {
 }
 
 export function dismissBootSplash(immediate: boolean, motion: boolean): void {
-  clearBootTimers();
-  document.documentElement.classList.remove('adastra-booting');
   const root = document.getElementById('adastra-splash-root');
-  if (!root) return;
-  if (immediate || isPrefersReducedMotion()) {
-    root.remove();
-    return;
-  }
-  if (root.classList.contains('adastra-exiting')) return;
+  const html = document.documentElement;
+  if (!immediate && root?.classList.contains('adastra-exiting')) return;
+  clearBootTimers();
+  window.clearTimeout(enterTimer);
+  html.classList.remove('adastra-entering');
+  const finish = () => {
+    root?.remove();
+    if (!html.classList.contains('adastra-booting')) return;
+    html.classList.remove('adastra-booting');
+    window.dispatchEvent(new Event('adastra-splash-ended'));
+    triggerStaggeredReveal(motion);
+  };
+  if (!root || immediate || !motion || isPrefersReducedMotion()) return finish();
   root.classList.add('adastra-exiting');
-  triggerStaggeredReveal(motion);
-  bootTimers.push(
-    window.setTimeout(() => {
-      root.remove();
-    }, 450)
-  );
+  bootTimers.push(window.setTimeout(finish, 380));
 }
 
 export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motion: boolean): void {
-  if (!document.body) return;
   clearBootTimers();
   document.getElementById('adastra-splash-root')?.remove();
   document.documentElement.classList.add('adastra-booting');
+  try {
+    mountSplash(preset, soundEnabled, motion);
+  } catch (error) {
+    dismissBootSplash(true, false);
+    throw error;
+  }
+}
+
+function mountSplash(preset: PhasePreset, soundEnabled: boolean, motion: boolean): void {
   try {
     sessionStorage.setItem(BOOT_SESSION_KEY, '1');
   } catch {
     // Ignore sessionStorage error
   }
-
-  playRelaySound(soundEnabled, 'boot');
 
   const isDark = preset.polarity === 'dark';
   const hexBlock =
@@ -77,12 +85,14 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
   root.id = 'adastra-splash-root';
   root.className = `notranslate rhine-boot ${isDark ? 'polarity-dark' : 'polarity-light'}`;
   root.setAttribute('data-beat', '1');
+  root.classList.add('rh-pending');
   root.setAttribute('data-preset', preset.id);
   root.setAttribute('role', 'presentation');
   root.setAttribute('aria-label', 'Ad Astra Rhine OS Boot Sequence');
 
   root.innerHTML =
     '<div class="rh-bg"></div>' +
+    '<div class="adastra-glass-plate plate-left"></div><div class="adastra-glass-plate plate-right"></div>' +
     '<div class="rh-sheen"></div>' +
     '<div class="rh-frames" aria-hidden="true">' +
       '<div class="rh-col rh-col-left"></div>' +
@@ -95,7 +105,7 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
       '<button type="button" class="adastra-sp-skip">[ SKIP // ESC ]</button>' +
     '</div>' +
     '<div class="rh-stage">' +
-      /* Beat 1: Identity Verification (0ms -> 1850ms) */
+      /* Beat 1: Identity Verification (0ms -> 1800ms) */
       '<div class="rh-beat rh-beat-1">' +
         '<div class="rh-beat1-reticle" aria-hidden="true"></div>' +
         '<div class="rh-beat1-scan" aria-hidden="true"></div>' +
@@ -108,18 +118,22 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
         '</div>' +
         `<div class="rh-epigraph">「${preset.epigraph}」</div>` +
       '</div>' +
-      /* Beat 2: Orbital Reticle System Read (1850ms -> 3850ms) */
+      /* Beat 2: Orbital Reticle System Read (1800ms -> 3700ms) */
       '<div class="rh-beat rh-beat-2">' +
         SYSTEM_READ_RETICLE_SVG +
+        NASALIZATION_LONE_TRAIL_SVG +
         '<div class="rh-orbital-telemetry">' +
           '<span>ORBITAL SYNC // 360° TELEMETRY</span>' +
           `<span>PHASE :: ${preset.code}</span>` +
         '</div>' +
       '</div>' +
-      /* Beat 3: Welcome To Inverted Plate (3850ms -> 5550ms) */
+      /* Beat 3: Welcome To Inverted Plate (3700ms -> 5400ms) */
       '<div class="rh-beat rh-beat-3">' +
         '<div class="rh-beat3-sweep" aria-hidden="true"></div>' +
         WELCOME_LOCKUP_SVG +
+        NASALIZATION_AD_ASTRA_SVG +
+        '<span class="rh-cassette"></span>' +
+        NASALIZATION_LONE_TRAIL_SVG +
       '</div>' +
     '</div>' +
     '<div class="rh-bot-hud">' +
@@ -128,49 +142,43 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
         '<span id="adastra-sp-beat">[ 01 / 03 ] IDENTITY VERIFICATION</span>' +
       '</div>' +
       '<div class="rh-bot-right">' +
-        `<span>· ID CONFIRMED : ${preset.code}</span>` +
+        `<span><span class="adastra-splash-signal"><i></i><i></i><i></i><i></i></span> ${preset.code}</span>` +
         '<span class="rh-powered">POWERED BY GEMINI <i></i></span>' +
       '</div>' +
       '<div class="rh-progress-track"><div class="rh-progress-fill"></div></div>' +
     '</div>';
 
   root.addEventListener('click', () => dismissBootSplash(false, motion));
-  root.querySelector('.adastra-sp-skip')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    dismissBootSplash(false, motion);
-  });
-
   document.body.appendChild(root);
-
   const beatText = root.querySelector('#adastra-sp-beat');
-  if (isPrefersReducedMotion() || !motion) {
-    root.setAttribute('data-beat', '3');
-    if (beatText) beatText.textContent = '[ 03 / 03 ] SESSION AUTHORIZED';
-    bootTimers.push(window.setTimeout(() => dismissBootSplash(true, motion), 280));
-    return;
-  }
-
-  // 6.0s (6000ms total choreography: 1850ms + 2000ms + 1700ms + 450ms exit)
-  bootTimers.push(
-    window.setTimeout(() => {
-      if (!root.isConnected) return;
-      const statusEl = root.querySelector('#adastra-sp-id-status');
-      if (statusEl) statusEl.textContent = 'BIOMETRIC LOCK // CONFIRMED';
-    }, 1150)
-  );
-  bootTimers.push(
-    window.setTimeout(() => {
-      if (!root.isConnected) return;
-      root.setAttribute('data-beat', '2');
-      if (beatText) beatText.textContent = '[ 02 / 03 ] READING WORKSPACE & TELEMETRY';
-    }, 1850)
-  );
-  bootTimers.push(
-    window.setTimeout(() => {
-      if (!root.isConnected) return;
-      root.setAttribute('data-beat', '3');
-      if (beatText) beatText.textContent = '[ 03 / 03 ] WELCOME · SESSION AUTHORIZED';
-    }, 3850)
-  );
-  bootTimers.push(window.setTimeout(() => dismissBootSplash(false, motion), 5550));
+  const welcome = () => {
+    root.dataset.beat = '3';
+    if (beatText) beatText.textContent = '[ 03 / 03 ] WELCOME · SESSION AUTHORIZED';
+  };
+  const later = (ms: number, fn: () => void) => bootTimers.push(window.setTimeout(fn, ms));
+  // A hidden Electron window may not deliver animation frames.
+  later(8000, () => dismissBootSplash(true, motion));
+  frame = window.requestAnimationFrame(() => {
+    frame = window.requestAnimationFrame(() => {
+      clearBootTimers();
+      if (!root.isConnected) return dismissBootSplash(true, motion);
+      root.classList.remove('rh-pending');
+      if (isPrefersReducedMotion() || !motion) {
+        welcome();
+        later(280, () => dismissBootSplash(true, false));
+      } else {
+        later(1150, () => {
+          const status = root.querySelector('#adastra-sp-id-status');
+          if (status) status.textContent = 'BIOMETRIC LOCK // CONFIRMED';
+        });
+        later(1800, () => {
+          root.dataset.beat = '2';
+          if (beatText) beatText.textContent = '[ 02 / 03 ] SYSTEM READ';
+        });
+        later(3700, welcome);
+        later(5400, () => dismissBootSplash(false, motion));
+      }
+      playRelaySound(soundEnabled, 'boot');
+    });
+  });
 }

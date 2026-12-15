@@ -1,3 +1,4 @@
+import { resolveHomeStyle } from '../dom-adapters/selectors';
 import {
   DEFAULT_ASTRA_CONFIG,
   DEFAULT_TELEMETRY_CONFIG,
@@ -9,6 +10,7 @@ import {
   type DensityId,
   type PhaseId,
   type PhasePreset,
+  resolveTypographyStacks,
 } from '@ad-astra/design-tokens';
 
 const LOCAL_OVERRIDE_KEY = 'adastra-engine:state:v3';
@@ -138,6 +140,7 @@ export class AstraStateStore {
     this.baseConfig = {
       ...DEFAULT_ASTRA_CONFIG,
       ...next,
+      homeStyle: next.homeStyle === 'obsidian-prism' ? 'obsidian-prism' : 'ad-astra',
       schedule: {
         ...DEFAULT_ASTRA_CONFIG.schedule,
         ...(next.schedule ?? {}),
@@ -213,13 +216,15 @@ export class AstraStateStore {
     return next;
   }
 
-  public applyRootAttributes(): void {
+  public applyRootAttributes(effectiveHomeStyle = resolveHomeStyle(this.getConfig().homeStyle)): void {
     const root = document.documentElement;
     if (!root) return;
     const cfg = this.getConfig();
     const preset = this.getActivePreset();
 
     root.setAttribute('data-astra-engine', cfg.enabled ? 'on' : 'off');
+    if (cfg.enabled) root.setAttribute('data-astra-home-style', effectiveHomeStyle);
+    else root.removeAttribute('data-astra-home-style');
     root.setAttribute('data-astra-preset', preset.id);
     root.setAttribute('data-astra-density', cfg.density || 'standard');
     root.setAttribute('data-astra-motion', cfg.motion ? 'on' : 'off');
@@ -232,6 +237,36 @@ export class AstraStateStore {
       root.setAttribute('data-astra-dark', '1');
     } else {
       root.removeAttribute('data-astra-dark');
+    }
+    if (cfg.enabled) {
+      const fonts = resolveTypographyStacks(cfg.typography);
+      root.style.setProperty('--astra-font-logo', fonts.logo);
+      root.style.setProperty('--astra-font-ui', fonts.ui);
+      root.style.setProperty('--astra-font-display', fonts.display);
+      root.style.setProperty('--astra-font-mono', fonts.mono);
+      root.style.setProperty('--astra-font-stamp', fonts.stamp);
+      root.style.setProperty('--astra-font-serif', fonts.serif);
+      root.style.setProperty('--astra-font-latin', fonts.latin);
+      root.style.setProperty('--astra-font-cjk', fonts.cjk);
+    } else {
+      this.clearTypographyOverrides();
+    }
+  }
+
+  public clearTypographyOverrides(): void {
+    const root = document.documentElement;
+    if (!root) return;
+    for (const key of [
+      '--astra-font-logo',
+      '--astra-font-ui',
+      '--astra-font-display',
+      '--astra-font-mono',
+      '--astra-font-stamp',
+      '--astra-font-serif',
+      '--astra-font-latin',
+      '--astra-font-cjk',
+    ]) {
+      root.style.removeProperty(key);
     }
   }
 

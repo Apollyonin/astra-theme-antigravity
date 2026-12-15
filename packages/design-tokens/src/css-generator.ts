@@ -120,11 +120,14 @@ function renderPresetVars(preset: PhasePreset): string {
 function renderSharedFoundationVars(): string {
   const d = DENSITY_TOKENS.standard;
   return [
+    `  --astra-font-logo: ${TYPOGRAPHY_TOKENS.logo};`,
     `  --astra-font-display: ${TYPOGRAPHY_TOKENS.display};`,
     `  --astra-font-ui: ${TYPOGRAPHY_TOKENS.ui};`,
     `  --astra-font-mono: ${TYPOGRAPHY_TOKENS.mono};`,
     `  --astra-font-stamp: ${TYPOGRAPHY_TOKENS.stamp};`,
     `  --astra-font-serif: ${TYPOGRAPHY_TOKENS.serif};`,
+    `  --astra-font-latin: ${TYPOGRAPHY_TOKENS.latin};`,
+    `  --astra-font-cjk: ${TYPOGRAPHY_TOKENS.cjk};`,
     `  --astra-radius-xs: ${RADIUS_TOKENS.xs};`,
     `  --astra-radius-sm: ${RADIUS_TOKENS.sm};`,
     `  --astra-radius-md: ${RADIUS_TOKENS.md};`,

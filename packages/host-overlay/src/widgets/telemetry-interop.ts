@@ -4,6 +4,31 @@ import {
   type TelemetryConfig,
 } from '@ad-astra/design-tokens';
 
+const PULSE_HOSTS = '#ag-pulse-status-bar, [data-ag-pulse-bar="true"], #ag-prism-pulse-bar, [data-ag-prism-pulse-bar="true"]';
+const pulseOverrides = new WeakMap<Element, Map<string, { original: string | null; applied: string }>>();
+
+function setPulseAttribute(host: Element, name: string, value: string): void {
+  const current = host.getAttribute(name);
+  if (current === value) return;
+  const attrs = pulseOverrides.get(host) ?? new Map();
+  const previous = attrs.get(name);
+  const original = previous && previous.applied === current ? previous.original : current;
+  attrs.set(name, { original, applied: value });
+  pulseOverrides.set(host, attrs);
+  host.setAttribute(name, value);
+}
+
+function restorePulseAttributes(host: Element): void {
+  const attrs = pulseOverrides.get(host);
+  if (!attrs) return;
+  for (const [name, { original, applied }] of attrs) {
+    if (host.getAttribute(name) !== applied) continue;
+    if (original === null) host.removeAttribute(name);
+    else host.setAttribute(name, original);
+  }
+  pulseOverrides.delete(host);
+}
+
 const PULSE_COMPAT_STYLE_ID = 'adastra-pulse-compat';
 const PULSE_USAGE_COMPAT_STYLE_ID = 'adastra-pulse-usage-compat';
 const CAPSULE_COMPAT_STYLE_ID = 'adastra-capsule-compat';
@@ -271,9 +296,7 @@ function removeShadowStyle(sr: ShadowRoot | null | undefined, id: string): void 
 }
 
 function computeEffectiveVisibility(
-  cfg: TelemetryConfig,
-  hasCapsule: boolean,
-  hasPulse: boolean
+  cfg: TelemetryConfig
 ): {
   pulse: { speed: boolean; cache: boolean; context: boolean; quota: boolean };
   pulseNative: AntigrativeVisibilityPatch;
@@ -286,23 +309,22 @@ function computeEffectiveVisibility(
       capsule: { quota: true, context: true },
     };
   }
-  const quotaNative: boolean | null = hasCapsule ? cfg.pulseQuota : null;
   return {
     pulse: {
       speed: cfg.pulseSpeed,
       cache: cfg.pulseCache,
       context: cfg.pulseContext,
-      quota: hasCapsule ? cfg.pulseQuota : true,
+      quota: cfg.pulseQuota,
     },
     pulseNative: {
       speed: cfg.pulseSpeed,
       cache: cfg.pulseCache,
       context: cfg.pulseContext,
-      quota: quotaNative,
+      quota: cfg.pulseQuota,
     },
     capsule: {
       quota: cfg.capsuleQuota,
-      context: hasPulse ? cfg.capsuleContext : true,
+      context: cfg.capsuleContext,
     },
   };
 }
@@ -335,7 +357,7 @@ function buildPulseCompatCss(
     if (!vis.context) {
       hideCss += `.bar [data-card="context"],#context-card{display:none!important;}`;
     }
-    if (!vis.speed && !vis.cache && !vis.context) {
+    if (!vis.speed && !vis.cache && !vis.context && !vis.quota) {
       hideCss += `:host{display:none!important;}`;
     }
   }
@@ -656,6 +678,11 @@ export function syncTelemetryInterop(
   isSyncingTelemetry = true;
   try {
     const cfg = resolveTelemetryConfig(telemetry);
+    const root = document.documentElement;
+    const pack = cfg.unifyEnabled ? 'on' : 'off';
+    if (!enabled) root.removeAttribute('data-astra-telemetry-pack');
+    else if (root.dataset.astraTelemetryPack !== pack) root.dataset.astraTelemetryPack = pack;
+
     lastKnownArgs = { enabled, preset, telemetry: cfg };
     ensureReadyListener();
 
@@ -663,16 +690,14 @@ export function syncTelemetryInterop(
     let pulseBars: NodeListOf<Element> | null = null;
     try {
       capsuleHosts = document.querySelectorAll('[data-agy-capsule-main], [data-agy-capsule-subagent]');
-      pulseBars = document.querySelectorAll(
-        '#ag-pulse-status-bar, [data-ag-pulse-bar="true"], #ag-prism-pulse-bar, [data-ag-prism-pulse-bar="true"]'
-      );
+      pulseBars = document.querySelectorAll(PULSE_HOSTS);
     } catch {
       return;
     }
 
     const hasCapsule = Boolean(document.querySelector('[data-agy-capsule-main]'));
     const hasPulse = Boolean(pulseBars && pulseBars.length > 0);
-    const eff = computeEffectiveVisibility(cfg, hasCapsule, hasPulse);
+    const eff = computeEffectiveVisibility(cfg);
 
     syncHostPolarityClass(enabled, preset, hasCapsule || hasPulse);
     const hasNativePulseApi = syncPulseNativeApi(enabled, preset, cfg, eff.pulseNative, apiOverride);
@@ -691,7 +716,9 @@ export function syncTelemetryInterop(
         const isPrismPulse =
           host.id === 'ag-prism-pulse-bar' || host.getAttribute('data-ag-prism-pulse-bar') === 'true';
 
-        if (!enabled) {
+        // Relinquish fallback attributes when Dashboard takes over or Astra is bypassed.
+        if (!enabled || (hasNativePulseApi && !isPrismPulse)) {
+          restorePulseAttributes(host);
           removeShadowStyle(sr, PULSE_COMPAT_STYLE_ID);
           if (sr) {
             const usageShell = sr.querySelector('dialog#usage-dashboard > div') as HTMLElement | null;
@@ -700,23 +727,8 @@ export function syncTelemetryInterop(
           continue;
         }
 
-        // Antigrative Dashboard v0.9.25+ natively manages data-pulse-theme, data-pulse-theme-rev,
-        // and modal dialogs via api.setTheme() + outer CSS variables / ::part().
-        if (hasNativePulseApi && !isPrismPulse) {
-          removeShadowStyle(sr, PULSE_COMPAT_STYLE_ID);
-          if (sr) {
-            const usageShell = sr.querySelector('dialog#usage-dashboard > div') as HTMLElement | null;
-            removeShadowStyle(usageShell?.shadowRoot, PULSE_USAGE_COMPAT_STYLE_ID);
-          }
-          continue;
-        }
-
-        if (host.getAttribute('data-pulse-theme') !== targetTheme) {
-          host.setAttribute('data-pulse-theme', targetTheme);
-        }
-        if (host.getAttribute('data-pv-light') !== targetLightAttr) {
-          host.setAttribute('data-pv-light', targetLightAttr);
-        }
+        setPulseAttribute(host, 'data-pulse-theme', targetTheme);
+        setPulseAttribute(host, 'data-pv-light', targetLightAttr);
         if (!sr) continue;
 
         upsertShadowStyle(sr, PULSE_COMPAT_STYLE_ID, styleKey, pulseCss);
@@ -752,7 +764,7 @@ export function syncTelemetryInterop(
     const canDockPulse =
       enabled &&
       cfg.unifyEnabled &&
-      (eff.pulse.speed || eff.pulse.cache || eff.pulse.context);
+      (eff.pulse.speed || eff.pulse.cache || eff.pulse.context || eff.pulse.quota);
     const canDockCapsule =
       enabled &&
       cfg.unifyEnabled &&
@@ -939,6 +951,8 @@ export function syncTelemetryInterop(
 }
 
 export function resetTelemetryInterop(): void {
+  document.querySelectorAll(PULSE_HOSTS).forEach(restorePulseAttributes);
+  document.documentElement.removeAttribute('data-astra-telemetry-pack');
   lastAppliedThemePreset = null;
   lastAppliedVisibilityKey = null;
   lastKnownArgs = null;

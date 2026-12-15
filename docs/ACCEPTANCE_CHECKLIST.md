@@ -1,4 +1,4 @@
-# Ad Astra // LONE TRAIL v1.2.1 (Stitch Avionics Workbench) 端到端验收清单
+# Ad Astra // LONE TRAIL v1.3.0 (Stitch Avionics Workbench) 端到端验收清单
 
 本清单用于验收经过 **Google Stitch** 重塑后的 **Track A (`host-overlay/layout-shell`)** 与 **Track B (`mcp-studio`)** 在本地 Google Antigravity 桌面客户端中的完整闭环表现。
 
@@ -40,7 +40,7 @@ cd "c:\Users\Administrator\Documents\Gemini Antigravity\Ad Astra"
    - [ ] **中央去气泡化任务日志流**：24px/144px 工程制图网格 + 右上同心轨道水印；用户消息呈全宽简报条、思考过程呈青绿左轨可折叠托盘、工具调用呈琥珀左轨仪器舱（审批按钮 100% 可点击）、代码块呈暗房终端框且语法高亮未被破坏。
    - [ ] **底部磁带盒指令台**：顶部贯通 3px 三色条纹（AI 流式输出时连续流动）；模型切换、模式切换、附件上传、`/` 斜杠指令、发送/停止按钮 100% 正常触发。
    - [ ] **右侧辅助舱与弹窗保护**：Code Diff 红/绿语义色完整保留；内置浏览器、Artifacts、终端、插件页及设置弹窗 100% 不透明无模糊遮挡。
-   - [ ] **快捷键验证**：`Alt+Shift+A`（`BYPASS` 瞬回原版）、`Alt+Shift+P`（四阶段切换）、`Alt+Shift+B`（重播 5 阶段序幕）。
+   - [ ] **快捷键验证**：`Alt+Shift+A`（`BYPASS` 瞬回原版）、`Alt+Shift+P`（六预设切换）、`Alt+Shift+B`（重播 4 阶段序幕）。
 
 2. **Track B「Ad Astra Studio」MCP App 与无守护热同步验证**：
    - [ ] 在右侧辅助面板 `+`（`aux_pane`）和左侧导航栏（`global`）均可打开 `Ad Astra Studio`（对齐 Stitch `02-flight-control-studio.png`：12 栏非对称 2×2 阶段卡片、4 通道勋章继电器、昼夜日程与密度双栏、自定义启动词、底部炭黑遥测栏）。

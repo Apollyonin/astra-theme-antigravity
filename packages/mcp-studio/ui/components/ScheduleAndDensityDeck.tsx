@@ -54,6 +54,7 @@ export const ScheduleAndDensityDeck = memo(function ScheduleAndDensityDeck({
           </div>
           <button
             type="button"
+            aria-label={t.scheduleSwitchTitle}
             aria-pressed={config.schedule.enabled}
             className={`pill-toggle ${config.schedule.enabled ? 'on' : ''}`}
             disabled={saving}
@@ -169,6 +170,7 @@ export const ScheduleAndDensityDeck = memo(function ScheduleAndDensityDeck({
           </div>
           <button
             type="button"
+            aria-label={t.constellationTitle}
             aria-pressed={config.constellation}
             className={`pill-toggle ${config.constellation ? 'on' : ''}`}
             disabled={saving}

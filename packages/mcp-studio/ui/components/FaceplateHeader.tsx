@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import type { StudioLocale } from '@ad-astra/design-tokens';
+import { NASALIZATION_STUDIO_SVG, type StudioLocale } from '@ad-astra/design-tokens';
 import type { StudioStrings } from '../i18n/translations';
 
 function formatMet(ms: number): string {
@@ -71,7 +71,11 @@ export const FaceplateHeader = memo(function FaceplateHeader({
           </div>
           <div>
             <div className="faceplate-title-row">
-              <h1 className="faceplate-title">Ad Astra</h1>
+              <h1
+                className="faceplate-title faceplate-wordmark"
+                aria-label="Ad Astra"
+                dangerouslySetInnerHTML={{ __html: NASALIZATION_STUDIO_SVG }}
+              />
               <span className="faceplate-tag">{t.mcpBadge}</span>
             </div>
             <p className="faceplate-sub">{t.subtitle}</p>

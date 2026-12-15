@@ -39,6 +39,8 @@ let suppressRailClickUntil = 0;
 let commandDeckCleanup: (() => void) | null = null;
 let cachedNativeBackBtn: HTMLElement | null = null;
 let lastBackBtnScanTs = 0;
+let cachedModuleTabs: NativeNavItem[] = [];
+let lastModuleExpandTs = 0;
 
 function setClassFlag(el: Element | null, cls: string, active: boolean): void {
   if (!el) return;
@@ -198,7 +200,19 @@ function collectModuleTabs(): NativeNavItem[] {
     queryFirst(HOST_SELECTORS.sidebarNavItems) ||
     queryFirst(HOST_SELECTORS.newChatButton)?.parentElement;
   const pluginsSection = findSidebarPluginsSection();
-  if (!container && !pluginsSection) return [];
+
+  const collapse = container?.querySelector<HTMLElement>('[data-testid="plugins-nav-collapse-button"]');
+  const pluginItems = container?.querySelector('[data-testid="plugin-nav-items"]');
+  const ariaLabel = collapse?.getAttribute('aria-label') || '';
+  if (
+    collapse &&
+    (collapse.getAttribute('aria-expanded') === 'false' || /expand|展开/i.test(ariaLabel)) &&
+    (!pluginItems || !pluginItems.querySelector('a, button')) &&
+    Date.now() - lastModuleExpandTs >= 1500
+  ) {
+    lastModuleExpandTs = Date.now();
+    collapse.click();
+  }
 
   const items: NativeNavItem[] = [];
   const seenLabels = new Set<string>();
@@ -215,6 +229,20 @@ function collectModuleTabs(): NativeNavItem[] {
     );
   }
 
+  if (items.length > 0) {
+    cachedModuleTabs = items.map((item) => ({
+      ...item,
+      iconSvg: item.iconSvg ? (item.iconSvg.cloneNode(true) as SVGElement) : null,
+    }));
+    return items;
+  }
+  if (
+    cachedModuleTabs.length > 0 &&
+    document.querySelector('[data-astra-shell="workstation"]') &&
+    document.querySelector('[data-testid="sidebar-toggle"]')
+  ) {
+    return cachedModuleTabs.map((item) => ({ ...item, isActive: false }));
+  }
   return items;
 }
 
@@ -614,8 +642,9 @@ function mountCommandDeck(
     host.id = COMMAND_DECK_HOST_ID;
     host.className = 'notranslate';
     host.style.cssText = [
-      'position:fixed',
-      'top:var(--astra-deck-top, 70px)',
+      'position:fixed !important',
+      'top:var(--astra-deck-top, 70px) !important',
+      'margin:0 !important',
       'left:calc(var(--astra-archive-width, 256px) + 12px)',
       'right:12px',
       'height:52px',
@@ -1289,6 +1318,20 @@ function mountCommandDeck(
       if (!liveTarget.isConnected) {
         const refreshed = collectModuleTabs().find((entry) => entry.label === item.label);
         liveTarget = refreshed ? refreshed.el : null;
+        if (!liveTarget) {
+          const sidebarToggle = document.querySelector<HTMLElement>('[data-testid="sidebar-toggle"]');
+          if (sidebarToggle) {
+            sidebarToggle.click();
+            const retry = () => {
+              const target = collectModuleTabs().find((entry) => entry.label === item.label)?.el || null;
+              proxyNativeClick(target, callbacks.onKeyClick);
+            };
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(retry);
+            else window.setTimeout(retry, 60);
+            callbacks.onViewSwitch?.('subview');
+            return;
+          }
+        }
       }
       callbacks.onViewSwitch?.('subview');
       proxyNativeClick(liveTarget, callbacks.onKeyClick);
@@ -1523,6 +1566,7 @@ export function syncVintageDecks(
     wasInHostSubview = false;
     cachedNativeBackBtn = null;
     lastBackBtnScanTs = 0;
+    cachedModuleTabs = [];
     return;
   }
 

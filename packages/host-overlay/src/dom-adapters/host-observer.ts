@@ -16,6 +16,11 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-deck-brand',
   'adastra-cinema-ribbon',
   'adastra-empty-hero',
+  'adastra-home-mission-bar',
+  'adastra-home-frame',
+  'adastra-home-footer',
+  'adastra-home-clearance',
+  'adastra-home-cli',
   'adastra-phase-wave',
   'adastra-splash-root',
   'adastra-login-hud-host',
@@ -25,10 +30,10 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-snap-toast',
 ]);
 
-const THROTTLE_IDLE_MS = 160;
-const THROTTLE_STREAMING_MS = 280;
-const THROTTLE_INTERACTING_MS = 240;
-const SIDEBAR_THROTTLE_MS = 120;
+const THROTTLE_IDLE_MS = 180;
+const THROTTLE_STREAMING_MS = 420;
+const THROTTLE_INTERACTING_MS = 280;
+const SIDEBAR_THROTTLE_MS = 150;
 
 const PRISM_ID_PREFIX_RX = /^(?:ag-prism-|ag-cs-|ag-codex-)/i;
 const PRISM_CLASS_PREFIX_RX = /(?:^|\s)(?:ag-cs-|ag-prism-|ag-pp-)/;
@@ -41,7 +46,7 @@ function isOwnNode(node: Node | null): boolean {
       if (cur.id && (AD_ASTRA_OWN_IDS.has(cur.id) || PRISM_ID_PREFIX_RX.test(cur.id))) {
         return true;
       }
-      if (cur.getAttribute('data-ag-owned') === '1') {
+      if (cur.getAttribute('data-ag-owned') === '1' || cur.hasAttribute('data-ag-prism-cg-owned')) {
         return true;
       }
       const cls = cur.getAttribute('class');
@@ -55,6 +60,7 @@ function isOwnNode(node: Node | null): boolean {
 }
 
 function isRelevantMutation(record: MutationRecord): boolean {
+  if (record.attributeName === 'data-ag-cs-home-sheet') return true;
   if (isOwnNode(record.target)) return false;
   if (record.type === 'attributes' && record.attributeName && IGNORED_ATTR_PREFIX_RX.test(record.attributeName)) {
     return false;
@@ -109,6 +115,7 @@ function isRelevantSidebarMutation(record: MutationRecord): boolean {
 }
 
 export class HostDomObserver {
+  private prismObserver: MutationObserver | null = null;
   private observer: MutationObserver | null = null;
   private sidebarObserver: MutationObserver | null = null;
   private observedNav: HTMLElement | null = null;
@@ -119,6 +126,17 @@ export class HostDomObserver {
   private sidebarRafId = 0;
   private lastSidebarTs = 0;
   private onSidebarStatusCb: (() => void) | null = null;
+  private onBatchCb: (() => void) | null = null;
+  private pendingWhileHidden = false;
+
+  public flushPendingIfVisible(): void {
+    if (document.hidden || !this.pendingWhileHidden) return;
+    this.pendingWhileHidden = false;
+    this.lastRunTs = Date.now();
+    this.onBatchCb?.();
+    this.onSidebarStatusCb?.();
+    this.attachSidebarObserver();
+  }
 
   private attachSidebarObserver(): void {
     const nav = getSidebarNav();
@@ -149,6 +167,10 @@ export class HostDomObserver {
     };
 
     const scheduleSidebar = (): void => {
+      if (document.hidden) {
+        this.pendingWhileHidden = true;
+        return;
+      }
       if (this.sidebarTimerId || this.sidebarRafId) return;
       const elapsed = Date.now() - this.lastSidebarTs;
       const delay = elapsed >= SIDEBAR_THROTTLE_MS ? 16 : SIDEBAR_THROTTLE_MS - elapsed;
@@ -176,14 +198,30 @@ export class HostDomObserver {
   public start(
     onBatch: () => void,
     onUrgentViewSwitch?: () => boolean,
-    onSidebarStatus?: () => void
+    onSidebarStatus?: () => void,
+    onPrismChange?: () => void
   ): void {
+    this.onBatchCb = onBatch;
     this.onSidebarStatusCb = onSidebarStatus ?? null;
     this.attachSidebarObserver();
     if (this.observer || !document.body) return;
 
+    if (onPrismChange) {
+      this.prismObserver = new MutationObserver(onPrismChange);
+      this.prismObserver.observe(document.documentElement, {
+        attributeFilter: [
+          'data-ag-cs-style', 'data-ag-prism', 'data-ag-prism-wallpaper', 'data-ag-wp-live',
+          'data-ag-cs-layout', 'data-ag-cs-home', 'data-ag-cs-sidebar', 'data-ag-cs-home-layout', 'data-ag-prism-wallpaper-hole',
+        ],
+      });
+    }
+
     const flush = (): void => {
       this.timerId = 0;
+      if (document.hidden) {
+        this.pendingWhileHidden = true;
+        return;
+      }
       if (this.rafId) return;
       this.rafId = window.requestAnimationFrame(() => {
         this.rafId = 0;
@@ -194,6 +232,10 @@ export class HostDomObserver {
     };
 
     const scheduleBatch = (): void => {
+      if (document.hidden) {
+        this.pendingWhileHidden = true;
+        return;
+      }
       if (this.timerId || this.rafId) return;
       const docEl = document.documentElement;
       const throttle =
@@ -236,11 +278,13 @@ export class HostDomObserver {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-selected', 'aria-selected', 'data-testid'],
+      attributeFilter: ['data-selected', 'aria-selected', 'data-testid', 'data-ag-cs-home-sheet', 'data-has-browser-hole', 'data-has-drawer-browser-hole'],
     });
   }
 
   public stop(): void {
+    this.prismObserver?.disconnect();
+    this.prismObserver = null;
     if (this.timerId) {
       window.clearTimeout(this.timerId);
       this.timerId = 0;

@@ -183,7 +183,7 @@ html[data-astra-engine="on"] body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
   contain: strict;
   transform: translateZ(0);
@@ -191,6 +191,33 @@ html[data-astra-engine="on"] body::before {
   background-size: 100% 100%, 100% 100%, 144px 144px, 144px 144px, 24px 24px, 24px 24px !important;
   background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px !important;
   background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+}
+
+/* Antigravity 2.40 shell surfaces yield to the translucent stage unless a browser hole or Prism wallpaper owns the canvas. */
+html[data-astra-engine="on"]:not(:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"])) :is(.agy-shell, [data-ag-cs-conv-seat="1"], [data-astra-home-stage="1"], [data-ag-cs-home-sheet="1"]:not([data-astra-home-style="obsidian-prism"] *)):not(
+  [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"]),
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"],
+      [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
+) {
+  background: transparent !important;
+}
+
+html[data-astra-engine="on"]:not(:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"])) :is(
+  .agy-sheet:not([data-astra-home-style="obsidian-prism"] [data-ag-cs-home-sheet]), .agy-sheet[data-sheet-inset]:not([data-astra-home-style="obsidian-prism"] [data-ag-cs-home-sheet]), .agy-inset-shell, .agy-home:not([data-astra-home-style="obsidian-prism"] *),
+  [data-tiling-pane] > div.flex-1, [data-main-content-body]
+):not(
+  [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"]),
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"],
+      [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
 }
 
 /* Antigravity's native browser is a WebContentsView below this document. Its

@@ -1,4 +1,4 @@
-import { HOST_SELECTORS, queryFirst } from './selectors';
+import { HOST_SELECTORS, prismWallpaperActive, queryFirst } from './selectors';
 import { findSidebarPluginsSection, getSidebarNav } from './host-adapter';
 
 const SHELL_ATTR = 'data-astra-shell';
@@ -83,7 +83,7 @@ function scheduleAuxResizePulse(): void {
 }
 
 function setRootVarIfChanged(name: string, value: string): void {
-  if (lastRootVars[name] === value) return;
+  if (lastRootVars[name] === value && document.documentElement.style.getPropertyValue(name) === value) return;
   lastRootVars[name] = value;
   document.documentElement.style.setProperty(name, value);
 }
@@ -132,7 +132,48 @@ function getClassString(el: Element): string {
   return el.getAttribute('class') || '';
 }
 
+let clearanceFrame = 0;
+
+export function invalidateGeometryCache(): void {
+  lastGeomKey = '';
+  lastGeomTs = 0;
+}
+
+function measureDeckBottom(deckTop: number): number {
+  const rect = document.getElementById('adastra-command-deck-host')?.getBoundingClientRect();
+  // Before the write phase the deck may still be at its previous anchor.
+  return rect && rect.height > 0 && Math.abs(rect.top - deckTop) < 1
+    ? rect.bottom : deckTop + 52;
+}
+
+function clampPaneGap(gap: number): number {
+  return Math.max(16, Math.min(220, Math.ceil(gap)));
+}
+
+function scheduleClearanceCheck(deckTop: number): void {
+  if (clearanceFrame) window.cancelAnimationFrame(clearanceFrame);
+  clearanceFrame = window.requestAnimationFrame(() => {
+    clearanceFrame = 0;
+    const rect = document.getElementById('adastra-command-deck-host')?.getBoundingClientRect();
+    const bottom = rect && rect.height > 0 ? rect.bottom : deckTop + 52;
+    const corrections: [string, number][] = [];
+    const check = (pane: HTMLElement | null, variable: string) => {
+      if (!pane?.isConnected) return;
+      const box = pane.getBoundingClientRect();
+      if (!box.width || !box.height || box.top >= bottom + 10) return;
+      const delta = Math.ceil(bottom + 16 - box.top);
+      const margin = parseFloat(window.getComputedStyle(pane).marginTop) || 0;
+      corrections.push([variable, clampPaneGap(margin + delta)]);
+    };
+    check(lastMonitorRef, '--astra-monitor-top');
+    check(lastAuxBayRef, '--astra-aux-top');
+    for (const [name, gap] of corrections) setRootVarIfChanged(name, gap + 'px');
+  });
+}
+
 function clearShellAndModuleTags(): void {
+  if (clearanceFrame) window.cancelAnimationFrame(clearanceFrame);
+  clearanceFrame = 0;
   document.querySelectorAll(`[${SHELL_ATTR}]`).forEach((el) => el.removeAttribute(SHELL_ATTR));
   document.querySelectorAll(`[${MODULE_ATTR}]`).forEach((el) => el.removeAttribute(MODULE_ATTR));
   document.querySelectorAll(`[${CRT_MODE_ATTR}]`).forEach((el) => el.removeAttribute(CRT_MODE_ATTR));
@@ -465,12 +506,13 @@ export function syncSidebarTaskStatuses(enabled: boolean, navOverride?: HTMLElem
   const desiredSvgHidden = new Map<Element, string>();
 
   const isGlobalStreaming = document.documentElement.getAttribute('data-astra-streaming') === '1';
+  const prismSidebar = document.documentElement.matches('[data-ag-cs-style]:not([data-ag-cs-sidebar="off"])');
 
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i];
     if (!(row instanceof HTMLElement)) continue;
 
-    const sig = computeRowTaskSig(row, isGlobalStreaming);
+    const sig = String(prismSidebar) + computeRowTaskSig(row, isGlobalStreaming);
     const cached = sidebarRowTaskCache.get(row);
     if (
       cached &&
@@ -531,6 +573,11 @@ export function syncSidebarTaskStatuses(enabled: boolean, navOverride?: HTMLElem
       }
     }
 
+    // Prism 1.1 owns the automation icon and its opaque hover mask.
+    if (prismSidebar && bestStatus === 'scheduled') {
+      sidebarRowTaskCache.set(row, { sig, status: null, targetEl: null, isSvg: false, hostEl: null, fallback: false });
+      continue;
+    }
     if (bestStatus && bestElement) {
       desiredRowStatus.set(row, bestStatus);
       const host = resolveIndicatorHost(bestElement, row);
@@ -1465,7 +1512,8 @@ function measureActualNaturalTop(el: HTMLElement, fallbackNaturalTop: number): n
   } catch {
     curMarginTop = 0;
   }
-  return Math.round(r.top - curMarginTop);
+  // A negative transition margin must never imply a start below the visible pane.
+  return Math.floor(r.top - Math.max(0, curMarginTop));
 }
 
 interface AuxPanelMatch {
@@ -2046,11 +2094,164 @@ function detectAndTagLoadingScreen(): boolean {
   return true;
 }
 
+const protectedSurface = [
+  '[data-ag-prism-cg-owned="1"]', '[data-ag-owned="1"]', '.ag-cs-home-panel-seat', '.ag-cs-home-panel', '[data-has-browser-hole="true"]',
+  '[data-has-drawer-browser-hole="true"]', '[role="dialog"]', '[role="menu"]',
+  '[role="listbox"]', '[popover]', '[data-radix-popper-content-wrapper]', '[aria-modal="true"]',
+  '[data-testid="user-message"]', '[data-astra-user-bubble]', '.markdown-body',
+  '.agy-overlay', '[role="alertdialog"]', '[data-radix-menu-content]',
+].join(',');
+const veilAttr = 'data-astra-composer-veil';
+let veils = new Set<HTMLElement>();
+
+const veilBoundary = 'main, body, .agy-sheet, [data-main-content-body], [data-astra-module="crt-monitor"]';
+const veilExcluded = [
+  protectedSurface, ...HOST_SELECTORS.messageContent, ...HOST_SELECTORS.thinkingBlock,
+  '.surface-composer-card', '[data-ag-cs-home-sheet="1"]', '.agy-home', 'article', 'nav', 'aside',
+  'dialog', 'menu', 'button', 'a', 'input', 'textarea', 'select', '[contenteditable="true"]', '[role="button"]',
+  '[role="toolbar"]', '[role="textbox"]', '[data-agy-capsule-main]', '[data-ag-pulse-bar]',
+].join(',');
+
+function hasFade(style: CSSStyleDeclaration): boolean {
+  return style.backgroundImage.includes('gradient(')
+    || style.maskImage?.includes('gradient(')
+    || style.getPropertyValue('-webkit-mask-image').includes('gradient(')
+    || Boolean(style.webkitMaskImage?.includes('gradient('));
+}
+
+// Only inspect shallow decorative trees. Never read the full transcript's textContent.
+function decorativeStrip(node: HTMLElement): boolean {
+  if (node.matches('[role], [tabindex]') || node.childNodes.length > 8) return false;
+  return Array.from(node.childNodes).every(child => child instanceof HTMLElement
+    ? child.matches('div:empty, span:empty') && !child.matches(veilExcluded + ', [role], [tabindex], .surface-composer')
+    : child.nodeType !== Node.TEXT_NODE || !child.textContent?.trim());
+}
+
+export function syncComposerVeils(enabled: boolean): void {
+  const next = new Set<HTMLElement>();
+  if (enabled && !prismWallpaperActive()) {
+    // Batch paint reads before attribute writes. No coordinates or layout dimensions.
+    const inspect = (el: Element | null, dock = false) => {
+      if (!(el instanceof HTMLElement) || !el.matches('div, span, section, form')
+        || el.matches(veilExcluded + ', .surface-composer, [data-astra-module], [data-tiling-pane]')
+        || next.has(el)) return;
+      const strip = decorativeStrip(el);
+      const style = getComputedStyle(el);
+      const scroll = /auto|scroll/.test(style.overflowY) || el.matches('[role="log"], [class*="transcript"]');
+      const overlay = !strip && !dock && !scroll && style.pointerEvents === 'none'
+        && !el.querySelector(veilExcluded + ', .surface-composer, [tabindex]');
+      if (!strip && !dock && !scroll && !overlay) return;
+      // Our CSS hides the original paint on subsequent passes.
+      if (veils.has(el) || hasFade(style)
+        || ((strip || dock || overlay) && (style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+          || style.borderTopStyle !== 'none' || style.borderBottomStyle !== 'none'))
+        || ['::before', '::after'].some(pseudo => hasFade(getComputedStyle(el, pseudo)))) {
+        next.add(el);
+      }
+    };
+    for (const composer of document.querySelectorAll<HTMLElement>('.surface-composer')) {
+      if (composer.closest(veilExcluded)) continue;
+      for (let node: HTMLElement | null = composer; node && !node.matches(veilBoundary); node = node.parentElement) {
+        if (node !== composer) inspect(node, true);
+        for (const side of [node.previousElementSibling, node.nextElementSibling]) {
+          if (!side || side.matches(veilExcluded + ', .surface-composer, ' + veilBoundary)) continue;
+          inspect(side);
+          // Transcript fades can sit on either edge, inside a separate scroll viewport.
+          for (const edge of new Set([side.firstElementChild, side.lastElementChild])) {
+            if (!edge || edge.matches(veilExcluded + ', .surface-composer')) continue;
+            inspect(edge);
+            if (edge.matches('[class*="scroll"], [class*="overflow"], [role="log"], [class*="transcript"]')) {
+              inspect(edge.firstElementChild);
+              inspect(edge.lastElementChild);
+            }
+          }
+        }
+      }
+    }
+  }
+  for (const node of veils) if (!next.has(node)) node.removeAttribute(veilAttr);
+  for (const node of next) if (!node.hasAttribute(veilAttr)) node.setAttribute(veilAttr, '1');
+  veils = next;
+}
+
+export function findHomeTerminal() {
+  if (document.documentElement.matches('[data-astra-view="login"], [data-astra-view="loading"]')) return;
+  for (const composer of document.querySelectorAll<HTMLElement>('.surface-composer')) {
+    if (composer.closest(protectedSurface)) continue;
+    const workspace = composer.closest<HTMLElement>('[data-main-content-body], main, [data-tiling-pane], [data-astra-module="crt-monitor"]');
+    const nativeHome = composer.closest<HTMLElement>('.agy-home, [data-testid="home-screen"]')
+      ?? workspace?.querySelector<HTMLElement>('.agy-home, [data-testid="home-screen"]');
+    const stage = nativeHome ?? workspace;
+    if (!stage || stage.closest(protectedSurface) || (workspace ?? stage).querySelector(
+      [...HOST_SELECTORS.messageContent, '[data-message-id]', '[data-testid="assistant-message"]',
+        'input[type="password"]', '[data-astra-login-btn]'].join(',')
+    )) continue;
+    const excluded = [
+      protectedSurface, 'nav', 'aside', '[role="toolbar"]', '[role="navigation"]', '.surface-composer',
+      '[hidden]', '[aria-hidden="true"]', '[data-testid*="workspace-selector"], [data-testid*="workspace-picker"]', '[data-testid*="selector"]',
+      '[data-testid="input-box-bottom-toolbar"]', '[role="tablist"]', '[role="combobox"]',
+    ].join(',');
+    const visible = (el: HTMLElement) => el.textContent?.trim() && !el.closest(excluded) && el.getClientRects().length;
+    const greeting = [...stage.querySelectorAll<HTMLElement>('[data-testid="home-greeting"]')].find(visible)
+      ?? [...stage.querySelectorAll<HTMLElement>('h1, h2')].find(visible);
+    if (!greeting) continue;
+
+    // A row may have multiple single-child wrappers. Group at the first
+    // branching ancestor, keeping the actual dispatch target for the badge.
+    const groups = new Map<HTMLElement, HTMLElement[]>();
+    const action = 'button, [role="button"], a, .cursor-pointer, [tabindex="0"], [onclick]';
+    const controls = [
+      'header', 'footer', '[role="banner"]', '[data-testid*="header"]', '[data-testid*="topbar"]',
+      '[data-testid*="sidebar"]', '[data-testid*="workspace"]', '[data-testid*="toolbar"]',
+      '[data-testid*="picker"]', '[data-testid*="composer"]', '.surface-composer-card',
+      '[aria-expanded]', '[aria-haspopup]:not([aria-haspopup="false"])', '[aria-pressed]',
+      '[type="submit"]', '[data-state="open"]', '.adastra-home-rail',
+    ].join(',');
+    for (const item of stage.querySelectorAll<HTMLElement>(action + ', li, [data-testid*="suggestion-item"]')) {
+      if (!visible(item) || item.closest(controls) || item.querySelector(controls)
+        || item.contains(composer) || item.contains(greeting)
+        || greeting.contains(item) || item.querySelector(action)
+        || (item.textContent?.trim().length ?? 0) < 4) continue;
+      let group = item.parentElement;
+      while (group && group !== stage && group.childElementCount === 1) group = group.parentElement;
+      if (!group || !stage.contains(group) || group.closest(controls)) continue;
+      const items = groups.get(group) ?? [];
+      items.push(item);
+      groups.set(group, items);
+    }
+    // React also binds clicks to plain div rows without a DOM onclick
+    // attribute. Require a named list or the known native copy in that case.
+    const suggestionList = '[data-testid*="suggest"], [data-testid*="prompt"]';
+    const nativeCopy = /^(Brief me on my meetings every morning|Catch up on my recent meeting notes|Turn a doc into a slide deck)$/i;
+    for (const list of stage.querySelectorAll<HTMLElement>('div, ul, ol')) {
+      if (list.childElementCount !== 3 || groups.get(list)?.length === 3 || list.closest(controls)
+        || list.contains(composer) || list.contains(greeting) || list.closest(excluded)) continue;
+      const rows = [...list.children].filter((el): el is HTMLElement => el instanceof HTMLElement);
+      if (rows.length !== 3 || !rows.every(el => el.matches('div, li, button, a') && visible(el)
+        && !el.matches(controls) && !el.querySelector(controls)
+        && (list.closest(suggestionList) || nativeCopy.test(el.textContent!.trim())))) continue;
+      groups.set(list, rows.map(el => el.querySelector<HTMLElement>(action) ?? el));
+    }
+    const candidates = [...groups].filter(([, items]) => items.length >= 2 && items.length <= 6);
+    const prompts = candidates.find(([group]) => group.closest(suggestionList))
+      ?? candidates.find(([, items]) => items.length === 3)
+      ?? candidates[0];
+    if (nativeHome || prompts || /welcome|what.s next|good to see|你好|欢迎|开始对话/i.test(greeting.textContent ?? '')) {
+      return { stage, greeting, composer, prompts };
+    }
+  }
+}
+
 export interface TagHostModulesOptions {
   skipUnchangedGeometry?: boolean;
 }
 
 export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions): void {
+  reconcileHostModules(enabled, options);
+  syncComposerVeils(enabled);
+}
+
+function reconcileHostModules(enabled: boolean, options?: TagHostModulesOptions): void {
   if (!enabled || !document.body) {
     clearAllTags();
     return;
@@ -2073,8 +2274,11 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   const now = Date.now();
   const winW = window.innerWidth;
   const winH = window.innerHeight;
+  const visibleDeckBottom = document.getElementById('adastra-command-deck-host')?.getBoundingClientRect().bottom;
+  const minimumTop = visibleDeckBottom ? visibleDeckBottom + 10 : 96;
   const monitorNeedsClearanceCheck = Boolean(
-    lastMonitorRef && lastMonitorRef.isConnected && lastMonitorRef.getBoundingClientRect().top < 96
+    (lastMonitorRef?.isConnected && lastMonitorRef.getBoundingClientRect().top < minimumTop) ||
+    (lastAuxBayRef?.isConnected && lastAuxBayRef.getBoundingClientRect().top < minimumTop)
   );
   if (
     options?.skipUnchangedGeometry &&
@@ -2197,13 +2401,8 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   let auxSig = '';
 
   if (shouldMeasureGeometry) {
-    const deckEl = document.getElementById('adastra-command-deck-host');
-    const deckRect = deckEl ? deckEl.getBoundingClientRect() : null;
-    const deckBottom =
-      deckRect && deckRect.height >= 40 && deckRect.bottom >= deckTop + 40
-        ? Math.round(deckRect.bottom)
-        : deckTop + 52;
-    targetContentTop = deckBottom + 16;
+    const deckBottom = measureDeckBottom(deckTop);
+    targetContentTop = Math.max(96, deckBottom + 16);
 
     const splitTop = split.getBoundingClientRect().top;
     archiveTopGap = Math.max(46, Math.min(148, Math.round(targetContentTop - splitTop)));
@@ -2212,9 +2411,9 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
       crtMonitor === mainCol
         ? { naturalTop: splitTop, parentTop: splitTop }
         : measureVerticalHeaderAnchor(crtMonitor, splitTop, deckBottom);
-    const actualMonitorNaturalTop = measureActualNaturalTop(crtMonitor, monitorAnchor.naturalTop);
+    const actualMonitorNaturalTop = measureActualNaturalTop(crtMonitor, splitTop);
     const effectiveMonitorNaturalTop = Math.min(monitorAnchor.naturalTop, actualMonitorNaturalTop);
-    monitorTopGap = Math.max(16, Math.min(180, Math.round(targetContentTop - effectiveMonitorNaturalTop)));
+    monitorTopGap = clampPaneGap(targetContentTop - effectiveMonitorNaturalTop);
     monitorHeaderH = Math.max(0, Math.round(effectiveMonitorNaturalTop - monitorAnchor.parentTop));
 
     archiveWidth = Math.max(220, Math.min(420, Math.round(navCol.getBoundingClientRect().width || navRect.width)));
@@ -2233,9 +2432,9 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
               parentTop: auxRoot.parentElement ? auxRoot.parentElement.getBoundingClientRect().top : splitTop,
             }
           : measureVerticalHeaderAnchor(auxBay, splitTop, deckBottom);
-      const actualNaturalTop = measureActualNaturalTop(auxBay, auxAnchor.naturalTop);
+      const actualNaturalTop = measureActualNaturalTop(auxBay, splitTop);
       const effectiveAuxNaturalTop = Math.min(auxAnchor.naturalTop, actualNaturalTop);
-      auxTopGap = Math.max(16, Math.min(180, Math.round(targetContentTop - effectiveAuxNaturalTop)));
+      auxTopGap = clampPaneGap(targetContentTop - effectiveAuxNaturalTop);
       auxHeaderH = Math.max(0, Math.round(effectiveAuxNaturalTop - auxAnchor.parentTop));
       const auxRect = auxBay.getBoundingClientRect();
       const auxW = Math.round(auxRect.width / 2) * 2;
@@ -2287,6 +2486,7 @@ export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions
   lastSplitRef = split;
   lastMonitorRef = crtMonitor;
   lastAuxBayRef = currentAuxBay;
+  scheduleClearanceCheck(deckTop);
 
   setRootVarIfChanged('--astra-archive-width', `${archiveWidth}px`);
   setRootVarIfChanged('--astra-deck-top', `${deckTop}px`);

@@ -1,3 +1,5 @@
+import { getAdAstraHome, findInstalledInstallDir } from './runtime-paths.js';
+import { runtimeInjectStatus } from './auto-inject.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,6 +12,15 @@ import {
   type StudioLocale,
   type TelemetryConfig,
   type UpdateChannel,
+  DEFAULT_TYPOGRAPHY_CONFIG,
+  LATIN_FONT_OPTIONS,
+  CJK_FONT_OPTIONS,
+  HEADING_FONT_OPTIONS,
+  normalizeLatinFontId,
+  normalizeCjkFontId,
+  normalizeHeadingFontId,
+  sanitizeFontFamily,
+  type TypographyConfig,
 } from '@ad-astra/design-tokens';
 import { z } from 'zod';
 import { STUDIO_VERSION } from './update-checker.js';
@@ -18,6 +29,17 @@ export const PhaseIdSchema = z.enum(['lunar', 'starfield', 'rhine', 'stasis', 'm
 export const DensityIdSchema = z.enum(['compact', 'standard', 'spacious']);
 export const LocaleSchema = z.enum(['zh', 'en']);
 export const UpdateChannelSchema = z.enum(['stable', 'beta']);
+export const TypographyPatchSchema = z
+  .object({
+    latinFont: z.enum(LATIN_FONT_OPTIONS.map((x) => x.id) as [string, ...string[]]).optional(),
+    cjkFont: z.enum(CJK_FONT_OPTIONS.map((x) => x.id) as [string, ...string[]]).optional(),
+    headingFont: z.enum(HEADING_FONT_OPTIONS.map((x) => x.id) as [string, ...string[]]).optional(),
+    customLatin: z.string().max(180).optional(),
+    customCjk: z.string().max(180).optional(),
+    hudBespoke: z.boolean().optional(),
+    ceremonialSerif: z.boolean().optional(),
+  })
+  .strict();
 
 export const SchedulePatchSchema = z
   .object({
@@ -41,6 +63,8 @@ export const TelemetryPatchSchema = z
   })
   .strict();
 
+export const HomeStyleSchema = z.enum(['ad-astra', 'obsidian-prism']);
+
 export const ConfigPatchSchema = z
   .object({
     enabled: z.boolean().optional(),
@@ -51,11 +75,13 @@ export const ConfigPatchSchema = z
     bootOnStart: z.boolean().optional(),
     sound: z.boolean().optional(),
     density: DensityIdSchema.optional(),
+    homeStyle: HomeStyleSchema.optional(),
     constellation: z.boolean().optional(),
     lowPower: z.boolean().optional(),
     locale: LocaleSchema.optional(),
     updateChannel: UpdateChannelSchema.optional(),
     customEpigraphs: z.record(PhaseIdSchema, z.string().max(240)).optional(),
+    typography: TypographyPatchSchema.optional(),
   })
   .passthrough();
 
@@ -68,6 +94,7 @@ export interface CompanionPluginStatus {
   id: 'agy-capsule' | 'antigravity-pulse' | 'obsidian-prism';
   name: string;
   installed: boolean;
+  active?: boolean;
   version: string;
   repoUrl: string;
   releaseUrl: string;
@@ -75,7 +102,11 @@ export interface CompanionPluginStatus {
   recommendedMinVersion?: string;
 }
 
+export { getAdAstraHome };
+
 export interface RuntimeStatus {
+  autoInjectStatus: ReturnType<typeof runtimeInjectStatus>;
+  autoInjectState: ReturnType<typeof runtimeInjectStatus>['state'];
   homeDir: string;
   configPath: string;
   deploySynced: boolean;
@@ -91,12 +122,6 @@ export interface StudioSnapshot {
   config: AstraConfig;
   presets: readonly PhasePreset[];
   runtimeStatus: RuntimeStatus;
-}
-
-export function getAdAstraHome(): string {
-  const override = process.env.AD_ASTRA_HOME?.trim();
-  if (override) return path.resolve(override);
-  return path.join(os.homedir(), '.gemini', 'antigravity', 'ad-astra');
 }
 
 function getConfigPath(): string {
@@ -148,6 +173,7 @@ export function readConfig(): AstraConfig {
   const parsedEpigraphs = raw.customEpigraphs && typeof raw.customEpigraphs === 'object'
     ? (raw.customEpigraphs as AstraConfig['customEpigraphs'])
     : {};
+  const parsedTypography = raw.typography && typeof raw.typography === 'object' ? raw.typography as Partial<TypographyConfig> : {};
 
   return {
     schemaVersion: 1,
@@ -184,6 +210,7 @@ export function readConfig(): AstraConfig {
     density: DensityIdSchema.safeParse(raw.density).success
       ? (raw.density as AstraConfig['density'])
       : DEFAULT_ASTRA_CONFIG.density,
+    homeStyle: raw.homeStyle === 'obsidian-prism' ? 'obsidian-prism' : 'ad-astra',
     constellation:
       typeof raw.constellation === 'boolean'
         ? raw.constellation
@@ -229,6 +256,28 @@ export function readConfig(): AstraConfig {
           : DEFAULT_TELEMETRY_CONFIG.capsuleContext,
     },
     customEpigraphs: { ...parsedEpigraphs },
+    typography: {
+      ...DEFAULT_TYPOGRAPHY_CONFIG,
+      latinFont: normalizeLatinFontId(parsedTypography.latinFont),
+      cjkFont: normalizeCjkFontId(parsedTypography.cjkFont),
+      headingFont: normalizeHeadingFontId(parsedTypography.headingFont),
+      hudBespoke:
+        typeof parsedTypography.hudBespoke === 'boolean'
+          ? parsedTypography.hudBespoke
+          : DEFAULT_TYPOGRAPHY_CONFIG.hudBespoke,
+      ceremonialSerif:
+        typeof parsedTypography.ceremonialSerif === 'boolean'
+          ? parsedTypography.ceremonialSerif
+          : (DEFAULT_TYPOGRAPHY_CONFIG.ceremonialSerif ?? true),
+      customLatin:
+        typeof parsedTypography.customLatin === 'string'
+          ? sanitizeFontFamily(parsedTypography.customLatin)
+          : undefined,
+      customCjk:
+        typeof parsedTypography.customCjk === 'string'
+          ? sanitizeFontFamily(parsedTypography.customCjk)
+          : undefined,
+    },
     pendingCommand:
       raw.pendingCommand && typeof raw.pendingCommand === 'object'
         ? (raw.pendingCommand as AstraConfig['pendingCommand'])
@@ -239,30 +288,6 @@ export function readConfig(): AstraConfig {
 interface LiveAsarInfo {
   antigravityVersion: string;
   asarPatched: boolean;
-}
-
-function findInstalledInstallDir(): string | null {
-  const envDir = process.env.ANTIGRAVITY_INSTALL_DIR?.trim();
-  const candidates: string[] = [];
-  if (envDir) candidates.push(path.resolve(envDir));
-  const localApp = process.env.LOCALAPPDATA?.trim() || path.join(os.homedir(), 'AppData', 'Local');
-  const progFiles = process.env.ProgramFiles?.trim();
-  candidates.push(
-    path.join(localApp, 'Programs', 'antigravity'),
-    path.join(localApp, 'Programs', 'Antigravity')
-  );
-  if (progFiles) {
-    candidates.push(path.join(progFiles, 'Antigravity'));
-  }
-  if (process.platform === 'darwin') {
-    candidates.push('/Applications/Antigravity.app/Contents');
-  }
-  for (const dir of candidates) {
-    if (fs.existsSync(path.join(dir, 'resources', 'app.asar'))) {
-      return dir;
-    }
-  }
-  return null;
 }
 
 function inspectInstalledAsar(): LiveAsarInfo | null {
@@ -392,21 +417,25 @@ function inspectCompanionPlugins(): CompanionPluginStatus[] {
     },
   ];
 
+  // Prism's own config stores theme preferences. Antigravity owns the enable switch.
+  const registry = readJsonSafe(path.join(pluginsRoot, '..', 'config.json'));
+  const plugins = registry?.plugins as Record<string, { enabled?: boolean }> | undefined;
   return defs.map((def) => {
     const manifestPath = path.join(pluginsRoot, def.id, 'plugin.json');
     const pkg = readJsonSafe(manifestPath);
     const version = pkg && typeof pkg.version === 'string' ? pkg.version.trim() : '';
-    const installed = Boolean(pkg);
+    const installed = fs.existsSync(manifestPath);
     const base: CompanionPluginStatus = {
       id: def.id,
       name: def.name,
       installed,
+      active: installed && plugins?.[def.id]?.enabled !== false,
       version,
       repoUrl: def.repoUrl,
       releaseUrl: def.releaseUrl,
       ...(def.recommendedMinVersion ? { recommendedMinVersion: def.recommendedMinVersion } : {}),
     };
-    if (def.id === 'antigravity-pulse' && def.recommendedMinVersion) {
+    if (def.recommendedMinVersion) {
       base.supportsNativeApi = installed && Boolean(version) && isSemverAtLeast(version, def.recommendedMinVersion);
     }
     return base;
@@ -418,14 +447,18 @@ export function readRuntimeStatus(): RuntimeStatus {
   const deploy = readJsonSafe(path.join(homeDir, 'deploy.json'));
   const state = readJsonSafe(path.join(homeDir, 'state.json'));
   const liveAsar = inspectInstalledAsar();
+  const asarPatched = liveAsar ? liveAsar.asarPatched : Boolean(state && typeof state.patched_sha256 === 'string');
+  const autoInjectStatus = runtimeInjectStatus(homeDir, findInstalledInstallDir(), asarPatched);
 
   return {
     homeDir,
+    autoInjectStatus,
+    autoInjectState: autoInjectStatus.state,
     configPath: getConfigPath(),
     deploySynced: Boolean(deploy && typeof deploy.overlayDistDir === 'string'),
     overlayDistDir:
       deploy && typeof deploy.overlayDistDir === 'string' ? deploy.overlayDistDir : '',
-    asarPatched: liveAsar ? liveAsar.asarPatched : Boolean(state && typeof state.patched_sha256 === 'string'),
+    asarPatched,
     antigravityVersion: liveAsar
       ? liveAsar.antigravityVersion
       : state && typeof state.version === 'string'
@@ -477,15 +510,18 @@ export function updateConfig(patch: ConfigPatch): StudioSnapshot {
     ...(current.telemetry ?? {}),
     ...(patch.telemetry ?? {}),
   };
+  const nextTypography: TypographyConfig = { ...DEFAULT_TYPOGRAPHY_CONFIG, ...(current.typography ?? {}), ...(patch.typography ?? {}) } as TypographyConfig;
 
   const next: AstraConfig = {
     ...current,
     ...patch,
+    homeStyle: patch.homeStyle ?? current.homeStyle ?? 'ad-astra',
     schemaVersion: 1,
     revision: current.revision + 1,
     updatedAt: new Date().toISOString(),
     schedule: nextSchedule,
     telemetry: nextTelemetry,
+    typography: nextTypography,
     customEpigraphs: nextEpigraphs,
     pendingCommand: null,
   };

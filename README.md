@@ -1,81 +1,144 @@
-# Ad Astra // LONE TRAIL (孤星) v1.2.1 — Stitch-Driven Avionics Workbench
+<div align="center">
 
-基于《明日方舟：孤星》的 **NASA 朋克（NASA-Punk）**、**远视主义（Farsightedness）** 与 **Dieter Rams 磁带盒未来主义** 美学，先经 **Google Stitch MCP** 确立设计规范（`.stitch/DESIGN.md`）并生成三张桌面航电工作台蓝本，再以**路线一双轨解耦架构**彻底重构 Google Antigravity 桌面客户端。
+<sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-## 架构总览（Stitch-Driven Dual-Track Monorepo）
+# Ad Astra // LONE TRAIL (孤星) v1.3.0
 
-```text
-Ad Astra/
-├── .stitch/
-│   ├── DESIGN.md        # Stitch 项目级 Design System（assetId: 8cce7f9004144e1d88567963abe62e3e）
-│   ├── metadata.json    # Stitch 项目与屏幕索引
-│   └── exports/         # Stitch 导出的 3 张新式工作台高保真截图与 HTML 资产
-├── packages/
-│   ├── design-tokens/   # SSOT：对齐 Stitch 规范的 4 套孤星阶段色板、暗房终端、排版与密度 Tokens
-│   ├── host-overlay/    # Track A：激进结构级视觉重塑层（layout-shell + dom-adapters + theme-engine + effects + Shadow DOM 挂件）
-│   ├── playground/      # 独立工作台沙盒（1:1 复刻 Stitch 四区工作台，含 Git Diff 与 CSSOM 保护实时校验）
-│   ├── mcp-studio/      # Track B：按 stitch::react-components 构建的官方 MCP App 飞控中心
-│   └── deployer/        # 无守护进程 ASAR 注入/还原链（patch_asar.py）与官方插件部署（sync_plugin.py）
-├── docs/
-│   ├── DESIGN_SYSTEM.md
-│   └── ACCEPTANCE_CHECKLIST.md
-└── legacy_reference/    # v2.0 历史只读参考资产
+**以《明日方舟：孤星》为灵感的 NASA-Punk 航天座舱与 Rhine OS 主题套件**  
+Google Antigravity Desktop · 2.40.x / 2.41.x
+
+**简体中文** · [English](./README.en.md)
+
+[![Version v1.3.0](https://img.shields.io/badge/Version-v1.3.0-b93a32?style=flat-square)](https://github.com/Apollyonin/astra-theme-antigravity/releases/tag/v1.3.0)
+![Antigravity 2.40+ / 2.41+](https://img.shields.io/badge/Antigravity-2.40%2B%20%2F%202.41%2B-23272d?style=flat-square)
+![Windows / macOS / Linux](https://img.shields.io/badge/Platform-Windows%20%2F%20macOS%20%2F%20Linux-41474d?style=flat-square)
+![Lossless ASAR + MCP Studio](https://img.shields.io/badge/Architecture-Lossless%20ASAR%20%2B%20MCP%20Studio-b85422?style=flat-square)
+[![MIT](https://img.shields.io/badge/License-MIT-485953?style=flat-square)](./LICENSE)
+
+[核心特性](#核心特性) · [6 套孤星相位](#6-套孤星相位) · [快速安装](#快速安装) · [自动注入与 Studio](#自动注入与-studio) · [生态协同](#生态协同) · [致谢](#致谢)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png">
+  <img src="./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png" width="100%" alt="Ad Astra Mission Control · Lunar / Starfield">
+</picture>
+
+<sub>工作台设计稿　 /　 [Lunar](./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png) · [Starfield](./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png) · [Studio](./ad-astra-design-kit/assets/reference-screens/02-flight-control-studio.png)</sub>
+
+</div>
+
+> **安装前请留意**　Ad Astra 是独立社区项目，与 Google 或《明日方舟》官方无隶属关系。Studio 启动时会尝试修改本地 `app.asar`。请先保存工作，了解下方的[还原步骤](#快速安装)。
+
+## 核心特性
+
+### v1.3.0　/　里程碑更新
+
+**身份资料确认　→　读取 // SYSTEM READ　→　WELCOME TO // RHINE OS**
+
+经典 Rhine OS 三拍节奏回到 Astra 启动画面。Nasalization 矢量字标穿过 2.5D 折射玻璃，Noto Serif SC 题词在最后一拍落定。静态轮廓省去启动时的字形计算，GPU 合成负责连续转场，减少首屏卡顿。
+
+| 座舱视图 | 本次变化 |
+| :--- | :--- |
+| 轨道背景 | 透明的 `#adastra-fx-canvas` 绘制实时轨道，`body::before` 铺设 24 px 细格与 144 px 主格。窗口留白处可以看到轨迹和游标刻度。 |
+| 新建对话 | 「莱茵生命 · 孤星工作组」以无边框蓝图刻字标记主页。闪烁的 `RL-OS://TRIMOUNT/TERMINAL > _` 下方排列三张任务卡，从 `[CMD // 01]` 到 `[CMD // 03]`。 |
+| 安装与更新 | 外置主进程脚本与纯 Node 的 ASAR v3 补丁配合。Studio 支持一键注入，启动时检查 Stable 强制更新基线，版本过低时在窗口顶部显示 Rhine OS 横幅。 |
+| 多插件协同 | 双主题同时启用时可指定新建对话页。AGY Capsule 与 Antigrative Dashboard 的遥测条跟随开关和 BYPASS 状态。 |
+
+<details>
+<summary><strong>五层离线排版</strong> · 从启动字标到中文题词</summary>
+
+| 层级 | 字体与用途 |
+| :--- | :--- |
+| 01 标识 | Nasalization 静态矢量轮廓，固定启动字标的形状与间距 |
+| 02 仪表 | 由 `@fontsource` 打包 Bruno Ace SC、Audiowide、Saira、Tektur 与 JetBrains Mono，覆盖标题、读数和命令行 |
+| 03 专用字形 | 自制 AstraHUD 字体，使用 WOFF2（`wOF2`）格式 |
+| 04 正文 | Noto Sans SC 与 Glow Sans SC，用于中文界面与标签 |
+| 05 题词 | Noto Serif SC，用于开机引文和章节题词 |
+
+</details>
+
+## 6 套孤星相位
+
+在 Studio 的「昼夜自动日程」中分别选择日间与夜间相位。默认关闭，开启后按本地时间 **07:00 切入 Lunar，19:00 切入 Starfield**。两个整点和相位都可调整。下表使用简写代号，配色取自[相位定义](./packages/design-tokens/src/palettes.ts)。
+
+| 相位 | 明暗 | 底色 | 视觉风格 | 建议日程 |
+| :--- | :---: | :--- | :--- | :--- |
+| **TRM-01 Lunar** | 浅 | `#F3F1E8` | 特里蒙穹顶，暖白仪表与朱红刻度 | 日间默认 |
+| **ORB-02 Starfield** | 深 | `#111317` | 星荚破穹，深空灰与信号红 | 夜间默认 |
+| **RL-03 Rhine** | 浅 | `#F2ECDF` | 莱茵卷宗，米色纸张与橙色批注 | 日间 |
+| **ST-04 Stasis** | 深 | `#161615` | 静止大厅，暖黑面板与琥珀指示灯 | 夜间 |
+| **PR-05 Monochrome** | 浅 | `#F6F6F6` | 保存者，黑白档案与 525i 显像质感 | 日间 |
+| **FR-06 Cathode** | 深 | `#131313` | 弗里斯顿，石棺终端的灰白磷光 | 夜间 |
+
+## 快速安装
+
+### 从 AGY Market 安装 · 无需命令行
+
+1. 在 AGY Market 安装并启用 **Ad Astra Studio**（`ad-astra-studio`），打开侧栏中的 Studio。
+2. 查看注入状态。若尚未就绪，点击 **一键注入 ASAR**。如提示等待退出，保存工作并完全退出 Antigravity，待替换完成后重新打开。
+3. 在 Studio 切换相位，打开新对话确认主页效果。后续更新可直接在 Studio 选择 **Stable** 或 **Beta**，检查更新并一键安装，按提示重启。
+
+> [市场清单](./agy-market.json) 目前仅列出 Windows。macOS 会探测 `/Applications/Antigravity.app/Contents`。Linux 或自定义安装可将 `ANTIGRAVITY_INSTALL_DIR` 指向包含 `resources/app.asar` 的目录。后两平台的一键流程尚未验证。
+
+### 手动注入与还原
+
+在含有部署脚本的仓库根目录操作。源码首次使用先运行 `npm install` 和 `npm run build`。修改前完全退出宿主。若要长期恢复原版，先停用 Studio，避免下次启动时重新注入。
+
+**Python** · 先检查状态，再按需选择应用或还原
+
+```sh
+python packages/deployer/patch_asar.py --check
+python packages/deployer/patch_asar.py --apply
 ```
 
-## 重构推进阶段
+还原原版归档 — `python packages/deployer/patch_asar.py --restore`
 
-- **阶段 1（已完成）**：基于 `taste-design` / `design-md` 编写 `.stitch/DESIGN.md` 并注册 Stitch 项目级 Design System
-- **阶段 2（已完成）**：通过 Stitch 生成「Lunar White 主航电工作台」「Flight Control Studio」「Starfield Void 暗色变体」3 张高保真界面并导出至 `.stitch/exports/`
-- **阶段 3（已完成）**：重构 `design-tokens`、`host-overlay/layout-shell`（去气泡指令条/遥测托盘/仪器舱/暗房终端/磁带盒指令台）、独立 `packages/playground` 与 `deployer` 无损注入链
-- **阶段 4（已完成）**：按 `stitch::react-components` 重构 `@ad-astra/mcp-studio` 对齐 Screen 2 并部署至 `~/.gemini/config/plugins/ad-astra-studio/`，验收清单见 [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)
+**Windows PowerShell** · 应用并重启
 
-## AGY Market 安装与 `app.asar` 宿主补丁步骤（必读）
+```powershell
+.\packages\deployer\apply_astra.ps1 -Action apply -RestartAntigravity
+```
 
-本插件采用**官方安全模式**（零 MITM 代理、不修改 `CLOUD_CODE_URL`），包含 **Track B 官方飞控面板（MCP App `Ad Astra Studio`）** 与 **Track A 桌面工作台视觉重塑（`app.asar` 注入）**：
-
-1. **首次通过 AGY Market 安装后**，以及 **每次通过 AGY Market 更新插件后**，Track B 控制台会自动就绪，但工作台整框航天航电皮肤（Track A）需要你进入插件目录（`~/.gemini/config/plugins/ad-astra-studio/`）执行一次内置补丁脚本并重启 Antigravity：
-   ```powershell
-   # Windows 一键应用预构建宿主补丁并重启 Antigravity（无需 Node/npm 构建）
-   .\packages\deployer\apply_astra.ps1 -Action apply -RestartAntigravity
-
-   # 或者使用 Python 手动应用 / 检查 / 无损恢复官方原版 app.asar
-   python packages/deployer/patch_asar.py --apply
-   python packages/deployer/patch_asar.py --check
-   .\packages\deployer\apply_astra.ps1 -Action restore -RestartAntigravity
-   ```
-2. **用户配置持久化**：主题阶段、昼夜日程、布局密度与自定义启动词保存在 `~/.gemini/antigravity/ad-astra/config.json`，插件更新不会覆盖用户数据。
+如需还原，将 `-Action apply` 改为 `-Action restore`。
 
 ---
 
-## 快速启动与部署命令（源码开发）
+## 自动注入与 Studio
 
-```powershell
-# 1. 安装依赖与全量构建
-npm install
-npm run typecheck
-npm run build
+| 组件 | 职责 |
+| :--- | :--- |
+| [Studio](./packages/mcp-studio) · MCP App | 管理相位、密度、启动词与更新。设置保存在 `~/.gemini/antigravity/ad-astra/config.json`，与插件目录分离。 |
+| [注入器](./packages/mcp-studio/server/auto-inject.ts) · ASAR v3 | 纯 Node 补丁保留原版基线，建立宿主入口。已接入的宿主可加载外置 [ad-astra-main.js](./packages/deployer/ad-astra-main.js)，日常脚本更新无需反复重写归档。 |
+| [工作台](./packages/host-overlay) · Overlay | 读取[设计令牌](./packages/design-tokens)，绘制仪表、主页与轨道层。内置浏览器的 BrowserView 区域保留透明开孔，避免背景遮挡网页。 |
 
-# 2. 启动浏览器 Playground（本地可视化沙盒）
-npm run dev:playground
+Windows 上若宿主占用文件，注入器通过 WMI 启动独立于宿主 Job Object 的一次性进程，等待退出后替换归档。无需常驻补丁守护进程，不代理网络请求，也不修改 `CLOUD_CODE_URL`。
 
-# 3. 一键同步 Track A 资产与 Track B MCP App 插件（~/.gemini/config/plugins/ad-astra-studio/）
-npm run sync:all
+### 发布通道
 
-# 4. 检查 ASAR 与干跑校验（不修改在线 app.asar）
-npm run check:asar
-npm run dry-run:asar
+| 通道 | 分支 | [GitHub Releases](https://github.com/Apollyonin/astra-theme-antigravity/releases) |
+| :--- | :--- | :--- |
+| **Stable** | `main` | 三段式 `X.Y.Z`，标记为 Latest，提供强制更新基线 |
+| **Beta** | `beta` | 新改动先以 `X.Y.Z.N` 预发布，标签为 `vX.Y.Z.N-beta`，保留当前 Latest |
 
-# 5. Windows 一键注入 / 无损恢复官方原版
-.\packages\deployer\apply_astra.ps1 -Action apply -Build -RestartAntigravity
-.\packages\deployer\apply_astra.ps1 -Action restore -RestartAntigravity
-```
+## 生态协同
 
-## 安全与合规红线
+**Obsidian Prism v1.1.0-beta.5**　两款主题同时运行时，Studio 才显示「新建对话页风格（覆盖优先级）」。选择孤星终端或 Prism 主页工坊即可避免双层叠加。如果 Prism 暂时离线，工作台自动回退到孤星，恢复后重新按偏好显示。明暗配色、底栏与光效通过宿主接口协调，无需改动 Prism 源码。
 
-- **100% 官方原生通信**：无 MITM 代理、不修改 `CLOUD_CODE_URL`、不劫持官方核心业务 JS 与 IPC。
-- **零常驻守护进程**：仅静态构建产物注入，支持官方基线校验归档与一键 `--restore` 无损恢复。
-- **宿主隔离与静默降级**：自定义顶栏徽章挂载于独立 Shadow DOM，任何模块异常静默降级，不影响原版聊天与代码编辑功能。
+**AGY Capsule 与 Antigrative Dashboard**　遥测组件关闭时隐藏对应插件原生条，重新开启时恢复。切到 **BYPASS** 后，Ad Astra 解除显示控制，由各插件自行管理。
 
-## 生态兼容与友情链接
+## 致谢
 
-- **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)**（[@RMvdesi](https://github.com/RMvdesi)）：Antigravity 光学外观与流光扩展。Ad Astra 在不修改 Obsidian Prism 任何源码的前提下，通过外部样式与宿主变量桥接完整适配其 `v1.0.9+` 的极光底栏、对话流光边框、控制中心 Hub、明暗极性同步、速率小窗及旁路状态协同；感谢作者在 [RMvdesi/obsidian-prism#373](https://github.com/RMvdesi/obsidian-prism/issues/373) 中提供 `palette: "host"` 宿主配色接口。
+| 项目 | 作者 | 仓库 |
+| :--- | :--- | :--- |
+| **Ad Astra** | [@Apollyon_33](https://space.bilibili.com/38275638) | [Apollyonin/astra-theme-antigravity](https://github.com/Apollyonin/astra-theme-antigravity) |
+| **Obsidian Prism** | [@泷MvI-ng](https://space.bilibili.com/263821388) | [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) |
+| **AGY Capsule** | [@鹿介](https://space.bilibili.com/12052601) | [Lumidarin/agy-capsule](https://github.com/Lumidarin/agy-capsule) |
+| **Antigrative Dashboard** | [@不会起名字啊哈啊](https://space.bilibili.com/1677673651) | [ATtacK030130/antigrative-dashboard](https://github.com/ATtacK030130/antigrative-dashboard) |
+
+<div align="center">
+
+**PER ASPERA AD ASTRA**  
+<sub>循此苦旅，以达天际</sub>
+
+[设计规范](./docs/DESIGN_SYSTEM.md) · [验收清单](./docs/ACCEPTANCE_CHECKLIST.md) · [MIT](./LICENSE)
+
+</div>

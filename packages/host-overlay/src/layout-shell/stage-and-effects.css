@@ -2,8 +2,8 @@
 #adastra-stage-layer {
   position: fixed;
   inset: 0;
-  pointer-events: none;
-  z-index: 0;
+  pointer-events: none !important;
+  z-index: -1 !important;
   overflow: hidden;
   contain: strict;
   user-select: none;
@@ -1111,7 +1111,7 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   opacity: 0;
 }
 
-/* Beat 1 Choreographed Vector & Telemetry Timeline (0ms -> 1850ms) */
+/* Beat 1 Choreographed Vector & Telemetry Timeline (0ms -> 1800ms) */
 #adastra-splash-root[data-beat="1"] .rh-beat1-reticle {
   animation: rhIdReticleLock 0.72s var(--astra-ease-out) 0.06s forwards;
 }
@@ -1155,8 +1155,8 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   animation: rhIdTitleReveal 0.58s var(--astra-ease-out) 0.12s both;
 }
 #adastra-splash-root[data-beat="1"] .id-rule {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
+  transform-origin: 280px 84px;
+  transform: scaleX(0);
   animation: rhIdRuleDraw 0.55s var(--astra-ease-out) 0.30s forwards;
 }
 #adastra-splash-root[data-beat="1"] .id-ticks {
@@ -1319,24 +1319,64 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   transform: scaleX(0);
   will-change: transform;
   background: linear-gradient(90deg, var(--rh-accent), var(--rh-ochre), var(--rh-teal));
-  animation: rhLoadBar 5.55s linear forwards;
+  animation: rhLoadBar 5.4s linear forwards;
 }
 
-/* Exit Transition (450ms) */
+/* Hold the frame until Electron has painted the stage. */
+#adastra-splash-root.rh-pending *,
+#adastra-splash-root.rh-pending .rh-col::after { animation-play-state: paused !important; }
+#adastra-splash-root:not([data-beat="2"]) :is(.ret-ring-outer, .ret-ring-mid) {
+  animation-play-state: paused;
+}
+#adastra-splash-root .rh-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, var(--rh-wire) .8px, transparent 1px) 0 0 / 59px 73px,
+    radial-gradient(circle, transparent 28vmin, var(--rh-wire) calc(28vmin + 1px), transparent calc(28vmin + 2px)),
+    radial-gradient(ellipse, color-mix(in srgb, var(--rh-ochre) 14%, transparent), transparent 65%);
+  opacity: .65;
+}
+#adastra-splash-root .adastra-glass-plate {
+  position: absolute;
+  inset: -10% auto -10% 5%;
+  width: 21%;
+  background: linear-gradient(95deg, transparent, var(--rh-wire) 99%, var(--rh-ochre));
+  border-inline: 1px solid var(--rh-wire);
+  animation: rhGlass 4s ease-in-out infinite alternate;
+}
+#adastra-splash-root .plate-right { left: 76%; animation-direction: alternate-reverse; }
+@keyframes rhGlass {
+  from { opacity: .18; transform: skewX(-16deg) translateX(-4%); }
+  to { opacity: .38; transform: skewX(-16deg) translateX(4%); }
+}
+#adastra-splash-root .astra-wordmark-svg { height: auto; width: min(320px, 58vw); }
+#adastra-splash-root .astra-wordmark-sub { width: min(142px, 35vw); }
+#adastra-splash-root .rh-beat-2 .astra-wordmark-sub { width: 96px; margin-top: 8px; color: var(--rh-muted); }
+#adastra-splash-root .rh-cassette { width: 64px; height: 3px; margin: 10px 0; background: var(--astra-tri-stripe); }
+#adastra-splash-root .adastra-splash-signal { display: inline-flex; gap: 3px; align-items: end; }
+#adastra-splash-root .adastra-splash-signal i {
+  width: 2px;
+  height: 11px;
+  background: var(--rh-teal);
+  transform-origin: bottom;
+  animation: rhEq .72s steps(5, end) infinite alternate;
+}
+#adastra-splash-root .adastra-splash-signal i:nth-child(even) { animation-delay: -.4s; }
+#adastra-splash-root .adastra-splash-signal i:last-child { background: var(--rh-accent); animation-delay: -.2s; }
 #adastra-splash-root.adastra-exiting {
   pointer-events: none;
+  animation: rhAperture .38s var(--astra-ease-cinema) forwards;
 }
-#adastra-splash-root.adastra-exiting .rh-bg {
-  opacity: 0;
-  transform: scale(1.03);
+@keyframes rhAperture {
+  from { clip-path: inset(0); }
+  70% { opacity: 1; clip-path: inset(48% 0); }
+  to { opacity: 0; clip-path: inset(50% 0); }
 }
-#adastra-splash-root.adastra-exiting .rh-frames,
-#adastra-splash-root.adastra-exiting .rh-top-hud,
-#adastra-splash-root.adastra-exiting .rh-stage,
-#adastra-splash-root.adastra-exiting .rh-bot-hud {
-  opacity: 0;
-  transform: scale(1.02);
-  transition: opacity 0.38s ease, transform 0.42s var(--astra-ease-out);
+@media (max-width: 660px), (max-height: 500px) {
+  #adastra-splash-root .rh-bot-right, #adastra-splash-root .rh-hex { display: none; }
+  #adastra-splash-root .rh-stage { transform: scale(.76); }
 }
 
 @keyframes adastraSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -1391,8 +1431,8 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes rhIdRuleDraw {
-  from { stroke-dashoffset: 100; }
-  to { stroke-dashoffset: 0; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 @keyframes rhIdDiamondLock {
   from { opacity: 0; transform: rotate(-90deg) scale(0.4); }
@@ -1514,7 +1554,6 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   100% { transform: scale(1.26); opacity: 0; }
 }
 
-html[data-astra-engine="on"][data-astra-power="low"] #adastra-fx-canvas,
 html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-scanline,
 html[data-astra-engine="on"][data-astra-power="low"] .adastra-tv-rollbar {
   display: none !important;
@@ -1640,3 +1679,31 @@ html[data-astra-engine="on"][data-astra-motion="off"].adastra-entering * {
     transition: none !important;
   }
 }
+/* Empty Hero Nasalization static wordmark + Ceremonial Serif epigraph */
+#adastra-empty-hero .adastra-eh-wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#adastra-empty-hero .adastra-eh-wordmark svg {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+#adastra-empty-hero .adastra-eh-sub {
+  font-family: var(--astra-font-serif, 'Noto Serif SC', Georgia, serif) !important;
+  letter-spacing: 0.08em;
+}
+
+/* Performance: pause decorative CSS animations while tab is hidden or user is actively interacting */
+html[data-astra-engine="on"].adastra-hidden *,
+html[data-astra-engine="on"].adastra-interacting .adastra-stage-scanline,
+html[data-astra-engine="on"].adastra-interacting .adastra-rib-beacon,
+html[data-astra-engine="on"].adastra-interacting .adastra-rib-eq i {
+  animation-play-state: paused !important;
+}
+
+#adastra-empty-hero .adastra-eh-lone-trail { margin-top: 4px; opacity: .72; }
+#adastra-empty-hero .adastra-eh-lone-trail svg { height: 14px; width: auto; display: block; }
+.adastra-rib-stripe { display: inline-block; width: 26px; height: 3px; margin-right: 7px; vertical-align: middle; background: var(--astra-tri-stripe); }
+.adastra-rib-optics { color: var(--astra-accent); }

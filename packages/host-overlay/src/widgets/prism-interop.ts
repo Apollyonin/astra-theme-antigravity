@@ -1,145 +1,7 @@
-import type { PhasePreset } from '@ad-astra/design-tokens';
+import { prismWallpaperActive } from '../dom-adapters/selectors';
+import type { HomeStyleId, PhasePreset } from '@ad-astra/design-tokens';
 
 const DOCK_COMPAT_STYLE_ID = 'adastra-prism-dock-compat';
-
-interface PrismWindowInterop {
-  __agPrism?: {
-    saveSettingsBatch?: (patch: Record<string, unknown>) => void;
-    sync?: (patch?: Record<string, unknown>) => void;
-    syncHostEnhancer?: () => void;
-  };
-  __agPrismDockStore?: {
-    getState?: () => { config?: Record<string, unknown>; resolvedTheme?: string; themeOverride?: string } | null;
-    syncFromShell?: (payload: Record<string, unknown>) => void;
-  };
-  __agPrismToggleTheme?: (mode?: string) => { effectiveTheme?: string; themeOverride?: string } | void;
-}
-
-let lastSyncedPolarity: 'dark' | 'light' | null = null;
-let lastSyncDispatchAt = 0;
-
-function isObsidianPrismPresent(docEl: Element, win: PrismWindowInterop): boolean {
-  return (
-    docEl.hasAttribute('data-ag-prism') ||
-    docEl.hasAttribute('data-ag-cs-style') ||
-    Boolean(win.__agPrism) ||
-    Boolean(win.__agPrismDockStore)
-  );
-}
-
-function syncThemeClasses(targetTheme: 'dark' | 'light'): void {
-  const addCls = `theme-${targetTheme}`;
-  const removeCls = targetTheme === 'dark' ? 'theme-light' : 'theme-dark';
-  const docEl = document.documentElement;
-  docEl.classList?.remove?.(removeCls);
-  docEl.classList?.add?.(addCls);
-  if (document.body) {
-    document.body.classList?.remove?.(removeCls);
-    document.body.classList?.add?.(addCls);
-  }
-}
-
-function syncPrismDockTheme(enabled: boolean, preset: PhasePreset): void {
-  const docEl = document.documentElement;
-  const win = window as unknown as PrismWindowInterop;
-  if (!isObsidianPrismPresent(docEl, win)) {
-    lastSyncedPolarity = null;
-    return;
-  }
-
-  if (!enabled) {
-    lastSyncedPolarity = null;
-    return;
-  }
-
-  // Respect Prism Wallpaper dark optics when wallpaper mode is explicitly active
-  if (docEl.getAttribute('data-ag-prism-wallpaper') === 'on') {
-    return;
-  }
-
-  const targetTheme: 'dark' | 'light' = preset.polarity === 'dark' ? 'dark' : 'light';
-  syncThemeClasses(targetTheme);
-
-  const curTheme = docEl.getAttribute('data-ag-cs-theme');
-  const curOverride = docEl.getAttribute('data-ag-cs-theme-override');
-  const dockHost = document.querySelector('[data-testid="ag-prism-dock-host"]') as HTMLElement | null;
-  const dockHostTheme = dockHost?.getAttribute('data-theme');
-  let dockCfgOverride: unknown;
-  try {
-    dockCfgOverride = win.__agPrismDockStore?.getState?.()?.config?.themeOverride;
-  } catch {
-    dockCfgOverride = undefined;
-  }
-
-  if (dockHost && dockHostTheme !== targetTheme) {
-    dockHost.setAttribute('data-theme', targetTheme);
-  }
-
-  const needsSync =
-    lastSyncedPolarity !== targetTheme ||
-    curTheme !== targetTheme ||
-    curOverride !== targetTheme ||
-    dockCfgOverride !== targetTheme;
-
-  const now = Date.now();
-  if (!needsSync) return;
-  if (lastSyncedPolarity === targetTheme && now - lastSyncDispatchAt < 500) {
-    return;
-  }
-
-  lastSyncedPolarity = targetTheme;
-  lastSyncDispatchAt = now;
-
-  try {
-    win.__agPrism?.saveSettingsBatch?.({ themeOverride: targetTheme });
-  } catch {
-    // Ignore read-only / mock prism errors
-  }
-
-  try {
-    win.__agPrism?.sync?.({ themeOverride: targetTheme });
-  } catch {
-    // Ignore mock errors
-  }
-
-  try {
-    const store = win.__agPrismDockStore;
-    if (store?.syncFromShell) {
-      const curCfg = store.getState?.()?.config || {};
-      store.syncFromShell({
-        config: { ...curCfg, themeOverride: targetTheme },
-        themeOverride: targetTheme,
-        resolvedTheme: targetTheme,
-      });
-    }
-  } catch {
-    // Ignore mock errors
-  }
-
-  try {
-    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-      window.dispatchEvent(
-        new CustomEvent('ag-prism-theme-switch', {
-          detail: {
-            mode: targetTheme,
-            resolvedTheme: targetTheme,
-            themeOverride: targetTheme,
-            effectiveTheme: targetTheme,
-            forceSlotSync: true,
-          },
-        })
-      );
-    }
-  } catch {
-    // Ignore mock window without CustomEvent
-  }
-
-  try {
-    win.__agPrism?.syncHostEnhancer?.();
-  } catch {
-    // Ignore mock errors
-  }
-}
 
 function buildDockCompatCss(preset: PhasePreset): string {
   const isDark = preset.polarity === 'dark';
@@ -241,20 +103,20 @@ function syncPrismDockShadowStyle(enabled: boolean, preset: PhasePreset): void {
   }
 }
 
-export function syncObsidianPrismInterop(enabled: boolean, preset: PhasePreset): void {
+export function syncObsidianPrismInterop(enabled: boolean, preset: PhasePreset, homeStyle: HomeStyleId = 'ad-astra'): void {
   try {
-    syncPrismDockTheme(enabled, preset);
-  } catch {
-    // Never let third-party interop disrupt core overlay sync
-  }
-  try {
-    syncPrismDockShadowStyle(enabled, preset);
+    // Prism owns its theme, dock state and wallpaper. Only manage our stylesheet.
+    const root = document.documentElement;
+    if (enabled && root.dataset.astraHomeStyle !== homeStyle) root.dataset.astraHomeStyle = homeStyle;
+    if (!enabled) root.removeAttribute('data-astra-home-style');
+    syncPrismDockShadowStyle(enabled && !prismWallpaperActive(), preset);
   } catch {
     // Ignore
   }
 }
 
 export function resetObsidianPrismInterop(): void {
-  lastSyncedPolarity = null;
-  lastSyncDispatchAt = 0;
+  document.documentElement.removeAttribute('data-astra-home-style');
+  document.querySelector('[data-testid="ag-prism-dock-host"], #ag-prism-overlay-portal > [data-dock-layout]')
+    ?.shadowRoot?.getElementById(DOCK_COMPAT_STYLE_ID)?.remove();
 }

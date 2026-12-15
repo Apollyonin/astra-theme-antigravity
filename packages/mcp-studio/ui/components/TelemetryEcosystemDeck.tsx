@@ -191,6 +191,7 @@ export const TelemetryEcosystemDeck = memo(function TelemetryEcosystemDeck({
         <button
           type="button"
           id="studio-telemetry-unify-toggle"
+          aria-label={t.telemetryUnifyTitle}
           aria-pressed={cfg.unifyEnabled}
           className={`pill-toggle ${cfg.unifyEnabled ? 'on' : ''}`}
           disabled={saving}

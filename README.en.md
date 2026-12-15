@@ -1,48 +1,144 @@
-# Ad Astra // LONE TRAIL (`ad-astra-studio`) — Avionics Workbench for Antigravity
+<div align="center">
 
-A dual-track decoupled **NASA-Punk / Farsightedness / Dieter Rams cassette-futurism** theme and Flight Control Studio MCP App for **Google Antigravity**, built with Google Stitch and React.
+<sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
----
+# Ad Astra // LONE TRAIL v1.3.0
 
-## AGY Market Installation & `app.asar` Host Patching (Important)
+**A NASA-Punk aerospace cockpit and Rhine OS theme suite inspired by *Arknights: Lone Trail***  
+Google Antigravity Desktop · 2.40.x / 2.41.x
 
-This plugin uses **Official Safe Mode** (zero MITM proxy, never modifies `CLOUD_CODE_URL`) and ships two tracks:
-- **Track B (`Ad Astra Studio`)**: Official single-file MCP App (`aux_pane` + `global` sidebar) and `/ad-astra` skill — works immediately after install/update.
-- **Track A (`host-overlay`)**: Prebuilt `overlay.js` / `overlay.css` workbench styling applied to Antigravity's `resources/app.asar`.
+[简体中文](./README.md) · **English**
 
-1. **After first install** and **after every AGY Market update**, open the plugin directory (`%USERPROFILE%\.gemini\config\plugins\ad-astra-studio\`) and apply the prebuilt host patch, then restart Antigravity:
-   ```powershell
-   # Apply prebuilt app.asar patch and restart Antigravity (no npm build needed)
-   .\packages\deployer\apply_astra.ps1 -Action apply -RestartAntigravity
+[![Version v1.3.0](https://img.shields.io/badge/Version-v1.3.0-b93a32?style=flat-square)](https://github.com/Apollyonin/astra-theme-antigravity/releases/tag/v1.3.0)
+![Antigravity 2.40+ / 2.41+](https://img.shields.io/badge/Antigravity-2.40%2B%20%2F%202.41%2B-23272d?style=flat-square)
+![Windows / macOS / Linux](https://img.shields.io/badge/Platform-Windows%20%2F%20macOS%20%2F%20Linux-41474d?style=flat-square)
+![Lossless ASAR + MCP Studio](https://img.shields.io/badge/Architecture-Lossless%20ASAR%20%2B%20MCP%20Studio-b85422?style=flat-square)
+[![MIT](https://img.shields.io/badge/License-MIT-485953?style=flat-square)](./LICENSE)
 
-   # Or inspect / manually apply / losslessly restore original Antigravity app.asar
-   python packages/deployer/patch_asar.py --check
-   python packages/deployer/patch_asar.py --apply
-   .\packages\deployer\apply_astra.ps1 -Action restore -RestartAntigravity
-   ```
-2. **Persistent user settings**: Theme phase, circadian schedules, density, and custom epigraphs are stored in `~/.gemini/antigravity/ad-astra/config.json`, safely preserved across plugin updates.
+[Highlights](#highlights) · [Six phases](#six-phases) · [Quick start](#quick-start) · [Auto-injection and Studio](#auto-injection-and-studio) · [Ecosystem](#ecosystem) · [Credits](#credits)
 
----
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png">
+  <img src="./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png" width="100%" alt="Ad Astra Mission Control · Lunar / Starfield">
+</picture>
 
-## Development & Build Commands
+<sub>Workbench design studies　 /　 [Lunar](./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png) · [Starfield](./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png) · [Studio](./ad-astra-design-kit/assets/reference-screens/02-flight-control-studio.png)</sub>
 
-```powershell
-npm install
-npm run typecheck
-npm run build
-npm run pack:release
-npm run sync:all
+</div>
+
+> **Before installing**　Ad Astra is an independent community project unaffiliated with Google or the creators of Arknights. Studio attempts to patch the local `app.asar` on startup. Save your work and review the [restore steps](#quick-start) first.
+
+## Highlights
+
+### v1.3.0　/　Major milestone
+
+**身份资料确认　→　读取 // SYSTEM READ　→　WELCOME TO // RHINE OS**
+
+The Astra splash brings back the classic Rhine OS three-beat sequence. An outlined Nasalization wordmark passes through refracting 2.5D glass plates before a Noto Serif SC epigraph settles into place. Static outlines and GPU-composited transitions help keep the sequence smooth at startup.
+
+| Cockpit view | What changed |
+| :--- | :--- |
+| Orbital field | A transparent `#adastra-fx-canvas` draws live orbital paths over a drafting grid on `body::before`. Fine 24 px divisions and 144 px major lines frame the caliper marks. |
+| New conversation | Borderless blueprint lettering reads “莱茵生命 · 孤星工作组”. A blinking `RL-OS://TRIMOUNT/TERMINAL > _` prompt sits above three dispatch cards numbered `[CMD // 01]` through `[CMD // 03]`. |
+| Installation and updates | An external main-process script pairs with a pure Node ASAR v3 patcher. Studio offers one-click injection. A startup check displays a Rhine OS banner at the top of the window when the installed version falls below the mandatory Stable baseline. |
+| Companion plugins | Choose which theme owns the home screen when both are active. AGY Capsule and Antigrative Dashboard telemetry bars follow their toggles and BYPASS state. |
+
+<details>
+<summary><strong>Five tiers of offline typography</strong> · From wordmarks to epigraphs</summary>
+
+| Tier | Typeface and role |
+| :--- | :--- |
+| 01 Identity | Static Nasalization vector outlines preserve the boot mark’s spacing and silhouette |
+| 02 Instruments | Bruno Ace SC, Audiowide, Saira, Tektur and JetBrains Mono bundled via `@fontsource` for headings, readouts and commands |
+| 03 HUD | Custom AstraHUD fonts in WOFF2 (`wOF2`) format |
+| 04 Interface | Noto Sans SC and Glow Sans SC for Chinese text and labels |
+| 05 Epigraphs | Noto Serif SC for quotations and chapter titles |
+
+</details>
+
+## Six phases
+
+In Studio, enable **Circadian Auto-Schedule** to select a day and night preset. Scheduling starts off. Once enabled, it defaults to **Lunar at 07:00 and Starfield at 19:00** local time. Both hours and presets are adjustable. The table uses short labels and colors from the [palette definitions](./packages/design-tokens/src/palettes.ts).
+
+| Phase | Polarity | Base | Visual character | Suggested slot |
+| :--- | :---: | :--- | :--- | :--- |
+| **TRM-01 Lunar** | Light | `#F3F1E8` | Trimount Dome · warm ivory instruments with red ticks | Day default |
+| **ORB-02 Starfield** | Dark | `#111317` | Lone Trail Void · deep charcoal with signal red | Night default |
+| **RL-03 Rhine** | Light | `#F2ECDF` | Pioneer Survey · buff paper and orange annotations | Day |
+| **ST-04 Stasis** | Dark | `#161615` | Energy Well · warm black panels and amber indicators | Night |
+| **PR-05 Monochrome** | Light | `#F6F6F6` | Preserver Archive · grayscale 525i display | Day |
+| **FR-06 Cathode** | Dark | `#131313` | Friston Terminal · pale phosphor on graphite | Night |
+
+## Quick start
+
+### Install from AGY Market without a terminal
+
+1. Install and enable **Ad Astra Studio** (`ad-astra-studio`) in AGY Market. Open Studio in the sidebar.
+2. Check the injection status. If pending, click **Inject ASAR**. If Studio requests an exit, save your work, quit Antigravity completely and reopen it after the swap finishes.
+3. Switch phases and open a new conversation to check the home screen. For future updates, choose **Stable** or **Beta** in Studio, check for updates and install in one click. Restart when prompted.
+
+> The [market manifest](./agy-market.json) currently lists Windows only. On macOS, Studio checks `/Applications/Antigravity.app/Contents`. On Linux or custom installations, set `ANTIGRAVITY_INSTALL_DIR` to the directory containing `resources/app.asar`. One-click installation on macOS and Linux remains unverified.
+
+### Manual installation and recovery
+
+Run these commands from the repository root with the deployment scripts present. For a fresh source checkout, run `npm install` and `npm run build` first. Quit the host before patching. To stay on the original interface, disable Studio before restoring so it won’t reinject on startup.
+
+**Python** · Check first, then choose apply or restore
+
+```sh
+python packages/deployer/patch_asar.py --check
+python packages/deployer/patch_asar.py --apply
 ```
 
+To restore the original archive — `python packages/deployer/patch_asar.py --restore`
+
+**Windows PowerShell** · Apply and restart
+
+```powershell
+.\packages\deployer\apply_astra.ps1 -Action apply -RestartAntigravity
+```
+
+For recovery, replace `-Action apply` with `-Action restore`.
+
 ---
 
-## Safety & Compliance
+## Auto-injection and Studio
 
-- **100% Official Upstream Traffic**: No MITM proxy, no `CLOUD_CODE_URL` override, no core JS/IPC interception.
-- **No Background Daemons**: Static bundle injection with baseline archiving and lossless one-command restore.
+| Component | Responsibility |
+| :--- | :--- |
+| [Studio](./packages/mcp-studio) · MCP App | Controls phases, density, startup text and updates. Preferences live outside the plugin in `~/.gemini/antigravity/ad-astra/config.json`. |
+| [Injector](./packages/mcp-studio/server/auto-inject.ts) · ASAR v3 | A pure Node patcher preserves the original baseline and installs the host entry point. The external [ad-astra-main.js](./packages/deployer/ad-astra-main.js) lets routine script updates bypass archive rewrites. |
+| [Workbench](./packages/host-overlay) · Overlay | Uses [design tokens](./packages/design-tokens) to render instruments, the home terminal and orbital field. A transparent cutout keeps the embedded BrowserView visible. |
 
----
+When Windows locks the archive, WMI launches a one-shot helper outside the host’s Job Object. It waits for the host to exit, swaps the archive and terminates. The patch needs no resident daemon, leaves `CLOUD_CODE_URL` intact and uses no network proxy.
 
-## License
+### Release channels
 
-MIT License — see [`LICENSE`](./LICENSE).
+| Channel | Branch | [GitHub Releases](https://github.com/Apollyonin/astra-theme-antigravity/releases) |
+| :--- | :--- | :--- |
+| **Stable** | `main` | Three-part `X.Y.Z` releases carry the Latest marker and establish the mandatory update baseline |
+| **Beta** | `beta` | Changes land first as `X.Y.Z.N` prereleases tagged `vX.Y.Z.N-beta`. Latest stays on Stable |
+
+## Ecosystem
+
+**Obsidian Prism v1.1.0-beta.5**　Studio shows the dual-theme home override only while both themes are active. Choose the Lone Trail terminal or Prism Home Studio to avoid overlapping home screens. If Prism goes offline, Ad Astra takes over until Prism returns, then honors your preference again. Palette polarity, bottom bars and glow effects coordinate through host interfaces without edits to Prism.
+
+**AGY Capsule and Antigrative Dashboard**　Turning a telemetry module off hides its corresponding native bar. Turning it back on restores the bar. **BYPASS** returns visibility control to each plugin.
+
+## Credits
+
+| Project | Creator | Repository |
+| :--- | :--- | :--- |
+| **Ad Astra** | [@Apollyon_33](https://space.bilibili.com/38275638) | [Apollyonin/astra-theme-antigravity](https://github.com/Apollyonin/astra-theme-antigravity) |
+| **Obsidian Prism** | [@泷MvI-ng](https://space.bilibili.com/263821388) | [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) |
+| **AGY Capsule** | [@鹿介](https://space.bilibili.com/12052601) | [Lumidarin/agy-capsule](https://github.com/Lumidarin/agy-capsule) |
+| **Antigrative Dashboard** | [@不会起名字啊哈啊](https://space.bilibili.com/1677673651) | [ATtacK030130/antigrative-dashboard](https://github.com/ATtacK030130/antigrative-dashboard) |
+
+<div align="center">
+
+**PER ASPERA AD ASTRA**  
+<sub>Through hardship to the stars</sub>
+
+[Design system](./docs/DESIGN_SYSTEM.md) · [Acceptance checklist](./docs/ACCEPTANCE_CHECKLIST.md) · [MIT](./LICENSE)
+
+</div>

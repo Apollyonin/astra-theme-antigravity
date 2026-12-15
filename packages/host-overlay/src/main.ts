@@ -1,3 +1,8 @@
+import { resolveHomeStyle } from './dom-adapters/selectors';
+import {
+  showMandatoryUpdateBanner, previewMandatoryUpdateBanner, dismissMandatoryUpdateBanner, disposeUpdateBanner,
+} from './widgets/update-banner';
+import { syncHomeTerminal } from './widgets/home-terminal';
 import './layout-shell/index.css';
 import type { AstraConfig, DensityId, PhaseId, PhasePreset } from '@ad-astra/design-tokens';
 import {
@@ -6,7 +11,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
-import { hasDetachedCrtMonitor, isInternalResizePulse, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
+import { invalidateGeometryCache, hasDetachedCrtMonitor, isInternalResizePulse, syncComposerVeils, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -77,6 +82,9 @@ function safeRun<T>(label: string, fn: () => T): T | undefined {
 }
 
 export interface AdAstraPublicApi {
+  showMandatoryUpdateBanner: typeof showMandatoryUpdateBanner;
+  previewMandatoryUpdateBanner: typeof previewMandatoryUpdateBanner;
+  dismissMandatoryUpdateBanner: typeof dismissMandatoryUpdateBanner;
   version: string;
   brand: string;
   enable: () => boolean;
@@ -117,8 +125,11 @@ class AdAstraRuntime {
   };
   private clockTimer = 0;
   private hydrationTimer = 0;
+  private deckHydrationTimer = 0;
   private authStateTimer = 0;
   private interactTimer = 0;
+  private geometryTimer = 0;
+  private geometryFrame = 0;
   private resizeDebounceTimer = 0;
   private lastViewMode: 'none' | 'login' | 'loading' | 'workstation' = 'none';
   private lastPrismPresetId = '';
@@ -142,7 +153,15 @@ class AdAstraRuntime {
   }
 
   public dispose(): void {
+    disposeUpdateBanner();
     this.domObserver.stop();
+    window.clearTimeout(this.geometryTimer);
+    window.cancelAnimationFrame(this.geometryFrame);
+    syncHomeTerminal(false);
+    syncComposerVeils(false);
+    this.eventAbort?.abort();
+    this.eventAbort = null;
+    dismissBootSplash(true, false);
     this.canvasFx.stop();
     this.scheduleWatcher.stop();
     clearCrtTransition();
@@ -169,6 +188,7 @@ class AdAstraRuntime {
     resetTelemetryInterop();
     document.documentElement.classList.remove('adastra-interacting');
     document.documentElement.classList.remove('adastra-unfocused');
+    this.store.clearTypographyOverrides();
     document.documentElement.removeAttribute('data-astra-login-state');
     if (this.clockTimer) {
       window.clearInterval(this.clockTimer);
@@ -178,29 +198,49 @@ class AdAstraRuntime {
       window.clearTimeout(this.hydrationTimer);
       this.hydrationTimer = 0;
     }
-    if (this.eventAbort) {
-      this.eventAbort.abort();
-      this.eventAbort = null;
+    if (this.deckHydrationTimer) {
+      window.clearTimeout(this.deckHydrationTimer);
+      this.deckHydrationTimer = 0;
     }
+
     this.eventsBound = false;
   }
 
   public start(): void {
     safeRun('hydrateBootstrap', () => this.bridge.hydrateFromBootstrap(this.store));
     safeRun('bindEvents', () => this.bindEvents());
-    safeRun('initialSync', () => this.sync(false));
-    safeRun('startWatchers', () => this.startWatchers());
+    let initialized = false;
+    const hydrate = () => {
+      safeRun('initialSync', () => this.sync(false));
+      const update = window.__AD_ASTRA_MANDATORY_UPDATE__;
+      if (update) safeRun('mandatoryUpdate', () => showMandatoryUpdateBanner(update));
+      if (initialized) return;
+      initialized = true;
+      safeRun('startWatchers', () => this.startWatchers());
+      this.scheduleHydrationChecks();
+    };
+    window.addEventListener('adastra-splash-ended', hydrate, { signal: this.eventAbort?.signal });
 
     const cfg = this.store.getConfig();
     const willBoot = cfg.enabled && cfg.bootOnStart && !hasBootedInSession();
     if (willBoot) {
+      safeRun('bootTheme', () => this.store.applyRootAttributes());
       safeRun('bootSplash', () => {
         playBootSplash(this.store.getActivePreset(), cfg.sound, cfg.motion);
       });
     }
 
-    const sweepDelay = willBoot ? 6100 : 800;
-    this.hydrationTimer = window.setTimeout(() => {
+    if (!initialized && !this.booting) hydrate();
+  }
+
+  private get booting(): boolean {
+    return document.documentElement.classList.contains('adastra-booting');
+  }
+
+  private scheduleHydrationChecks(): void {
+    const sweep = () => {
+      if (this.booting) return;
+      window.clearTimeout(this.hydrationTimer);
       this.hydrationTimer = 0;
       safeRun('postHydrationSweep', () => {
         const current = this.store.getConfig();
@@ -212,16 +252,38 @@ class AdAstraRuntime {
         );
         resetTitleBarCache();
         syncNativeTitleBarOverlay(current.enabled, preset);
+        tagHostModules(current.enabled);
+        this.syncVintageDecksState(current.enabled, this.resolveStreamingState(), preset);
       });
-    }, sweepDelay);
+    };
+    this.hydrationTimer = window.setTimeout(sweep, 800);
+    this.deckHydrationTimer = window.setTimeout(() => {
+      this.deckHydrationTimer = 0;
+      if (this.booting) return;
+      safeRun('deckHydrationRecheck', () => {
+        const current = this.store.getConfig();
+        const host = document.getElementById('adastra-command-deck-host');
+        const rail = host?.shadowRoot?.getElementById('keycap-rail');
+        if (current.enabled && (!rail || rail.children.length === 0)) {
+          const preset = this.store.getActivePreset();
+          tagHostModules(current.enabled);
+          this.syncVintageDecksState(current.enabled, this.resolveStreamingState(), preset);
+        }
+      });
+    }, 2500);
   }
 
   public sync(withWave: boolean): void {
+    if (this.booting) {
+      if (!this.store.getConfig().enabled) dismissBootSplash(true, false);
+      return;
+    }
     const cfg = this.store.getConfig();
     const preset = this.store.getActivePreset();
     const streaming = Boolean(safeRun('resolveStreaming', () => this.resolveStreamingState()));
 
-    safeRun('rootAttrs', () => this.store.applyRootAttributes());
+    const effectiveHomeStyle = resolveHomeStyle(cfg.homeStyle);
+    safeRun('rootAttrs', () => this.store.applyRootAttributes(effectiveHomeStyle));
     safeRun('syncStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
 
     const report = safeRun('cssomSweep', () =>
@@ -231,10 +293,13 @@ class AdAstraRuntime {
 
     safeRun('stageLayer', () => syncStageLayer(cfg.enabled, preset));
     safeRun('canvasFx', () => {
-      if (cfg.enabled && cfg.motion && !cfg.lowPower) {
-        this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
-      } else {
-        this.canvasFx.stop(true);
+      if (cfg.enabled) {
+        this.canvasFx.start(
+          cfg.enabled,
+          cfg.motion,
+          () => this.store.getActivePreset(),
+          Boolean(cfg.lowPower)
+        );
         if (cfg.lowPower) {
           const stage = document.getElementById('adastra-stage-layer');
           if (stage) {
@@ -242,6 +307,8 @@ class AdAstraRuntime {
             stage.style.setProperty('--astra-my', '0');
           }
         }
+      } else {
+        this.canvasFx.stop(true);
       }
     });
 
@@ -250,11 +317,10 @@ class AdAstraRuntime {
     safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
     safeRun('loginHud', () => this.syncLoginHudState(cfg.enabled, preset));
     safeRun('viewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
-    safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
+    this.syncHome(cfg, preset, effectiveHomeStyle);
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
     safeRun('prismRimSync', () => this.notifyPrismRimRadiusChange(cfg.enabled, preset.id));
-    safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
     safeRun('telemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
@@ -416,10 +482,31 @@ class AdAstraRuntime {
         playRelaySound(this.store.getConfig().sound, 'phase');
       },
       onViewSwitch: (kind) => {
+        this.refreshPaneGeometry();
         const cfg = this.store.getConfig();
         playCrtViewTransition(cfg.enabled, cfg.motion, kind, this.store.getActivePreset());
       },
     });
+  }
+
+  private syncHome(cfg: AstraConfig, preset: PhasePreset, effectiveHomeStyle = resolveHomeStyle(cfg.homeStyle)): void {
+    safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset, effectiveHomeStyle));
+    safeRun('homeTerminal', () => syncHomeTerminal(cfg.enabled, preset, effectiveHomeStyle));
+    safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset, effectiveHomeStyle));
+  }
+
+  private refreshPaneGeometry(): void {
+    // Deck callbacks run before the proxied native click. Read after navigation,
+    // then again once the host has mounted its replacement content.
+    invalidateGeometryCache();
+    const measure = () => {
+      if (this.booting || !this.store.getConfig().enabled) return;
+      safeRun('paneGeometry', () => tagHostModules(true));
+    };
+    window.cancelAnimationFrame(this.geometryFrame);
+    window.clearTimeout(this.geometryTimer);
+    this.geometryFrame = window.requestAnimationFrame(measure);
+    this.geometryTimer = window.setTimeout(measure, 120);
   }
 
   private applyExternal(next: Partial<AstraConfig>): void {
@@ -451,8 +538,11 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.2.1',
+      version: '1.3.0',
       brand: 'Ad Astra',
+      showMandatoryUpdateBanner,
+      previewMandatoryUpdateBanner,
+      dismissMandatoryUpdateBanner,
       enable: () => {
         this.store.patchLocal({ enabled: true });
         this.sync(true);
@@ -516,7 +606,7 @@ class AdAstraRuntime {
         }
         playBootSplash(this.store.getActivePreset(), this.store.getConfig().sound, this.store.getConfig().motion);
       },
-      dismissBoot: () => dismissBootSplash(false, this.store.getConfig().motion),
+      dismissBoot: () => dismissBootSplash(true, this.store.getConfig().motion),
       triggerCrtTransition: (kind: CrtTransitionKind = 'chat') => {
         const cfg = this.store.getConfig();
         playCrtViewTransition(cfg.enabled, cfg.motion, kind, this.store.getActivePreset());
@@ -558,7 +648,7 @@ class AdAstraRuntime {
       'mousemove',
       (e) => {
         const cfg = this.store.getConfig();
-        if (!cfg.enabled || !cfg.motion || cfg.lowPower) return;
+        if (this.booting || !cfg.enabled || !cfg.motion || cfg.lowPower) return;
         if (document.documentElement.classList.contains('adastra-interacting')) return;
         this.canvasFx.wake();
         const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
@@ -621,7 +711,7 @@ class AdAstraRuntime {
         }
         if (e.key === 'Escape' && document.getElementById('adastra-splash-root')) {
           e.preventDefault();
-          dismissBootSplash(false, this.store.getConfig().motion);
+          dismissBootSplash(true, this.store.getConfig().motion);
           return;
         }
         if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
@@ -740,6 +830,7 @@ class AdAstraRuntime {
           if (resizeRaf) return;
           resizeRaf = window.requestAnimationFrame(() => {
             resizeRaf = 0;
+            if (this.booting) return;
             const latestCfg = this.store.getConfig();
             const preset = this.store.getActivePreset();
             const streaming = this.resolveStreamingState();
@@ -747,7 +838,7 @@ class AdAstraRuntime {
             safeRun('resizeTagger', () => tagHostModules(latestCfg.enabled));
             safeRun('resizeBadge', () => this.syncTopbarBadge(latestCfg.enabled, streaming, preset));
             safeRun('resizeTitlebarOverlay', () => syncNativeTitleBarOverlay(latestCfg.enabled, preset));
-            safeRun('resizeHero', () => syncEmptyHero(latestCfg.enabled, latestCfg.constellation, preset));
+            this.syncHome(latestCfg, preset);
           });
         }, 64);
       },
@@ -758,11 +849,21 @@ class AdAstraRuntime {
       'visibilitychange',
       () => {
         document.documentElement.classList.toggle('adastra-paused', document.hidden);
+        document.documentElement.classList.toggle('adastra-hidden', document.hidden);
         const cfg = this.store.getConfig();
-        if (document.hidden || !cfg.enabled || !cfg.motion || cfg.lowPower) {
-          this.canvasFx.stop(false);
+        if (document.hidden) {
+          this.canvasFx.setWindowFocused(false);
         } else {
-          this.canvasFx.start(cfg.enabled, cfg.motion, () => this.store.getActivePreset());
+          this.domObserver.flushPendingIfVisible();
+          if (cfg.enabled) {
+            this.canvasFx.setWindowFocused(true);
+            this.canvasFx.start(
+              cfg.enabled,
+              cfg.motion,
+              () => this.store.getActivePreset(),
+              Boolean(cfg.lowPower)
+            );
+          }
         }
       },
       { signal }
@@ -771,6 +872,7 @@ class AdAstraRuntime {
 
   private startWatchers(): void {
     const syncHostUiNow = (fromObserver: boolean): void => {
+      if (this.booting) return;
       const cfg = this.store.getConfig();
       const preset = this.store.getActivePreset();
       const streaming = this.resolveStreamingState();
@@ -783,13 +885,13 @@ class AdAstraRuntime {
       safeRun('obsDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
       safeRun('obsLoginHud', () => this.syncLoginHudState(cfg.enabled, preset));
       safeRun('obsViewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
-      safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
+      this.syncHome(cfg, preset);
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
-      safeRun('obsPrismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
       safeRun('obsTelemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     };
 
     const handleUrgentViewSwitch = (): boolean => {
+      if (this.booting) return false;
       const cfg = this.store.getConfig();
       if (!cfg.enabled) return false;
       const hasWorkstationDom = Boolean(
@@ -811,8 +913,16 @@ class AdAstraRuntime {
       () => {
         const cfg = this.store.getConfig();
         if (cfg.enabled) {
+          if (this.booting) return;
           safeRun('obsSidebarTasks', () => syncSidebarTaskStatuses(true));
+          safeRun('obsSidebarDecks', () =>
+            this.syncVintageDecksState(cfg.enabled, this.resolveStreamingState(), this.store.getActivePreset())
+          );
         }
+      },
+      () => {
+        this.refreshPaneGeometry();
+        if (!this.booting) this.syncHome(this.store.getConfig(), this.store.getActivePreset());
       }
     );
 

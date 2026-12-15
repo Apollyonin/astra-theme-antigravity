@@ -38,6 +38,12 @@ export interface StudioStrings {
   noticeResetDefaultsLabel: string;
   noticeSaveEpigraphLabel: string;
   noticeRestoreEpigraphLabel: string;
+  homeTitle: string;
+  homeAstra: string;
+  homePrism: string;
+  homeAstraHint: string;
+  homePrismHint: string;
+  homeNative: string;
   noticeConstellationLabel: string;
   noticeScheduleToggleLabel: string;
   noticeDayPresetLabel: string;
@@ -87,6 +93,20 @@ export interface StudioStrings {
   shockwaveCta: string;
   // Epigraph
   epigraphTitle: string;
+  typographyKicker: string;
+  typographyTitle: string;
+  typographyBadge: string;
+  latinFontLabel: string;
+  cjkFontLabel: string;
+  headingFontLabel: string;
+  customLatinPlaceholder: string;
+  customCjkPlaceholder: string;
+  hudBespokeLabel: string;
+  hudBespokeSub: string;
+  ceremonialSerifLabel: string;
+  ceremonialSerifSub: string;
+  typographyPreviewLabel: string;
+  typographyReset: string;
   epigraphTargetPrefix: string;
   epigraphFieldLabel: string;
   epigraphRestore: string;
@@ -159,6 +179,11 @@ export interface StudioStrings {
   overlayAssetsLabel: string;
   assetsSynced: string;
   assetsPending: string;
+  injectAsar: string;
+  reinjectAsar: string;
+  injectingAsar: string;
+  asarStaged: string;
+  asarMissing: string;
   asarLabel: string;
   asarPatched: string;
   asarUnpatched: string;
@@ -236,6 +261,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeResetDefaultsLabel: '恢复默认设置',
     noticeSaveEpigraphLabel: '保存自定义启动词',
     noticeRestoreEpigraphLabel: '恢复默认启动词',
+    homeTitle: '新建对话页风格（覆盖优先级）',
+    homeAstra: 'Ad Astra 孤星复古终端',
+    homePrism: 'Obsidian Prism 棱镜主页',
+    homeAstraHint: '优先显示《孤星》莱茵生命复古计算机首页并屏蔽 Prism 主页层',
+    homePrismHint: '优先显示 Obsidian Prism 主页工坊与光效层',
+    homeNative: '未检测到 Prism，将显示原生首页',
     noticeConstellationLabel: '轨道星座拓扑',
     noticeScheduleToggleLabel: '昼夜日程总开关',
     noticeDayPresetLabel: '日间阶段',
@@ -298,7 +329,22 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     constellationTitle: '空态轨道星座',
     constellationSub: '标尺十字浮层',
     shockwaveCta: '◎ 触发相位冲击波自检',
-    epigraphTitle: '自定义启动词工坊',
+    
+    epigraphTitle: '轨道铭文 / Epigraph',
+    typographyKicker: '模块 D // 字体系统（中英文分离）',
+    typographyTitle: '五级字体架构与双语替换',
+    typographyBadge: 'EN + ZH SEPARATED',
+    latinFontLabel: '英文字体（Latin / UI 正文与控件）',
+    cjkFontLabel: '中文字体（CJK / 正文与按钮）',
+    headingFontLabel: '导航栏 / 面板标题 / 状态徽章字形',
+    customLatinPlaceholder: '输入英文 CSS 字体名，如 Inter, Space Grotesk',
+    customCjkPlaceholder: '输入中文 CSS 字体名，如 Glow Sans SC, Noto Sans SC',
+    hudBespokeLabel: '自绘 HUD 遥测徽章字体（AstraHUD WOFF2）',
+    hudBespokeSub: '为阶段代码、坐标刻度与遥测徽章启用自绘八角倒角字形；静态 Logo 与启动页采用 Nasalization 风格转曲',
+    ceremonialSerifLabel: '仪式感思源宋体点缀（Noto Serif SC）',
+    ceremonialSerifSub: '仅用于空状态语录、启动页题记与里程碑弹窗，保留史诗反差感且不侵入高频控件',
+    typographyPreviewLabel: '五级层级实时预览（中英文独立生效）',
+    typographyReset: '恢复推荐默认字体方案',
     epigraphTargetPrefix: '目标阶段',
     epigraphFieldLabel: '启动序幕题铭语句',
     epigraphRestore: '恢复阶段默认',
@@ -307,7 +353,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     telemetrySectionReadout: 'NON-INVASIVE // FUSION',
     telemetryUnifyTitle: '双插件智能统合与去重',
     telemetryUnifySub:
-      '自动协同 Antigrative Dashboard 与 agy-capsule，并同步 6 套主题配色；默认由 Capsule 保留 5h/周额度，Dashboard 专注 TTFT 速率、用量与上下文窗口',
+      '自动协同 Antigrative Dashboard 与 agy-capsule，并同步 6 套主题配色；默认由 Capsule 保留 5h/周额度，Dashboard 专注 TTFT 速率、用量与上下文窗口。关闭后，Ad Astra 运行期间将隐藏两款插件的显示栏。',
     noticeTelemetryLabel: '遥测协同配置',
     telemetryPulseGroupLabel: 'Antigrative Dashboard 模块',
     telemetryCapsuleGroupLabel: 'AGY Capsule 模块',
@@ -395,6 +441,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     overlayAssetsLabel: '主题资源',
     assetsSynced: '已同步',
     assetsPending: '待同步',
+    injectAsar: '一键注入 ASAR',
+    reinjectAsar: '重新校验 / 注入 ASAR',
+    injectingAsar: '正在校验并注入...',
+    asarStaged: '已暂存补丁 · 关闭 Antigravity 后自动生效',
+    asarMissing: '未注入（Antigravity 更新后需重新注入）',
     asarLabel: 'ASAR 补丁',
     asarPatched: '已注入',
     asarUnpatched: '未注入',
@@ -470,6 +521,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeResetDefaultsLabel: 'Reset Defaults',
     noticeSaveEpigraphLabel: 'Save Custom Epigraph',
     noticeRestoreEpigraphLabel: 'Restore Default Epigraph',
+    homeTitle: 'Home Screen Style (Override Priority)',
+    homeAstra: 'Ad Astra · Lone Trail Terminal',
+    homePrism: 'Obsidian Prism · Home Studio',
+    homeAstraHint: 'Show the Rhine Lab terminal and hide Prism’s Home overlays.',
+    homePrismHint: 'Give Home Studio, glow and ripple effects priority.',
+    homeNative: 'Prism not detected. Native Home will appear.',
     noticeConstellationLabel: 'Orbital Constellation',
     noticeScheduleToggleLabel: 'Auto-Schedule Switch',
     noticeDayPresetLabel: 'Day Phase',
@@ -532,7 +589,22 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     constellationTitle: 'Empty-State Orbital Constellation',
     constellationSub: 'RETICLE OVERLAY',
     shockwaveCta: '◎ TRIGGER SHOCKWAVE CHECK',
-    epigraphTitle: 'Custom Epigraph Workshop',
+    
+    epigraphTitle: 'Orbital Epigraph',
+    typographyKicker: 'MODULE D // TYPOGRAPHY (EN / CJK SPLIT)',
+    typographyTitle: 'Five-Tier Typography & Bilingual Font Deck',
+    typographyBadge: 'EN + ZH SEPARATED',
+    latinFontLabel: 'English / Latin Font (UI Body & Controls)',
+    cjkFontLabel: 'Chinese / CJK Font (Body & Buttons)',
+    headingFontLabel: 'Navigation / Panel Titles / Status Badges',
+    customLatinPlaceholder: 'CSS font family, e.g. Inter, Space Grotesk',
+    customCjkPlaceholder: 'CJK CSS font family, e.g. Glow Sans SC, Noto Sans SC',
+    hudBespokeLabel: 'Bespoke HUD Telemetry Typeface (AstraHUD WOFF2)',
+    hudBespokeSub: 'Applies custom chamfered WOFF2 glyphs to phase stamps & HUD coordinates; static Logo/Boot marks use Nasalization-outlined vector paths',
+    ceremonialSerifLabel: 'Ceremonial Serif Accents (Noto Serif SC)',
+    ceremonialSerifSub: 'Strictly scoped to empty-state epigraphs, boot quotes, and milestone dialogs — never high-frequency controls',
+    typographyPreviewLabel: 'LIVE 5-TIER SPECIMEN (INDEPENDENT EN + ZH)',
+    typographyReset: 'Restore Recommended Defaults',
     epigraphTargetPrefix: 'TARGET',
     epigraphFieldLabel: 'STARTUP EPIGRAPH SENTENCE',
     epigraphRestore: 'RESTORE PHASE DEFAULT',
@@ -541,7 +613,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     telemetrySectionReadout: 'NON-INVASIVE // FUSION',
     telemetryUnifyTitle: 'Smart Telemetry Deduplication & Theme Sync',
     telemetryUnifySub:
-      'Coordinates Antigrative Dashboard + agy-capsule under all 6 phases; by default Capsule keeps 5h/weekly quota while Dashboard focuses on TTFT speed, usage & context window',
+      'Coordinates Antigrative Dashboard + agy-capsule under all 6 phases; by default Capsule keeps 5h/weekly quota while Dashboard focuses on TTFT speed, usage & context window. Switching this off hides both bars while Ad Astra is active.',
     noticeTelemetryLabel: 'Telemetry Config',
     telemetryPulseGroupLabel: 'Antigrative Dashboard Modules',
     telemetryCapsuleGroupLabel: 'AGY Capsule Modules',
@@ -629,6 +701,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     overlayAssetsLabel: 'Overlay Assets',
     assetsSynced: 'SYNCED',
     assetsPending: 'PENDING',
+    injectAsar: 'Inject ASAR',
+    reinjectAsar: 'Re-Inject ASAR',
+    injectingAsar: 'Injecting...',
+    asarStaged: 'STAGED · CLOSE TO APPLY',
+    asarMissing: 'NOT PATCHED',
     asarLabel: 'ASAR',
     asarPatched: 'PATCHED',
     asarUnpatched: 'UNPATCHED',
@@ -670,3 +747,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     summaryHeader: 'Ad Astra Studio Telemetry',
   },
 };
+
+
+
+
