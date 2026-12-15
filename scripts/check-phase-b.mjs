@@ -91,6 +91,10 @@ function test() {
     for (const name of ['mission-bar', 'frame', 'clearance', 'cli', 'footer']) {
       const id = '#adastra-home-' + name;
       check(style(id).pointerEvents === 'none' && q(id).getClientRects().length, id);
+      if (name === 'clearance' || name === 'cli') {
+        const rail = style(id);
+        check(rail.backgroundColor === 'rgba(0, 0, 0, 0)' && rail.boxShadow === 'none', preset + ' ' + id);
+      }
     }
     check(q('#adastra-home-mission-bar').getBoundingClientRect().right <= q('header button').getBoundingClientRect().left, 'update clearance');
     check(q('#adastra-home-footer').getBoundingClientRect().bottom <= q('.dock').getBoundingClientRect().top, 'footer');

@@ -63,14 +63,20 @@ export function syncHomeTerminal(enabled: boolean, preset?: PhasePreset, homeSty
       <span>SEC-01</span><span>TRM-04</span><span>ARC-09</span><span>ORB-12</span>
       <i class="rh-reticle"></i>`);
     const header = rail('adastra-home-clearance', `
-      <span class="rh-node">${NASALIZATION_RHINE_OS_SVG}${RHINE_INFINITY_SVG}
-        <b>RHINE LAB // LONE TRAIL WORKING GROUP</b></span>
-      <span class="rh-phase"></span>
-      <span class="rh-auth">莱茵生命 · 孤星工作组 // 终端权限已核验</span>
-      <span class="rh-auth">CLEARANCE: LEVEL-4 · TRIMOUNT NODE</span>`);
+      <div class="rh-row">
+        <span class="rh-node">${NASALIZATION_RHINE_OS_SVG}${RHINE_INFINITY_SVG}
+          <b>RHINE LAB // LONE TRAIL WORKING GROUP</b></span>
+        <span class="rh-phase"></span>
+      </div>
+      <div class="rh-row rh-auth">
+        <span>莱茵生命 · 孤星工作组 // 终端权限已核验</span>
+        <span class="rh-level">CLEARANCE: LV.4 · TRIMOUNT</span>
+      </div>`);
     const cli = rail('adastra-home-cli', `
-      <span>RL-OS://TRIMOUNT/TERMINAL &gt; READY_FOR_DIRECTIVE<i></i></span>
-      <span class="rh-live">● SESSION LIVE · INPUT READY</span>
+      <div class="rh-row">
+        <span>RL-OS://TRIMOUNT/TERMINAL &gt; READY_FOR_DIRECTIVE<i></i></span>
+        <span class="rh-live">● SESSION LIVE</span>
+      </div>
       <span class="rh-diag"><b>AUTH: VERIFIED</b><b>OPTICS: ACTIVE</b>
         <b>CHANNEL: RHINE-01</b><b class="rh-mode"></b></span>
       <span class="rh-quote"></span>`);
