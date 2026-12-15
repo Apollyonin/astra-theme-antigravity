@@ -1,3 +1,4 @@
+import { ensureAutoInjectOnStartup } from './auto-inject.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -63,7 +64,7 @@ interface BundlePayload {
   };
 }
 
-const ALLOWED_OVERLAY_FILES = new Set(['overlay.js', 'overlay.css']);
+const ALLOWED_OVERLAY_FILES = new Set(['overlay.js', 'overlay.css', 'ad-astra-main.js']);
 const ALLOWED_PLUGIN_FILES = new Set([
   'plugin.json',
   'mcp_config.json',
@@ -105,24 +106,11 @@ function isSafeRelativeFile(rel: string, allowlist: ReadonlySet<string>): boolea
 
 function writeFileAtomic(filePath: string, data: Buffer | string): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  const tmp = `${filePath}.tmp.${process.pid}.${Date.now()}`;
-  fs.writeFileSync(tmp, data);
+  const tmp = filePath + '.' + crypto.randomUUID();
   try {
+    fs.writeFileSync(tmp, data, { flag: 'wx' });
     fs.renameSync(tmp, filePath);
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException | undefined)?.code;
-    if (code === 'EPERM' || code === 'EBUSY' || code === 'EXDEV') {
-      fs.copyFileSync(tmp, filePath);
-      fs.unlinkSync(tmp);
-    } else {
-      try {
-        if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
-      } catch {
-        // Ignore cleanup failure
-      }
-      throw err;
-    }
-  }
+  } finally { fs.rmSync(tmp, { force: true }); }
 }
 
 function copyTree(srcDir: string, destDir: string): void {
@@ -136,7 +124,7 @@ function copyTree(srcDir: string, destDir: string): void {
       copyTree(srcPath, destPath);
     } else if (entry.isFile()) {
       fs.mkdirSync(path.dirname(destPath), { recursive: true });
-      fs.copyFileSync(srcPath, destPath);
+      writeFileAtomic(destPath, fs.readFileSync(srcPath));
     }
   }
 }
@@ -144,29 +132,16 @@ function copyTree(srcDir: string, destDir: string): void {
 function createBackup(homeDir: string, assetsDir: string, deployFile: string, pluginDir: string): string {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const backupDir = path.join(homeDir, 'backups', `pre-v${STUDIO_VERSION}-${stamp}`);
-  fs.mkdirSync(backupDir, { recursive: true });
+  fs.mkdirSync(path.dirname(backupDir), { recursive: true });
+  fs.mkdirSync(backupDir);
+  const main = path.join(homeDir, 'ad-astra-main.js');
+  if (fs.existsSync(main)) writeFileAtomic(path.join(backupDir, 'ad-astra-main.js'), fs.readFileSync(main));
   copyTree(assetsDir, path.join(backupDir, 'assets'));
   if (fs.existsSync(deployFile)) {
-    fs.copyFileSync(deployFile, path.join(backupDir, 'deploy.json'));
+    writeFileAtomic(path.join(backupDir, 'deploy.json'), fs.readFileSync(deployFile));
   }
   copyTree(pluginDir, path.join(backupDir, 'plugin'));
   return backupDir;
-}
-
-function rollbackFromBackup(backupDir: string, assetsDir: string, deployFile: string, pluginDir: string): void {
-  const bAssets = path.join(backupDir, 'assets');
-  const bDeploy = path.join(backupDir, 'deploy.json');
-  const bPlugin = path.join(backupDir, 'plugin');
-  if (fs.existsSync(bAssets)) {
-    copyTree(bAssets, assetsDir);
-  }
-  if (fs.existsSync(bDeploy)) {
-    fs.mkdirSync(path.dirname(deployFile), { recursive: true });
-    fs.copyFileSync(bDeploy, deployFile);
-  }
-  if (fs.existsSync(bPlugin)) {
-    copyTree(bPlugin, pluginDir);
-  }
 }
 
 async function fetchVerifiedGithubBytes(rawUrl: string): Promise<Buffer> {
@@ -365,11 +340,17 @@ export function applyVerifiedBundle(
   const pluginDir = getPluginDir();
 
   let backupDir = '';
+  const written: Array<{ target: string; backup: string }> = [];
+  function install(target: string, relativeBackup: string, data: Buffer | string) {
+    writeFileAtomic(target, data);
+    written.push({ target, backup: path.join(backupDir, relativeBackup) });
+  }
   try {
     backupDir = createBackup(homeDir, assetsDir, deployFile, pluginDir);
 
     for (const [rel, item] of overlayMap.entries()) {
-      writeFileAtomic(path.join(assetsDir, ...rel.split('/')), item.buf);
+      if (rel === 'ad-astra-main.js') install(path.join(homeDir, rel), rel, item.buf);
+      else install(path.join(assetsDir, rel), path.join('assets', rel), item.buf);
     }
 
     const deployPayload = {
@@ -378,22 +359,24 @@ export function applyVerifiedBundle(
       fallbackAssetsDir: assetsDir,
       overlayJsSha256: overlayMap.get('overlay.js')?.sha256 || '',
       overlayCssSha256: overlayMap.get('overlay.css')?.sha256 || '',
+      version: bundle.version,
+      mainJsSynced: overlayMap.has('ad-astra-main.js'),
       installedVersion: bundle.version,
       source: 'studio-auto-updater',
       updatedAt: new Date().toISOString(),
     };
-    writeFileAtomic(deployFile, JSON.stringify(deployPayload, null, 2) + '\n');
+    install(deployFile, 'deploy.json', JSON.stringify(deployPayload, null, 2) + '\n');
 
     for (const [rel, item] of pluginMap.entries()) {
-      writeFileAtomic(path.join(pluginDir, ...rel.split('/')), item.buf);
+      install(path.join(pluginDir, rel), path.join('plugin', rel), item.buf);
     }
   } catch (err) {
-    if (backupDir) {
+    const failed: string[] = [];
+    for (const { target, backup } of written.reverse()) {
       try {
-        rollbackFromBackup(backupDir, assetsDir, deployFile, pluginDir);
-      } catch {
-        // Best-effort rollback
-      }
+        if (fs.existsSync(backup)) writeFileAtomic(target, fs.readFileSync(backup));
+        else fs.rmSync(target, { force: true });
+      } catch { failed.push(target); }
     }
     const msg = err instanceof Error ? err.message : String(err);
     return {
@@ -401,11 +384,15 @@ export function applyVerifiedBundle(
       backupDir,
       errorCode: 'WRITE_FAILED',
       errorMessage: msg,
-      message: `Atomic update write failed: ${msg}`,
+      message: (failed.length ? "Rollback failed for " + failed.join(", ") + ". " : "") + `Atomic update write failed: ${msg}`,
     };
   }
 
-  const runtimeAfter = readRuntimeStatus();
+  let runtimeAfter = readRuntimeStatus();
+  if (!runtimeAfter.asarPatched || overlayMap.has('ad-astra-main.js')) {
+    ensureAutoInjectOnStartup();
+    runtimeAfter = readRuntimeStatus();
+  }
   return {
     ok: true,
     previousVersion: STUDIO_VERSION,
@@ -419,7 +406,7 @@ export function applyVerifiedBundle(
     releaseUrl,
     message: runtimeAfter.asarPatched
       ? `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin). Reload or restart Antigravity to activate.`
-      : `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin), but app.asar is not patched yet.`,
+      : `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin), mount status: ${runtimeAfter.autoInjectStatus?.message}.`,
   };
 }
 

@@ -2046,11 +2046,99 @@ function detectAndTagLoadingScreen(): boolean {
   return true;
 }
 
+const protectedSurface = [
+  '[data-ag-cs-home-sheet="1"]', '[data-has-browser-hole="true"]',
+  '[data-has-drawer-browser-hole="true"]', '[role="dialog"]', '[role="menu"]',
+  '[role="listbox"]', '[popover]', '[data-radix-popper-content-wrapper]', '[aria-modal="true"]',
+  '[data-testid="user-message"]', '[data-astra-user-bubble]', '.markdown-body',
+  '.agy-overlay', '[role="alertdialog"]', '[data-radix-menu-content]',
+].join(',');
+const veilAttr = 'data-astra-composer-veil';
+let veils = new Set<HTMLElement>();
+
+export function syncComposerVeils(enabled: boolean): void {
+  const next = new Set<HTMLElement>();
+  if (enabled && !document.documentElement.matches('[data-ag-prism-wallpaper="on"]')) {
+    for (const composer of document.querySelectorAll<HTMLElement>('.surface-composer')) {
+      if (composer.closest(protectedSurface)) continue;
+      let node: HTMLElement | null = composer;
+      // Check only the dock and its two nearest wrapping levels. Never walk the transcript.
+      for (let depth = 0; node && depth < 3; depth++, node = node.parentElement) {
+        if (node.matches('main, .agy-sheet, [data-main-content-body], [data-astra-module="crt-monitor"], .surface-composer-card')) break;
+        const prev = node.previousElementSibling;
+        if (prev instanceof HTMLElement && prev.matches('div, span') && !prev.matches(protectedSurface)
+          && !prev.hasAttribute('role') && !prev.matches('[tabindex], [data-astra-module], .surface-composer-card, .surface-composer')
+          && prev.childElementCount <= 1 && (!prev.firstElementChild || prev.firstElementChild.matches('div:empty, span:empty'))
+          && !prev.textContent?.trim() && prev.matches('.pointer-events-none, [class*="gradient"], [class*="mask-"], [class*="bg-"], [style*="background"], [style*="mask"]')) {
+          next.add(prev);
+          if (prev.firstElementChild instanceof HTMLElement && !prev.firstElementChild.matches('[role], [tabindex]')) {
+            next.add(prev.firstElementChild);
+          }
+        }
+        if (depth && node.matches('div, form, section') && !node.matches('[data-astra-module], [data-tiling-pane], .agy-home')
+          && (depth === 1 || node.matches('[class*="gradient"], [class*="bg-"], [style*="background"], [style*="mask"], .sticky'))) {
+          next.add(node);
+        }
+      }
+    }
+  }
+  for (const node of veils) if (!next.has(node)) node.removeAttribute(veilAttr);
+  for (const node of next) if (!node.hasAttribute(veilAttr)) node.setAttribute(veilAttr, '1');
+  veils = next;
+}
+
+export function findHomeTerminal() {
+  if (document.documentElement.matches('[data-astra-view="login"], [data-astra-view="loading"]')) return;
+  for (const composer of document.querySelectorAll<HTMLElement>('.surface-composer')) {
+    if (composer.closest(protectedSurface)) continue;
+    const workspace = composer.closest<HTMLElement>('[data-main-content-body], main, [data-tiling-pane], [data-astra-module="crt-monitor"]');
+    const nativeHome = composer.closest<HTMLElement>('.agy-home, [data-testid="home-screen"]')
+      ?? workspace?.querySelector<HTMLElement>('.agy-home, [data-testid="home-screen"]');
+    const stage = nativeHome ?? workspace;
+    if (!stage || stage.closest(protectedSurface) || (workspace ?? stage).querySelector(
+      [...HOST_SELECTORS.messageContent, '[data-message-id]', '[data-testid="assistant-message"]',
+        '[data-ag-cs-home-sheet="1"]', 'input[type="password"]', '[data-astra-login-btn]'].join(',')
+    )) continue;
+    const excluded = [
+      protectedSurface, 'nav', 'aside', '[role="toolbar"]', '[role="navigation"]', '.surface-composer',
+      '[hidden]', '[aria-hidden="true"]', '[data-testid*="workspace-selector"], [data-testid*="workspace-picker"]', '[data-testid*="selector"]',
+      '[data-testid="input-box-bottom-toolbar"]', '[role="tablist"]', '[role="combobox"]',
+    ].join(',');
+    const greeting = [...stage.querySelectorAll<HTMLElement>('h1, h2')].find(el =>
+      el.textContent?.trim() && !el.closest(excluded) && el.getClientRects().length
+    );
+    if (!greeting) continue;
+    // Group adjacent native commands, including rows wrapped in list items.
+    const groups = new Map<HTMLElement, HTMLElement[]>();
+    for (const item of stage.querySelectorAll<HTMLElement>('button, [role="button"], a[href]')) {
+      if (item.closest(excluded) || item.closest('header, footer, [aria-haspopup], [aria-expanded], [aria-controls]')
+        || item.matches('[type="submit"], [aria-pressed], [data-state="open"]')
+        || !(greeting.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)
+        || (item.textContent?.trim().length ?? 0) < 8 || !item.getClientRects().length) continue;
+      let group = item.parentElement;
+      if (group?.closest('button, [role="button"], a[href]')) continue;
+      if (group?.childElementCount === 1 && group !== stage) group = group.parentElement;
+      if (!group || !stage.contains(group) || group.closest('.surface-composer')) continue;
+      const items = groups.get(group) ?? [];
+      items.push(item);
+      groups.set(group, items);
+    }
+    const candidates = [...groups].filter(([, items]) => items.length >= 2 && items.length <= 6);
+    const prompts = candidates.find(([group]) => group.matches('[data-testid*="suggest"], [data-testid*="prompt"]'))
+      ?? candidates.find(([, items]) => items.length === 3)
+      ?? candidates[0];
+    if (nativeHome || prompts || /welcome|what.s next|good to see|你好|欢迎|开始对话/i.test(greeting.textContent ?? '')) {
+      return { stage, greeting, prompts };
+    }
+  }
+}
+
 export interface TagHostModulesOptions {
   skipUnchangedGeometry?: boolean;
 }
 
 export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions): void {
+  syncComposerVeils(enabled);
   if (!enabled || !document.body) {
     clearAllTags();
     return;

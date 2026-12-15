@@ -1,3 +1,4 @@
+import { ensureAutoInjectOnStartup, runPendingSwap } from './auto-inject.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -155,6 +156,13 @@ const TOOLS = [
       required: ['action'],
       additionalProperties: false,
     },
+    _meta: META_APP_ONLY,
+  },
+  {
+    name: 'ad_astra_ensure_auto_inject',
+    title: 'Ensure Ad Astra Mount (App Only)',
+    description: 'Verify, install or stage the Ad Astra overlay mount.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     _meta: META_APP_ONLY,
   },
   {
@@ -326,6 +334,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     };
   }
 
+  if (name === 'ad_astra_ensure_auto_inject') {
+    const result = ensureAutoInjectOnStartup();
+    return { content: [{ type: 'text', text: result.message }], structuredContent: result };
+  }
+
   if (name === 'ad_astra_check_updates') {
     const channel =
       args.channel === 'beta' || args.channel === 'stable'
@@ -377,5 +390,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
 });
 
-const transport = new StdioServerTransport();
-await server.connect(transport);
+if (process.argv[2] === '--ad-astra-swap') {
+  await runPendingSwap().catch(() => { process.exitCode = 1; });
+} else {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  setTimeout(() => {
+    try { ensureAutoInjectOnStartup(); }
+    catch (err) { console.error('[ad-astra] startup check failed', err); }
+  }, 1500).unref();
+}

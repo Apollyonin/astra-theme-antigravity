@@ -273,3 +273,18 @@ html[data-astra-engine="on"] .agy-aux-pane {
   color: var(--astra-ink) !important;
   overflow: hidden !important;
 }
+
+/* Clear dock paint without changing the native input surface or its geometry. */
+html[data-astra-engine="on"]:not([data-ag-prism-wallpaper="on"]) [data-astra-composer-veil="1"]:not(
+  [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"]),
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"],
+      [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}

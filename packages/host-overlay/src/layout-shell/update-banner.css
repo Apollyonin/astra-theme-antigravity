@@ -1,0 +1,88 @@
+#adastra-mandatory-update-banner {
+  --paper: var(--astra-pop-bg, #f6f5ee);
+  --ink: var(--astra-ink, #192427);
+  --signal: var(--astra-accent, #b94c25);
+  --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  position: fixed;
+  z-index: 999990;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100vw - 40px));
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 21px 22px 17px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 42px #0003, 0 2px 5px #0002;
+  font: 600 12px/1.5 ui-monospace, Consolas, sans-serif;
+  text-align: left;
+  -webkit-app-region: no-drag;
+  animation: astra-notify-in 320ms cubic-bezier(.16,1,.3,1) both;
+}
+#adastra-mandatory-update-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, var(--signal) 52%, var(--ink) 52% 68%, var(--paper) 68% 73%, transparent 73%),
+    repeating-linear-gradient(-55deg, var(--ink) 0 3px, var(--paper) 3px 7px);
+}
+#adastra-mandatory-update-banner :is(header, .versions, footer) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#adastra-mandatory-update-banner header { letter-spacing: .085em; }
+#adastra-mandatory-update-banner i {
+  width: 7px;
+  height: 7px;
+  background: var(--signal);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 20%, transparent);
+  animation: astra-beacon 1.5s ease-in-out infinite alternate;
+}
+#adastra-mandatory-update-banner .versions { margin-top: 14px; font-size: 14px; }
+#adastra-mandatory-update-banner strong {
+  background: color-mix(in srgb, var(--signal) 14%, transparent);
+  border-left: 3px solid var(--signal);
+  padding: 3px 9px;
+}
+#adastra-mandatory-update-banner p {
+  margin: 10px 0 15px;
+  font: 400 14px/1.6 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#adastra-mandatory-update-banner button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  transition: transform .14s, background-color .14s;
+}
+#adastra-mandatory-update-banner button:first-child { background: var(--ink); color: var(--paper); }
+#adastra-mandatory-update-banner button:last-child { margin-left: auto; border-color: transparent; }
+#adastra-mandatory-update-banner button:is(:hover,:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }
+#adastra-mandatory-update-banner button:active { transform: translateY(2px); }
+#adastra-mandatory-update-banner.is-closing { animation: astra-notify-out 180ms ease-in both; }
+html[data-astra-preset="monochrome"] #adastra-mandatory-update-banner { --signal: var(--ink); }
+html[data-astra-preset="cathode"] #adastra-mandatory-update-banner {
+  border-color: var(--signal);
+  background-image: repeating-linear-gradient(transparent 0 2px, #0002 2px 3px);
+}
+@keyframes astra-notify-in { from { opacity: 0; transform: translate3d(-50%, -18px, 0); } }
+@keyframes astra-notify-out { to { opacity: 0; transform: translate3d(-50%, -14px, 0); } }
+@keyframes astra-beacon { to { opacity: .45; } }
+html[data-astra-motion="off"] #adastra-mandatory-update-banner,
+html[data-astra-motion="off"] #adastra-mandatory-update-banner * { animation: none; transition: none; }
+html[data-astra-motion="off"] #adastra-mandatory-update-banner button:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  #adastra-mandatory-update-banner button:active { transform: none; }
+  #adastra-mandatory-update-banner, #adastra-mandatory-update-banner * { animation: none !important; transition: none; }
+}

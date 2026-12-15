@@ -349,3 +349,20 @@ html[data-astra-engine="on"][data-astra-dark="1"] .markdown-body :not(pre) > cod
 html[data-astra-engine="on"][data-astra-dark="1"] .markdown-body th {
   color: var(--astra-ink-2) !important;
 }
+
+/* Cover a native scroll fade even before the next host mutation batch. */
+html[data-astra-engine="on"]:not([data-ag-prism-wallpaper="on"]) :is(div, span).pointer-events-none:empty:is(
+  [class*="gradient"], [class*="from-background"], [class*="from-surface"], [style*="gradient"], [style*="mask"]
+):has(+ :is(.surface-composer, [data-astra-composer-veil="1"])):not(
+  [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"]),
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"],
+      [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}

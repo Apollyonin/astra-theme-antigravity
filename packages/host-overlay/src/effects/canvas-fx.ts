@@ -358,6 +358,7 @@ export class CanvasFxController {
       return;
     }
 
+    if (document.documentElement.classList.contains('adastra-booting')) return;
     const c = document.getElementById('adastra-fx-canvas') as HTMLCanvasElement | null;
     if (!c) return;
 
@@ -518,7 +519,7 @@ export class CanvasFxController {
       return;
     }
     const now = performance.now();
-    if (document.hidden || !this.windowFocused) {
+    if (document.hidden || !this.windowFocused || document.documentElement.classList.contains('adastra-booting')) {
       this.sleeping = true;
       return;
     }
@@ -537,6 +538,7 @@ export class CanvasFxController {
   }
 
   private renderOnce(preset: PhasePreset, snapPalette: boolean): void {
+    if (document.documentElement.classList.contains('adastra-booting')) return;
     if (!this.canvas) return;
     this.staticPreset = this.lowPowerStatic ? preset.id : null;
     const now = this.lowPowerStatic ? 0 : performance.now();

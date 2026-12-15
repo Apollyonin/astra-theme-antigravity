@@ -1,3 +1,5 @@
+import { getAdAstraHome, findInstalledInstallDir } from './runtime-paths.js';
+import { getAutoInjectStatus } from './auto-inject.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -96,7 +98,10 @@ export interface CompanionPluginStatus {
   recommendedMinVersion?: string;
 }
 
+export { getAdAstraHome };
+
 export interface RuntimeStatus {
+  autoInjectStatus?: ReturnType<typeof getAutoInjectStatus>;
   homeDir: string;
   configPath: string;
   deploySynced: boolean;
@@ -112,12 +117,6 @@ export interface StudioSnapshot {
   config: AstraConfig;
   presets: readonly PhasePreset[];
   runtimeStatus: RuntimeStatus;
-}
-
-export function getAdAstraHome(): string {
-  const override = process.env.AD_ASTRA_HOME?.trim();
-  if (override) return path.resolve(override);
-  return path.join(os.homedir(), '.gemini', 'antigravity', 'ad-astra');
 }
 
 function getConfigPath(): string {
@@ -285,30 +284,6 @@ interface LiveAsarInfo {
   asarPatched: boolean;
 }
 
-function findInstalledInstallDir(): string | null {
-  const envDir = process.env.ANTIGRAVITY_INSTALL_DIR?.trim();
-  const candidates: string[] = [];
-  if (envDir) candidates.push(path.resolve(envDir));
-  const localApp = process.env.LOCALAPPDATA?.trim() || path.join(os.homedir(), 'AppData', 'Local');
-  const progFiles = process.env.ProgramFiles?.trim();
-  candidates.push(
-    path.join(localApp, 'Programs', 'antigravity'),
-    path.join(localApp, 'Programs', 'Antigravity')
-  );
-  if (progFiles) {
-    candidates.push(path.join(progFiles, 'Antigravity'));
-  }
-  if (process.platform === 'darwin') {
-    candidates.push('/Applications/Antigravity.app/Contents');
-  }
-  for (const dir of candidates) {
-    if (fs.existsSync(path.join(dir, 'resources', 'app.asar'))) {
-      return dir;
-    }
-  }
-  return null;
-}
-
 function inspectInstalledAsar(): LiveAsarInfo | null {
   const installDir = findInstalledInstallDir();
   if (!installDir) return null;
@@ -465,6 +440,7 @@ export function readRuntimeStatus(): RuntimeStatus {
 
   return {
     homeDir,
+    autoInjectStatus: getAutoInjectStatus(),
     configPath: getConfigPath(),
     deploySynced: Boolean(deploy && typeof deploy.overlayDistDir === 'string'),
     overlayDistDir:

@@ -16,6 +16,8 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-deck-brand',
   'adastra-cinema-ribbon',
   'adastra-empty-hero',
+  'adastra-home-clearance',
+  'adastra-home-cli',
   'adastra-phase-wave',
   'adastra-splash-root',
   'adastra-login-hud-host',
@@ -55,6 +57,7 @@ function isOwnNode(node: Node | null): boolean {
 }
 
 function isRelevantMutation(record: MutationRecord): boolean {
+  if (record.attributeName === 'data-ag-cs-home-sheet') return true;
   if (isOwnNode(record.target)) return false;
   if (record.type === 'attributes' && record.attributeName && IGNORED_ATTR_PREFIX_RX.test(record.attributeName)) {
     return false;
@@ -260,7 +263,7 @@ export class HostDomObserver {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-selected', 'aria-selected', 'data-testid'],
+      attributeFilter: ['data-selected', 'aria-selected', 'data-testid', 'data-ag-cs-home-sheet', 'data-has-browser-hole', 'data-has-drawer-browser-hole'],
     });
   }
 

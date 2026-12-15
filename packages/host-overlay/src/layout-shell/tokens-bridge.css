@@ -194,9 +194,30 @@ html[data-astra-engine="on"] body::before {
 }
 
 /* Antigravity 2.40 shell surfaces yield to the translucent stage unless a browser hole or Prism wallpaper owns the canvas. */
-html[data-astra-engine="on"]:not([data-ag-prism-wallpaper="on"]) :is(.agy-shell, .agy-sheet, .agy-inset-shell, .agy-home, [data-tiling-pane] > div.flex-1, .agy-sheet[data-sheet-inset] [data-main-content-body], [data-ag-cs-conv-seat="1"]):not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
+html[data-astra-engine="on"]:not([data-ag-prism-wallpaper="on"]) :is(.agy-shell, [data-ag-cs-conv-seat="1"]):not(
+  [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"]),
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"],
+      [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
+) {
   background: transparent !important;
-  background-color: transparent !important;
+}
+
+html[data-astra-engine="on"]:not([data-ag-prism-wallpaper="on"]) :is(
+  .agy-sheet, .agy-sheet[data-sheet-inset], .agy-inset-shell, .agy-home,
+  [data-tiling-pane] > div.flex-1, [data-main-content-body]
+):not(
+  [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"]),
+  :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"],
+      [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
 }
 
 /* Antigravity's native browser is a WebContentsView below this document. Its

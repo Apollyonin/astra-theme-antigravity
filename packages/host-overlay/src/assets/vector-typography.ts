@@ -9,7 +9,7 @@ export const RHINE_CORNER_WORDMARK_SVG =
   '<svg class="rh-corner-svg" viewBox="0 0 336 74" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
   '<path d="M2 14 V2 H16 M334 14 V2 H320 M2 60 V72 H16" stroke="var(--rh-wire)" stroke-width="1.2"/>' +
   '<line x1="8" y1="7" x2="8" y2="67" stroke="var(--rh-accent)" stroke-width="1.5" stroke-opacity="0.72"/>' +
-  '<text x="16" y="25" fill="currentColor" font-family="var(--astra-font-display)" font-size="17" font-weight="700" letter-spacing="1.8">ANTIGRAVITY</text>' +
+  '<text x="16" y="25" fill="currentColor" font-family="var(--astra-font-display)" font-size="17" font-weight="700" letter-spacing="1.8">RHINE OS</text>' +
   '<text x="164" y="25" fill="var(--rh-accent)" font-family="var(--astra-font-mono)" font-size="13" font-weight="700">//</text>' +
   '<text x="184" y="25" fill="currentColor" font-family="var(--astra-font-display)" font-size="15" font-weight="700" letter-spacing="1.8">RHINE OS</text>' +
   '<text x="16" y="43" fill="var(--rh-muted)" font-family="var(--astra-font-mono)" font-size="9" font-weight="500" letter-spacing="1.7">SYNTHESIZE INTELLIGENCE · AD ASTRA</text>' +
@@ -103,7 +103,7 @@ export const SYSTEM_READ_RETICLE_SVG =
     '<line x1="27.5" y1="12" x2="32.5" y2="12" stroke-width="1.5"/>' +
   '</g>' +
   /* Integrated 读取 // SYSTEM READ vector badge */
-  '<path d="M44 246 H236 L242 252 V272 L236 278 H44 L38 272 V252 Z" fill="var(--rh-bg)" fill-opacity="0.92" stroke="var(--rh-wire)" stroke-width="1.2"/>' +
+  '<path d="M44 246 H236 L242 252 V272 L236 278 H44 L38 272 V252 Z" fill="none" stroke="var(--rh-wire)" stroke-width="1.2"/>' +
   '<rect x="48" y="255" width="3" height="14" fill="var(--rh-accent)"/>' +
   '<rect x="53" y="255" width="3" height="14" fill="var(--rh-ochre)"/>' +
   '<rect x="58" y="255" width="3" height="14" fill="var(--rh-teal)"/>' +
@@ -120,10 +120,10 @@ export const WELCOME_LOCKUP_SVG =
   '<rect x="100" y="74" width="10" height="3" fill="var(--rh-ochre)"/>' +
   '<rect x="450" y="74" width="10" height="3" fill="var(--rh-ochre)"/>' +
   '<rect x="464" y="74" width="10" height="3" fill="var(--rh-teal)"/>' +
-  /* Inverted ANTIGRAVITY chamfered geometric plate */
+  /* Inverted RHINE OS chamfered geometric plate */
   '<path d="M132 54 H428 L436 62 V90 L428 98 H132 L124 90 V62 Z" fill="var(--rh-inv-bg)"/>' +
   '<path d="M136 58 H424" stroke="var(--rh-inv-ink)" stroke-opacity="0.22" stroke-width="1"/>' +
-  '<text x="280" y="84" text-anchor="middle" fill="var(--rh-inv-ink)" font-family="var(--astra-font-display)" font-size="23" font-weight="700" letter-spacing="6.5">ANTIGRAVITY</text>' +
+  '<text x="280" y="84" text-anchor="middle" fill="var(--rh-inv-ink)" font-family="var(--astra-font-display)" font-size="23" font-weight="700" letter-spacing="6.5">RHINE OS</text>' +
   /* Rhine Lab infinity (+/-) center emblem with datum rails */
   '<line x1="92" y1="139" x2="226" y2="139" stroke="var(--rh-wire)" stroke-width="1"/>' +
   '<circle cx="92" cy="139" r="2.2" fill="var(--rh-accent)"/>' +
