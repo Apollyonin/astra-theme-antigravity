@@ -160,6 +160,7 @@ export const TypographyDeck = memo(function TypographyDeck({
           </div>
           <button
             type="button"
+            aria-label={t.hudBespokeLabel}
             aria-pressed={cfg.hudBespoke}
             className={`pill-toggle ${cfg.hudBespoke ? 'on' : ''}`}
             disabled={saving}
@@ -176,6 +177,7 @@ export const TypographyDeck = memo(function TypographyDeck({
           </div>
           <button
             type="button"
+            aria-label={t.ceremonialSerifLabel}
             aria-pressed={Boolean(cfg.ceremonialSerif)}
             className={`pill-toggle ${cfg.ceremonialSerif ? 'on' : ''}`}
             disabled={saving}

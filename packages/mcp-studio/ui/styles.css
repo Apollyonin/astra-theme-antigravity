@@ -1154,6 +1154,16 @@ body,
   }
 }
 
+.studio-shell :is(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+.studio-shell select option {
+  background-color: var(--astra-side-elev);
+  color: var(--astra-ink);
+}
+.studio-shell .pill-toggle:not(:disabled):hover { border-color: var(--astra-ink-2); }
+
 .studio-shell button:focus-visible,
 .studio-shell input:focus-visible,
 .studio-shell select:focus-visible,

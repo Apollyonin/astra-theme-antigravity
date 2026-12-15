@@ -145,15 +145,7 @@ def build_version_rules(ver: str) -> list[tuple[str, list[tuple[str, str]]]]:
         ),
         (
             "packages/mcp-studio/ui/hooks/useFlightControl.ts",
-            [
-                (rf"(studioVersion\s*:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
-                (rf"(name:\s*'Ad Astra Studio',\s*version:\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
-                (rf"(status\.studioVersion \|\|\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>"),
-            ],
-        ),
-        (
-            "packages/mcp-studio/ui/components/TelemetryFooter.tsx",
-            [(rf"(status\.studioVersion \|\|\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>")],
+            [(rf"(STUDIO_UI_VERSION\s*=\s*'){VER_PAT}(')", rf"\g<1>{ver}\g<2>")],
         ),
         (
             "packages/playground/index.html",

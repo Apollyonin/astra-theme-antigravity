@@ -144,6 +144,9 @@ class AdAstraRuntime {
 
   public dispose(): void {
     this.domObserver.stop();
+    this.eventAbort?.abort();
+    this.eventAbort = null;
+    dismissBootSplash(true, false);
     this.canvasFx.stop();
     this.scheduleWatcher.stop();
     clearCrtTransition();
@@ -184,10 +187,7 @@ class AdAstraRuntime {
       window.clearTimeout(this.deckHydrationTimer);
       this.deckHydrationTimer = 0;
     }
-    if (this.eventAbort) {
-      this.eventAbort.abort();
-      this.eventAbort = null;
-    }
+
     this.eventsBound = false;
   }
 
@@ -205,8 +205,9 @@ class AdAstraRuntime {
       });
     }
 
-    const sweepDelay = willBoot ? 6100 : 800;
-    this.hydrationTimer = window.setTimeout(() => {
+    const sweep = () => {
+      window.removeEventListener('adastra-splash-ended', sweep);
+      window.clearTimeout(this.hydrationTimer);
       this.hydrationTimer = 0;
       safeRun('postHydrationSweep', () => {
         const current = this.store.getConfig();
@@ -221,7 +222,10 @@ class AdAstraRuntime {
         tagHostModules(current.enabled);
         this.syncVintageDecksState(current.enabled, this.resolveStreamingState(), preset);
       });
-    }, sweepDelay);
+    };
+    const booting = document.documentElement.classList.contains('adastra-booting');
+    this.hydrationTimer = window.setTimeout(sweep, booting ? 6100 : 800);
+    if (booting) window.addEventListener('adastra-splash-ended', sweep, { once: true, signal: this.eventAbort?.signal });
     this.deckHydrationTimer = window.setTimeout(() => {
       this.deckHydrationTimer = 0;
       safeRun('deckHydrationRecheck', () => {
@@ -477,7 +481,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.2.1.3',
+      version: '1.2.1.4',
       brand: 'Ad Astra',
       enable: () => {
         this.store.patchLocal({ enabled: true });
@@ -542,7 +546,7 @@ class AdAstraRuntime {
         }
         playBootSplash(this.store.getActivePreset(), this.store.getConfig().sound, this.store.getConfig().motion);
       },
-      dismissBoot: () => dismissBootSplash(false, this.store.getConfig().motion),
+      dismissBoot: () => dismissBootSplash(true, this.store.getConfig().motion),
       triggerCrtTransition: (kind: CrtTransitionKind = 'chat') => {
         const cfg = this.store.getConfig();
         playCrtViewTransition(cfg.enabled, cfg.motion, kind, this.store.getActivePreset());
@@ -647,7 +651,7 @@ class AdAstraRuntime {
         }
         if (e.key === 'Escape' && document.getElementById('adastra-splash-root')) {
           e.preventDefault();
-          dismissBootSplash(false, this.store.getConfig().motion);
+          dismissBootSplash(true, this.store.getConfig().motion);
           return;
         }
         if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {

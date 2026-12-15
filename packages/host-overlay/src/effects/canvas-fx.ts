@@ -225,6 +225,7 @@ export class CanvasFxController {
   private sleeping = false;
   private windowFocused = true;
   private lowPowerStatic = false;
+  private staticPreset: PhaseId | null = null;
   private lastActivityTs = performance.now();
   private pauseUntilTs = 0;
   private mouseX = 0;
@@ -326,6 +327,7 @@ export class CanvasFxController {
     this.running = false;
     this.sleeping = false;
     this.lowPowerStatic = false;
+    this.staticPreset = null;
     this.getPresetFn = null;
     if (this.timerId) {
       window.clearTimeout(this.timerId);
@@ -364,6 +366,7 @@ export class CanvasFxController {
     // If already running on the same canvas, just update mode & trigger an immediate wake/render
     if (this.running && this.canvas === c) {
       this.getPresetFn = getPreset;
+      if (isStaticMode && this.lowPowerStatic && this.staticPreset === getPreset().id) return;
       this.lowPowerStatic = isStaticMode;
       this.lastActivityTs = performance.now();
       if (isStaticMode) {
@@ -523,6 +526,7 @@ export class CanvasFxController {
       this.scheduleNext();
       return;
     }
+    if (document.documentElement.getAttribute('data-astra-streaming') === '1') this.lastActivityTs = now;
     if (now - this.lastActivityTs > IDLE_SLEEP_MS) {
       this.sleeping = true;
       return;
@@ -534,7 +538,8 @@ export class CanvasFxController {
 
   private renderOnce(preset: PhasePreset, snapPalette: boolean): void {
     if (!this.canvas) return;
-    const now = performance.now();
+    this.staticPreset = this.lowPowerStatic ? preset.id : null;
+    const now = this.lowPowerStatic ? 0 : performance.now();
     const target = PRESET_SHADERS[preset.id] ?? PRESET_SHADERS.lunar;
 
     if (snapPalette || !this.paletteInitialized) {
@@ -560,6 +565,10 @@ export class CanvasFxController {
     const isStreaming = document.documentElement?.hasAttribute('data-astra-streaming') ? 1.75 : 1.0;
     this.streamSmooth += (isStreaming - this.streamSmooth) * 0.1;
 
+    if (this.lowPowerStatic) {
+      this.smoothX = this.smoothY = 0;
+      this.streamSmooth = 1;
+    }
     if (this.ctx2d) {
       this.renderFallback2D(now * 0.001, preset.id);
     } else if (this.gl && this.program && this.locs && !this.contextLost) {
@@ -681,6 +690,60 @@ export class CanvasFxController {
     }
     ctx.stroke();
 
+    // Engraved inserts share the azimuth origin and leave the host surface transparent.
+    ctx.save();
+    ctx.lineWidth = 1;
+    if (presetId === 'lunar' || presetId === 'rhine') {
+      const pitch = colR / (presetId === 'rhine' ? 8 : 5);
+      ctx.beginPath();
+      ctx.arc(0, 0, colR * .92, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.beginPath();
+      for (let i = -8; i <= 8; i++) {
+        ctx.moveTo(i * pitch, -colR);
+        ctx.lineTo(i * pitch, colR);
+        ctx.moveTo(-colR, i * pitch);
+        ctx.lineTo(colR, i * pitch);
+      }
+      ctx.setLineDash(presetId === 'lunar' ? [2, 5] : [9, 3]);
+      ctx.stroke();
+    } else if (presetId === 'stasis') {
+      ctx.strokeStyle = secondary;
+      for (let i = 0; i < 3; i++) {
+        ctx.lineWidth = i === 1 ? 3 : 1;
+        ctx.beginPath();
+        for (let j = 0; j < 6; j++) {
+          const angle = j * Math.PI / 3 + i * .15;
+          const radius = colR * (.42 + .09 * i);
+          ctx.moveTo(radius * Math.cos(angle), radius * Math.sin(angle));
+          ctx.arc(0, 0, radius, angle, angle + .94);
+        }
+        ctx.stroke();
+      }
+    } else if (presetId === 'starfield') {
+      ctx.strokeStyle = 'rgba(235,185,99,.52)';
+      ctx.rotate(-.29);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(w * .30, 0);
+      ctx.lineTo(w * .30 - 8, -4);
+      ctx.moveTo(w * .30, 0);
+      ctx.lineTo(w * .30 - 8, 4);
+      ctx.stroke();
+    } else {
+      // Seven luminance steps and inverse registration strip for the 525i plate.
+      const step = Math.max(5, Math.round(colR / 9));
+      ctx.translate(-3.5 * step, -colR * .72);
+      ctx.fillStyle = ink;
+      for (let i = 0; i < 7; i++) {
+        ctx.globalAlpha = 1 - i / 8;
+        ctx.fillRect(i * step, 0, step - 1, step * 1.4);
+        ctx.globalAlpha = (i + 1) / 8;
+        ctx.fillRect(i * step, step * 1.4 + 2, step - 1, 3);
+      }
+    }
+    ctx.restore();
+
     // 4. Dual inclined orbital trajectories + phosphor wake arcs + moving telemetry relay pips
     ctx.rotate(-0.18);
     for (let i = 0; i < 2; i += 1) {
@@ -704,7 +767,7 @@ export class CanvasFxController {
       ctx.globalAlpha = isDark ? 0.65 : 0.48;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, a - (i ? -0.35 : 0.35), a);
+      ctx.ellipse(0, 0, rx, ry, 0, a - (i ? -0.35 : 0.35), a, i === 1);
       ctx.stroke();
 
       const px = Math.cos(a) * rx;
@@ -727,7 +790,7 @@ export class CanvasFxController {
       for (let i = 0; i < count; i += 1) {
         const sx = (((i * 197 + 43) % 1000) / 1000) * w + pxOff * (0.3 + (i % 3) * 0.25);
         const sy = (((i * 311 + 89) % 1000) / 1000) * h + pyOff * (0.3 + (i % 3) * 0.25);
-        const tw = 0.45 + 0.55 * Math.sin(sec * (0.9 + (i % 4) * 0.35) + i * 1.7);
+        const tw = 0.55 + 0.45 * Math.sin(sec * (0.9 + (i % 4) * 0.35) + i * 1.7);
         ctx.fillStyle = rgbStr(i % 4 === 0 ? this.curAccent : this.curMote, (isDark ? 0.48 : 0.22) * tw);
         ctx.fillRect(sx, sy, i % 5 === 0 ? 2 : 1.3, i % 5 === 0 ? 2 : 1.3);
       }
@@ -755,7 +818,12 @@ export class CanvasFxController {
     // 6. Crisp resolved monospace instrument callouts (no CSS var() inside Canvas ctx.font!)
     ctx.font = '600 10px "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace';
     ctx.fillStyle = ink;
-    ctx.fillText('APOGEE SYNC // INC 51.6°', Math.min(w - 180, cx + w * 0.18), Math.max(42, cy - h * 0.16));
+    const legend = {
+      lunar: 'SELENE // SURVEY GRID', rhine: 'RHINE // DATUM 08',
+      starfield: 'APOGEE SYNC // INC 51.6°', stasis: 'CORE // CONTAINMENT',
+      monochrome: 'SMPTE // 525i · LUMA', cathode: '525i // PHOSPHOR SYNC',
+    }[presetId];
+    ctx.fillText(legend, Math.min(w - 180, cx + w * 0.18), Math.max(42, cy - h * 0.16));
     ctx.fillText('RHINE LAB · TRM-01 // ORBITAL PLATE', Math.max(24, cx - w * 0.30), Math.min(h - 46, cy + h * 0.22));
     ctx.fillText(`SEC-04  ·  359°N  ·  ALT 408.2 KM  ·  ${presetId.toUpperCase()}`, 26, h - 22);
     ctx.globalAlpha = 1;

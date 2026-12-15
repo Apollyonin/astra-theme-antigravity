@@ -80,6 +80,7 @@ export const MedallionRow = memo(function MedallionRow({
         <button
           type="button"
           id="studio-low-power-toggle"
+          aria-label={t.lowPowerTitle}
           aria-pressed={isLowPower}
           className={`pill-toggle ${isLowPower ? 'on' : ''}`}
           disabled={saving}

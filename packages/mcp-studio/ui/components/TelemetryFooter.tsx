@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import type { UpdateChannel } from '@ad-astra/design-tokens';
-import type { InstallUpdateResult, RuntimeStatus, UpdateCheckResult } from '../hooks/useFlightControl';
+import { STUDIO_UI_VERSION, type InstallUpdateResult, type RuntimeStatus, type UpdateCheckResult } from '../hooks/useFlightControl';
 import type { StudioStrings } from '../i18n/translations';
 
 export interface TelemetryFooterProps {
@@ -57,7 +57,7 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
   const [creditsOpen, setCreditsOpen] = useState(false);
-  const studioVer = status.studioVersion || '1.2.1.3';
+  const studioVer = status.studioVersion || STUDIO_UI_VERSION;
   const resultChannel = updateResult?.channel ?? updateChannel;
   const chLabel = resultChannel === 'beta' ? t.updateChannelBeta : t.updateChannelStable;
   const versionBadge = updateResult?.releaseTag || (updateResult ? `v${updateResult.latestVersion}` : '');

@@ -25,10 +25,15 @@
   animation: adastraBeaconPulse 4.6s ease-in-out infinite alternate;
 }
 
+html[data-astra-engine="on"] {
+  --astra-fastener: radial-gradient(circle, var(--astra-ink-3) 0 1px, var(--astra-bg) 1px 2px, var(--astra-line) 2px 2.8px, transparent 3px);
+}
+
 /* 2. CRT Monitor & Archive Drive Frame Decor (Zero extra DOM nodes, no position override) */
 html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
   background-color: var(--astra-bg) !important;
   background-image:
+    var(--astra-fastener), var(--astra-fastener),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-teal), var(--astra-teal)),
@@ -38,8 +43,9 @@ html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(90deg, transparent, var(--astra-line) 20%, var(--astra-line) 80%, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23181a1f' fill-opacity='0.30'%3ECRT-01 // AD ASTRA · 1.2.1.3%3C/text%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23181a1f' fill-opacity='0.30'%3ECRT-01 // AD ASTRA · 1.2.1.4%3C/text%3E%3C/svg%3E") !important;
   background-size:
+    6px 6px, 6px 6px,
     16px 1.5px, 1.5px 16px,
     16px 1.5px, 1.5px 16px,
     16px 1.5px, 1.5px 16px,
@@ -47,6 +53,7 @@ html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
     60% 1px,
     168px 14px !important;
   background-position:
+    left 15px top 15px, right 15px top 15px,
     left 10px top 10px, left 10px top 10px,
     right 10px top 10px, right 10px top 10px,
     left 10px bottom 10px, left 10px bottom 10px,
@@ -58,6 +65,7 @@ html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
 
 html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-module="crt-monitor"] {
   background-image:
+    var(--astra-fastener), var(--astra-fastener),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-teal), var(--astra-teal)),
@@ -67,12 +75,13 @@ html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-module="crt-monito
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(90deg, transparent, var(--astra-line) 20%, var(--astra-line) 80%, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23f4f2ea' fill-opacity='0.28'%3ECRT-01 // AD ASTRA · 1.2.1.3%3C/text%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23f4f2ea' fill-opacity='0.28'%3ECRT-01 // AD ASTRA · 1.2.1.4%3C/text%3E%3C/svg%3E") !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="archive-drive"] {
   background-color: var(--astra-side) !important;
   background-image:
+    var(--astra-fastener), var(--astra-fastener),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
@@ -83,12 +92,14 @@ html[data-astra-engine="on"] [data-astra-module="archive-drive"] {
     linear-gradient(var(--astra-side-border), var(--astra-side-border)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='14' viewBox='0 0 144 14'%3E%3Ctext x='142' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23181a1f' fill-opacity='0.28'%3EARC-01 // DRIVE · SYNC%3C/text%3E%3C/svg%3E") !important;
   background-size:
+    6px 6px, 6px 6px,
     12px 1.5px, 1.5px 12px,
     12px 1.5px, 1.5px 12px,
     12px 1.5px, 1.5px 12px,
     12px 1.5px, 1.5px 12px,
     144px 14px !important;
   background-position:
+    left 15px top 15px, right 15px top 15px,
     left 8px top 8px, left 8px top 8px,
     right 8px top 8px, right 8px top 8px,
     left 8px bottom 8px, left 8px bottom 8px,
@@ -99,6 +110,7 @@ html[data-astra-engine="on"] [data-astra-module="archive-drive"] {
 
 html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-module="archive-drive"] {
   background-image:
+    var(--astra-fastener), var(--astra-fastener),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-accent), var(--astra-accent)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
@@ -342,7 +354,7 @@ html[data-astra-engine="on"]
     [data-astra-module="crt-monitor"],
     [data-astra-module="aux-bay"],
     [data-astra-module="aux-bezel"]
-  ):is([data-has-browser-hole="true"], :has([data-browser-hole]:not([data-browser-hole="false"]))) {
+  ):is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], :has([data-browser-hole]:not([data-browser-hole="false"]))) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;

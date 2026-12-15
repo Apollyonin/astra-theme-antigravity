@@ -147,21 +147,24 @@ export function hasBootedInSession(): boolean {
 export function dismissBootSplash(immediate: boolean, motion: boolean): void {
   clearBootTimers();
   runActiveCleanup();
-  document.documentElement.classList.remove('adastra-booting');
   const root = document.getElementById('adastra-splash-root');
-  if (!root) return;
-  if (immediate || isPrefersReducedMotion()) {
-    root.remove();
+  const release = () => {
+    root?.remove();
+    document.documentElement.classList.remove('adastra-booting');
+    if (root) window.dispatchEvent(new Event('adastra-splash-ended'));
+  };
+  if (!root || immediate || !motion || isPrefersReducedMotion() || root.classList.contains('adastra-exiting')) {
+    if (enterTimer) window.clearTimeout(enterTimer);
+    enterTimer = 0;
+    document.documentElement.classList.remove('adastra-entering');
+    release();
     return;
   }
-  if (root.classList.contains('adastra-exiting')) return;
   root.classList.add('adastra-exiting');
-  triggerStaggeredReveal(motion);
-  bootTimers.push(
-    window.setTimeout(() => {
-      root.remove();
-    }, 480)
-  );
+  bootTimers.push(window.setTimeout(() => {
+    release();
+    triggerStaggeredReveal(motion);
+  }, 480));
 }
 
 export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motion: boolean): void {
@@ -268,32 +271,35 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
   let finished = false;
   const startTs = performance.now();
 
-  const finish = () => {
+  const finish = (skip = false) => {
     if (finished) return;
     finished = true;
-    dismissBootSplash(false, motion);
+    dismissBootSplash(skip, motion);
   };
 
   const onResize = () => resize();
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') finish();
+    if (e.key === 'Escape') finish(true);
   };
   const onRootClick = () => {
-    if (performance.now() - startTs > 350) finish();
+    if (performance.now() - startTs > 350) finish(true);
   };
 
   window.addEventListener('resize', onResize, { passive: true });
   window.addEventListener('keydown', onKeyDown);
   root.addEventListener('click', onRootClick);
-  root.querySelector('.adastra-sp-skip')?.addEventListener('click', (e) => {
+  const skipButton = root.querySelector('.adastra-sp-skip');
+  const onSkip = (e: Event) => {
     e.stopPropagation();
-    finish();
-  });
+    finish(true);
+  };
+  skipButton?.addEventListener('click', onSkip);
 
   activeCleanup = () => {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('keydown', onKeyDown);
     root.removeEventListener('click', onRootClick);
+    skipButton?.removeEventListener('click', onSkip);
   };
 
   // Deterministic depth-layered dust & orbital bokeh particles
