@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
 import { Script } from 'node:vm';
 import { findInstalledInstallDir, getAdAstraHome } from './runtime-paths.js';
 
@@ -146,7 +147,7 @@ function atomic(file: string, data: Buffer | object) {
 
 function paths(home: string) {
   const stage = path.join(home, 'staged');
-  return { home, stage, candidate: path.join(stage, 'app.asar.patched'), pending: path.join(stage, 'pending.json'),
+  return { home, stage, swapLock: path.join(stage, 'swap.lock'), candidate: path.join(stage, 'app.asar.patched'), pending: path.join(stage, 'pending.json'),
     state: path.join(home, 'state.json'), lock: path.join(home, 'patch.lock') };
 }
 type Paths = ReturnType<typeof paths>;
@@ -212,10 +213,88 @@ function clearStage(p: Paths) {
   fs.rmSync(p.candidate, { force: true });
 }
 
-export async function runPendingSwap() {
-  const p = paths(getAdAstraHome());
-  const swapLock = path.join(p.stage, 'swap.lock');
-  if (!lock(swapLock)) return;
+type InjectOptions = { installDir?: string; homeDir?: string; force?: boolean };
+
+export function parseSwapArgs(args: string[]) {
+  const { values } = parseArgs({ args, options: {
+    'ad-astra-swap': { type: 'boolean' }, home: { type: 'string' }, install: { type: 'string' },
+  } });
+  check(values['ad-astra-swap'], 'Missing swap flag');
+  return { homeDir: values.home, installDir: values.install };
+}
+
+function logSwap(p: Paths, message: string, reset = false) {
+  try {
+    const file = path.join(p.stage, 'swap.log');
+    const line = new Date().toISOString() + ' ' + message.slice(0, 512) + '\n';
+    if (reset || !fs.existsSync(file) || fs.statSync(file).size > 32768) fs.writeFileSync(file, line);
+    else fs.appendFileSync(file, line);
+  } catch { /* Diagnostics must never block a verified swap. */ }
+}
+
+const staged: Status = {
+  state: 'staged_pending_restart',
+  message: 'Verified patch staged. Close Antigravity to apply automatically, then reopen it.',
+};
+
+function launchSwap(p: Paths, install: string): Status {
+  const args = [fileURLToPath(import.meta.url), '--ad-astra-swap', '--home', p.home, '--install', install];
+  logSwap(p, 'poll=locked, launching swapper', true);
+  if (process.platform === 'win32') {
+    // Pass paths as data, never interpolate them into PowerShell source. WMI does
+    // not inherit our environment, so both resolved directories travel in argv.
+    const command = [process.execPath, ...args].map(arg => '"' + arg.replace(/(\\+)$/, '$1$1') + '"').join(' ');
+    const script = [
+      "$ErrorActionPreference = 'Stop'",
+      '$startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }',
+      '$result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $env:AD_ASTRA_SWAP_COMMAND; ProcessStartupInformation = $startup }',
+      'if ($result.ReturnValue -ne 0 -or !$result.ProcessId) { throw $result.ReturnValue }',
+      '$result.ProcessId',
+    ].join('; ');
+    const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', script], {
+      windowsHide: true, encoding: 'utf8', timeout: 10000,
+      env: { ...process.env, AD_ASTRA_SWAP_COMMAND: command },
+    });
+    if (result.status === 0 && Number(result.stdout.trim()) > 0) {
+      logSwap(p, 'launch=wmi pid=' + result.stdout.trim());
+      return staged;
+    }
+    logSwap(p, 'wmi failed: ' + (result.error || result.stderr || result.status));
+  }
+  const child = spawn(process.execPath, args, { windowsHide: true, detached: true, stdio: 'ignore' });
+  child.once('error', err => {
+    logSwap(p, 'spawn error: ' + err.message);
+    status = { state: 'error', message: err.message };
+  });
+  child.unref();
+  logSwap(p, 'launch=spawn pid=' + child.pid);
+  check(child.pid, 'Could not start swapper');
+  return staged;
+}
+
+function matchingPending(p: Paths, target: string, digest?: string): Pending | undefined {
+  if (!fs.existsSync(p.pending)) return;
+  try {
+    const job: Pending = JSON.parse(fs.readFileSync(p.pending, 'utf8'));
+    if (job.asarPath === target && job.expectedOriginalSha256 === (digest ?? fileHash(target)) &&
+        job.patchedSha256 === fileHash(p.candidate) && job.baselineSha256 === fileHash(job.baselinePath)) return job;
+  } catch { /* Incomplete or stale staging is not a usable patch. */ }
+}
+
+export function runtimeInjectStatus(home: string, install: string | null, patched: boolean): Status {
+  if (install && matchingPending(paths(home), path.join(install, 'resources', 'app.asar'))) return { ...staged };
+  if (status.state === 'staged_pending_restart') {
+    return patched ? { state: 'patched', message: 'Mount installed' } : { state: 'skipped', message: 'No matching staged patch' };
+  }
+  return getAutoInjectStatus();
+}
+
+export async function runPendingSwap(options: InjectOptions = {}) {
+  const p = paths(path.resolve(options.homeDir || getAdAstraHome()));
+  const install = options.installDir ? path.resolve(options.installDir) : findInstalledInstallDir();
+  if (!lock(p.swapLock)) return;
+  logSwap(p, 'worker pid=' + process.pid);
+  let polls = 0;
   let tmp = '';
   let preparedHash = '';
   try {
@@ -224,11 +303,11 @@ export async function runPendingSwap() {
       await delay(2000);
       if (!lock(p.lock)) continue;
       try {
-        if (!fs.existsSync(p.pending)) return;
+        if (!fs.existsSync(p.pending)) { logSwap(p, 'finished: no pending job'); return; }
         const job: Pending = JSON.parse(fs.readFileSync(p.pending, 'utf8'));
-        const install = findInstalledInstallDir();
         check(install && path.join(install, 'resources', 'app.asar') === job.asarPath, 'Install path changed');
         if (fileHash(job.asarPath) !== job.expectedOriginalSha256) {
+          logSwap(p, 'finished: target changed');
           clearStage(p);
           return;
         }
@@ -238,27 +317,48 @@ export async function runPendingSwap() {
           preparedHash = job.patchedSha256;
         }
         if (apply(p, job, tmp)) {
+          logSwap(p, 'finished: verified swap applied');
           clearStage(p);
           return;
         }
       } catch (err) {
         if (!locked(err)) throw err;
       } finally { fs.unlinkSync(p.lock); }
+      if (polls++ % 30 === 0) logSwap(p, 'poll=locked attempt=' + polls);
     }
+    logSwap(p, 'timeout waiting for unlock');
+  } catch (err) {
+    logSwap(p, 'error: ' + err);
+    throw err;
   } finally {
-    fs.unlinkSync(swapLock);
+    fs.unlinkSync(p.swapLock);
     if (tmp) fs.rmSync(tmp, { force: true });
   }
 }
 
-function inject(install: string, p: Paths): Status {
+const applied: Status = { state: 'applied_now', message: 'Verified mount installed. Restart Antigravity to activate.' };
+
+function inject(install: string, p: Paths, force = false): Status {
   const resources = path.join(install, 'resources');
   const asarPath = path.join(resources, 'app.asar');
   const raw = fs.readFileSync(asarPath);
   const expectedOriginalSha256 = hash(raw);
+  const pending = matchingPending(p, asarPath, expectedOriginalSha256);
+  // The patch lock serializes recovery with the worker's apply step.
+  if (pending && !force) {
+    if (!lock(p.swapLock)) return staged;
+    fs.unlinkSync(p.swapLock);
+    const tmp = prepare(pending, fs.readFileSync(p.candidate));
+    try {
+      if (!apply(p, pending, tmp)) return launchSwap(p, install);
+      logSwap(p, 'finished: recovered staged patch', true);
+      clearStage(p);
+      return applied;
+    } finally { fs.rmSync(tmp, { force: true }); }
+  }
   let source = verifyAsar(raw, resources);
   const mounted = source.entries.get(MAIN)?.blob;
-  if (source.utils.includes(SNIPPET) && mounted?.includes('EXTERNAL_MAIN_FILE')) {
+  if (!force && source.utils.includes(SNIPPET) && mounted?.includes('EXTERNAL_MAIN_FILE')) {
     return { state: 'patched', message: 'External mount already installed' };
   }
   const shell = path.join(install, 'version');
@@ -273,7 +373,7 @@ function inject(install: string, p: Paths): Status {
   const main = fs.existsSync(external) ? fs.readFileSync(external) : STUB;
   if (mounted || /astra-engine-attach-v1|agy-theme-attach-v2/.test(source.utils)) {
     // Upgrade an old mount only from its recorded pristine archive.
-    if (main === STUB) return { state: 'skipped', message: 'Waiting for external mount assets' };
+    if (!force && main === STUB) return { state: 'skipped', message: 'Waiting for external mount assets' };
     const state = JSON.parse(fs.readFileSync(p.state, 'utf8'));
     check(state.version === version && state.patched_sha256 === expectedOriginalSha256, 'Unrecognized previous patch');
     baselinePath = state.baseline_path;
@@ -292,30 +392,26 @@ function inject(install: string, p: Paths): Status {
   try {
     if (apply(p, job, tmp)) {
       clearStage(p);
-      return { state: 'applied_now', message: 'Verified mount installed. Restart Antigravity to activate.' };
+      return applied;
     }
   } finally { fs.rmSync(tmp, { force: true }); }
   fs.mkdirSync(p.stage, { recursive: true });
   atomic(p.candidate, bytes);
   check(fileHash(p.candidate) === job.patchedSha256, 'Staged digest mismatch');
   atomic(p.pending, job);
-  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--ad-astra-swap'], {
-    windowsHide: true, detached: true, stdio: 'ignore',
-    env: { ...process.env, AD_ASTRA_HOME: p.home, ANTIGRAVITY_INSTALL_DIR: install },
-  });
-  child.once('error', err => { status = { state: 'error', message: err.message }; });
-  child.unref();
-  return { state: 'staged_pending_restart', message: 'Verified mount staged. Close Antigravity to finish.' };
+  if (!lock(p.swapLock)) return staged;
+  fs.unlinkSync(p.swapLock);
+  return launchSwap(p, install);
 }
 
-export function ensureAutoInjectOnStartup(options: { installDir?: string; homeDir?: string } = {}): Status {
+export function ensureAutoInjectOnStartup(options: InjectOptions = {}): Status {
   try {
     const install = options.installDir || findInstalledInstallDir();
     if (!install) return status = { state: 'skipped', message: 'Antigravity installation not found' };
     const p = paths(path.resolve(options.homeDir || getAdAstraHome()));
     fs.mkdirSync(p.home, { recursive: true });
     if (!lock(p.lock)) return status = { state: 'skipped', message: 'Patch already in progress' };
-    try { status = inject(path.resolve(install), p); }
+    try { status = inject(path.resolve(install), p, options.force); }
     finally { fs.unlinkSync(p.lock); }
   } catch (error) {
     status = { state: 'error', message: String(error) };

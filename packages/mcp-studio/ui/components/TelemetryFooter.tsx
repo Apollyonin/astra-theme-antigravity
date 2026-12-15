@@ -110,7 +110,8 @@ export const TelemetryFooter = memo(function TelemetryFooter({
               {t.overlayAssetsLabel}: {status.deploySynced ? t.assetsSynced : t.assetsPending}
             </span>
             <span className="telemetry-asar">
-              {t.asarLabel}: {status.asarPatched ? t.asarPatched : t.asarUnpatched}
+              {t.asarLabel}: {status.autoInjectState === 'staged_pending_restart'
+                ? t.asarStaged : status.asarPatched ? t.asarPatched : t.asarUnpatched}
             </span>
           </div>
           <div className="telemetry-path">

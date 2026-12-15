@@ -1,5 +1,5 @@
 import { getAdAstraHome, findInstalledInstallDir } from './runtime-paths.js';
-import { getAutoInjectStatus } from './auto-inject.js';
+import { runtimeInjectStatus } from './auto-inject.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -104,7 +104,8 @@ export interface CompanionPluginStatus {
 export { getAdAstraHome };
 
 export interface RuntimeStatus {
-  autoInjectStatus?: ReturnType<typeof getAutoInjectStatus>;
+  autoInjectStatus: ReturnType<typeof runtimeInjectStatus>;
+  autoInjectState: ReturnType<typeof runtimeInjectStatus>['state'];
   homeDir: string;
   configPath: string;
   deploySynced: boolean;
@@ -441,15 +442,18 @@ export function readRuntimeStatus(): RuntimeStatus {
   const deploy = readJsonSafe(path.join(homeDir, 'deploy.json'));
   const state = readJsonSafe(path.join(homeDir, 'state.json'));
   const liveAsar = inspectInstalledAsar();
+  const asarPatched = liveAsar ? liveAsar.asarPatched : Boolean(state && typeof state.patched_sha256 === 'string');
+  const autoInjectStatus = runtimeInjectStatus(homeDir, findInstalledInstallDir(), asarPatched);
 
   return {
     homeDir,
-    autoInjectStatus: getAutoInjectStatus(),
+    autoInjectStatus,
+    autoInjectState: autoInjectStatus.state,
     configPath: getConfigPath(),
     deploySynced: Boolean(deploy && typeof deploy.overlayDistDir === 'string'),
     overlayDistDir:
       deploy && typeof deploy.overlayDistDir === 'string' ? deploy.overlayDistDir : '',
-    asarPatched: liveAsar ? liveAsar.asarPatched : Boolean(state && typeof state.patched_sha256 === 'string'),
+    asarPatched,
     antigravityVersion: liveAsar
       ? liveAsar.antigravityVersion
       : state && typeof state.version === 'string'

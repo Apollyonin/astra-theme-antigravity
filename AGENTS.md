@@ -1,8 +1,8 @@
 # Ad Astra // Release, Delegation & Branch Policy
 
-## 0. Default Delegation Policy (Project Standard)
-- **Primary Implementation & Optimization Model**: Default to delegating coding, design-system, animation, and optimization work to **`gpt-6.3-astra`** (`providerInstanceId: "codex"`, `reasoningEffort: "medium"`).
-- **Sub-Agent Authorization**: **`gpt-6.3-astra`** is explicitly authorized to delegate bounded sub-tasks to **OpenCode DeepSeek** (`providerInstanceId: "opencode"`, `model: "superapi/deepseek-flash"`).
+## 0. Highest-Priority Permanent Delegation Policy (Never Delete — All Projects)
+- **Permanent Rule**: All engineering tasks are directed by the user, orchestrated by Antigravity / Gemini, and delegated to **`gpt-6.3-astra`** (`providerInstanceId: "codex"`, `reasoningEffort: "medium"`) for implementation, design-system, animation, and optimization work.
+- **Sub-Agent Authorization**: **`gpt-6.3-astra`** is permanently authorized to delegate bounded sub-tasks to **OpenCode DeepSeek** (`providerInstanceId: "opencode"`, `model: "superapi/deepseek-flash"`).
 - **Retry Policy**: On transient capacity or provider errors, retry infinitely directly on the **same existing child thread** (`t3_thread_send`) instead of spawning a new child agent, until the task completes.
 - **Release & Branch Policy** below applies automatically after build & verification pass.
 

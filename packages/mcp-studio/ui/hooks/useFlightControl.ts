@@ -25,7 +25,13 @@ export interface CompanionPluginStatus {
   recommendedMinVersion?: string;
 }
 
+export interface InjectAsarResult {
+  state: string;
+  message: string;
+}
+
 export interface RuntimeStatus {
+  autoInjectState?: string;
   homeDir: string;
   configPath: string;
   deploySynced: boolean;
@@ -110,7 +116,7 @@ export interface InstallUpdateResult {
   errorMessage?: string;
 }
 
-export const STUDIO_UI_VERSION = '1.2.1.7';
+export const STUDIO_UI_VERSION = '1.2.1.8';
 
 const DEFAULT_STATUS: RuntimeStatus = {
   homeDir: '~/.gemini/antigravity/ad-astra',
@@ -161,6 +167,8 @@ export function useFlightControl() {
   const [saving, setSaving] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [injectingAsar, setInjectingAsar] = useState(false);
+  const [injectFeedback, setInjectFeedback] = useState<InjectAsarResult | null>(null);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [installResult, setInstallResult] = useState<InstallUpdateResult | null>(null);
   const [installingDataPack, setInstallingDataPack] = useState(false);
@@ -393,6 +401,40 @@ export function useFlightControl() {
       setNotice(`ERROR: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setSaving(false);
+    }
+  }, [applySnapshot]);
+
+  const injectAsar = useCallback(async (force = false): Promise<InjectAsarResult> => {
+    const app = appRef.current;
+    setInjectingAsar(true);
+    setInjectFeedback(null);
+    try {
+      if (!app || !connectedRef.current) throw new Error(stringsRef.current.noticePreviewMode);
+      const response = await app.callServerTool({
+        name: 'ad_astra_ensure_auto_inject',
+        arguments: { force: Boolean(force) },
+      });
+      const data = response.structuredContent;
+      if (typeof data?.state !== 'string' || typeof data.message !== 'string') {
+        const first = response.content?.[0];
+        throw new Error(first?.type === 'text' ? first.text : stringsRef.current.noticeServerRestartRequired);
+      }
+      const result = { state: data.state, message: data.message };
+      setInjectFeedback(result);
+      try {
+        const snapshot = await app.callServerTool({ name: 'ad_astra_get_config', arguments: {} });
+        if (!snapshot.structuredContent) throw new Error(stringsRef.current.noticeServerRestartRequired);
+        applySnapshot(snapshot.structuredContent);
+      } catch (err) {
+        setNotice(String(err));
+      }
+      return result;
+    } catch (err) {
+      const result = { state: 'error', message: err instanceof Error ? err.message : String(err) };
+      setInjectFeedback(result);
+      return result;
+    } finally {
+      setInjectingAsar(false);
     }
   }, [applySnapshot]);
 
@@ -876,6 +918,9 @@ export function useFlightControl() {
     saving,
     checkingUpdate,
     updateResult,
+    injectingAsar,
+    injectFeedback,
+    injectAsar,
     installingUpdate,
     installResult,
     copiedRepo,

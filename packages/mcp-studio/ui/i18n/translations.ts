@@ -179,6 +179,11 @@ export interface StudioStrings {
   overlayAssetsLabel: string;
   assetsSynced: string;
   assetsPending: string;
+  injectAsar: string;
+  reinjectAsar: string;
+  injectingAsar: string;
+  asarStaged: string;
+  asarMissing: string;
   asarLabel: string;
   asarPatched: string;
   asarUnpatched: string;
@@ -436,6 +441,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     overlayAssetsLabel: '主题资源',
     assetsSynced: '已同步',
     assetsPending: '待同步',
+    injectAsar: '一键注入 ASAR',
+    reinjectAsar: '重新校验 / 注入 ASAR',
+    injectingAsar: '正在校验并注入...',
+    asarStaged: '已暂存补丁 · 关闭 Antigravity 后自动生效',
+    asarMissing: '未注入（Antigravity 更新后需重新注入）',
     asarLabel: 'ASAR 补丁',
     asarPatched: '已注入',
     asarUnpatched: '未注入',
@@ -691,6 +701,11 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     overlayAssetsLabel: 'Overlay Assets',
     assetsSynced: 'SYNCED',
     assetsPending: 'PENDING',
+    injectAsar: 'Inject ASAR',
+    reinjectAsar: 'Re-Inject ASAR',
+    injectingAsar: 'Injecting...',
+    asarStaged: 'STAGED · CLOSE TO APPLY',
+    asarMissing: 'NOT PATCHED',
     asarLabel: 'ASAR',
     asarPatched: 'PATCHED',
     asarUnpatched: 'UNPATCHED',

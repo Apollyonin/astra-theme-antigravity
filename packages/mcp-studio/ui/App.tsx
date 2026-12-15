@@ -23,6 +23,9 @@ export function App() {
     saving,
     checkingUpdate,
     updateResult,
+    injectingAsar,
+    injectFeedback,
+    injectAsar,
     installingUpdate,
     installResult,
     copiedRepo,
@@ -61,6 +64,7 @@ export function App() {
     root.style.setProperty('--astra-font-cjk', stacks.cjk);
   }, [config.typography]);
 
+  const staged = status.autoInjectState === 'staged_pending_restart';
   const prism = status.companions?.find(plugin => plugin.id === 'obsidian-prism');
   return (
     <div className="studio-shell">
@@ -117,6 +121,28 @@ export function App() {
             </div>
           </section>
         )}
+
+        <section className="asar-control" aria-label="Track A · ASAR" aria-busy={injectingAsar}>
+          <div className="asar-meta">
+            <div className="deck-kicker">TRACK A // Antigravity v{status.antigravityVersion}</div>
+            <strong className="asar-badge" data-ready={status.asarPatched && !staged}>
+              {staged ? t.asarStaged : status.asarPatched ? <>ASAR {t.asarPatched}</> : t.asarMissing}
+            </strong>
+          </div>
+          <button
+            type="button"
+            className={status.asarPatched ? 'update-action-btn' : 'update-action-btn primary'}
+            disabled={injectingAsar || installingUpdate || saving || !status.autoInjectState}
+            onClick={() => void injectAsar(status.asarPatched)}
+          >
+            {injectingAsar ? t.injectingAsar : status.asarPatched ? t.reinjectAsar : t.injectAsar}
+          </button>
+          {injectFeedback && (
+            <div role="status" className="asar-feedback" data-state={injectFeedback.state}>
+              {injectFeedback.message}
+            </div>
+          )}
+        </section>
 
         <PhaseSelectorGrid
           presets={presets}

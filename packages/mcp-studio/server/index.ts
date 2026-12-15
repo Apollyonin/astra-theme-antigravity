@@ -1,4 +1,4 @@
-import { ensureAutoInjectOnStartup, runPendingSwap } from './auto-inject.js';
+import { ensureAutoInjectOnStartup, parseSwapArgs, runPendingSwap } from './auto-inject.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -163,7 +163,9 @@ const TOOLS = [
     name: 'ad_astra_ensure_auto_inject',
     title: 'Ensure Ad Astra Mount (App Only)',
     description: 'Verify, install or stage the Ad Astra overlay mount.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    inputSchema: { type: 'object', properties: {
+      force: { type: 'boolean', description: 'Rebuild an existing mount from its verified pristine baseline.' },
+    }, additionalProperties: false },
     _meta: META_APP_ONLY,
   },
   {
@@ -337,7 +339,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 
   if (name === 'ad_astra_ensure_auto_inject') {
-    const result = ensureAutoInjectOnStartup();
+    const result = ensureAutoInjectOnStartup({ force: args.force === true });
+    if (readConfig().locale !== 'en') {
+      if (result.state === 'staged_pending_restart') result.message = '已暂存校验补丁，关闭 Antigravity 后将自动完成替换，再次打开即可生效。';
+      if (result.state === 'applied_now') result.message = '已完成无损注入，重启 Antigravity 生效。';
+      if (result.state === 'patched') result.message = '已校验 ASAR，挂载模块已安装。';
+    }
     return { content: [{ type: 'text', text: result.message }], structuredContent: result };
   }
 
@@ -393,7 +400,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 });
 
 if (process.argv[2] === '--ad-astra-swap') {
-  await runPendingSwap().catch(() => { process.exitCode = 1; });
+  await runPendingSwap(parseSwapArgs(process.argv.slice(2))).catch(() => { process.exitCode = 1; });
 } else {
   const transport = new StdioServerTransport();
   await server.connect(transport);
