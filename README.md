@@ -15,14 +15,15 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 ![Lossless ASAR + MCP Studio](https://img.shields.io/badge/Architecture-Lossless%20ASAR%20%2B%20MCP%20Studio-b85422?style=flat-square)
 [![MIT](https://img.shields.io/badge/License-MIT-485953?style=flat-square)](./LICENSE)
 
-[核心特性](#核心特性) · [6 套孤星相位](#6-套孤星相位) · [快速安装](#快速安装) · [自动注入与 Studio](#自动注入与-studio) · [生态协同](#生态协同) · [致谢](#致谢)
+[核心特性](#核心特性) · [6 套孤星相位](#6-套孤星相位) · [快速安装](#快速安装) · [自动注入与 Studio](#自动注入与-studio) · [生态协同](#生态协同) · [作者](#作者) · [特别致谢](#特别致谢)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png">
-  <img src="./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png" width="100%" alt="Ad Astra Mission Control · Lunar / Starfield">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/real-home-starfield.png">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/real-home-lunar.png">
+  <img src="./docs/assets/real-home-lunar.png" width="100%" alt="Antigravity 新建对话页 · Ad Astra Lunar / Starfield">
 </picture>
 
-<sub>工作台设计稿　 /　 [Lunar](./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png) · [Starfield](./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png) · [Studio](./ad-astra-design-kit/assets/reference-screens/02-flight-control-studio.png)</sub>
+<sub>实机截图 · Antigravity v2.41.1 + Ad Astra v1.3.0 · [Lunar](./docs/assets/real-home-lunar.png) · [Starfield](./docs/assets/real-home-starfield.png)</sub>
 
 </div>
 
@@ -30,9 +31,15 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 
 ## 核心特性
 
+| 原版 Antigravity | Ad Astra · Lunar |
+| :---: | :---: |
+| ![原版 Antigravity](./docs/assets/real-stock-antigravity.png) | ![Ad Astra · Lunar](./docs/assets/real-home-lunar.png) |
+
 ### v1.3.0　/　里程碑更新
 
-**身份资料确认　→　读取 // SYSTEM READ　→　WELCOME TO // RHINE OS**
+| 01 · 身份资料确认 | 02 · 系统读取 | 03 · 欢迎进入 Rhine OS |
+| :---: | :---: | :---: |
+| ![01 · 身份资料确认](./docs/assets/real-boot-beat1.png) | ![02 · 系统读取](./docs/assets/real-boot-beat2.png) | ![03 · 欢迎进入 Rhine OS](./docs/assets/real-boot-beat3.png) |
 
 经典 Rhine OS 三拍节奏回到 Astra 启动画面。Nasalization 矢量字标穿过 2.5D 折射玻璃，Noto Serif SC 题词在最后一拍落定。静态轮廓省去启动时的字形计算，GPU 合成负责连续转场，减少首屏卡顿。
 
@@ -57,6 +64,18 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 </details>
 
 ## 6 套孤星相位
+
+| Lunar | Starfield |
+| :---: | :---: |
+| ![Lunar](./docs/assets/real-home-lunar.png) | ![Starfield](./docs/assets/real-home-starfield.png) |
+
+| Rhine | Stasis |
+| :---: | :---: |
+| ![Rhine](./docs/assets/real-preset-rhine.png) | ![Stasis](./docs/assets/real-preset-stasis.png) |
+
+| Monochrome | Cathode |
+| :---: | :---: |
+| ![Monochrome](./docs/assets/real-preset-monochrome.png) | ![Cathode](./docs/assets/real-preset-cathode.png) |
 
 在 Studio 的「昼夜自动日程」中分别选择日间与夜间相位。默认关闭，开启后按本地时间 **07:00 切入 Lunar，19:00 切入 Starfield**。两个整点和相位都可调整。下表使用简写代号，配色取自[相位定义](./packages/design-tokens/src/palettes.ts)。
 
@@ -104,11 +123,15 @@ python packages/deployer/patch_asar.py --apply
 
 ## 自动注入与 Studio
 
+| Ad Astra Studio · 相位选择 | 强制更新横幅 |
+| :---: | :---: |
+| ![Ad Astra Studio · 相位选择](./docs/assets/real-studio.png) | ![强制更新横幅](./docs/assets/real-update-banner.png) |
+
 | 组件 | 职责 |
 | :--- | :--- |
-| [Studio](./packages/mcp-studio) · MCP App | 管理相位、密度、启动词与更新。设置保存在 `~/.gemini/antigravity/ad-astra/config.json`，与插件目录分离。 |
+| [Studio](./packages/mcp-studio/server/index.ts) · MCP App | 管理相位、密度、启动词与更新。设置保存在 `~/.gemini/antigravity/ad-astra/config.json`，与插件目录分离。 |
 | [注入器](./packages/mcp-studio/server/auto-inject.ts) · ASAR v3 | 纯 Node 补丁保留原版基线，建立宿主入口。已接入的宿主可加载外置 [ad-astra-main.js](./packages/deployer/ad-astra-main.js)，日常脚本更新无需反复重写归档。 |
-| [工作台](./packages/host-overlay) · Overlay | 读取[设计令牌](./packages/design-tokens)，绘制仪表、主页与轨道层。内置浏览器的 BrowserView 区域保留透明开孔，避免背景遮挡网页。 |
+| [工作台](./packages/host-overlay/src/main.ts) · Overlay | 读取[设计令牌](./packages/design-tokens/src/index.ts)，绘制仪表、主页与轨道层。内置浏览器的 BrowserView 区域保留透明开孔，避免背景遮挡网页。 |
 
 Windows 上若宿主占用文件，注入器通过 WMI 启动独立于宿主 Job Object 的一次性进程，等待退出后替换归档。无需常驻补丁守护进程，不代理网络请求，也不修改 `CLOUD_CODE_URL`。
 
@@ -125,14 +148,19 @@ Windows 上若宿主占用文件，注入器通过 WMI 启动独立于宿主 Job
 
 **AGY Capsule 与 Antigrative Dashboard**　遥测组件关闭时隐藏对应插件原生条，重新开启时恢复。切到 **BYPASS** 后，Ad Astra 解除显示控制，由各插件自行管理。
 
-## 致谢
+## 作者
 
-| 项目 | 作者 | 仓库 |
+**[@Apollyon_33](https://space.bilibili.com/38275638)** · GitHub: [Apollyonin/astra-theme-antigravity](https://github.com/Apollyonin/astra-theme-antigravity)
+
+## 特别致谢
+
+| 项目 | B站 | GitHub |
 | :--- | :--- | :--- |
-| **Ad Astra** | [@Apollyon_33](https://space.bilibili.com/38275638) | [Apollyonin/astra-theme-antigravity](https://github.com/Apollyonin/astra-theme-antigravity) |
 | **Obsidian Prism** | [@泷MvI-ng](https://space.bilibili.com/263821388) | [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) |
 | **AGY Capsule** | [@鹿介](https://space.bilibili.com/12052601) | [Lumidarin/agy-capsule](https://github.com/Lumidarin/agy-capsule) |
 | **Antigrative Dashboard** | [@不会起名字啊哈啊](https://space.bilibili.com/1677673651) | [ATtacK030130/antigrative-dashboard](https://github.com/ATtacK030130/antigrative-dashboard) |
+
+---
 
 <div align="center">
 

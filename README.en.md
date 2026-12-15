@@ -15,14 +15,15 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 ![Lossless ASAR + MCP Studio](https://img.shields.io/badge/Architecture-Lossless%20ASAR%20%2B%20MCP%20Studio-b85422?style=flat-square)
 [![MIT](https://img.shields.io/badge/License-MIT-485953?style=flat-square)](./LICENSE)
 
-[Highlights](#highlights) · [Six phases](#six-phases) · [Quick start](#quick-start) · [Auto-injection and Studio](#auto-injection-and-studio) · [Ecosystem](#ecosystem) · [Credits](#credits)
+[Highlights](#highlights) · [Six phases](#six-phases) · [Quick start](#quick-start) · [Auto-injection and Studio](#auto-injection-and-studio) · [Ecosystem](#ecosystem) · [Author](#author) · [Acknowledgements](#acknowledgements)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png">
-  <img src="./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png" width="100%" alt="Ad Astra Mission Control · Lunar / Starfield">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/real-home-starfield.png">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/real-home-lunar.png">
+  <img src="./docs/assets/real-home-lunar.png" width="100%" alt="Antigravity new conversation screen · Ad Astra Lunar / Starfield">
 </picture>
 
-<sub>Workbench design studies　 /　 [Lunar](./ad-astra-design-kit/assets/reference-screens/01-mission-control-lunar.png) · [Starfield](./ad-astra-design-kit/assets/reference-screens/03-mission-control-starfield.png) · [Studio](./ad-astra-design-kit/assets/reference-screens/02-flight-control-studio.png)</sub>
+<sub>Captured in Antigravity · v2.41.1 + Ad Astra v1.3.0 · [Lunar](./docs/assets/real-home-lunar.png) · [Starfield](./docs/assets/real-home-starfield.png)</sub>
 
 </div>
 
@@ -30,9 +31,15 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 
 ## Highlights
 
+| Stock Antigravity | Ad Astra · Lunar |
+| :---: | :---: |
+| ![Stock Antigravity](./docs/assets/real-stock-antigravity.png) | ![Ad Astra · Lunar](./docs/assets/real-home-lunar.png) |
+
 ### v1.3.0　/　Major milestone
 
-**身份资料确认　→　读取 // SYSTEM READ　→　WELCOME TO // RHINE OS**
+| 01 · Identity check | 02 · System read | 03 · Welcome to Rhine OS |
+| :---: | :---: | :---: |
+| ![01 · Identity check](./docs/assets/real-boot-beat1.png) | ![02 · System read](./docs/assets/real-boot-beat2.png) | ![03 · Welcome to Rhine OS](./docs/assets/real-boot-beat3.png) |
 
 The Astra splash brings back the classic Rhine OS three-beat sequence. An outlined Nasalization wordmark passes through refracting 2.5D glass plates before a Noto Serif SC epigraph settles into place. Static outlines and GPU-composited transitions help keep the sequence smooth at startup.
 
@@ -57,6 +64,18 @@ The Astra splash brings back the classic Rhine OS three-beat sequence. An outlin
 </details>
 
 ## Six phases
+
+| Lunar | Starfield |
+| :---: | :---: |
+| ![Lunar](./docs/assets/real-home-lunar.png) | ![Starfield](./docs/assets/real-home-starfield.png) |
+
+| Rhine | Stasis |
+| :---: | :---: |
+| ![Rhine](./docs/assets/real-preset-rhine.png) | ![Stasis](./docs/assets/real-preset-stasis.png) |
+
+| Monochrome | Cathode |
+| :---: | :---: |
+| ![Monochrome](./docs/assets/real-preset-monochrome.png) | ![Cathode](./docs/assets/real-preset-cathode.png) |
 
 In Studio, enable **Circadian Auto-Schedule** to select a day and night preset. Scheduling starts off. Once enabled, it defaults to **Lunar at 07:00 and Starfield at 19:00** local time. Both hours and presets are adjustable. The table uses short labels and colors from the [palette definitions](./packages/design-tokens/src/palettes.ts).
 
@@ -104,11 +123,15 @@ For recovery, replace `-Action apply` with `-Action restore`.
 
 ## Auto-injection and Studio
 
+| Ad Astra Studio · Phase selection | Mandatory update banner |
+| :---: | :---: |
+| ![Ad Astra Studio · Phase selection](./docs/assets/real-studio.png) | ![Mandatory update banner](./docs/assets/real-update-banner.png) |
+
 | Component | Responsibility |
 | :--- | :--- |
-| [Studio](./packages/mcp-studio) · MCP App | Controls phases, density, startup text and updates. Preferences live outside the plugin in `~/.gemini/antigravity/ad-astra/config.json`. |
+| [Studio](./packages/mcp-studio/server/index.ts) · MCP App | Controls phases, density, startup text and updates. Preferences live outside the plugin in `~/.gemini/antigravity/ad-astra/config.json`. |
 | [Injector](./packages/mcp-studio/server/auto-inject.ts) · ASAR v3 | A pure Node patcher preserves the original baseline and installs the host entry point. The external [ad-astra-main.js](./packages/deployer/ad-astra-main.js) lets routine script updates bypass archive rewrites. |
-| [Workbench](./packages/host-overlay) · Overlay | Uses [design tokens](./packages/design-tokens) to render instruments, the home terminal and orbital field. A transparent cutout keeps the embedded BrowserView visible. |
+| [Workbench](./packages/host-overlay/src/main.ts) · Overlay | Uses [design tokens](./packages/design-tokens/src/index.ts) to render instruments, the home terminal and orbital field. A transparent cutout keeps the embedded BrowserView visible. |
 
 When Windows locks the archive, WMI launches a one-shot helper outside the host’s Job Object. It waits for the host to exit, swaps the archive and terminates. The patch needs no resident daemon, leaves `CLOUD_CODE_URL` intact and uses no network proxy.
 
@@ -125,14 +148,19 @@ When Windows locks the archive, WMI launches a one-shot helper outside the host�
 
 **AGY Capsule and Antigrative Dashboard**　Turning a telemetry module off hides its corresponding native bar. Turning it back on restores the bar. **BYPASS** returns visibility control to each plugin.
 
-## Credits
+## Author
 
-| Project | Creator | Repository |
+**[@Apollyon_33](https://space.bilibili.com/38275638)** · GitHub: [Apollyonin/astra-theme-antigravity](https://github.com/Apollyonin/astra-theme-antigravity)
+
+## Acknowledgements
+
+| Project | Bilibili | GitHub |
 | :--- | :--- | :--- |
-| **Ad Astra** | [@Apollyon_33](https://space.bilibili.com/38275638) | [Apollyonin/astra-theme-antigravity](https://github.com/Apollyonin/astra-theme-antigravity) |
 | **Obsidian Prism** | [@泷MvI-ng](https://space.bilibili.com/263821388) | [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) |
 | **AGY Capsule** | [@鹿介](https://space.bilibili.com/12052601) | [Lumidarin/agy-capsule](https://github.com/Lumidarin/agy-capsule) |
 | **Antigrative Dashboard** | [@不会起名字啊哈啊](https://space.bilibili.com/1677673651) | [ATtacK030130/antigrative-dashboard](https://github.com/ATtacK030130/antigrative-dashboard) |
+
+---
 
 <div align="center">
 
