@@ -1,3 +1,4 @@
+import { resolveHomeStyle } from './dom-adapters/selectors';
 import {
   showMandatoryUpdateBanner, previewMandatoryUpdateBanner, dismissMandatoryUpdateBanner, disposeUpdateBanner,
 } from './widgets/update-banner';
@@ -281,7 +282,8 @@ class AdAstraRuntime {
     const preset = this.store.getActivePreset();
     const streaming = Boolean(safeRun('resolveStreaming', () => this.resolveStreamingState()));
 
-    safeRun('rootAttrs', () => this.store.applyRootAttributes());
+    const effectiveHomeStyle = resolveHomeStyle(cfg.homeStyle);
+    safeRun('rootAttrs', () => this.store.applyRootAttributes(effectiveHomeStyle));
     safeRun('syncStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
 
     const report = safeRun('cssomSweep', () =>
@@ -315,12 +317,10 @@ class AdAstraRuntime {
     safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
     safeRun('loginHud', () => this.syncLoginHudState(cfg.enabled, preset));
     safeRun('viewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
-    safeRun('homeTerminal', () => syncHomeTerminal(cfg.enabled, preset, cfg.homeStyle));
-    safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset, cfg.homeStyle));
+    this.syncHome(cfg, preset, effectiveHomeStyle);
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
     safeRun('prismRimSync', () => this.notifyPrismRimRadiusChange(cfg.enabled, preset.id));
-    safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset, cfg.homeStyle));
     safeRun('telemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
@@ -489,6 +489,12 @@ class AdAstraRuntime {
     });
   }
 
+  private syncHome(cfg: AstraConfig, preset: PhasePreset, effectiveHomeStyle = resolveHomeStyle(cfg.homeStyle)): void {
+    safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset, effectiveHomeStyle));
+    safeRun('homeTerminal', () => syncHomeTerminal(cfg.enabled, preset, effectiveHomeStyle));
+    safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset, effectiveHomeStyle));
+  }
+
   private refreshPaneGeometry(): void {
     // Deck callbacks run before the proxied native click. Read after navigation,
     // then again once the host has mounted its replacement content.
@@ -532,7 +538,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.2.1.8',
+      version: '1.2.1.9',
       brand: 'Ad Astra',
       showMandatoryUpdateBanner,
       previewMandatoryUpdateBanner,
@@ -832,8 +838,7 @@ class AdAstraRuntime {
             safeRun('resizeTagger', () => tagHostModules(latestCfg.enabled));
             safeRun('resizeBadge', () => this.syncTopbarBadge(latestCfg.enabled, streaming, preset));
             safeRun('resizeTitlebarOverlay', () => syncNativeTitleBarOverlay(latestCfg.enabled, preset));
-            safeRun('resizeHomeTerminal', () => syncHomeTerminal(latestCfg.enabled, preset, latestCfg.homeStyle));
-            safeRun('resizeHero', () => syncEmptyHero(latestCfg.enabled, latestCfg.constellation, preset, latestCfg.homeStyle));
+            this.syncHome(latestCfg, preset);
           });
         }, 64);
       },
@@ -880,10 +885,8 @@ class AdAstraRuntime {
       safeRun('obsDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
       safeRun('obsLoginHud', () => this.syncLoginHudState(cfg.enabled, preset));
       safeRun('obsViewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
-      safeRun('obsHomeTerminal', () => syncHomeTerminal(cfg.enabled, preset, cfg.homeStyle));
-      safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset, cfg.homeStyle));
+      this.syncHome(cfg, preset);
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
-      safeRun('obsPrismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset, cfg.homeStyle));
       safeRun('obsTelemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     };
 
@@ -917,7 +920,10 @@ class AdAstraRuntime {
           );
         }
       },
-      () => this.refreshPaneGeometry()
+      () => {
+        this.refreshPaneGeometry();
+        if (!this.booting) this.syncHome(this.store.getConfig(), this.store.getActivePreset());
+      }
     );
 
     this.scheduleWatcher.start(this.store, () => {

@@ -1,3 +1,17 @@
+import type { HomeStyleId } from '@ad-astra/design-tokens';
+
+export function isObsidianPrismLive(): boolean {
+  const root = document.documentElement;
+  return root.hasAttribute('data-ag-cs-style') || root.hasAttribute('data-ag-prism')
+    || Boolean(document.querySelector(
+      '[data-ag-cs-home-sheet="1"], .ag-cs-home-panel-seat, .ag-cs-home-panel, [data-testid="ag-prism-dock-host"]'
+    ));
+}
+
+export function resolveHomeStyle(preference?: HomeStyleId): HomeStyleId {
+  return preference === 'obsidian-prism' && isObsidianPrismLive() ? 'obsidian-prism' : 'ad-astra';
+}
+
 export const HOST_SELECTORS = {
   titleBar: ['header', '[data-testid="title-bar"]', '.titlebar'],
   titleMenuBar: ['[data-testid="title-menu-bar"]'],

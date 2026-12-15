@@ -281,10 +281,12 @@ html[data-astra-engine="on"]:not(:is([data-ag-prism-wallpaper="on"], [data-ag-wp
   :is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], [data-ag-cs-home-sheet="1"],
       [role="dialog"], [role="menu"], [role="listbox"], [popover], .surface-composer, [data-astra-user-bubble]) *
 ) {
-  background: transparent !important;
-  border-color: transparent !important;
-  outline: none !important;
-  box-shadow: none !important;
-  mask-image: none !important;
-  -webkit-mask-image: none !important;
+  &, &::before, &::after {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
 }

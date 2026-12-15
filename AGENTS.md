@@ -1,8 +1,9 @@
 # Ad Astra // Release, Delegation & Branch Policy
 
 ## 0. Highest-Priority Permanent Delegation Policy (Never Delete — All Projects)
-- **Permanent Rule**: All engineering tasks are directed by the user, orchestrated by Antigravity / Gemini, and delegated to **`gpt-6.3-astra`** (`providerInstanceId: "codex"`, `reasoningEffort: "medium"`) for implementation, design-system, animation, and optimization work.
+- **Strict Role Boundary**: All engineering tasks are directed by the user. **Antigravity / Gemini is strictly responsible ONLY for translating the user's requirements into structured, professional Prompt Engineering, delegating execution to `gpt-6.3-astra` (`providerInstanceId: "codex"`, `reasoningEffort: "medium"`), and reporting back to the user once completed.** Do not bypass or take over implementation work belonging to `gpt-6.3-astra`.
 - **Sub-Agent Authorization**: **`gpt-6.3-astra`** is permanently authorized to delegate bounded sub-tasks to **OpenCode DeepSeek** (`providerInstanceId: "opencode"`, `model: "superapi/deepseek-flash"`).
+- **Post-GPT Review**: After **`gpt-6.3-astra`** finishes implementation, delegate an independent review pass to **OpenCode DeepSeek** (`providerInstanceId: "opencode"`, `model: "superapi/deepseek-flash"`, `role: "review"`) to check for regressions, edge cases, and verification completeness before reporting back to the user.
 - **Retry Policy**: On transient capacity or provider errors, retry infinitely directly on the **same existing child thread** (`t3_thread_send`) instead of spawning a new child agent, until the task completes.
 - **Release & Branch Policy** below applies automatically after build & verification pass.
 

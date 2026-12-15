@@ -2104,28 +2104,67 @@ const protectedSurface = [
 const veilAttr = 'data-astra-composer-veil';
 let veils = new Set<HTMLElement>();
 
+const veilBoundary = 'main, body, .agy-sheet, [data-main-content-body], [data-astra-module="crt-monitor"]';
+const veilExcluded = [
+  protectedSurface, ...HOST_SELECTORS.messageContent, ...HOST_SELECTORS.thinkingBlock,
+  '.surface-composer-card', '[data-ag-cs-home-sheet="1"]', '.agy-home', 'article', 'nav', 'aside',
+  'dialog', 'menu', 'button', 'a', 'input', 'textarea', 'select', '[contenteditable="true"]', '[role="button"]',
+  '[role="toolbar"]', '[role="textbox"]', '[data-agy-capsule-main]', '[data-ag-pulse-bar]',
+].join(',');
+
+function hasFade(style: CSSStyleDeclaration): boolean {
+  return style.backgroundImage.includes('gradient(')
+    || style.maskImage?.includes('gradient(')
+    || style.getPropertyValue('-webkit-mask-image').includes('gradient(')
+    || Boolean(style.webkitMaskImage?.includes('gradient('));
+}
+
+// Only inspect shallow decorative trees. Never read the full transcript's textContent.
+function decorativeStrip(node: HTMLElement): boolean {
+  if (node.matches('[role], [tabindex]') || node.childNodes.length > 8) return false;
+  return Array.from(node.childNodes).every(child => child instanceof HTMLElement
+    ? child.matches('div:empty, span:empty') && !child.matches(veilExcluded + ', [role], [tabindex], .surface-composer')
+    : child.nodeType !== Node.TEXT_NODE || !child.textContent?.trim());
+}
+
 export function syncComposerVeils(enabled: boolean): void {
   const next = new Set<HTMLElement>();
   if (enabled && !prismWallpaperActive()) {
+    // Batch paint reads before attribute writes. No coordinates or layout dimensions.
+    const inspect = (el: Element | null, dock = false) => {
+      if (!(el instanceof HTMLElement) || !el.matches('div, span, section, form')
+        || el.matches(veilExcluded + ', .surface-composer, [data-astra-module], [data-tiling-pane]')
+        || next.has(el)) return;
+      const strip = decorativeStrip(el);
+      const style = getComputedStyle(el);
+      const scroll = /auto|scroll/.test(style.overflowY) || el.matches('[role="log"], [class*="transcript"]');
+      const overlay = !strip && !dock && !scroll && style.pointerEvents === 'none'
+        && !el.querySelector(veilExcluded + ', .surface-composer, [tabindex]');
+      if (!strip && !dock && !scroll && !overlay) return;
+      // Our CSS hides the original paint on subsequent passes.
+      if (veils.has(el) || hasFade(style)
+        || ((strip || dock || overlay) && (style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+          || style.borderTopStyle !== 'none' || style.borderBottomStyle !== 'none'))
+        || ['::before', '::after'].some(pseudo => hasFade(getComputedStyle(el, pseudo)))) {
+        next.add(el);
+      }
+    };
     for (const composer of document.querySelectorAll<HTMLElement>('.surface-composer')) {
-      if (composer.closest(protectedSurface) || composer.closest('[data-ag-cs-home-sheet="1"]')) continue;
-      let node: HTMLElement | null = composer;
-      // Check only the dock and its two nearest wrapping levels. Never walk the transcript.
-      for (let depth = 0; node && depth < 3; depth++, node = node.parentElement) {
-        if (node.matches('main, .agy-sheet, [data-main-content-body], [data-astra-module="crt-monitor"], .surface-composer-card')) break;
-        const prev = node.previousElementSibling;
-        if (prev instanceof HTMLElement && prev.matches('div, span') && !prev.matches(protectedSurface)
-          && !prev.hasAttribute('role') && !prev.matches('[tabindex], [data-astra-module], .surface-composer-card, .surface-composer')
-          && prev.childElementCount <= 1 && (!prev.firstElementChild || prev.firstElementChild.matches('div:empty, span:empty'))
-          && !prev.textContent?.trim() && prev.matches('.pointer-events-none, [class*="gradient"], [class*="mask-"], [class*="bg-"], [style*="background"], [style*="mask"]')) {
-          next.add(prev);
-          if (prev.firstElementChild instanceof HTMLElement && !prev.firstElementChild.matches('[role], [tabindex]')) {
-            next.add(prev.firstElementChild);
+      if (composer.closest(veilExcluded)) continue;
+      for (let node: HTMLElement | null = composer; node && !node.matches(veilBoundary); node = node.parentElement) {
+        if (node !== composer) inspect(node, true);
+        for (const side of [node.previousElementSibling, node.nextElementSibling]) {
+          if (!side || side.matches(veilExcluded + ', .surface-composer, ' + veilBoundary)) continue;
+          inspect(side);
+          // Transcript fades can sit on either edge, inside a separate scroll viewport.
+          for (const edge of new Set([side.firstElementChild, side.lastElementChild])) {
+            if (!edge || edge.matches(veilExcluded + ', .surface-composer')) continue;
+            inspect(edge);
+            if (edge.matches('[class*="scroll"], [class*="overflow"], [role="log"], [class*="transcript"]')) {
+              inspect(edge.firstElementChild);
+              inspect(edge.lastElementChild);
+            }
           }
-        }
-        if (depth && node.matches('div, form, section') && !node.matches('[data-astra-module], [data-tiling-pane], .agy-home')
-          && (depth === 1 || node.matches('[class*="gradient"], [class*="bg-"], [style*="background"], [style*="mask"], .sticky'))) {
-          next.add(node);
         }
       }
     }
@@ -2208,7 +2247,11 @@ export interface TagHostModulesOptions {
 }
 
 export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions): void {
+  reconcileHostModules(enabled, options);
   syncComposerVeils(enabled);
+}
+
+function reconcileHostModules(enabled: boolean, options?: TagHostModulesOptions): void {
   if (!enabled || !document.body) {
     clearAllTags();
     return;

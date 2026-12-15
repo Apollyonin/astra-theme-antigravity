@@ -94,6 +94,7 @@ export interface CompanionPluginStatus {
   id: 'agy-capsule' | 'antigravity-pulse' | 'obsidian-prism';
   name: string;
   installed: boolean;
+  active?: boolean;
   version: string;
   repoUrl: string;
   releaseUrl: string;
@@ -416,15 +417,19 @@ function inspectCompanionPlugins(): CompanionPluginStatus[] {
     },
   ];
 
+  // Prism's own config stores theme preferences. Antigravity owns the enable switch.
+  const registry = readJsonSafe(path.join(pluginsRoot, '..', 'config.json'));
+  const plugins = registry?.plugins as Record<string, { enabled?: boolean }> | undefined;
   return defs.map((def) => {
     const manifestPath = path.join(pluginsRoot, def.id, 'plugin.json');
     const pkg = readJsonSafe(manifestPath);
     const version = pkg && typeof pkg.version === 'string' ? pkg.version.trim() : '';
-    const installed = Boolean(pkg);
+    const installed = fs.existsSync(manifestPath);
     const base: CompanionPluginStatus = {
       id: def.id,
       name: def.name,
       installed,
+      active: installed && plugins?.[def.id]?.enabled !== false,
       version,
       repoUrl: def.repoUrl,
       releaseUrl: def.releaseUrl,

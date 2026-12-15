@@ -353,7 +353,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     telemetrySectionReadout: 'NON-INVASIVE // FUSION',
     telemetryUnifyTitle: '双插件智能统合与去重',
     telemetryUnifySub:
-      '自动协同 Antigrative Dashboard 与 agy-capsule，并同步 6 套主题配色；默认由 Capsule 保留 5h/周额度，Dashboard 专注 TTFT 速率、用量与上下文窗口',
+      '自动协同 Antigrative Dashboard 与 agy-capsule，并同步 6 套主题配色；默认由 Capsule 保留 5h/周额度，Dashboard 专注 TTFT 速率、用量与上下文窗口。关闭后，Ad Astra 运行期间将隐藏两款插件的显示栏。',
     noticeTelemetryLabel: '遥测协同配置',
     telemetryPulseGroupLabel: 'Antigrative Dashboard 模块',
     telemetryCapsuleGroupLabel: 'AGY Capsule 模块',
@@ -613,7 +613,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     telemetrySectionReadout: 'NON-INVASIVE // FUSION',
     telemetryUnifyTitle: 'Smart Telemetry Deduplication & Theme Sync',
     telemetryUnifySub:
-      'Coordinates Antigrative Dashboard + agy-capsule under all 6 phases; by default Capsule keeps 5h/weekly quota while Dashboard focuses on TTFT speed, usage & context window',
+      'Coordinates Antigrative Dashboard + agy-capsule under all 6 phases; by default Capsule keeps 5h/weekly quota while Dashboard focuses on TTFT speed, usage & context window. Switching this off hides both bars while Ad Astra is active.',
     noticeTelemetryLabel: 'Telemetry Config',
     telemetryPulseGroupLabel: 'Antigrative Dashboard Modules',
     telemetryCapsuleGroupLabel: 'AGY Capsule Modules',

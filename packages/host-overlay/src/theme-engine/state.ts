@@ -1,3 +1,4 @@
+import { resolveHomeStyle } from '../dom-adapters/selectors';
 import {
   DEFAULT_ASTRA_CONFIG,
   DEFAULT_TELEMETRY_CONFIG,
@@ -215,14 +216,14 @@ export class AstraStateStore {
     return next;
   }
 
-  public applyRootAttributes(): void {
+  public applyRootAttributes(effectiveHomeStyle = resolveHomeStyle(this.getConfig().homeStyle)): void {
     const root = document.documentElement;
     if (!root) return;
     const cfg = this.getConfig();
     const preset = this.getActivePreset();
 
     root.setAttribute('data-astra-engine', cfg.enabled ? 'on' : 'off');
-    if (cfg.enabled) root.setAttribute('data-astra-home-style', cfg.homeStyle ?? 'ad-astra');
+    if (cfg.enabled) root.setAttribute('data-astra-home-style', effectiveHomeStyle);
     else root.removeAttribute('data-astra-home-style');
     root.setAttribute('data-astra-preset', preset.id);
     root.setAttribute('data-astra-density', cfg.density || 'standard');
