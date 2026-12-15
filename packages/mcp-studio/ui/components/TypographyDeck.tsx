@@ -164,7 +164,9 @@ export const TypographyDeck = memo(function TypographyDeck({
             className={`pill-toggle ${cfg.hudBespoke ? 'on' : ''}`}
             disabled={saving}
             onClick={() => onChange({ hudBespoke: !cfg.hudBespoke })}
-          />
+          >
+            <span className="pill-knob" />
+          </button>
         </div>
 
         <div className="toggle-well">
@@ -178,7 +180,9 @@ export const TypographyDeck = memo(function TypographyDeck({
             className={`pill-toggle ${cfg.ceremonialSerif ? 'on' : ''}`}
             disabled={saving}
             onClick={() => onChange({ ceremonialSerif: !cfg.ceremonialSerif })}
-          />
+          >
+            <span className="pill-knob" />
+          </button>
         </div>
       </div>
 

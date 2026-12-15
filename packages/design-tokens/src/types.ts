@@ -43,7 +43,7 @@ export interface TypographyConfig {
 }
 
 export const DEFAULT_TYPOGRAPHY_CONFIG: TypographyConfig = {
-  latinFont: 'saira',
+  latinFont: 'jetbrains-mono',
   cjkFont: 'noto-sans-sc',
   headingFont: 'saira',
   hudBespoke: true,
@@ -56,11 +56,11 @@ export const LATIN_FONT_OPTIONS: ReadonlyArray<{
   labelZh: string;
   stack: string;
 }> = [
+  { id: 'jetbrains-mono', label: 'JetBrains Mono (Recommended)', labelZh: 'JetBrains Mono（推荐默认）', stack: "'JetBrains Mono Variable', 'JetBrains Mono'" },
   { id: 'saira', label: 'Saira Variable (Industrial)', labelZh: 'Saira 可变字（工业铭牌）', stack: "'Saira Variable', 'Saira'" },
   { id: 'tektur', label: 'Tektur Variable (Octagonal)', labelZh: 'Tektur 可变字（硬核机能）', stack: "'Tektur Variable', 'Tektur'" },
   { id: 'bruno-ace', label: 'Bruno Ace SC (Space Worm)', labelZh: 'Bruno Ace SC（太空流线）', stack: "'Bruno Ace SC', 'Audiowide'" },
   { id: 'audiowide', label: 'Audiowide (Orbital Display)', labelZh: 'Audiowide（航天圆管）', stack: "'Audiowide', 'Bruno Ace SC'" },
-  { id: 'jetbrains-mono', label: 'JetBrains Mono (Telemetry)', labelZh: 'JetBrains Mono（遥测等宽）', stack: "'JetBrains Mono Variable', 'JetBrains Mono'" },
   { id: 'inter', label: 'Inter (Neutral Sans)', labelZh: 'Inter（中性无衬线）', stack: "'Inter'" },
   { id: 'segoe-ui', label: 'Segoe UI (Windows Native)', labelZh: 'Segoe UI（系统原生）', stack: "'Segoe UI'" },
   { id: 'system', label: 'System UI', labelZh: '系统默认英文', stack: 'system-ui' },

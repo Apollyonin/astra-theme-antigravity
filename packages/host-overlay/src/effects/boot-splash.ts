@@ -207,10 +207,12 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
         '<span class="adastra-splash-dot"></span>' +
         `<span>RHINE OS // ${preset.code} · ${preset.english}</span>` +
       '</div>' +
+      '<div class="adastra-splash-hex" aria-hidden="true">A4 7F 09 C2<br>6B 11 E8 4D<br>90 3A 77 0F</div>' +
       '<button type="button" class="adastra-sp-skip">[ SKIP // ESC ]</button>' +
     '</div>' +
     '<div class="adastra-splash-center">' +
       '<div class="adastra-splash-kicker" data-splash-kicker>OPTICAL APERTURE // HANDSHAKE</div>' +
+      '<div class="adastra-splash-phase-pill" data-splash-pill>身份资料确认 // IDENTITY VERIFICATION</div>' +
       `<div class="adastra-splash-wordmark">${NASALIZATION_AD_ASTRA_SVG}</div>` +
       `<div class="adastra-splash-submark">${NASALIZATION_LONE_TRAIL_SVG}</div>` +
       '<div class="adastra-splash-divider" aria-hidden="true"><i></i><b></b><i></i></div>' +
@@ -223,6 +225,7 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
       '</div>' +
       '<div class="adastra-splash-bar">' +
         '<div class="adastra-splash-bar-track"><i data-splash-fill></i></div>' +
+        '<span class="adastra-splash-signal" aria-label="signal handshake"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
         '<span data-splash-progress>00.0%</span>' +
       '</div>' +
     '</div>';
@@ -244,6 +247,7 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
 
   const phaseEl = root.querySelector('[data-splash-phase]') as HTMLElement | null;
   const kickerEl = root.querySelector('[data-splash-kicker]') as HTMLElement | null;
+  const pillEl = root.querySelector('[data-splash-pill]') as HTMLElement | null;
   const progressEl = root.querySelector('[data-splash-progress]') as HTMLElement | null;
   const fillEl = root.querySelector('[data-splash-fill]') as HTMLElement | null;
 
@@ -330,6 +334,16 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
                 ? 'STAGE 03 // IDENTITY LOCKUP CONFIRMED'
                 : 'STAGE 04 // APERTURE RELEASE';
       }
+      if (pillEl) {
+        pillEl.textContent =
+          stage === '1'
+            ? '身份资料确认 // IDENTITY VERIFICATION'
+            : stage === '2'
+              ? `读取 // SYSTEM READ · ${preset.code}`
+              : stage === '3'
+                ? 'WELCOME TO // RHINE OS'
+                : 'APERTURE OPEN // WORKSPACE READY';
+      }
       if (kickerEl) {
         kickerEl.textContent =
           stage === '1'
@@ -409,19 +423,30 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
         ctx.stroke();
       }
 
-      // Precision calibrated aperture ticks around primary ring
-      const tickCount = 36;
+      // Precision calibrated 72-tick counter-rotating astrolabe ring + target lock-on brackets
+      const tickCount = 72;
       const tickR = baseRadius * 1.06;
       ctx.rotate(-sec * 0.22);
+      ctx.beginPath();
       for (let t = 0; t < tickCount; t += 1) {
         const ang = (t / tickCount) * Math.PI * 2;
         const major = t % 9 === 0;
-        const len = major ? 10 : 4;
-        ctx.strokeStyle = rgba(major ? accentRgb : inkRgb, (major ? 0.42 : 0.16) * ringReveal);
-        ctx.lineWidth = major ? 1.3 : 0.8;
+        const len = major ? 12 : 4.5;
+        ctx.strokeStyle = rgba(major ? accentRgb : inkRgb, (major ? 0.48 : 0.16) * ringReveal);
+        ctx.lineWidth = major ? 1.4 : 0.8;
         ctx.beginPath();
         ctx.moveTo(Math.cos(ang) * tickR, Math.sin(ang) * tickR);
         ctx.lineTo(Math.cos(ang) * (tickR + len), Math.sin(ang) * (tickR + len));
+        ctx.stroke();
+      }
+      // Corner lock-on caliper brackets around astrolabe
+      const bR = baseRadius * 1.24;
+      ctx.strokeStyle = rgba(secRgb, 0.42 * ringReveal);
+      ctx.lineWidth = 1.4;
+      for (let q = 0; q < 4; q += 1) {
+        const qa = (q * Math.PI) / 2 + Math.PI / 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, bR, qa - 0.16, qa + 0.16);
         ctx.stroke();
       }
       ctx.restore();
@@ -465,3 +490,4 @@ export function playBootSplash(preset: PhasePreset, soundEnabled: boolean, motio
 
   bootRaf = window.requestAnimationFrame(drawFrame);
 }
+

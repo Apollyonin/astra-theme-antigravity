@@ -1,4 +1,4 @@
-import { NASALIZATION_AD_ASTRA_SVG, type PhasePreset } from '@ad-astra/design-tokens';
+import { NASALIZATION_AD_ASTRA_SVG, NASALIZATION_LONE_TRAIL_SVG, type PhasePreset } from '@ad-astra/design-tokens';
 import { getMainWorkspace, hasRenderedMessages } from '../dom-adapters/host-adapter';
 
 const START_TS = Date.now();
@@ -126,10 +126,16 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
       '<canvas id="adastra-fx-canvas"></canvas>' +
       '<div class="adastra-stage-scanline" aria-hidden="true"></div>' +
       buildCornerRegistrationMarks();
-    document.body.appendChild(stage);
+    const root = document.getElementById('root');
+    if (root) document.body.insertBefore(stage, root);
+    else document.body.appendChild(stage);
   }
   stage.style.pointerEvents = 'none';
-  stage.style.zIndex = '0';
+  stage.style.zIndex = '-1';
+  const root = document.getElementById('root');
+  if (root && stage.parentElement === document.body && stage.nextElementSibling !== root) {
+    document.body.insertBefore(stage, root);
+  }
 
   // Background atmosphere is rendered via WebGL optical field (#adastra-fx-canvas)
   // instead of heavy rotating wireframe SVG overlays; clean up any legacy SVG stages.
@@ -168,18 +174,26 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
     ribbon.innerHTML =
       '<span class="adastra-rib-left">' +
         '<span class="adastra-rib-beacon"></span>' +
-        '<span>RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">TRIMOUNT DOME</span></span>' +
+        '<span><span class="adastra-rib-stripe" aria-hidden="true"></span> RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">TRIMOUNT DOME</span></span>' +
       '</span>' +
       '<span class="adastra-rib-mid">' +
         '<span class="adastra-rib-eq"><i></i><i></i><i></i></span>' +
         '<span id="adastra-rib-clock">T+00:00:00</span>' +
-        '<span>CRT-01 · F1-F6 DECK · ARCHIVE DRIVE</span>' +
+        '<span id="adastra-rib-callsign">CRT-01 · F1-F6 DECK · ARCHIVE DRIVE</span>' +
+        '<span id="adastra-rib-optics" class="adastra-rib-optics">OPTICS // LIVE</span>' +
       '</span>';
     document.body.appendChild(ribbon);
   }
 
   const phEl = document.getElementById('adastra-rib-phase');
   if (phEl) phEl.textContent = preset.english;
+  const callsign = document.getElementById('adastra-rib-callsign');
+  if (callsign) callsign.textContent = `${preset.code} · ${preset.english} · ARCHIVE DRIVE`;
+  const isEco =
+    document.documentElement.getAttribute('data-astra-power') === 'low' ||
+    document.documentElement.getAttribute('data-astra-motion') === 'off';
+  const optics = document.getElementById('adastra-rib-optics');
+  if (optics) optics.textContent = isEco ? 'OPTICS // ECO STATIC' : 'OPTICS // LIVE';
   refreshStageClock();
 }
 
@@ -187,6 +201,11 @@ export function refreshStageClock(): void {
   if (document.hidden) return;
   const ribClock = document.getElementById('adastra-rib-clock');
   if (ribClock) ribClock.textContent = formatMET(Date.now() - START_TS);
+  const isEco =
+    document.documentElement.getAttribute('data-astra-power') === 'low' ||
+    document.documentElement.getAttribute('data-astra-motion') === 'off';
+  const optics = document.getElementById('adastra-rib-optics');
+  if (optics) optics.textContent = isEco ? 'OPTICS // ECO STATIC' : 'OPTICS // LIVE';
 }
 
 export function syncSidebarCrest(_enabled: boolean): void {
@@ -222,6 +241,7 @@ export function syncEmptyHero(enabled: boolean, _constellation: boolean, preset:
       '<div class="adastra-eh-ephemeris" id="adastra-eh-ephemeris">EPHEMERIS // STANDBY</div>' +
       '<div class="adastra-eh-kicker">RHINE LAB PIONEER PROJECT</div>' +
       `<div class="adastra-eh-title adastra-eh-wordmark" aria-label="Ad Astra">${NASALIZATION_AD_ASTRA_SVG}</div>` +
+      `<div class="adastra-eh-lone-trail" aria-label="Lone Trail">${NASALIZATION_LONE_TRAIL_SVG}</div>` +
       '<div class="adastra-eh-stripe"></div>' +
       '<div class="adastra-eh-sub" id="adastra-eh-epigraph"></div>';
 

@@ -183,7 +183,7 @@ html[data-astra-engine="on"] body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
   contain: strict;
   transform: translateZ(0);
@@ -191,6 +191,12 @@ html[data-astra-engine="on"] body::before {
   background-size: 100% 100%, 100% 100%, 144px 144px, 144px 144px, 24px 24px, 24px 24px !important;
   background-position: 0 0, 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px !important;
   background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat !important;
+}
+
+/* Antigravity 2.40 shell surfaces yield to the translucent stage unless a browser hole or Prism wallpaper owns the canvas. */
+html[data-astra-engine="on"]:not([data-ag-prism-wallpaper="on"]) :is(.agy-shell, .agy-sheet, .agy-inset-shell, [data-tiling-pane] > div.flex-1, .agy-sheet[data-sheet-inset] [data-main-content-body], [data-ag-cs-conv-seat="1"]):not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 /* Antigravity's native browser is a WebContentsView below this document. Its

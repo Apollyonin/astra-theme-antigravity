@@ -71,7 +71,7 @@ html[data-astra-engine="on"][data-astra-engine="on"][data-ag-cs-style][data-ag-c
 }
 
 /* Keep host shell & drafting stage transparent beneath floating topbar & CRT chassis */
-html[data-astra-engine="on"][data-ag-cs-style] :is(.agy-sheet, .agy-shell, [data-ag-cs-conv-seat="1"]):not([data-has-browser-hole="true"]) {
+html[data-astra-engine="on"][data-ag-cs-style]:not([data-ag-prism-wallpaper="on"]) :is(.agy-shell, .agy-sheet, .agy-inset-shell, [data-tiling-pane] > div.flex-1, .agy-sheet[data-sheet-inset] [data-main-content-body], [data-ag-cs-conv-seat="1"]):not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
   background: transparent !important;
   background-color: transparent !important;
 }

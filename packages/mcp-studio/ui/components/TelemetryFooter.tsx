@@ -57,7 +57,7 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   onSendSummary,
 }: Readonly<TelemetryFooterProps>) {
   const [creditsOpen, setCreditsOpen] = useState(false);
-  const studioVer = status.studioVersion || '1.2.1.2';
+  const studioVer = status.studioVersion || '1.2.1.3';
   const resultChannel = updateResult?.channel ?? updateChannel;
   const chLabel = resultChannel === 'beta' ? t.updateChannelBeta : t.updateChannelStable;
   const versionBadge = updateResult?.releaseTag || (updateResult ? `v${updateResult.latestVersion}` : '');

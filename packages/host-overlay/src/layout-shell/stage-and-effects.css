@@ -2,8 +2,8 @@
 #adastra-stage-layer {
   position: fixed;
   inset: 0;
-  pointer-events: none;
-  z-index: 0;
+  pointer-events: none !important;
+  z-index: -1 !important;
   overflow: hidden;
   contain: strict;
   user-select: none;
@@ -1514,7 +1514,6 @@ html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-bloc
   100% { transform: scale(1.26); opacity: 0; }
 }
 
-html[data-astra-engine="on"][data-astra-power="low"] #adastra-fx-canvas,
 html[data-astra-engine="on"][data-astra-power="low"] .adastra-stage-scanline,
 html[data-astra-engine="on"][data-astra-power="low"] .adastra-tv-rollbar {
   display: none !important;
@@ -1903,3 +1902,37 @@ html[data-astra-engine="on"].adastra-interacting .adastra-rib-beacon,
 html[data-astra-engine="on"].adastra-interacting .adastra-rib-eq i {
   animation-play-state: paused !important;
 }
+
+/* Phase 2 instrument telemetry additions. These remain paint-only overlays. */
+.adastra-splash-hex {
+  position: absolute;
+  top: 78px;
+  right: 34px;
+  font: 10px/1.55 var(--astra-font-mono, monospace);
+  letter-spacing: .18em;
+  opacity: .42;
+  text-align: right;
+}
+.adastra-splash-phase-pill {
+  padding: 5px 12px;
+  border: 1px solid var(--sp-glass-rim, rgba(255,255,255,.22));
+  color: var(--sp-accent, #b93a32);
+  font: 10px var(--astra-font-stamp, monospace);
+  letter-spacing: .15em;
+  opacity: .78;
+}
+.adastra-splash-signal { display: inline-flex; align-items: end; gap: 3px; height: 12px; }
+.adastra-splash-signal i { width: 3px; height: 5px; background: var(--sp-sec, #e59a38); opacity: .5; }
+.adastra-splash-signal i:nth-child(2) { height: 7px; }
+.adastra-splash-signal i:nth-child(3) { height: 9px; }
+.adastra-splash-signal i:nth-child(4) { height: 12px; }
+.adastra-splash-signal i:nth-child(5) { height: 8px; }
+.adastra-splash-signal i:nth-child(6) { height: 10px; }
+.adastra-splash-signal i:nth-child(7) { height: 6px; }
+.adastra-cinematic-splash[data-stage="1"] .adastra-splash-signal i { animation: adastraSignalHandshake .72s steps(2,end) infinite alternate; }
+@keyframes adastraSignalHandshake { to { opacity: 1; filter: brightness(1.7); } }
+
+#adastra-empty-hero .adastra-eh-lone-trail { margin-top: 4px; opacity: .72; }
+#adastra-empty-hero .adastra-eh-lone-trail svg { height: 14px; width: auto; display: block; }
+.adastra-rib-stripe { display: inline-block; width: 26px; height: 3px; margin-right: 7px; vertical-align: middle; background: var(--astra-tri-stripe); }
+.adastra-rib-optics { color: var(--astra-accent); }

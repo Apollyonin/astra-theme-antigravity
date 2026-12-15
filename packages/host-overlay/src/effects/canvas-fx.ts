@@ -193,7 +193,7 @@ void main() {
   float grain = (hash21(gl_FragCoord.xy + fract(uTime) * 61.7) - 0.5) * mix(0.014, 0.022, uIsDark);
   col += grain;
 
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 0.72);
 }
 `;
 
@@ -391,11 +391,12 @@ export class CanvasFxController {
     c.addEventListener('webglcontextrestored', this.onContextRestoredBound);
     window.addEventListener('resize', this.onResizeBound, { passive: true });
 
+    // Keep the effect surface genuinely transparent. Canvas 2D gives us crisp
+    // high-DPI drafting geometry and avoids a full-frame opaque shader wash.
+    this.ctx2d = c.getContext('2d', { alpha: true, desynchronized: true });
     this.resize();
-    this.initGl();
-    if (!this.gl) {
-      this.ctx2d = c.getContext('2d');
-      this.resize();
+    if (!this.ctx2d) {
+      this.initGl();
     }
 
     this.renderOnce(getPreset(), true);
@@ -427,7 +428,8 @@ export class CanvasFxController {
   private initGl(): void {
     if (!this.canvas) return;
     const gl = this.canvas.getContext('webgl', {
-      alpha: false,
+      alpha: true,
+      premultipliedAlpha: true,
       antialias: false,
       depth: false,
       stencil: false,
@@ -435,6 +437,8 @@ export class CanvasFxController {
       preserveDrawingBuffer: false,
     });
     if (!gl) return;
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
 
     const compile = (type: number, src: string): WebGLShader | null => {
       const sh = gl.createShader(type);
@@ -556,7 +560,9 @@ export class CanvasFxController {
     const isStreaming = document.documentElement?.hasAttribute('data-astra-streaming') ? 1.75 : 1.0;
     this.streamSmooth += (isStreaming - this.streamSmooth) * 0.1;
 
-    if (this.gl && this.program && this.locs && !this.contextLost) {
+    if (this.ctx2d) {
+      this.renderFallback2D(now * 0.001, preset.id);
+    } else if (this.gl && this.program && this.locs && !this.contextLost) {
       const gl = this.gl;
       const L = this.locs;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -576,49 +582,183 @@ export class CanvasFxController {
       gl.enableVertexAttribArray(L.aPos);
       gl.vertexAttribPointer(L.aPos, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-    } else if (this.ctx2d) {
-      this.renderFallback2D(now * 0.001);
     }
   }
 
-  private renderFallback2D(sec: number): void {
+  private renderFallback2D(sec: number, presetId: PhaseId): void {
     if (!this.ctx2d) return;
     const ctx = this.ctx2d;
     const w = Math.max(320, window.innerWidth || 1280);
     const h = Math.max(240, window.innerHeight || 800);
     const rgbStr = (c: [number, number, number], a: number) =>
       `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a.toFixed(3)})`;
+    // Transparent NASA-punk instrument plate composited behind #root (z-index: -1).
+    ctx.clearRect(0, 0, w, h);
 
-    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    bgGrad.addColorStop(0, rgbStr(this.curBg, 1));
-    bgGrad.addColorStop(1, rgbStr(this.curBg2, 1));
-    ctx.fillStyle = bgGrad;
+    const isDark = this.curDark > 0.5;
+    const pxOff = this.smoothX * 14;
+    const pyOff = this.smoothY * 10;
+    const streamBoost = this.streamSmooth;
+    const accent = rgbStr(this.curAccent, isDark ? 0.56 : 0.46);
+    const secondary = rgbStr(this.curSec, isDark ? 0.44 : 0.34);
+    const ink = rgbStr(this.curMote, isDark ? 0.40 : 0.28);
+    const muted = rgbStr(this.curMote, isDark ? 0.18 : 0.14);
+
+    // 1. Subtle directional instrument illumination (pure transparent radial glow — never opaque)
+    const cx = w * 0.58 + pxOff;
+    const cy = h * 0.50 + pyOff;
+    const haloR = Math.min(w, h) * 0.56;
+    const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, haloR);
+    halo.addColorStop(0, rgbStr(this.curAccent, (isDark ? 0.11 : 0.055) * streamBoost));
+    halo.addColorStop(0.45, rgbStr(this.curSec, (isDark ? 0.055 : 0.03) * streamBoost));
+    halo.addColorStop(1, rgbStr(this.curSec, 0));
+    ctx.fillStyle = halo;
     ctx.fillRect(0, 0, w, h);
 
-    // Soft orbital horizon & volumetric bokeh discs (zero wireframe lines)
-    for (let i = 0; i < 3; i += 1) {
-      const cx = w * (0.24 + i * 0.28) + Math.sin(sec * (0.14 + i * 0.04) + i * 2) * w * 0.08;
-      const cy = h * (0.28 + i * 0.18) + Math.cos(sec * (0.11 + i * 0.03) + i) * h * 0.06;
-      const rad = Math.max(w, h) * (0.26 + i * 0.06);
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-      const col = i === 1 ? this.curSec : this.curAccent;
-      const amp = (this.curDark > 0.5 ? 0.18 : 0.10) * (1 - i * 0.18);
-      g.addColorStop(0, rgbStr(col, amp));
-      g.addColorStop(1, rgbStr(col, 0));
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'miter';
+
+    // 2. Batched calibrated vernier perimeter ticks & corner fiducial crosses
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    for (let x = 24; x < w - 24; x += 28) {
+      const major = (x - 24) % 140 === 0;
+      const len = major ? 9 : 4.5;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, len);
+      ctx.moveTo(x, h);
+      ctx.lineTo(x, h - len);
+    }
+    for (let y = 24; y < h - 24; y += 28) {
+      const major = (y - 24) % 140 === 0;
+      const len = major ? 9 : 4.5;
+      ctx.moveTo(0, y);
+      ctx.lineTo(len, y);
+      ctx.moveTo(w, y);
+      ctx.lineTo(w - len, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = secondary;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const [fx, fy] of [[22, 22], [w - 22, 22], [22, h - 22], [w - 22, h - 22]]) {
+      ctx.moveTo(fx - 7, fy);
+      ctx.lineTo(fx + 7, fy);
+      ctx.moveTo(fx, fy - 7);
+      ctx.lineTo(fx, fy + 7);
+    }
+    ctx.stroke();
+
+    // 3. Sweeping collimator radar fan + calibrated orbital azimuth ring
+    const colR = Math.min(w, h) * 0.29;
+    const sweepA = sec * 0.16;
+    ctx.save();
+    ctx.translate(cx, cy);
+    const fanGrad = ctx.createRadialGradient(0, 0, colR * 0.15, 0, 0, colR);
+    fanGrad.addColorStop(0, rgbStr(this.curAccent, 0));
+    fanGrad.addColorStop(0.7, rgbStr(this.curAccent, (isDark ? 0.08 : 0.045) * streamBoost));
+    fanGrad.addColorStop(1, rgbStr(this.curSec, 0));
+    ctx.fillStyle = fanGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, colR, sweepA - 0.55, sweepA);
+    ctx.closePath();
+    ctx.fill();
+
+    // Precision 48-tick azimuth collar (batched single path)
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    for (let t = 0; t < 48; t += 1) {
+      const ang = (t / 48) * Math.PI * 2 + sec * 0.012;
+      const major = t % 12 === 0;
+      const r0 = colR * (major ? 0.94 : 0.975);
+      const r1 = colR * (major ? 1.04 : 1.01);
+      ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
+      ctx.lineTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+    }
+    ctx.stroke();
+
+    // 4. Dual inclined orbital trajectories + phosphor wake arcs + moving telemetry relay pips
+    ctx.rotate(-0.18);
+    for (let i = 0; i < 2; i += 1) {
+      const rx = w * (0.30 + i * 0.06);
+      const ry = h * (0.125 + i * 0.032);
+      const rot = i ? 0.28 : -0.11;
+      ctx.save();
+      ctx.rotate(rot);
+      ctx.strokeStyle = i === 0 ? accent : secondary;
+      ctx.globalAlpha = isDark ? 0.42 : 0.34;
+      ctx.lineWidth = i === 0 ? 1.05 : 0.8;
+      ctx.setLineDash(i === 0 ? [] : [5, 7]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Orbiting telemetry relay pip + fading phosphor wake
+      const a = sec * (i ? -0.26 : 0.34) + i * 2.4;
+      ctx.strokeStyle = i === 0 ? accent : secondary;
+      ctx.globalAlpha = isDark ? 0.65 : 0.48;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, a - (i ? -0.35 : 0.35), a);
+      ctx.stroke();
+
+      const px = Math.cos(a) * rx;
+      const py = Math.sin(a) * ry;
+      ctx.globalAlpha = 0.24;
+      ctx.beginPath();
+      ctx.arc(px, py, 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = i === 0 ? accent : secondary;
+      ctx.fillRect(px - 2.2, py - 2.2, 4.4, 4.4);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 5. Preset-specific depth micro-stars (starfield / stasis) or batched CRT phosphor scanlines (cathode / monochrome)
+    ctx.globalAlpha = 1;
+    if (presetId === 'starfield' || presetId === 'stasis') {
+      const count = presetId === 'starfield' ? 42 : 26;
+      for (let i = 0; i < count; i += 1) {
+        const sx = (((i * 197 + 43) % 1000) / 1000) * w + pxOff * (0.3 + (i % 3) * 0.25);
+        const sy = (((i * 311 + 89) % 1000) / 1000) * h + pyOff * (0.3 + (i % 3) * 0.25);
+        const tw = 0.45 + 0.55 * Math.sin(sec * (0.9 + (i % 4) * 0.35) + i * 1.7);
+        ctx.fillStyle = rgbStr(i % 4 === 0 ? this.curAccent : this.curMote, (isDark ? 0.48 : 0.22) * tw);
+        ctx.fillRect(sx, sy, i % 5 === 0 ? 2 : 1.3, i % 5 === 0 ? 2 : 1.3);
+      }
+    } else if (presetId === 'cathode' || presetId === 'monochrome') {
+      ctx.strokeStyle = rgbStr(this.curMote, presetId === 'cathode' ? 0.075 : 0.045);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let y = 2; y < h; y += 4) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+      // Traveling subtle electron-beam scan bar on cathode
+      if (presetId === 'cathode' && !this.lowPowerStatic) {
+        const barY = ((sec * 42) % (h + 80)) - 40;
+        const barGrad = ctx.createLinearGradient(0, barY - 28, 0, barY + 28);
+        barGrad.addColorStop(0, 'rgba(226,224,216,0)');
+        barGrad.addColorStop(0.5, 'rgba(226,224,216,0.065)');
+        barGrad.addColorStop(1, 'rgba(226,224,216,0)');
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(0, barY - 28, w, 56);
+      }
     }
 
-    // Soft luminous depth motes
-    const moteAlpha = this.curDark > 0.5 ? 0.42 : 0.20;
-    for (let i = 0; i < 34; i += 1) {
-      const mx = ((i * 113 + sec * (6 + (i % 4) * 3)) % (w + 20)) - 10;
-      const my = ((i * 71) % h) + Math.sin(sec * 0.6 + i) * 8;
-      ctx.fillStyle = rgbStr(this.curMote, moteAlpha * (0.4 + 0.6 * ((i % 3) / 2)));
-      ctx.beginPath();
-      ctx.arc(mx, my, 0.9 + (i % 3) * 0.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // 6. Crisp resolved monospace instrument callouts (no CSS var() inside Canvas ctx.font!)
+    ctx.font = '600 10px "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace';
+    ctx.fillStyle = ink;
+    ctx.fillText('APOGEE SYNC // INC 51.6°', Math.min(w - 180, cx + w * 0.18), Math.max(42, cy - h * 0.16));
+    ctx.fillText('RHINE LAB · TRM-01 // ORBITAL PLATE', Math.max(24, cx - w * 0.30), Math.min(h - 46, cy + h * 0.22));
+    ctx.fillText(`SEC-04  ·  359°N  ·  ALT 408.2 KM  ·  ${presetId.toUpperCase()}`, 26, h - 22);
+    ctx.globalAlpha = 1;
   }
 
   private scheduleNext(): void {
@@ -630,3 +770,4 @@ export class CanvasFxController {
     }, ACTIVE_FRAME_MS);
   }
 }
+
