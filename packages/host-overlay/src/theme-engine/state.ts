@@ -139,6 +139,7 @@ export class AstraStateStore {
     this.baseConfig = {
       ...DEFAULT_ASTRA_CONFIG,
       ...next,
+      homeStyle: next.homeStyle === 'obsidian-prism' ? 'obsidian-prism' : 'ad-astra',
       schedule: {
         ...DEFAULT_ASTRA_CONFIG.schedule,
         ...(next.schedule ?? {}),
@@ -221,6 +222,8 @@ export class AstraStateStore {
     const preset = this.getActivePreset();
 
     root.setAttribute('data-astra-engine', cfg.enabled ? 'on' : 'off');
+    if (cfg.enabled) root.setAttribute('data-astra-home-style', cfg.homeStyle ?? 'ad-astra');
+    else root.removeAttribute('data-astra-home-style');
     root.setAttribute('data-astra-preset', preset.id);
     root.setAttribute('data-astra-density', cfg.density || 'standard');
     root.setAttribute('data-astra-motion', cfg.motion ? 'on' : 'off');

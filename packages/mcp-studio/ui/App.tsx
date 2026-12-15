@@ -61,6 +61,7 @@ export function App() {
     root.style.setProperty('--astra-font-cjk', stacks.cjk);
   }, [config.typography]);
 
+  const prism = status.companions?.find(plugin => plugin.id === 'obsidian-prism');
   return (
     <div className="studio-shell">
       <FaceplateHeader
@@ -148,6 +149,33 @@ export function App() {
           }
           onReplayBoot={() => void runAction('replay_boot', t.noticeReplayBootLabel)}
         />
+
+        <section className="deck-card" aria-labelledby="home-style-title">
+          <div className="deck-head">
+            <div>
+              <div className="deck-kicker">RL-OS // HOME · 02</div>
+              <h3 className="deck-title" id="home-style-title">{t.homeTitle}</h3>
+            </div>
+          </div>
+          <div className="home-style-options" role="group" aria-labelledby="home-style-title">
+            {(['ad-astra', 'obsidian-prism'] as const).map((homeStyle, index) => {
+              const label = index ? t.homePrism : t.homeAstra;
+              const selected = homeStyle === (config.homeStyle ?? 'ad-astra');
+              return (
+                <button key={homeStyle} type="button" data-home-style={homeStyle}
+                  aria-pressed={selected} disabled={saving}
+                  onClick={() => !selected && void updatePatch({ homeStyle }, label)}>
+                  <span className="deck-kicker">0{index + 1} // {selected ? '●' : '○'}</span>
+                  <strong>{label}</strong>
+                  {index === 1 && prism?.installed && prism.version && (
+                    <span className="deck-badge">v{prism.version.replace(/^v/i, '')}</span>
+                  )}
+                  <span className="well-sub">{!index ? t.homeAstraHint : prism?.installed ? t.homePrismHint : t.homeNative}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         <ScheduleAndDensityDeck
           config={config}

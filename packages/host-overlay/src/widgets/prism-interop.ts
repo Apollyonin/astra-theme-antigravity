@@ -1,4 +1,5 @@
-import type { PhasePreset } from '@ad-astra/design-tokens';
+import { prismWallpaperActive } from '../dom-adapters/selectors';
+import type { HomeStyleId, PhasePreset } from '@ad-astra/design-tokens';
 
 const DOCK_COMPAT_STYLE_ID = 'adastra-prism-dock-compat';
 
@@ -102,17 +103,20 @@ function syncPrismDockShadowStyle(enabled: boolean, preset: PhasePreset): void {
   }
 }
 
-export function syncObsidianPrismInterop(enabled: boolean, preset: PhasePreset): void {
+export function syncObsidianPrismInterop(enabled: boolean, preset: PhasePreset, homeStyle: HomeStyleId = 'ad-astra'): void {
   try {
     // Prism owns its theme, dock state and wallpaper. Only manage our stylesheet.
-    const wallpaper = document.documentElement.getAttribute('data-ag-prism-wallpaper') === 'on';
-    syncPrismDockShadowStyle(enabled && !wallpaper, preset);
+    const root = document.documentElement;
+    if (enabled && root.dataset.astraHomeStyle !== homeStyle) root.dataset.astraHomeStyle = homeStyle;
+    if (!enabled) root.removeAttribute('data-astra-home-style');
+    syncPrismDockShadowStyle(enabled && !prismWallpaperActive(), preset);
   } catch {
     // Ignore
   }
 }
 
 export function resetObsidianPrismInterop(): void {
+  document.documentElement.removeAttribute('data-astra-home-style');
   document.querySelector('[data-testid="ag-prism-dock-host"], #ag-prism-overlay-portal > [data-dock-layout]')
     ?.shadowRoot?.getElementById(DOCK_COMPAT_STYLE_ID)?.remove();
 }

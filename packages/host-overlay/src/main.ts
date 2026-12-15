@@ -10,7 +10,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
-import { hasDetachedCrtMonitor, isInternalResizePulse, syncComposerVeils, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
+import { invalidateGeometryCache, hasDetachedCrtMonitor, isInternalResizePulse, syncComposerVeils, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -127,6 +127,8 @@ class AdAstraRuntime {
   private deckHydrationTimer = 0;
   private authStateTimer = 0;
   private interactTimer = 0;
+  private geometryTimer = 0;
+  private geometryFrame = 0;
   private resizeDebounceTimer = 0;
   private lastViewMode: 'none' | 'login' | 'loading' | 'workstation' = 'none';
   private lastPrismPresetId = '';
@@ -152,6 +154,8 @@ class AdAstraRuntime {
   public dispose(): void {
     disposeUpdateBanner();
     this.domObserver.stop();
+    window.clearTimeout(this.geometryTimer);
+    window.cancelAnimationFrame(this.geometryFrame);
     syncHomeTerminal(false);
     syncComposerVeils(false);
     this.eventAbort?.abort();
@@ -311,12 +315,12 @@ class AdAstraRuntime {
     safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
     safeRun('loginHud', () => this.syncLoginHudState(cfg.enabled, preset));
     safeRun('viewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
-    safeRun('homeTerminal', () => syncHomeTerminal(cfg.enabled, preset));
-    safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
+    safeRun('homeTerminal', () => syncHomeTerminal(cfg.enabled, preset, cfg.homeStyle));
+    safeRun('emptyHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset, cfg.homeStyle));
     safeRun('topbarBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
     safeRun('titlebarOverlay', () => syncNativeTitleBarOverlay(cfg.enabled, preset));
     safeRun('prismRimSync', () => this.notifyPrismRimRadiusChange(cfg.enabled, preset.id));
-    safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
+    safeRun('prismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset, cfg.homeStyle));
     safeRun('telemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
@@ -478,10 +482,25 @@ class AdAstraRuntime {
         playRelaySound(this.store.getConfig().sound, 'phase');
       },
       onViewSwitch: (kind) => {
+        this.refreshPaneGeometry();
         const cfg = this.store.getConfig();
         playCrtViewTransition(cfg.enabled, cfg.motion, kind, this.store.getActivePreset());
       },
     });
+  }
+
+  private refreshPaneGeometry(): void {
+    // Deck callbacks run before the proxied native click. Read after navigation,
+    // then again once the host has mounted its replacement content.
+    invalidateGeometryCache();
+    const measure = () => {
+      if (this.booting || !this.store.getConfig().enabled) return;
+      safeRun('paneGeometry', () => tagHostModules(true));
+    };
+    window.cancelAnimationFrame(this.geometryFrame);
+    window.clearTimeout(this.geometryTimer);
+    this.geometryFrame = window.requestAnimationFrame(measure);
+    this.geometryTimer = window.setTimeout(measure, 120);
   }
 
   private applyExternal(next: Partial<AstraConfig>): void {
@@ -513,7 +532,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.2.1.5',
+      version: '1.2.1.6',
       brand: 'Ad Astra',
       showMandatoryUpdateBanner,
       previewMandatoryUpdateBanner,
@@ -813,8 +832,8 @@ class AdAstraRuntime {
             safeRun('resizeTagger', () => tagHostModules(latestCfg.enabled));
             safeRun('resizeBadge', () => this.syncTopbarBadge(latestCfg.enabled, streaming, preset));
             safeRun('resizeTitlebarOverlay', () => syncNativeTitleBarOverlay(latestCfg.enabled, preset));
-            safeRun('resizeHomeTerminal', () => syncHomeTerminal(latestCfg.enabled, preset));
-            safeRun('resizeHero', () => syncEmptyHero(latestCfg.enabled, latestCfg.constellation, preset));
+            safeRun('resizeHomeTerminal', () => syncHomeTerminal(latestCfg.enabled, preset, latestCfg.homeStyle));
+            safeRun('resizeHero', () => syncEmptyHero(latestCfg.enabled, latestCfg.constellation, preset, latestCfg.homeStyle));
           });
         }, 64);
       },
@@ -861,10 +880,10 @@ class AdAstraRuntime {
       safeRun('obsDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
       safeRun('obsLoginHud', () => this.syncLoginHudState(cfg.enabled, preset));
       safeRun('obsViewTransitions', () => this.syncViewTransitions(cfg.enabled, cfg.motion, cfg.sound, preset));
-      safeRun('obsHomeTerminal', () => syncHomeTerminal(cfg.enabled, preset));
-      safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset));
+      safeRun('obsHomeTerminal', () => syncHomeTerminal(cfg.enabled, preset, cfg.homeStyle));
+      safeRun('obsHero', () => syncEmptyHero(cfg.enabled, cfg.constellation, preset, cfg.homeStyle));
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
-      safeRun('obsPrismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset));
+      safeRun('obsPrismInterop', () => syncObsidianPrismInterop(cfg.enabled, preset, cfg.homeStyle));
       safeRun('obsTelemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     };
 
@@ -897,7 +916,8 @@ class AdAstraRuntime {
             this.syncVintageDecksState(cfg.enabled, this.resolveStreamingState(), this.store.getActivePreset())
           );
         }
-      }
+      },
+      () => this.refreshPaneGeometry()
     );
 
     this.scheduleWatcher.start(this.store, () => {

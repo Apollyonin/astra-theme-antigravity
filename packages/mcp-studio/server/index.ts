@@ -96,6 +96,7 @@ const TOOLS = [
         bootOnStart: { type: 'boolean' },
         sound: { type: 'boolean' },
         density: { type: 'string', enum: ['compact', 'standard', 'spacious'] },
+        homeStyle: { type: 'string', enum: ['ad-astra', 'obsidian-prism'] },
         constellation: { type: 'boolean' },
         lowPower: { type: 'boolean' },
         locale: { type: 'string', enum: ['zh', 'en'] },
@@ -235,6 +236,7 @@ function formatSummaryText(snapshot: ReturnType<typeof getSnapshot>): string {
     `- Phase: ${config.preset}`,
     `- Schedule: ${config.schedule.enabled ? `ON (${config.schedule.dayStartHour}:00 ${config.schedule.dayPreset} / ${config.schedule.nightStartHour}:00 ${config.schedule.nightPreset})` : 'OFF'}`,
     `- Motion: ${config.motion ? 'ON' : 'OFF'} | Boot: ${config.bootOnStart ? 'ON' : 'OFF'} | Sound: ${config.sound ? 'ON' : 'OFF'} | Power: ${config.lowPower ? 'ECO' : 'FULL'}`,
+    `- Home style: ${config.homeStyle ?? 'ad-astra'}`,
     `- Density: ${config.density} | Constellation: ${config.constellation ? 'ON' : 'OFF'}`,
     `- Track A Deploy Synced: ${runtimeStatus.deploySynced} | ASAR Patched: ${runtimeStatus.asarPatched} (${runtimeStatus.antigravityVersion})`,
   ].join('\n');

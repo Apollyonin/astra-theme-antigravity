@@ -8,13 +8,19 @@ html[data-astra-engine="on"] [data-astra-module="crt-bezel"] {
 html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
   border: 2px solid var(--astra-side-border) !important;
   border-radius: var(--astra-radius-lg) !important;
-  background: var(--astra-bg) !important;
+  background: transparent !important;
   box-shadow: var(--astra-chassis-shadow), inset 0 2px 6px rgba(0, 0, 0, 0.06) !important;
   margin: var(--astra-monitor-top, 60px) 12px 34px 6px !important;
   max-height: calc(100vh - var(--astra-content-top, 138px) - 34px) !important;
   padding-bottom: 12px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
+}
+
+/* Native views replace the stage. Only their sibling panes need a solid fill. */
+html[data-astra-engine="on"] body:is([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"])
+  [data-astra-module="crt-monitor"]:not([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"], :has([data-browser-hole]:not([data-browser-hole="false"]))) {
+  background: var(--astra-bg) !important;
 }
 
 html[data-astra-engine="on"][data-astra-has-aux="1"] [data-astra-module="crt-monitor"] {
@@ -351,7 +357,7 @@ html[data-astra-engine="on"][data-astra-dark="1"] .markdown-body th {
 }
 
 /* Cover a native scroll fade even before the next host mutation batch. */
-html[data-astra-engine="on"]:not([data-ag-prism-wallpaper="on"]) :is(div, span).pointer-events-none:empty:is(
+html[data-astra-engine="on"]:not(:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"])) :is(div, span).pointer-events-none:empty:is(
   [class*="gradient"], [class*="from-background"], [class*="from-surface"], [style*="gradient"], [style*="mask"]
 ):has(+ :is(.surface-composer, [data-astra-composer-veil="1"])):not(
   [data-astra-module="crt-monitor"], .surface-composer, .surface-composer-card,

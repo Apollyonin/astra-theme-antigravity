@@ -44,3 +44,9 @@ export function queryFirst(selectors: readonly string[], root: ParentNode = docu
 export function hasAny(selectors: readonly string[], root: ParentNode = document): boolean {
   return queryFirst(selectors, root) !== null;
 }
+
+export function prismWallpaperActive(): boolean {
+  return document.documentElement.matches(
+    ':is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"])'
+  );
+}

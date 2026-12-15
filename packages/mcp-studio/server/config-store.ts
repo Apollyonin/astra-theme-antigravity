@@ -63,6 +63,8 @@ export const TelemetryPatchSchema = z
   })
   .strict();
 
+export const HomeStyleSchema = z.enum(['ad-astra', 'obsidian-prism']);
+
 export const ConfigPatchSchema = z
   .object({
     enabled: z.boolean().optional(),
@@ -73,6 +75,7 @@ export const ConfigPatchSchema = z
     bootOnStart: z.boolean().optional(),
     sound: z.boolean().optional(),
     density: DensityIdSchema.optional(),
+    homeStyle: HomeStyleSchema.optional(),
     constellation: z.boolean().optional(),
     lowPower: z.boolean().optional(),
     locale: LocaleSchema.optional(),
@@ -205,6 +208,7 @@ export function readConfig(): AstraConfig {
     density: DensityIdSchema.safeParse(raw.density).success
       ? (raw.density as AstraConfig['density'])
       : DEFAULT_ASTRA_CONFIG.density,
+    homeStyle: raw.homeStyle === 'obsidian-prism' ? 'obsidian-prism' : 'ad-astra',
     constellation:
       typeof raw.constellation === 'boolean'
         ? raw.constellation
@@ -425,7 +429,7 @@ function inspectCompanionPlugins(): CompanionPluginStatus[] {
       releaseUrl: def.releaseUrl,
       ...(def.recommendedMinVersion ? { recommendedMinVersion: def.recommendedMinVersion } : {}),
     };
-    if (def.id === 'antigravity-pulse' && def.recommendedMinVersion) {
+    if (def.recommendedMinVersion) {
       base.supportsNativeApi = installed && Boolean(version) && isSemverAtLeast(version, def.recommendedMinVersion);
     }
     return base;
@@ -502,6 +506,7 @@ export function updateConfig(patch: ConfigPatch): StudioSnapshot {
   const next: AstraConfig = {
     ...current,
     ...patch,
+    homeStyle: patch.homeStyle ?? current.homeStyle ?? 'ad-astra',
     schemaVersion: 1,
     revision: current.revision + 1,
     updatedAt: new Date().toISOString(),

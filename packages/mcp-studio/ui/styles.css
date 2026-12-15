@@ -1829,3 +1829,30 @@ body,
   line-height: 1.6;
   color: var(--astra-ink-2);
 }
+
+.home-style-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+}
+.home-style-options button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 14px 16px;
+  text-align: start;
+  font: 14px var(--astra-font-ui);
+  color: var(--astra-ink);
+  background: var(--astra-bg-2);
+  border: 1px solid var(--astra-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.home-style-options .well-sub { width: 100%; }
+.home-style-options button:is(:hover, :focus-visible, [aria-pressed=true]) { border-color: var(--astra-accent); }
+.home-style-options button[aria-pressed=true] {
+  box-shadow: inset 3px 0 var(--astra-accent);
+  background: color-mix(in srgb, var(--astra-accent) 8%, var(--astra-bg));
+}
+.home-style-options button:disabled { cursor: wait; }

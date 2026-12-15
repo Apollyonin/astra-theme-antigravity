@@ -642,8 +642,9 @@ function mountCommandDeck(
     host.id = COMMAND_DECK_HOST_ID;
     host.className = 'notranslate';
     host.style.cssText = [
-      'position:fixed',
-      'top:var(--astra-deck-top, 70px)',
+      'position:fixed !important',
+      'top:var(--astra-deck-top, 70px) !important',
+      'margin:0 !important',
       'left:calc(var(--astra-archive-width, 256px) + 12px)',
       'right:12px',
       'height:52px',

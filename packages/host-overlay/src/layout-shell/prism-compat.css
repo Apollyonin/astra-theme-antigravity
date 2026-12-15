@@ -71,7 +71,11 @@ html[data-astra-engine="on"][data-astra-engine="on"][data-ag-cs-style][data-ag-c
 }
 
 /* Keep host shell & drafting stage transparent beneath floating topbar & CRT chassis */
-html[data-astra-engine="on"][data-ag-cs-style]:not([data-ag-prism-wallpaper="on"]) :is(.agy-shell, .agy-sheet, .agy-inset-shell, .agy-home, [data-tiling-pane] > div.flex-1, .agy-sheet[data-sheet-inset] [data-main-content-body], [data-ag-cs-conv-seat="1"]):not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
+html[data-astra-engine="on"]:is([data-ag-cs-style], [data-ag-prism]):not(:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"]))
+  body:not([data-has-browser-hole="true"], [data-has-drawer-browser-hole="true"])
+  :is(.agy-shell, .agy-sheet:not([data-astra-home-style="obsidian-prism"] [data-ag-cs-home-sheet]), .agy-inset-shell, .agy-home:not([data-astra-home-style="obsidian-prism"] *), [data-tiling-pane] > div.flex-1,
+      [data-main-content-body], [data-ag-cs-conv-seat="1"], [data-ag-cs-home-sheet="1"]:not([data-astra-home-style="obsidian-prism"] *),
+      [data-astra-home-stage="1"], [data-astra-module="crt-monitor"]):not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"]) {
   background: transparent !important;
   background-color: transparent !important;
 }
@@ -344,16 +348,15 @@ html[data-astra-engine="on"]:not([data-astra-dark="1"])[data-ag-cs-style][data-a
 }
 
 /* 5. Obsidian Prism Wallpaper Yield */
-html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] #adastra-stage-layer,
-html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] body::before {
+html[data-astra-engine="on"]:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"]) #adastra-stage-layer,
+html[data-astra-engine="on"]:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"]) body::before {
   opacity: 0 !important;
   visibility: hidden !important;
 }
 
-html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] [data-astra-module="crt-monitor"],
-html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] [data-astra-module="archive-drive"],
-html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] [data-testid="aux-pane"],
-html[data-astra-engine="on"][data-ag-prism-wallpaper="on"] .agy-aux-pane {
+html[data-astra-engine="on"]:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"]) [data-astra-module="archive-drive"],
+html[data-astra-engine="on"]:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"]) [data-testid="aux-pane"],
+html[data-astra-engine="on"]:is([data-ag-prism-wallpaper="on"], [data-ag-wp-live="1"], [data-ag-wp-live="dark"]):not([data-ag-prism-wallpaper-hole="1"]) .agy-aux-pane {
   background-color: color-mix(in srgb, var(--astra-bg) 76%, transparent) !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
@@ -376,6 +379,18 @@ html[data-astra-engine="on"]
   box-shadow: none !important;
 }
 
+/* Layered important margins outrank Prism's unlayered inset reset in either load order. */
+@layer astra-frame {
+  html[data-astra-engine="on"]:is([data-ag-cs-style], [data-ag-prism]) [data-astra-module="crt-monitor"] {
+    margin-top: var(--astra-monitor-top, 60px) !important;
+    margin-bottom: 34px !important;
+  }
+  html[data-astra-engine="on"]:is([data-ag-cs-style], [data-ag-prism]) [data-astra-module="aux-bay"] {
+    margin-top: var(--astra-aux-top, var(--astra-monitor-top, 60px)) !important;
+    margin-bottom: 34px !important;
+  }
+}
+
 /* 6. Align Lower Conv Aura Flush with CRT Monitor Frame & Corners (Zero Clipping) */
 html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] {
   padding-bottom: 0 !important;
@@ -395,7 +410,7 @@ html[data-astra-engine="on"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-styl
   border-radius: var(--astra-radius-lg) !important;
 }
 
-html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] :is(.ag-cs-conv-aura-host, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"]) {
+html[data-astra-engine="on"][data-ag-cs-style] [data-astra-module="crt-monitor"] :is(.ag-cs-conv-aura-host, .ag-cs-brand-glow:not(.agy-home *), [data-testid="onboarding-brand-glow"]:not(.agy-home *)) {
   bottom: 0 !important;
   left: 0 !important;
   right: 0 !important;
@@ -465,7 +480,7 @@ html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-a
   --_ps: #cc7266, #d99668 32%, #dfb472 68%, #7abdb3 92%, #0000 !important;
   --_x4: conic-gradient(#cc7266, #d99668 95deg, #dfb472 195deg, #7abdb3 285deg, #cc7266) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="lunar"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow:not(.agy-home *), [data-testid="onboarding-brand-glow"]:not(.agy-home *), .ag-cs-ripple-canvas:not(.agy-home *), .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-lunar) !important;
 }
 
@@ -479,7 +494,7 @@ html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][da
   --_ps: #f7efe6e0, #d46e63 26%, #df8f62 54%, #e3b46e 78%, #7dc0b5 94%, #0000 !important;
   --_x4: conic-gradient(#d46e63, #df8f62 95deg, #e3b46e 195deg, #7dc0b5 285deg, #d46e63) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="starfield"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow:not(.agy-home *), [data-testid="onboarding-brand-glow"]:not(.agy-home *), .ag-cs-ripple-canvas:not(.agy-home *), .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-starfield) brightness(1.04) !important;
 }
 
@@ -493,7 +508,7 @@ html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-a
   --_ps: #cf865c, #dc9c6b 34%, #d4a878 68%, #bfa07a 92%, #0000 !important;
   --_x4: conic-gradient(#cf865c, #dc9c6b 95deg, #d4a878 190deg, #bfa07a 280deg, #cf865c) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="rhine"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow:not(.agy-home *), [data-testid="onboarding-brand-glow"]:not(.agy-home *), .ag-cs-ripple-canvas:not(.agy-home *), .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-rhine) !important;
 }
 
@@ -507,7 +522,7 @@ html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-
   --_ps: #f8efe4e0, #d99062 24%, #e2a46f 52%, #cc7f54 76%, #e0b47c 92%, #0000 !important;
   --_x4: conic-gradient(#d99062, #e2a46f 95deg, #cc7f54 185deg, #e0b47c 275deg, #d99062) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
+html[data-astra-engine="on"][data-astra-preset="stasis"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow:not(.agy-home *), [data-testid="onboarding-brand-glow"]:not(.agy-home *), .ag-cs-ripple-canvas:not(.agy-home *), .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before) {
   filter: url(#adastra-prism-stasis) brightness(1.04) !important;
 }
 
@@ -523,7 +538,7 @@ html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][d
   --_rr: conic-gradient(#646464, #969696 120deg, #cccccc 230deg, #7a7a7a 310deg, #646464) !important;
   --_rb: linear-gradient(#6b6b6b, #969696, #c8c8c8) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
+html[data-astra-engine="on"][data-astra-preset="monochrome"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow:not(.agy-home *), [data-testid="onboarding-brand-glow"]:not(.agy-home *), .ag-cs-ripple-canvas:not(.agy-home *), .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
   filter: grayscale(1) brightness(1.22) contrast(0.88) !important;
 }
 
@@ -539,6 +554,26 @@ html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data
   --_rr: conic-gradient(#888888, #cccccc 120deg, #f2f2f2 230deg, #a6a6a6 310deg, #888888) !important;
   --_rb: linear-gradient(#a6a6a6, #cccccc, #f2f2f2) !important;
 }
-html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-canvas, .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
+html[data-astra-engine="on"][data-astra-preset="cathode"][data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is(.ag-cs-conv-glow, .ag-cs-brand-glow:not(.agy-home *), [data-testid="onboarding-brand-glow"]:not(.agy-home *), .ag-cs-ripple-canvas:not(.agy-home *), .ag-cs-prism-rim-cv, .ag-cs-orch-canvas, .ag-cs-liftoff-ring, [data-testid="input-cancel-button"]::before, [data-ag-cs-caustic="1"]::after, [data-ag-cs-fiber-camp]::after, [data-ag-cs-prism-box="1"]::before, .ag-cs-thinking-spark) {
   filter: grayscale(1) brightness(1.12) contrast(0.98) !important;
+}
+
+/* Prism 1.1 marks the native .agy-sheet itself. Keep its children, including
+   React's composer, alive. Suppress only the Home paint and Studio seat. */
+html[data-astra-engine="on"][data-astra-home-style="ad-astra"] {
+  & :is(.ag-cs-home-panel-seat, .ag-cs-home-panel, [data-testid="prism-wp-home-plaque"]),
+  & :is(.agy-home, [data-testid="home-screen"], [data-ag-cs-home-sheet="1"])
+    :is(.ag-cs-brand-glow, [data-testid="onboarding-brand-glow"], .ag-cs-ripple-host, .ag-cs-ripple-canvas):not([data-ag-cs-conv-ripple-host] *) {
+    display: none !important;
+  }
+  & [data-ag-cs-home-sheet="1"]:not(.agy-sheet, .agy-home, main, [data-main-content-body], [data-testid="home-screen"]):not(:has(.agy-home, .surface-composer, [data-testid="home-greeting"], [data-astra-home-stage])):empty {
+    display: none !important;
+  }
+  & [data-ag-cs-home-sheet="1"]::before, & [data-ag-cs-home-sheet="1"]::after {
+    background: none !important;
+  }
+  & .agy-home [data-testid="home-greeting"] .home-greeting-title {
+    font: inherit !important;
+    color: inherit !important;
+  }
 }

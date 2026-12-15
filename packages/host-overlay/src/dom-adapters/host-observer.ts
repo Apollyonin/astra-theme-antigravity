@@ -16,6 +16,9 @@ const AD_ASTRA_OWN_IDS = new Set([
   'adastra-deck-brand',
   'adastra-cinema-ribbon',
   'adastra-empty-hero',
+  'adastra-home-mission-bar',
+  'adastra-home-frame',
+  'adastra-home-footer',
   'adastra-home-clearance',
   'adastra-home-cli',
   'adastra-phase-wave',
@@ -43,7 +46,7 @@ function isOwnNode(node: Node | null): boolean {
       if (cur.id && (AD_ASTRA_OWN_IDS.has(cur.id) || PRISM_ID_PREFIX_RX.test(cur.id))) {
         return true;
       }
-      if (cur.getAttribute('data-ag-owned') === '1') {
+      if (cur.getAttribute('data-ag-owned') === '1' || cur.hasAttribute('data-ag-prism-cg-owned')) {
         return true;
       }
       const cls = cur.getAttribute('class');
@@ -112,6 +115,7 @@ function isRelevantSidebarMutation(record: MutationRecord): boolean {
 }
 
 export class HostDomObserver {
+  private prismObserver: MutationObserver | null = null;
   private observer: MutationObserver | null = null;
   private sidebarObserver: MutationObserver | null = null;
   private observedNav: HTMLElement | null = null;
@@ -194,12 +198,23 @@ export class HostDomObserver {
   public start(
     onBatch: () => void,
     onUrgentViewSwitch?: () => boolean,
-    onSidebarStatus?: () => void
+    onSidebarStatus?: () => void,
+    onPrismChange?: () => void
   ): void {
     this.onBatchCb = onBatch;
     this.onSidebarStatusCb = onSidebarStatus ?? null;
     this.attachSidebarObserver();
     if (this.observer || !document.body) return;
+
+    if (onPrismChange) {
+      this.prismObserver = new MutationObserver(onPrismChange);
+      this.prismObserver.observe(document.documentElement, {
+        attributeFilter: [
+          'data-ag-cs-style', 'data-ag-prism', 'data-ag-prism-wallpaper', 'data-ag-wp-live',
+          'data-ag-cs-layout', 'data-ag-cs-home', 'data-ag-cs-sidebar', 'data-ag-cs-home-layout', 'data-ag-prism-wallpaper-hole',
+        ],
+      });
+    }
 
     const flush = (): void => {
       this.timerId = 0;
@@ -268,6 +283,8 @@ export class HostDomObserver {
   }
 
   public stop(): void {
+    this.prismObserver?.disconnect();
+    this.prismObserver = null;
     if (this.timerId) {
       window.clearTimeout(this.timerId);
       this.timerId = 0;

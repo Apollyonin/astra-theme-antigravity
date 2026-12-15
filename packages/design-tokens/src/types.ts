@@ -1,3 +1,5 @@
+import type { HomeStyleId } from './presets.js';
+
 export type PhaseId = 'lunar' | 'starfield' | 'rhine' | 'stasis' | 'monochrome' | 'cathode';
 
 export type Polarity = 'light' | 'dark';
@@ -265,6 +267,7 @@ export interface AstraConfig {
   bootOnStart: boolean;
   sound: boolean;
   density: DensityId;
+  homeStyle?: HomeStyleId;
   constellation: boolean;
   lowPower?: boolean;
   locale?: StudioLocale;
@@ -292,6 +295,7 @@ export const DEFAULT_ASTRA_CONFIG: AstraConfig = {
   bootOnStart: true,
   sound: false,
   density: 'standard',
+  homeStyle: 'ad-astra',
   constellation: true,
   lowPower: false,
   locale: 'zh',

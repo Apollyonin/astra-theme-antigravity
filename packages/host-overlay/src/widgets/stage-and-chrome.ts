@@ -1,4 +1,4 @@
-import { NASALIZATION_AD_ASTRA_SVG, NASALIZATION_LONE_TRAIL_SVG, type PhasePreset } from '@ad-astra/design-tokens';
+import { NASALIZATION_AD_ASTRA_SVG, NASALIZATION_LONE_TRAIL_SVG, type HomeStyleId, type PhasePreset } from '@ad-astra/design-tokens';
 import { getMainWorkspace, hasRenderedMessages } from '../dom-adapters/host-adapter';
 
 const START_TS = Date.now();
@@ -41,7 +41,7 @@ function buildCornerRegistrationMarks(): string {
 function hasHomeScreenContent(main: HTMLElement): boolean {
   if (
     main.querySelector(
-      '[data-testid="home-screen"], .surface-composer ~ div h1, .ag-cs-home-panel, [data-ag-cs-home-sheet="1"], iframe, webview'
+      '.agy-home, [data-testid="home-screen"], .surface-composer ~ div h1, .ag-cs-home-panel, [data-ag-cs-home-sheet="1"], iframe, webview'
     ) !== null
   ) {
     return true;
@@ -214,10 +214,10 @@ export function syncSidebarCrest(_enabled: boolean): void {
   document.getElementById('adastra-deck-brand')?.remove();
 }
 
-export function syncEmptyHero(enabled: boolean, _constellation: boolean, preset: PhasePreset): void {
+export function syncEmptyHero(enabled: boolean, _constellation: boolean, preset: PhasePreset, homeStyle: HomeStyleId = 'ad-astra'): void {
   let hero = document.getElementById('adastra-empty-hero');
   const main = getMainWorkspace();
-  if (!enabled || !main || !document.body) {
+  if (!enabled || homeStyle === 'obsidian-prism' || !main || !document.body) {
     hero?.remove();
     lastHeroHidden = null;
     lastHeroLeft = '';

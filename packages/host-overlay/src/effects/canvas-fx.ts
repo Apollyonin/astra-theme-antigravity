@@ -8,7 +8,8 @@ export function isPrefersReducedMotion(): boolean {
   }
 }
 
-const IDLE_SLEEP_MS = 14000;
+const IDLE_SLEEP_MS = 16000;
+const AMBIENT_FRAME_MS = 75;
 const ACTIVE_FRAME_MS = 33; // ~30fps cap for cool GPU/CPU budget
 
 interface PresetShaderPalette {
@@ -225,7 +226,6 @@ export class CanvasFxController {
   private sleeping = false;
   private windowFocused = true;
   private lowPowerStatic = false;
-  private staticPreset: PhaseId | null = null;
   private lastActivityTs = performance.now();
   private pauseUntilTs = 0;
   private mouseX = 0;
@@ -327,7 +327,6 @@ export class CanvasFxController {
     this.running = false;
     this.sleeping = false;
     this.lowPowerStatic = false;
-    this.staticPreset = null;
     this.getPresetFn = null;
     if (this.timerId) {
       window.clearTimeout(this.timerId);
@@ -364,45 +363,25 @@ export class CanvasFxController {
 
     const isStaticMode = !motion || lowPower || isPrefersReducedMotion();
 
-    // If already running on the same canvas, just update mode & trigger an immediate wake/render
-    if (this.running && this.canvas === c) {
-      this.getPresetFn = getPreset;
-      if (isStaticMode && this.lowPowerStatic && this.staticPreset === getPreset().id) return;
-      this.lowPowerStatic = isStaticMode;
-      this.lastActivityTs = performance.now();
-      if (isStaticMode) {
-        if (this.timerId) {
-          window.clearTimeout(this.timerId);
-          this.timerId = 0;
-        }
-        this.sleeping = true;
-        this.renderOnce(getPreset(), true);
-      } else {
-        this.sleeping = false;
-        if (!this.timerId) this.tick();
-      }
-      return;
+    if (!this.running || this.canvas !== c) {
+      this.stop(false);
+      this.canvas = c;
+      c.addEventListener('webglcontextlost', this.onContextLostBound);
+      c.addEventListener('webglcontextrestored', this.onContextRestoredBound);
+      window.addEventListener('resize', this.onResizeBound, { passive: true });
+      this.ctx2d = c.getContext('2d', { alpha: true });
+      if (!this.ctx2d) this.initGl();
     }
 
-    this.stop(false);
-    this.canvas = c;
+    // Splash replay and mode switches can reuse a sleeping or zero-sized surface.
+    if (this.timerId) window.clearTimeout(this.timerId);
+    this.timerId = 0;
     this.getPresetFn = getPreset;
     this.running = true;
     this.lowPowerStatic = isStaticMode;
+    this.sleeping = false;
     this.lastActivityTs = performance.now();
-
-    c.addEventListener('webglcontextlost', this.onContextLostBound);
-    c.addEventListener('webglcontextrestored', this.onContextRestoredBound);
-    window.addEventListener('resize', this.onResizeBound, { passive: true });
-
-    // Keep the effect surface genuinely transparent. Canvas 2D gives us crisp
-    // high-DPI drafting geometry and avoids a full-frame opaque shader wash.
-    this.ctx2d = c.getContext('2d', { alpha: true, desynchronized: true });
     this.resize();
-    if (!this.ctx2d) {
-      this.initGl();
-    }
-
     this.renderOnce(getPreset(), true);
     if (!isStaticMode && !document.hidden && this.windowFocused) {
       this.scheduleNext();
@@ -528,10 +507,6 @@ export class CanvasFxController {
       return;
     }
     if (document.documentElement.getAttribute('data-astra-streaming') === '1') this.lastActivityTs = now;
-    if (now - this.lastActivityTs > IDLE_SLEEP_MS) {
-      this.sleeping = true;
-      return;
-    }
 
     this.renderOnce(this.getPresetFn(), false);
     this.scheduleNext();
@@ -540,7 +515,6 @@ export class CanvasFxController {
   private renderOnce(preset: PhasePreset, snapPalette: boolean): void {
     if (document.documentElement.classList.contains('adastra-booting')) return;
     if (!this.canvas) return;
-    this.staticPreset = this.lowPowerStatic ? preset.id : null;
     const now = this.lowPowerStatic ? 0 : performance.now();
     const target = PRESET_SHADERS[preset.id] ?? PRESET_SHADERS.lunar;
 
@@ -837,7 +811,7 @@ export class CanvasFxController {
     this.timerId = window.setTimeout(() => {
       this.timerId = 0;
       this.tick();
-    }, ACTIVE_FRAME_MS);
+    }, performance.now() - this.lastActivityTs > IDLE_SLEEP_MS ? AMBIENT_FRAME_MS : ACTIVE_FRAME_MS);
   }
 }
 

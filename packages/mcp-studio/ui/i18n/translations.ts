@@ -38,6 +38,12 @@ export interface StudioStrings {
   noticeResetDefaultsLabel: string;
   noticeSaveEpigraphLabel: string;
   noticeRestoreEpigraphLabel: string;
+  homeTitle: string;
+  homeAstra: string;
+  homePrism: string;
+  homeAstraHint: string;
+  homePrismHint: string;
+  homeNative: string;
   noticeConstellationLabel: string;
   noticeScheduleToggleLabel: string;
   noticeDayPresetLabel: string;
@@ -250,6 +256,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeResetDefaultsLabel: '恢复默认设置',
     noticeSaveEpigraphLabel: '保存自定义启动词',
     noticeRestoreEpigraphLabel: '恢复默认启动词',
+    homeTitle: '新建对话页风格（覆盖优先级）',
+    homeAstra: 'Ad Astra 孤星复古终端',
+    homePrism: 'Obsidian Prism 棱镜主页',
+    homeAstraHint: '优先显示《孤星》莱茵生命复古计算机首页并屏蔽 Prism 主页层',
+    homePrismHint: '优先显示 Obsidian Prism 主页工坊与光效层',
+    homeNative: '未检测到 Prism，将显示原生首页',
     noticeConstellationLabel: '轨道星座拓扑',
     noticeScheduleToggleLabel: '昼夜日程总开关',
     noticeDayPresetLabel: '日间阶段',
@@ -499,6 +511,12 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     noticeResetDefaultsLabel: 'Reset Defaults',
     noticeSaveEpigraphLabel: 'Save Custom Epigraph',
     noticeRestoreEpigraphLabel: 'Restore Default Epigraph',
+    homeTitle: 'Home Screen Style (Override Priority)',
+    homeAstra: 'Ad Astra · Lone Trail Terminal',
+    homePrism: 'Obsidian Prism · Home Studio',
+    homeAstraHint: 'Show the Rhine Lab terminal and hide Prism’s Home overlays.',
+    homePrismHint: 'Give Home Studio, glow and ripple effects priority.',
+    homeNative: 'Prism not detected. Native Home will appear.',
     noticeConstellationLabel: 'Orbital Constellation',
     noticeScheduleToggleLabel: 'Auto-Schedule Switch',
     noticeDayPresetLabel: 'Day Phase',
