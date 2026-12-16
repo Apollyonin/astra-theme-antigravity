@@ -1,7 +1,7 @@
 import type { UpdateChannel } from '@ad-astra/design-tokens';
 
 export type { UpdateChannel };
-export const STUDIO_VERSION = '1.3.0';
+export const STUDIO_VERSION = '1.3.1';
 export const MANDATORY_BASELINE_VERSION = '1.2.1';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
@@ -23,6 +23,7 @@ export interface UpdateCheckResult {
   bundleAssetUrl?: string;
   bundleAssetSize?: number;
   manifestAssetUrl?: string;
+  studioAssetUrl?: string;
   canDirectInstall?: boolean;
   mandatory?: boolean;
   minSupportedVersion?: string;
@@ -156,6 +157,7 @@ function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
   bundleAssetUrl?: string;
   bundleAssetSize?: number;
   manifestAssetUrl?: string;
+  studioAssetUrl?: string;
 } {
   let releaseTag = '';
   let releaseUrl = REPO_URL;
@@ -165,6 +167,7 @@ function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
   let bundleAssetName: string | undefined;
   let bundleAssetUrl: string | undefined;
   let bundleAssetSize: number | undefined;
+  let studioAssetUrl: string | undefined;
   let manifestAssetUrl: string | undefined;
 
   if (!relObj) {
@@ -191,6 +194,8 @@ function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
         bundleAssetSize = typeof asset.size === 'number' ? asset.size : undefined;
       } else if (/^ad-astra-manifest\.json$/i.test(name)) {
         manifestAssetUrl = url;
+      } else if (name === 'ad-astra-studio.tar.gz') {
+        studioAssetUrl = url;
       }
     }
   }
@@ -205,6 +210,7 @@ function extractReleaseMetadata(relObj: GithubReleasePayload | null): {
     bundleAssetUrl,
     bundleAssetSize,
     manifestAssetUrl,
+    studioAssetUrl,
   };
 }
 
@@ -403,7 +409,8 @@ export async function checkForUpdates(
       bundleAssetUrl: releaseMeta.bundleAssetUrl,
       bundleAssetSize: releaseMeta.bundleAssetSize,
       manifestAssetUrl: releaseMeta.manifestAssetUrl,
-      canDirectInstall: Boolean(releaseMeta.bundleAssetUrl && releaseMeta.manifestAssetUrl),
+      studioAssetUrl: releaseMeta.studioAssetUrl,
+      canDirectInstall: Boolean(releaseMeta.studioAssetUrl && releaseMeta.bundleAssetUrl && releaseMeta.manifestAssetUrl),
       mandatory: isMandatory,
       minSupportedVersion,
       mandatoryReason,

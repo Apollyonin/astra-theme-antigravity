@@ -195,6 +195,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         force: { type: 'boolean' },
+        targetVersion: { type: 'string' },
         channel: {
           type: 'string',
           enum: ['stable', 'beta'],
@@ -371,7 +372,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       args.channel === 'beta' || args.channel === 'stable'
         ? args.channel
         : (readConfig().updateChannel ?? 'stable');
-    const result = await installLatestUpdate({ force, channel });
+    const result = await installLatestUpdate({ force, channel, targetVersion: typeof args.targetVersion === 'string' ? args.targetVersion : undefined });
     return {
       content: [
         {

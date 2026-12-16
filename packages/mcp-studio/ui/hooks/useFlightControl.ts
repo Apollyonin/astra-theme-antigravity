@@ -117,7 +117,7 @@ export interface InstallUpdateResult {
   errorMessage?: string;
 }
 
-export const STUDIO_UI_VERSION = '1.3.0';
+export const STUDIO_UI_VERSION = '1.3.1';
 
 const DEFAULT_STATUS: RuntimeStatus = {
   homeDir: '~/.gemini/antigravity/ad-astra',
@@ -158,6 +158,7 @@ function mergePresets(remote?: readonly PhasePreset[]): PhasePreset[] {
 export function useFlightControl() {
   const appRef = useRef<McpApp | null>(null);
   const connectedRef = useRef(false);
+  const manualCheck = useRef(false);
   const copyTimerRef = useRef<number | null>(null);
 
   const [config, setConfig] = useState<AstraConfig>(DEFAULT_ASTRA_CONFIG);
@@ -279,7 +280,7 @@ export function useFlightControl() {
               ...parsed,
               channel: parsed.channel ?? startupChannel,
             };
-            if (normalized.status === 'update_available') {
+            if (!manualCheck.current && normalized.status === 'update_available') {
               setUpdateResult(normalized);
               if (normalized.mandatory) {
                 const s = stringsRef.current;
@@ -468,6 +469,7 @@ export function useFlightControl() {
         return;
       }
 
+      manualCheck.current = true;
       setCheckingUpdate(true);
       setInstallResult(null);
       setNotice(`${chLabel} · ${stringsRef.current.noticeCheckingUpdates}`);
@@ -547,40 +549,31 @@ export function useFlightControl() {
     [checkUpdates, updatePatch]
   );
 
+  const installBusy = useRef(false);
   const installUpdate = useCallback(async () => {
+    if (installBusy.current || updateResult?.status !== 'update_available') return;
     const app = appRef.current;
     if (!app || !connectedRef.current) {
       setNotice(stringsRef.current.noticeLocalOnlyUpdate);
       return;
     }
 
+    installBusy.current = true;
     setInstallingUpdate(true);
     setNotice(stringsRef.current.noticeInstallingUpdate);
     try {
       const res = await app.callServerTool({
         name: 'ad_astra_install_update',
-        arguments: { force: false, channel: updateChannel },
-      });
+        arguments: { force: false, channel: updateResult.channel ?? updateChannel, targetVersion: updateResult.latestVersion },
+      }, { timeout: 180_000 });
       const parsed = res.structuredContent as InstallUpdateResult | undefined;
-      if (parsed && typeof parsed === 'object') {
-        setInstallResult(parsed);
-        if (parsed.ok) {
-          const snapRes = await app.callServerTool({
-            name: 'ad_astra_get_config',
-            arguments: {},
-          });
-          applySnapshot(snapRes.structuredContent);
-          setNotice(
-            parsed.needsAsarPatch
-              ? stringsRef.current.noticeUpdateInstalledNeedsAsar
-              : `${stringsRef.current.noticeUpdateInstalled} (v${parsed.installedVersion})`
-          );
-        } else {
-          setNotice(
-            `${stringsRef.current.noticeUpdateInstallFailed}: ${parsed.errorMessage || parsed.errorCode || 'UNKNOWN'}`
-          );
-        }
-      }
+      if (typeof parsed?.ok !== 'boolean') throw new Error(stringsRef.current.noticeUpdateInstallFailed);
+      setInstallResult(parsed);
+      setNotice(parsed.ok
+        ? (parsed.needsAsarPatch
+          ? stringsRef.current.noticeUpdateInstalledNeedsAsar
+          : stringsRef.current.updateInstalledBadge.replace('{version}', parsed.installedVersion))
+        : `${stringsRef.current.noticeUpdateInstallFailed}: ${parsed.errorMessage || parsed.errorCode || 'UNKNOWN'}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setInstallResult({
@@ -593,16 +586,17 @@ export function useFlightControl() {
         needsAsarPatch: !status.asarPatched,
         restartRequired: false,
         backupDir: '',
-        releaseUrl: updateResult?.releaseUrl || REPO_FALLBACK_URL,
+        releaseUrl: updateResult.releaseTag ? updateResult.releaseUrl : REPO_FALLBACK_URL + '/releases',
         message: msg,
         errorCode: 'DOWNLOAD_FAILED',
         errorMessage: msg,
       });
       setNotice(`${stringsRef.current.noticeUpdateInstallFailed}: ${msg}`);
     } finally {
+      installBusy.current = false;
       setInstallingUpdate(false);
     }
-  }, [applySnapshot, status.asarPatched, status.studioVersion, updateResult?.releaseUrl]);
+  }, [status.asarPatched, status.studioVersion, updateResult, updateChannel]);
 
   const askAiToDeployUpdate = useCallback(async () => {
     const app = appRef.current;

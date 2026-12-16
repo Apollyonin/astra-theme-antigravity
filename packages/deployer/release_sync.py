@@ -365,6 +365,10 @@ def build_market_release_tarball() -> Path:
         raise SystemExit(f"Expected AGY Market release tarball not found: {tarball_path}")
     tarball_bytes = tarball_path.read_bytes()
     tarball_sha = sha256_bytes(tarball_bytes)
+    manifest_path = RELEASE_DIR / "ad-astra-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest.update(studioName=asset_name, studioSha256=tarball_sha, studioSize=len(tarball_bytes))
+    write_release_asset(manifest_path, (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     print(f"[release-tarball] built {tarball_path.name} ({len(tarball_bytes)} bytes, sha256={tarball_sha[:12]})")
     return tarball_path
 

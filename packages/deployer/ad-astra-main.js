@@ -1,6 +1,6 @@
 'use strict';
 
-// AD ASTRA OVERLAY v1.3.0 (Electron Main Process Mount Module)
+// AD ASTRA OVERLAY v1.3.1 (Electron Main Process Mount Module)
 // Injected into app.asar/dist/ad-astra-main.js by packages/deployer/patch_asar.py.
 // Zero resident daemons; watches ~/.gemini/antigravity/ad-astra/ only while the window lives.
 
@@ -16,7 +16,7 @@ const FALLBACK_ASSETS = path.join(AD_ASTRA_HOME, 'assets');
 
 const attached = new WeakSet();
 const EXTERNAL_MAIN_FILE = path.join(AD_ASTRA_HOME, 'ad-astra-main.js');
-const embedded = { version: '1.3.0' };
+const embedded = { version: '1.3.1' };
 const repo = 'Apollyonin/astra-theme-antigravity';
 const githubHosts = new Set(['github.com', 'api.github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
 const versionPattern = /^\d+\.\d+\.\d+(?:\.\d+)?$/;

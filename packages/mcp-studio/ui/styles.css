@@ -1034,6 +1034,13 @@ body,
   border-color: rgba(229, 154, 56, 0.64);
   color: #ffd591;
 }
+.update-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.update-result .update-action-btn { flex: none; }
 .update-pill {
   padding: 2px 7px;
   border-radius: 999px;

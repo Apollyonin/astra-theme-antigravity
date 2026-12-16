@@ -1,4 +1,5 @@
-import { ensureAutoInjectOnStartup } from './auto-inject.js';
+import { ensureAutoInjectOnStartup, lock as acquireLock } from './auto-inject.js';
+import { extractStudio } from './studio-archive.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +15,7 @@ import {
 } from './update-checker.js';
 
 export type InstallErrorCode =
+  | 'BUSY'
   | 'NO_BUNDLE_ASSET'
   | 'UNTRUSTED_URL'
   | 'DOWNLOAD_FAILED'
@@ -33,6 +35,7 @@ export interface InstallUpdateResult {
   backupDir: string;
   releaseUrl: string;
   message: string;
+  updatedPaths?: string[];
   errorCode?: InstallErrorCode;
   errorMessage?: string;
 }
@@ -43,6 +46,9 @@ interface ManifestPayload {
   bundleName?: string;
   bundleSha256: string;
   bundleSize?: number;
+  studioSha256?: string;
+  studioSize?: number;
+  studioName?: string;
   mandatory?: boolean;
   minSupportedVersion?: string;
   mandatoryReason?: string;
@@ -75,7 +81,7 @@ const ALLOWED_PLUGIN_FILES = new Set([
   'dist/studio.html',
 ]);
 
-const REQUIRED_OVERLAY_FILES = ['overlay.js', 'overlay.css'];
+const REQUIRED_OVERLAY_FILES = ['overlay.js', 'overlay.css', 'ad-astra-main.js'];
 const REQUIRED_PLUGIN_FILES = ['plugin.json', 'dist/server.mjs', 'dist/studio.html'];
 
 class UpdaterError extends Error {
@@ -90,6 +96,11 @@ class UpdaterError extends Error {
 export function getPluginDir(): string {
   const override = process.env.AD_ASTRA_PLUGIN_DIR?.trim();
   if (override) return path.resolve(override);
+  const active = path.resolve(process.argv[1] || '.', '../..');
+  const metadata = path.join(active, 'plugin.json');
+  if (fs.existsSync(metadata) && JSON.parse(fs.readFileSync(metadata, 'utf8')).name === 'ad-astra-studio') {
+    return active;
+  }
   return path.join(os.homedir(), '.gemini', 'config', 'plugins', 'ad-astra-studio');
 }
 
@@ -148,32 +159,53 @@ async function fetchVerifiedGithubBytes(rawUrl: string): Promise<Buffer> {
   if (!isAllowedGithubDownloadUrl(rawUrl)) {
     throw new UpdaterError('UNTRUSTED_URL', `Refused untrusted download URL: ${rawUrl}`);
   }
-  let res: Response;
+  const signal = AbortSignal.timeout(45000);
   try {
-    res = await fetch(rawUrl, {
-      headers: {
-        'User-Agent': `ad-astra-studio/${STUDIO_VERSION}`,
-        Accept: 'application/octet-stream, application/json',
-      },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(45000),
-    });
+    let url = rawUrl;
+    for (let hop = 0; hop <= 5; hop++) {
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': `ad-astra-studio/${STUDIO_VERSION}`,
+          Accept: 'application/octet-stream, application/json',
+        },
+        redirect: 'manual',
+        signal,
+      });
+      const location = res.headers.get('location');
+      if (location && [301, 302, 303, 307, 308].includes(res.status)) {
+        await res.body?.cancel();
+        url = new URL(location, url).href;
+        if (!isAllowedGithubDownloadUrl(url)) throw new UpdaterError('UNTRUSTED_URL', 'Untrusted redirect');
+        continue;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status} downloading ${rawUrl}`);
+      if (!res.body) throw new Error('Empty download');
+      const reader = res.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let size = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) return Buffer.concat(chunks);
+        size += value.length;
+        if (size > 32 * 1024 * 1024) {
+          await reader.cancel();
+          throw new Error('Release asset exceeds 32 MiB');
+        }
+        chunks.push(value);
+      }
+    }
+    throw new Error('Too many redirects');
   } catch (err) {
+    if (err instanceof UpdaterError) throw err;
     throw new UpdaterError('DOWNLOAD_FAILED', err instanceof Error ? err.message : String(err));
   }
-  if (!res.ok) {
-    throw new UpdaterError('DOWNLOAD_FAILED', `HTTP ${res.status} downloading ${rawUrl}`);
-  }
-  if (res.url && !isAllowedGithubDownloadUrl(res.url)) {
-    throw new UpdaterError('UNTRUSTED_URL', `Redirect landed on untrusted host: ${res.url}`);
-  }
-  return Buffer.from(await res.arrayBuffer());
 }
 
 export function applyVerifiedBundle(
   manifestBuf: Buffer,
   bundleBuf: Buffer,
-  releaseUrl = REPO_URL
+  releaseUrl = REPO_URL,
+  studioBuf?: Buffer
 ): InstallUpdateResult {
   const runtimeBefore = readRuntimeStatus();
   const baseFail: Omit<InstallUpdateResult, 'errorCode' | 'errorMessage' | 'message'> = {
@@ -219,7 +251,8 @@ export function applyVerifiedBundle(
   }
 
   const actualBundleSha = sha256Buf(bundleBuf);
-  if (actualBundleSha !== manifest.bundleSha256.toLowerCase()) {
+  if (actualBundleSha !== manifest.bundleSha256.toLowerCase() ||
+      (manifest.bundleSize !== undefined && bundleBuf.length !== manifest.bundleSize)) {
     return {
       ...baseFail,
       errorCode: 'CHECKSUM_MISMATCH',
@@ -230,7 +263,7 @@ export function applyVerifiedBundle(
 
   let bundle: BundlePayload;
   try {
-    const uncompressed = zlib.gunzipSync(bundleBuf);
+    const uncompressed = zlib.gunzipSync(bundleBuf, { maxOutputLength: 64 * 1024 * 1024 });
     bundle = JSON.parse(uncompressed.toString('utf8')) as BundlePayload;
   } catch (err) {
     return {
@@ -292,9 +325,14 @@ export function applyVerifiedBundle(
         };
       }
       const rawBuf = Buffer.from(entry.base64, 'base64');
+      if (!rawBuf.length || rawBuf.toString('base64') !== entry.base64 ||
+          (entry.size !== undefined && entry.size !== rawBuf.length)) {
+        return { ...baseFail, errorCode: 'INVALID_BUNDLE', errorMessage: 'Invalid file: ' + rel,
+          message: 'Invalid file: ' + rel };
+      }
       const actualSha = sha256Buf(rawBuf);
       const manifestSha = manifest.files[`${sectionName}/${rel}`];
-      if (actualSha !== entry.sha256.toLowerCase() || !manifestSha || actualSha !== manifestSha.toLowerCase()) {
+      if (actualSha !== entry.sha256.toLowerCase() || typeof manifestSha !== 'string' || actualSha !== manifestSha.toLowerCase()) {
         return {
           ...baseFail,
           errorCode: 'CHECKSUM_MISMATCH',
@@ -334,6 +372,37 @@ export function applyVerifiedBundle(
     }
   }
 
+  try {
+    const metadata = JSON.parse(pluginMap.get('plugin.json')!.buf.toString());
+    if (metadata.name !== 'ad-astra-studio' || metadata.version !== bundle.version) {
+      throw new Error('Plugin metadata does not match release');
+    }
+    if (studioBuf) {
+      if (manifest.studioSha256 !== undefined && sha256Buf(studioBuf) !== manifest.studioSha256.toLowerCase()) {
+        return { ...baseFail, errorCode: 'CHECKSUM_MISMATCH', message: 'Studio SHA-256 mismatch',
+          errorMessage: 'Studio SHA-256 mismatch' };
+      }
+      if (manifest.studioSize !== undefined && studioBuf.length !== manifest.studioSize) {
+        throw new Error('Studio archive size mismatch');
+      }
+      const studio = extractStudio(studioBuf, bundle.version);
+      for (const rel of ['dist/server.mjs', 'dist/studio.html']) {
+        if (!studio.get(rel)?.equals(pluginMap.get(rel)!.buf)) throw new Error('Studio archive mismatch: ' + rel);
+      }
+      // Market installs also carry offline repair assets. Refresh only authenticated extras.
+      if (manifest.studioSha256) {
+        for (const rel of ['package.json', 'agy-market.json', 'packages/deployer/ad-astra-main.js',
+          'packages/deployer/apply_astra.ps1', 'packages/deployer/patch_asar.py',
+          'packages/host-overlay/dist/overlay.js', 'packages/host-overlay/dist/overlay.css']) {
+          const buf = studio.get(rel);
+          if (buf) pluginMap.set(rel, { buf, sha256: sha256Buf(buf) });
+        }
+      }
+    }
+  } catch (err) {
+    return { ...baseFail, errorCode: 'INVALID_BUNDLE', message: String(err), errorMessage: String(err) };
+  }
+
   const homeDir = getAdAstraHome();
   const assetsDir = path.join(homeDir, 'assets');
   const deployFile = path.join(homeDir, 'deploy.json');
@@ -342,6 +411,10 @@ export function applyVerifiedBundle(
   let backupDir = '';
   const written: Array<{ target: string; backup: string }> = [];
   function install(target: string, relativeBackup: string, data: Buffer | string) {
+    const root = relativeBackup.startsWith('plugin' + path.sep) ? pluginDir : homeDir;
+    for (let item = target; item !== root; item = path.dirname(item)) {
+      if (fs.lstatSync(item, { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error('Linked path: ' + item);
+    }
     writeFileAtomic(target, data);
     written.push({ target, backup: path.join(backupDir, relativeBackup) });
   }
@@ -383,7 +456,7 @@ export function applyVerifiedBundle(
       ...baseFail,
       backupDir,
       errorCode: 'WRITE_FAILED',
-      errorMessage: msg,
+      errorMessage: failed.length ? 'Rollback incomplete: ' + failed.join(', ') + '. Backup: ' + backupDir : msg,
       message: (failed.length ? "Rollback failed for " + failed.join(", ") + ". " : "") + `Atomic update write failed: ${msg}`,
     };
   }
@@ -402,6 +475,7 @@ export function applyVerifiedBundle(
     asarPatched: runtimeAfter.asarPatched,
     needsAsarPatch: !runtimeAfter.asarPatched,
     restartRequired: true,
+    updatedPaths: written.map(item => item.target),
     backupDir,
     releaseUrl,
     message: runtimeAfter.asarPatched
@@ -410,120 +484,75 @@ export function applyVerifiedBundle(
   };
 }
 
-export async function installLatestUpdate(options?: {
+interface InstallOptions {
   force?: boolean;
   channel?: UpdateChannel;
-}): Promise<InstallUpdateResult> {
+  targetVersion?: string;
+}
+
+export async function installLatestUpdate(options: InstallOptions = {}) {
+  const channel = options.channel ?? readConfig().updateChannel ?? 'stable';
   const runtime = readRuntimeStatus();
-  const channel: UpdateChannel =
-    options?.channel === 'beta' || options?.channel === 'stable'
-      ? options.channel
-      : (readConfig().updateChannel ?? 'stable');
-  const baseFail: Omit<InstallUpdateResult, 'errorCode' | 'errorMessage' | 'message'> = {
-    ok: false,
-    previousVersion: STUDIO_VERSION,
-    installedVersion: STUDIO_VERSION,
-    overlayUpdated: false,
-    pluginUpdated: false,
-    asarPatched: runtime.asarPatched,
-    needsAsarPatch: !runtime.asarPatched,
-    restartRequired: false,
-    backupDir: '',
-    releaseUrl: REPO_URL,
+  let releaseUrl = REPO_URL + '/releases';
+  const base = {
+    previousVersion: STUDIO_VERSION, installedVersion: STUDIO_VERSION,
+    overlayUpdated: false, pluginUpdated: false, asarPatched: runtime.asarPatched,
+    needsAsarPatch: !runtime.asarPatched, restartRequired: false, backupDir: '',
   };
+  const result = (value: InstallUpdateResult) => ({
+    ...value, channel, needsRestart: value.restartRequired, needsReload: value.restartRequired,
+    updatedPaths: value.updatedPaths ?? [], error: value.errorMessage ?? null,
+  });
+  const fail = (errorCode: InstallErrorCode, message: string) =>
+    result({ ...base, ok: false, releaseUrl, errorCode, errorMessage: message, message });
 
-  const testReleaseDir = process.env.AD_ASTRA_TEST_LOCAL_RELEASE_DIR?.trim();
-  if (testReleaseDir) {
-    const manifestPath = path.join(testReleaseDir, 'ad-astra-manifest.json');
-    if (!fs.existsSync(manifestPath)) {
-      return {
-        ...baseFail,
-        errorCode: 'NO_BUNDLE_ASSET',
-        errorMessage: `Local test manifest not found: ${manifestPath}`,
-        message: 'Local test manifest not found',
-      };
-    }
-    const manifestBuf = fs.readFileSync(manifestPath);
-    let parsedName = '';
-    try {
-      const m = JSON.parse(manifestBuf.toString('utf8')) as { bundleName?: string };
-      parsedName = typeof m.bundleName === 'string' ? m.bundleName : '';
-    } catch {
-      parsedName = '';
-    }
-    const bundlePath = path.join(testReleaseDir, parsedName);
-    if (!parsedName || !fs.existsSync(bundlePath)) {
-      return {
-        ...baseFail,
-        errorCode: 'NO_BUNDLE_ASSET',
-        errorMessage: `Local test bundle not found: ${bundlePath}`,
-        message: 'Local test bundle not found',
-      };
-    }
-    const bundleBuf = fs.readFileSync(bundlePath);
-    return applyVerifiedBundle(manifestBuf, bundleBuf, REPO_URL);
-  }
-
-  const check = await checkForUpdates(runtime.updatedAt, channel);
-  if (check.status === 'error') {
-    return {
-      ...baseFail,
-      releaseUrl: check.releaseUrl,
-      errorCode: 'DOWNLOAD_FAILED',
-      errorMessage: check.errorMessage || check.errorCode || 'Release check failed',
-      message: check.errorMessage || 'Failed to query GitHub Release',
-    };
-  }
-
-  if (check.status === 'up_to_date' && !options?.force) {
-    return {
-      ok: true,
-      previousVersion: STUDIO_VERSION,
-      installedVersion: STUDIO_VERSION,
-      overlayUpdated: false,
-      pluginUpdated: false,
-      asarPatched: runtime.asarPatched,
-      needsAsarPatch: !runtime.asarPatched,
-      restartRequired: false,
-      backupDir: '',
-      releaseUrl: check.releaseUrl,
-      message: `Already up to date on v${STUDIO_VERSION}.`,
-    };
-  }
-
-  if (!check.canDirectInstall || !check.bundleAssetUrl || !check.manifestAssetUrl) {
-    return {
-      ...baseFail,
-      releaseUrl: check.releaseUrl,
-      errorCode: 'NO_BUNDLE_ASSET',
-      errorMessage: `Release v${check.latestVersion} does not include prebuilt runtime bundle assets.`,
-      message: 'Prebuilt bundle asset not found on release',
-    };
-  }
-
+  const home = getAdAstraHome();
+  const lock = path.join(home, 'install-update.lock');
+  let owned = false;
+  let stage: string | undefined;
   try {
-    const [manifestBuf, bundleBuf] = await Promise.all([
-      fetchVerifiedGithubBytes(check.manifestAssetUrl),
-      fetchVerifiedGithubBytes(check.bundleAssetUrl),
-    ]);
-    return applyVerifiedBundle(manifestBuf, bundleBuf, check.releaseUrl);
-  } catch (err) {
-    if (err instanceof UpdaterError) {
-      return {
-        ...baseFail,
-        releaseUrl: check.releaseUrl,
-        errorCode: err.code,
-        errorMessage: err.message,
-        message: err.message,
-      };
+    fs.mkdirSync(home, { recursive: true });
+    owned = acquireLock(lock);
+    if (!owned) return fail('BUSY', 'An update is already in progress');
+    stage = fs.mkdtempSync(path.join(home, '.update-'));
+    const local = process.env.AD_ASTRA_TEST_LOCAL_RELEASE_DIR?.trim();
+    const check = local ? undefined : await checkForUpdates(runtime.updatedAt, channel);
+    if (check) {
+      if (check.releaseTag) releaseUrl = REPO_URL + '/releases/tag/' + encodeURIComponent(check.releaseTag);
+      if (check.status === 'error') return fail('DOWNLOAD_FAILED', check.errorMessage || 'Release check failed');
+      if (options.targetVersion && (options.targetVersion !== check.latestVersion || check.status !== 'update_available')) {
+        return fail('INVALID_BUNDLE', 'Release changed. Check for updates again.');
+      }
+      if (check.status === 'up_to_date' && !options.force) {
+        return result({ ...base, ok: true, releaseUrl, message: 'Already up to date' });
+      }
+      if (!check.canDirectInstall) return fail('NO_BUNDLE_ASSET', 'Release assets are unavailable');
     }
-    const msg = err instanceof Error ? err.message : String(err);
-    return {
-      ...baseFail,
-      releaseUrl: check.releaseUrl,
-      errorCode: 'DOWNLOAD_FAILED',
-      errorMessage: msg,
-      message: msg,
+    const download = async (name: string, url?: string) => {
+      const data = local ? fs.readFileSync(path.join(local, name)) : await fetchVerifiedGithubBytes(url!);
+      const file = path.join(stage!, name);
+      fs.writeFileSync(file, data, { flag: 'wx' });
+      return fs.readFileSync(file);
     };
+    const manifest = await download('ad-astra-manifest.json', check?.manifestAssetUrl);
+    const meta: ManifestPayload = JSON.parse(manifest.toString());
+    const version = check?.latestVersion ?? options.targetVersion ?? meta.version;
+    const name = 'ad-astra-runtime-v' + version + '.json.gz';
+    const studioName = 'ad-astra-studio.tar.gz';
+    if (!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(version) || meta.version !== version ||
+        meta.bundleName !== name || (check && check.bundleAssetName !== name) ||
+        (meta.studioName !== undefined && meta.studioName !== studioName)) {
+      return fail('INVALID_BUNDLE', 'Manifest does not match the selected release');
+    }
+    const bundle = await download(name, check?.bundleAssetUrl);
+    const studio = await download(studioName, check?.studioAssetUrl);
+    return result(applyVerifiedBundle(manifest, bundle, releaseUrl, studio));
+  } catch (err) {
+    const code = err instanceof UpdaterError ? err.code : err instanceof SyntaxError ? 'INVALID_BUNDLE' : 'WRITE_FAILED';
+    return fail(code, err instanceof Error ? err.message : String(err));
+  } finally {
+    // Cleanup must not turn a committed installation into a reported failure.
+    if (stage) try { fs.rmSync(stage, { recursive: true, force: true }); } catch {}
+    if (owned) try { fs.unlinkSync(lock); } catch {}
   }
 }

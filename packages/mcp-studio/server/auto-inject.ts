@@ -152,7 +152,7 @@ function paths(home: string) {
 }
 type Paths = ReturnType<typeof paths>;
 
-function lock(file: string) {
+export function lock(file: string) {
   try { fs.writeFileSync(file, String(process.pid), { flag: 'wx' }); }
   catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;

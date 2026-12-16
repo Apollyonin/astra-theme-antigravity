@@ -202,6 +202,7 @@ export interface StudioStrings {
   updateError: string;
   updateCheckBtn: string;
   updateInstallBtn: string;
+  updateRetry: string;
   updateInstalling: string;
   updateInstalledBadge: string;
   updateInstallErrorBadge: string;
@@ -464,9 +465,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     mandatoryInstallBtn: '立即强制更新',
     updateError: '检查失败',
     updateCheckBtn: '检查更新',
-    updateInstallBtn: '一键下载更新',
-    updateInstalling: '正在下载并部署...',
-    updateInstalledBadge: '已部署 · 重启生效',
+    updateInstallBtn: '立即更新',
+    updateRetry: '重试更新',
+    updateInstalling: '正在下载并安装...',
+    updateInstalledBadge: '已安装 v{version}，重启或重载 Antigravity 即可生效',
     updateInstallErrorBadge: '自动更新失败',
     updateAskAiBtn: '交由 AI 协助部署',
     updateAskAiPatchBtn: '交由 AI 修复补丁',
@@ -725,9 +727,10 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     mandatoryInstallBtn: 'INSTALL MANDATORY UPDATE',
     updateError: 'CHECK FAILED',
     updateCheckBtn: 'Check Updates',
-    updateInstallBtn: 'INSTALL UPDATE',
-    updateInstalling: 'INSTALLING...',
-    updateInstalledBadge: 'INSTALLED · RESTART',
+    updateInstallBtn: 'Update Now',
+    updateRetry: 'Retry Update',
+    updateInstalling: 'Downloading & Installing...',
+    updateInstalledBadge: 'Installed v{version} — Restart or reload Antigravity to apply',
     updateInstallErrorBadge: 'INSTALL FAILED',
     updateAskAiBtn: 'ASK AI TO DEPLOY',
     updateAskAiPatchBtn: 'ASK AI TO PATCH',

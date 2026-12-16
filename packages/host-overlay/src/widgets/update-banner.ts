@@ -53,6 +53,7 @@ function render(payload: MandatoryUpdate, isPreview: boolean): void {
     <header id="${id}-title"><i aria-hidden="true"></i>RHINE OS // 正式版强制更新基线提示 · MANDATORY BASELINE</header>
     <div class="versions"><strong></strong><span></span></div>
     <p role="status"></p>
+    <p>打开 Ad Astra Studio → 检查更新 → 立即更新 / Open Studio → Check for updates → Update Now</p>
     <footer>
       <button type="button">查看正式版发布页 // OPEN RELEASE</button>
       <button type="button" aria-live="polite">复制更新链接 // COPY LINK</button>

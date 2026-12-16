@@ -27,12 +27,6 @@ export interface TelemetryFooterProps {
   readonly onSendSummary: () => void;
 }
 
-function formatBytesMb(bytes?: number): string {
-  if (!bytes || bytes <= 0) return '';
-  const mb = bytes / (1024 * 1024);
-  return mb >= 0.1 ? ` (${mb.toFixed(1)} MB)` : ` (${Math.max(1, Math.round(bytes / 1024))} KB)`;
-}
-
 export const TelemetryFooter = memo(function TelemetryFooter({
   status,
   updateChannel,
@@ -67,10 +61,10 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   let pillClass = 'update-pill';
   let pillText = t.updateIdle;
   if (installingUpdate) {
-    pillText = t.updateInstalling;
+    pillText = versionBadge;
   } else if (installResult?.ok) {
     pillClass = 'update-pill ok';
-    pillText = `v${installResult.installedVersion} · ${t.updateInstalledBadge}`;
+    pillText = installResult.needsAsarPatch ? t.noticeUpdateInstalledNeedsAsar : t.updateInstalledBadge.replace('{version}', installResult.installedVersion);
   } else if (installResult && !installResult.ok) {
     pillClass = 'update-pill err';
     pillText = `${t.updateInstallErrorBadge}${installResult.errorCode ? ` [${installResult.errorCode}]` : ''}`;
@@ -91,11 +85,11 @@ export const TelemetryFooter = memo(function TelemetryFooter({
   }
 
   const showDirectInstallBtn =
-    Boolean(updateResult?.status === 'update_available' && updateResult.canDirectInstall && !installResult?.ok);
+    Boolean(updateResult?.status === 'update_available' && !installResult?.ok);
   const needsAsarPatch = !status.asarPatched || Boolean(installResult?.needsAsarPatch);
   const showAskAiBtn =
     canMessage &&
-    (updateResult?.status === 'update_available' ||
+    ((updateResult?.status === 'update_available' && !installResult?.ok) ||
       updateResult?.status === 'error' ||
       Boolean(installResult && (!installResult.ok || installResult.needsAsarPatch)) ||
       !status.asarPatched);
@@ -144,32 +138,38 @@ export const TelemetryFooter = memo(function TelemetryFooter({
                 {t.updateChannelBeta}
               </button>
             </div>
-            <span className={pillClass}>{pillText}</span>
+            <div className="update-result">
+              <span role="status" className={pillClass}>{pillText}</span>
+              {showDirectInstallBtn && (
+                <button
+                  type="button"
+                  className={isMandatoryUpdate ? 'update-action-btn mandatory' : 'update-action-btn primary'}
+                  disabled={saving || checkingUpdate || installingUpdate}
+                  onClick={onInstallUpdate}
+                >
+                  {installingUpdate ? t.updateInstalling : installResult ? t.updateRetry : t.updateInstallBtn}
+                </button>
+              )}
+            </div>
+            {installResult && !installResult.ok && !installingUpdate && (
+              <button type="button" className="update-copy-link"
+                onClick={() => onOpenUrl(installResult.releaseUrl, t.companionOpenReleaseBtn)}>
+                {t.companionOpenReleaseBtn}
+              </button>
+            )}
             {updateResult && (updateResult.latestCommitSha || updateResult.latestCommitMessage) && (
               <span className="update-commit" title={updateResult.latestCommitMessage}>
                 {updateResult.latestCommitSha ? `${updateResult.latestCommitSha} ` : ''}
                 {updateResult.latestCommitMessage}
               </span>
             )}
-            {installResult && !installResult.ok && installResult.errorMessage && (
+            {!installingUpdate && installResult && !installResult.ok && installResult.errorMessage && (
               <span className="update-commit" title={installResult.errorMessage}>
                 {installResult.errorMessage}
               </span>
             )}
             {!installResult?.errorMessage && updateResult && updateResult.status === 'error' && updateResult.errorMessage && (
               <span className="update-commit">{updateResult.errorMessage}</span>
-            )}
-            {showDirectInstallBtn && (
-              <button
-                type="button"
-                className={isMandatoryUpdate ? 'update-action-btn mandatory' : 'update-action-btn primary'}
-                disabled={saving || checkingUpdate || installingUpdate}
-                onClick={onInstallUpdate}
-              >
-                {installingUpdate
-                  ? t.updateInstalling
-                  : `${isMandatoryUpdate ? t.mandatoryInstallBtn : t.updateInstallBtn}${formatBytesMb(updateResult?.bundleAssetSize)}`}
-              </button>
             )}
             {showAskAiBtn && (
               <button
