@@ -2,20 +2,20 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL (孤星) v1.3.1
+# Ad Astra // LONE TRAIL (孤星) v1.3.1.1
 
 **以《明日方舟：孤星》为灵感的 NASA-Punk 航天座舱与 Rhine OS 主题套件**  
 Google Antigravity Desktop · 2.40.x / 2.41.x
 
 **简体中文** · [English](./README.en.md)
 
-[![Version v1.3.0](https://img.shields.io/badge/Version-v1.3.0-b93a32?style=flat-square)](https://github.com/Apollyonin/astra-theme-antigravity/releases/tag/v1.3.0)
+[![最新稳定版](https://img.shields.io/github/v/release/Apollyonin/astra-theme-antigravity?style=flat-square&label=%E6%9C%80%E6%96%B0%E7%A8%B3%E5%AE%9A%E7%89%88&color=b93a32)](https://github.com/Apollyonin/astra-theme-antigravity/releases/latest)
 ![Antigravity 2.40+ / 2.41+](https://img.shields.io/badge/Antigravity-2.40%2B%20%2F%202.41%2B-23272d?style=flat-square)
 ![Windows / macOS / Linux](https://img.shields.io/badge/Platform-Windows%20%2F%20macOS%20%2F%20Linux-41474d?style=flat-square)
 ![Lossless ASAR + MCP Studio](https://img.shields.io/badge/Architecture-Lossless%20ASAR%20%2B%20MCP%20Studio-b85422?style=flat-square)
 [![MIT](https://img.shields.io/badge/License-MIT-485953?style=flat-square)](./LICENSE)
 
-[核心特性](#核心特性) · [6 套孤星相位](#6-套孤星相位) · [快速安装](#快速安装) · [自动注入与 Studio](#自动注入与-studio) · [生态协同](#生态协同) · [作者](#作者) · [特别致谢](#特别致谢)
+[核心特性](#核心特性) · [6 套孤星相位](#6-套孤星相位) · [快速安装](#快速安装) · [自动注入与 Studio](#自动注入与-studio) · [发行与签名](#发行与签名) · [生态协同](#生态协同) · [作者](#作者) · [特别致谢](#特别致谢)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/real-home-starfield.png">
@@ -34,6 +34,10 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 | 原版 Antigravity | Ad Astra · Lunar |
 | :---: | :---: |
 | ![原版 Antigravity](./docs/assets/real-stock-antigravity.png) | ![Ad Astra · Lunar](./docs/assets/real-home-lunar.png) |
+
+### v1.3.1 · 一键更新
+
+Studio 检测到新版本后，点击「立即更新」即可下载并安装。安装前会校验文件哈希并备份，完成后重载或重启 Antigravity 即可生效。
 
 ### v1.3.0　/　里程碑更新
 
@@ -62,6 +66,8 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 | 05 题词 | Noto Serif SC，用于开机引文和章节题词 |
 
 </details>
+
+[完整发布记录](https://github.com/Apollyonin/astra-theme-antigravity/releases)
 
 ## 6 套孤星相位
 
@@ -141,6 +147,31 @@ Windows 上若宿主占用文件，注入器通过 WMI 启动独立于宿主 Job
 | :--- | :--- | :--- |
 | **Stable** | `main` | 三段式 `X.Y.Z`，标记为 Latest，提供强制更新基线 |
 | **Beta** | `beta` | 新改动先以 `X.Y.Z.N` 预发布，标签为 `vX.Y.Z.N-beta`，保留当前 Latest |
+
+> Studio 的版本徽章直接读取 GitHub 的 `releases/latest`，因此徽章只反映最新稳定版；Beta 标签不会改变它。
+
+## 发行与签名
+
+发布脚本通过 GitHub API 把筛选过的工作区文件提交到远端，并用 `gh release upload --clobber` 上传资产，覆盖同名文件。发布后请拉取远端分支，核对本地差异后再同步工作区。
+
+### 本地历史归档
+
+`release/` 只保留 manifest 指向的当前包，其余旧运行时会移入 `release/archive/`，并记录 SHA-256 索引：
+
+```sh
+python scripts/archive-history.py --dry-run   # 只看计划
+python scripts/archive-history.py --apply     # 移入 release/archive/
+python scripts/archive-history.py --verify    # 用 archive-index.json 校验
+python scripts/archive-history.py --restore ad-astra-runtime-v1.3.0.json.gz --apply
+```
+
+工具只处理 `release/` 根目录下形如 `ad-astra-runtime-v<版本>.json.gz` 的文件，manifest、Studio 包与 `promo/` 一律不动；目标同名且哈希不同时直接报错，不会覆盖已归档的历史包，也不做任何删除。
+
+### Ed25519 签名
+
+从 Beta 1.3.1.1 起，Studio 安装更新前必须验证清单签名。旧客户端首次升级仍使用原有哈希校验。发布脚本会对包含两个包哈希的最终清单签名，并在发布前使用[内置公钥](./packages/mcp-studio/server/release-public-key.ts)复验。
+
+请把 `~/.ad-astra-signing/private.pem` 保存在仓库之外，并做好离线备份。更换密钥需要先设计旧客户端可信的过渡版本。当前发布脚本会拒绝不匹配的密钥。
 
 ## 生态协同
 

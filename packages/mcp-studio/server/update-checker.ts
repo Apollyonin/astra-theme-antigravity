@@ -1,7 +1,8 @@
 import type { UpdateChannel } from '@ad-astra/design-tokens';
+import { verifyReleaseManifestSignature } from './release-signature.js';
 
 export type { UpdateChannel };
-export const STUDIO_VERSION = '1.3.1';
+export const STUDIO_VERSION = '1.3.1.1';
 export const MANDATORY_BASELINE_VERSION = '1.2.1';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
@@ -28,6 +29,13 @@ export interface UpdateCheckResult {
   mandatory?: boolean;
   minSupportedVersion?: string;
   mandatoryReason?: string;
+  /**
+   * True only when the release manifest asset carries a valid Ed25519 signature
+   * from the pinned release key and that manifest targets `latestVersion`.
+   * Legacy releases without a signature still report `update_available`; the
+   * installer itself refuses unsigned manifests.
+   */
+  signatureVerified?: boolean;
   errorCode?: 'NETWORK_ERROR' | 'RATE_LIMITED' | 'TIMEOUT';
   errorMessage?: string;
 }
@@ -346,6 +354,7 @@ export async function checkForUpdates(
     let mandatoryFromManifest = false;
     let mandatoryFromMinVer = false;
     let minSupportedVersion: string | undefined;
+    let signatureVerified: boolean | undefined;
     let mandatoryReason: string | undefined = bodyReasonMatch?.[1]?.trim() || undefined;
 
     if (
@@ -364,10 +373,18 @@ export async function checkForUpdates(
         });
         if (manRes.ok && (!manRes.url || isAllowedGithubDownloadUrl(manRes.url))) {
           const manJson = (await manRes.json()) as {
+            version?: unknown;
             mandatory?: unknown;
             minSupportedVersion?: unknown;
             mandatoryReason?: unknown;
+            signature?: unknown;
           };
+          // Display-only trust signal: an unsigned legacy manifest must not break
+          // update checks. Installation independently requires a valid signature.
+          signatureVerified =
+            verifyReleaseManifestSignature(manJson).status === 'verified' &&
+            typeof manJson.version === 'string' &&
+            normalizeVersionLabel(manJson.version) === latestVersion;
           if (manJson.mandatory === true) {
             mandatoryFromManifest = true;
           }
@@ -414,6 +431,7 @@ export async function checkForUpdates(
       mandatory: isMandatory,
       minSupportedVersion,
       mandatoryReason,
+      signatureVerified,
     };
   } catch (err) {
     const isTimeout =

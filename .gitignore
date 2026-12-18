@@ -1,13 +1,55 @@
+# Dependencies
 node_modules/
-release/
+.pnpm-store/
+
+# Build output
 **/dist/
 **/dist-playground/
+**/out/
 .vite/
 *.tsbuildinfo
+.cache/
+
+# Release artifacts are published through the GitHub API, never committed.
+# Only release/archive/ history stays local until it is deliberately restored.
+release/
+
+# Logs and local environment
 *.log
 .env
 .env.*
 __pycache__/
 *.pyc
+*.pyo
+.venv/
+venv/
+tmp/
+*.tmp
+*.bak
+
+# Agent handoff and local session artifacts
+.gemini-handoff/
+trajectory-exports/
+.opencode/
+*.trajectory.json
+
+# Screen recordings, renders and other heavy capture media
+*.mkv
+*.mov
+*.webm
+recordings/
+
+# Signing material and any other credential files — never commit these.
+# The Ed25519 release key lives in ~/.ad-astra-signing/ (see README).
+.ad-astra-signing/
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+credentials.json
+
+# OS clutter
 .DS_Store
 Thumbs.db
+desktop.ini

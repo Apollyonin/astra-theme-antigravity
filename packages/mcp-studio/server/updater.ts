@@ -1,5 +1,6 @@
 import { ensureAutoInjectOnStartup, lock as acquireLock } from './auto-inject.js';
 import { extractStudio } from './studio-archive.js';
+import { verifyReleaseManifestSignature } from './release-signature.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +20,8 @@ export type InstallErrorCode =
   | 'NO_BUNDLE_ASSET'
   | 'UNTRUSTED_URL'
   | 'DOWNLOAD_FAILED'
+  | 'SIGNATURE_MISSING'
+  | 'SIGNATURE_INVALID'
   | 'CHECKSUM_MISMATCH'
   | 'INVALID_BUNDLE'
   | 'WRITE_FAILED';
@@ -53,6 +56,7 @@ interface ManifestPayload {
   minSupportedVersion?: string;
   mandatoryReason?: string;
   files: Record<string, string>;
+  signature?: string;
 }
 
 interface BundleFileEntry {
@@ -247,6 +251,22 @@ export function applyVerifiedBundle(
       errorCode: 'INVALID_BUNDLE',
       errorMessage: 'Manifest missing required fields (schemaVersion/version/bundleSha256/files)',
       message: 'Invalid release manifest',
+    };
+  }
+
+  // Trust gate: the manifest must be signed by the pinned release key before any
+  // hash, version or archive content is trusted. The signed payload covers the
+  // manifest version plus the hashes of every artifact that will be installed.
+  const signature = verifyReleaseManifestSignature(manifest);
+  if (signature.status !== 'verified') {
+    const missing = signature.status === 'missing';
+    return {
+      ...baseFail,
+      errorCode: missing ? 'SIGNATURE_MISSING' : 'SIGNATURE_INVALID',
+      errorMessage: `Release manifest signature ${missing ? 'missing' : 'invalid'} (${signature.reason}); refusing to install`,
+      message: missing
+        ? 'Release manifest is not signed; refusing to install'
+        : 'Release manifest signature verification failed; refusing to install',
     };
   }
 

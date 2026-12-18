@@ -2,20 +2,20 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL v1.3.0
+# Ad Astra // LONE TRAIL v1.3.1.1
 
 **A NASA-Punk aerospace cockpit and Rhine OS theme suite inspired by *Arknights: Lone Trail***  
 Google Antigravity Desktop · 2.40.x / 2.41.x
 
 [简体中文](./README.md) · **English**
 
-[![Version v1.3.0](https://img.shields.io/badge/Version-v1.3.0-b93a32?style=flat-square)](https://github.com/Apollyonin/astra-theme-antigravity/releases/tag/v1.3.0)
+[![Latest stable](https://img.shields.io/github/v/release/Apollyonin/astra-theme-antigravity?style=flat-square&label=Latest%20stable&color=b93a32)](https://github.com/Apollyonin/astra-theme-antigravity/releases/latest)
 ![Antigravity 2.40+ / 2.41+](https://img.shields.io/badge/Antigravity-2.40%2B%20%2F%202.41%2B-23272d?style=flat-square)
 ![Windows / macOS / Linux](https://img.shields.io/badge/Platform-Windows%20%2F%20macOS%20%2F%20Linux-41474d?style=flat-square)
 ![Lossless ASAR + MCP Studio](https://img.shields.io/badge/Architecture-Lossless%20ASAR%20%2B%20MCP%20Studio-b85422?style=flat-square)
 [![MIT](https://img.shields.io/badge/License-MIT-485953?style=flat-square)](./LICENSE)
 
-[Highlights](#highlights) · [Six phases](#six-phases) · [Quick start](#quick-start) · [Auto-injection and Studio](#auto-injection-and-studio) · [Ecosystem](#ecosystem) · [Author](#author) · [Acknowledgements](#acknowledgements)
+[Highlights](#highlights) · [Six phases](#six-phases) · [Quick start](#quick-start) · [Auto-injection and Studio](#auto-injection-and-studio) · [Release and signing](#release-and-signing) · [Ecosystem](#ecosystem) · [Author](#author) · [Acknowledgements](#acknowledgements)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/real-home-starfield.png">
@@ -34,6 +34,10 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 | Stock Antigravity | Ad Astra · Lunar |
 | :---: | :---: |
 | ![Stock Antigravity](./docs/assets/real-stock-antigravity.png) | ![Ad Astra · Lunar](./docs/assets/real-home-lunar.png) |
+
+### v1.3.1 · One-click updates
+
+After checking for updates, select **Update Now** in Studio. Studio checks the package hashes, backs up the installation and applies the update. Reload or restart Antigravity to use the new version.
 
 ### v1.3.0　/　Major milestone
 
@@ -62,6 +66,8 @@ The Astra splash brings back the classic Rhine OS three-beat sequence. An outlin
 | 05 Epigraphs | Noto Serif SC for quotations and chapter titles |
 
 </details>
+
+[Release history](https://github.com/Apollyonin/astra-theme-antigravity/releases)
 
 ## Six phases
 
@@ -141,6 +147,31 @@ When Windows locks the archive, WMI launches a one-shot helper outside the host�
 | :--- | :--- | :--- |
 | **Stable** | `main` | Three-part `X.Y.Z` releases carry the Latest marker and establish the mandatory update baseline |
 | **Beta** | `beta` | Changes land first as `X.Y.Z.N` prereleases tagged `vX.Y.Z.N-beta`. Latest stays on Stable |
+
+> The version badge reads GitHub's `releases/latest`, so it always shows the newest stable release; Beta tags never move it.
+
+## Release and signing
+
+The release script commits selected files through the GitHub API and uploads release assets with `gh release upload --clobber`. It can replace same-name assets. Fetch the remote branch after publishing and verify local differences before syncing your checkout.
+
+### Local history archive
+
+`release/` keeps only the bundle named by the manifest; older runtimes move to `release/archive/` together with a SHA-256 index:
+
+```sh
+python scripts/archive-history.py --dry-run   # plan only
+python scripts/archive-history.py --apply     # move into release/archive/
+python scripts/archive-history.py --verify    # check archive-index.json
+python scripts/archive-history.py --restore ad-astra-runtime-v1.3.0.json.gz --apply
+```
+
+The tool only considers `ad-astra-runtime-v<version>.json.gz` files sitting directly in the release root. The manifest, the Studio tarball and `promo/` are never touched. A colliding target with a different hash aborts the run instead of overwriting history, and nothing is ever deleted.
+
+### Ed25519 signatures
+
+Starting with Beta 1.3.1.1, Studio requires a signed manifest for installation. Older clients still rely on hashes for their first upgrade. The release script signs the final manifest, including both package hashes, and verifies it against the [pinned public key](./packages/mcp-studio/server/release-public-key.ts) before publishing.
+
+Keep `~/.ad-astra-signing/private.pem` outside the repository and back it up offline. A replacement key requires a transition release trusted by existing clients. The current script rejects mismatched keys.
 
 ## Ecosystem
 
