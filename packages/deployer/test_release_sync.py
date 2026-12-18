@@ -107,6 +107,11 @@ class WorkspaceFilterTests(unittest.TestCase):
             "docs/sub/Secret.Key",
             "docs/Credentials.JSON",
             "packages/mcp-studio/Credentials.JSON",
+            "docs/config.env",
+            "docs/sub/.envrc",
+            "docs/secrets/PRIVATE.PEM",
+            "docs/SECRETS/notes.md",
+            "docs/.ssh/id_ed25519",
             "docs/id_ed25519",
             "docs/ID_RSA",
             "docs/server.p12",
@@ -193,6 +198,12 @@ class WorkspaceFilterTests(unittest.TestCase):
 
             for rel_path, data, blob_sha in files:
                 self.assertEqual(blob_sha, release_sync.git_blob_sha(data), rel_path)
+
+    def test_remote_tree_payload_preserves_existing_files(self):
+        entries = [{"path": "README.md", "mode": "100644", "type": "blob", "sha": "a" * 40}]
+        payload = release_sync.build_tree_payload("b" * 40, entries)
+        self.assertEqual(payload["base_tree"], "b" * 40)
+        self.assertEqual(payload["tree"], entries)
 
     def test_absolute_and_parent_escape_paths_are_rejected(self):
         self.assertFalse(release_sync.should_publish_path(Path("../README.md")))

@@ -73,6 +73,7 @@ DENY_DIR_NAMES = {
     ".cache",
     ".turbo",
     ".opencode", ".ad-astra-signing", ".pnpm-store", ".venv", "venv", "tmp", "recordings",
+    ".ssh", ".aws", ".gnupg", "secrets", "credentials",
     "ad-astra-pv",
     "trajectory-exports",
     "release",
@@ -86,7 +87,10 @@ DENY_FILE_NAMES = {
     ".npmrc",
     ".netrc",
     ".git-credentials",
+    ".envrc",
+    "credential.json",
     "credentials.json",
+    "secret.json",
     "secrets.json",
 }
 
@@ -104,6 +108,7 @@ DENY_SUFFIXES = (
     ".jks",
     ".keystore", ".asc", ".gpg", ".age", ".kdbx", ".pgpass", ".ovpn",
     ".bak", ".tmp", ".webm", ".pyo", ".trajectory.json",
+    ".env", ".secret", ".secrets", ".token", ".credential", ".credentials",
 )
 
 ALLOWED_ROOT_DIRS_CASEFOLD = frozenset(name.casefold() for name in ALLOWED_ROOT_DIRS)
