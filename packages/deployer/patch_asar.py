@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AD ASTRA v1.3.1 // Lossless Antigravity ASAR Deployer
+AD ASTRA v1.3.2 // Lossless Antigravity ASAR Deployer
 --------------------------------------------------
 Manages official ASAR baseline archival, integrity verification, atomic overlay
 injection, upgrade detection, and lossless --restore.
@@ -33,6 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 DEPLOYER_DIR = Path(__file__).resolve().parent
@@ -76,12 +77,128 @@ V2_SNIPPET_RE = re.compile(
 )
 
 
+def _ci_child(parent: Path, name: str) -> Path | None:
+    """Return parent/name, matching the directory name case-insensitively."""
+    direct = parent / name
+    if direct.exists():
+        return direct
+    try:
+        target = name.lower()
+        for entry in parent.iterdir():
+            if entry.name.lower() == target:
+                return entry
+    except OSError:
+        return None
+    return None
+
+
+def _app_bundle_ancestor(path: Path) -> Path | None:
+    try:
+        resolved = path.expanduser().resolve()
+    except OSError:
+        resolved = path.expanduser().absolute()
+    for part in (resolved, *resolved.parents):
+        if part.name.lower().endswith(".app"):
+            return part
+    return None
+
+
+def _real_path(path: Path) -> Path | None:
+    """Resolve symlinks without requiring the path to exist."""
+    try:
+        return Path(os.path.realpath(path))
+    except OSError:
+        return None
+
+
+@dataclass(frozen=True)
+class InstallLayout:
+    install_dir: Path          # directory containing Resources ("Contents" on macOS)
+    resources_dir: Path
+    asar_path: Path
+    app_bundle: Path | None
+    read_only: bool
+
+
+def resolve_install_layout(path: Path | str) -> InstallLayout:
+    """Resolve .app, Contents, Resources, install root or app.asar paths.
+
+    macOS ships Antigravity as ``Antigravity.app/Contents/Resources``. The path
+    handed to the deployer may be any of those levels (including through
+    ``ANTIGRAVITY_INSTALL_DIR``), so resolve the layout before touching files.
+    Directories are matched case-insensitively because the official bundle uses
+    capitalised names while older Windows paths used lowercase ``resources``.
+
+    Read-only detection checks the logical path, the resources directory, the
+    archive and their realpaths. Any of them resolving into a ``.app`` bundle
+    makes the layout read-only. On macOS regular install writes are disabled
+    outright: the supported route is a signed copy in the user directory.
+    """
+    root = Path(path).expanduser()
+    try:
+        root = root.resolve()
+    except OSError:
+        root = root.absolute()
+
+    base = root.name.lower()
+    resources: Path | None = None
+    install_dir = root
+
+    if base == "app.asar":
+        resources = root.parent
+        install_dir = resources.parent
+    elif base.endswith(".app"):
+        contents = _ci_child(root, "Contents")
+        if contents is not None:
+            install_dir = contents
+            resources = _ci_child(contents, "Resources")
+    elif base == "contents":
+        install_dir = root
+        resources = _ci_child(root, "Resources")
+    elif base == "resources":
+        resources = root
+        install_dir = root.parent
+    else:
+        resources = _ci_child(root, "resources")
+        if resources is None:
+            contents = _ci_child(root, "Contents")
+            if contents is not None:
+                install_dir = contents
+                resources = _ci_child(contents, "Resources")
+
+    if resources is None:
+        resources = install_dir / "Resources" if install_dir != root else root / "resources"
+    asar = _ci_child(resources, "app.asar") or (resources / "app.asar")
+
+    # Inspect both the logical paths and their realpaths: a custom directory may
+    # be a symlink (or contain a resources symlink) that points into a signed
+    # .app bundle, and writing through it would corrupt that bundle.
+    app_bundle: Path | None = None
+    for candidate in (install_dir, resources, asar):
+        app_bundle = _app_bundle_ancestor(candidate)
+        if app_bundle is not None:
+            break
+        real = _real_path(candidate)
+        if real is not None:
+            app_bundle = _app_bundle_ancestor(real)
+            if app_bundle is not None:
+                break
+    read_only = app_bundle is not None or sys.platform == "darwin"
+    return InstallLayout(
+        install_dir=install_dir,
+        resources_dir=resources,
+        asar_path=asar,
+        app_bundle=app_bundle,
+        read_only=read_only,
+    )
+
+
 def detect_install_dir(explicit: str | None = None) -> Path:
     if explicit:
-        return Path(explicit).resolve()
+        return resolve_install_layout(explicit).install_dir
     env_dir = os.environ.get("ANTIGRAVITY_INSTALL_DIR", "").strip()
-    if env_dir and Path(env_dir).is_dir():
-        return Path(env_dir).resolve()
+    if env_dir and Path(env_dir).expanduser().exists():
+        return resolve_install_layout(env_dir).install_dir
     local_app = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     prog_files = os.environ.get("ProgramFiles")
     candidates = [
@@ -90,10 +207,44 @@ def detect_install_dir(explicit: str | None = None) -> Path:
     ]
     if prog_files:
         candidates.append(Path(prog_files) / "Antigravity")
+    candidates.extend(
+        [
+            Path("/Applications/Antigravity.app"),
+            Path.home() / "Applications" / "Antigravity.app",
+        ]
+    )
     for c in candidates:
-        if (c / "resources" / "app.asar").exists():
-            return c
-    return candidates[0]
+        layout = resolve_install_layout(c)
+        if layout.asar_path.exists():
+            return layout.install_dir
+    return resolve_install_layout(candidates[0]).install_dir
+
+
+def read_only_refusal(layout: InstallLayout, action: str) -> str:
+    bundle = layout.app_bundle or layout.install_dir
+    if layout.app_bundle is not None:
+        en_reason = f"inside a macOS .app bundle: {bundle}"
+        zh_reason = f"macOS .app 应用包内：{bundle}"
+    else:
+        en_reason = (
+            f"regular app.asar writes are disabled on macOS: {bundle}\n"
+            "The supported flow is a signed copy in your home directory, not an install-directory patch"
+        )
+        zh_reason = (
+            f"macOS 已禁用常规 app.asar 写入：{bundle}\n"
+            "受支持的方式是在用户目录构建并签名副本，而不是直接修改安装目录"
+        )
+    return (
+        f"[BLOCKED] Refusing to {action} {en_reason}\n"
+        "Ad Astra keeps signed .app bundles read-only; writing app.asar would break the "
+        "ASAR integrity hash and the code signature.\n"
+        "Build a signed user-directory copy instead:\n"
+        "  python packages/deployer/macos_offline_build.py --source <official.app> --dest ~/Applications/<name>.app\n"
+        f"[已阻止] 拒绝执行 {action}：{zh_reason}\n"
+        "Ad Astra 不会写入 macOS 官方 .app 应用包（会破坏 ASAR 完整性与代码签名）。\n"
+        "请改用离线构建工具，在用户目录生成并签名一份全新副本。"
+    )
+
 
 
 def sha256_file(path: Path) -> str:
@@ -102,6 +253,23 @@ def sha256_file(path: Path) -> str:
         while chunk := fh.read(1048576):
             h.update(chunk)
     return h.hexdigest()
+
+
+def replace_with_retry(src: Path, dst: Path, timeout_s: float = 8.0) -> None:
+    """os.replace that tolerates Windows sharing violations while Antigravity exits.
+
+    A fast close+reopen can keep the archive handle alive for a moment after the
+    process list looks empty; retrying avoids a spurious PermissionError.
+    """
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if time.time() >= deadline:
+                raise
+            time.sleep(0.15)
 
 
 def read_asar(path: Path):
@@ -129,12 +297,21 @@ def iter_entries(header: dict):
 
 
 def read_version(install_dir: Path, asar_path: Path) -> str:
-    version_file = install_dir / "version"
     shell_ver = "unknown"
-    if version_file.exists():
-        v = version_file.read_text("utf-8", errors="replace").strip()
-        if v:
-            shell_ver = v
+    resources = _ci_child(install_dir, "Resources") or (install_dir / "Resources")
+    for version_file in (
+        install_dir / "version",
+        resources / "version",
+        install_dir.parent / "version",
+    ):
+        try:
+            if version_file.exists():
+                v = version_file.read_text("utf-8", errors="replace").strip()
+                if v:
+                    shell_ver = v
+                    break
+        except OSError:
+            continue
     app_ver = None
     try:
         raw, header, base = read_asar(asar_path)
@@ -395,16 +572,24 @@ def verify_candidate_js(asar_path: Path) -> None:
 
 class AstraDeployer:
     def __init__(self, install_dir: Path, home_dir: Path) -> None:
-        self.install_dir = install_dir
-        self.res_dir = install_dir / "resources"
-        self.asar_path = self.res_dir / "app.asar"
+        self.layout = resolve_install_layout(install_dir)
+        self.install_dir = self.layout.install_dir
+        self.res_dir = self.layout.resources_dir
+        self.asar_path = self.layout.asar_path
         self.home_dir = home_dir
         self.baselines_dir = home_dir / "baselines"
         self.assets_dir = home_dir / "assets"
         self.deploy_file = home_dir / "deploy.json"
         self.state_file = home_dir / "state.json"
         self.lock_file = home_dir / "patch.lock"
+        self.staged_dir = home_dir / "staged"
+        self.staged_pending_file = self.staged_dir / "pending.json"
+        self.staged_status_file = self.staged_dir / "swap.status.json"
         self.legacy_state_file = Path.home() / ".gemini" / "antigravity" / "astra_engine" / "state.json"
+
+    def ensure_writable(self, action: str) -> None:
+        if self.layout.read_only:
+            raise SystemExit(read_only_refusal(self.layout, action))
 
     def acquire_lock(self, timeout_s: float = 5.0) -> None:
         self.home_dir.mkdir(parents=True, exist_ok=True)
@@ -542,9 +727,37 @@ class AstraDeployer:
             and legacy_state.get("baseline_path")
             and Path(legacy_state["baseline_path"]).exists()
         )
+        staged_pending = self.load_json(self.staged_pending_file)
+        staged_status = self.load_json(self.staged_status_file)
+        if staged_pending:
+            pending_target = staged_pending.get("asarPath")
+            stale_read_only = False
+            if isinstance(pending_target, str) and pending_target.strip():
+                try:
+                    stale_read_only = resolve_install_layout(pending_target).read_only
+                except Exception:
+                    stale_read_only = False
+            if stale_read_only:
+                staged_line = "stale (read-only .app; ignored, Studio clears it)"
+            else:
+                staged_line = (
+                    f"yes (attempts={staged_status.get('attempt', 0)}, "
+                    f"worker={staged_status.get('phase', 'unknown')})"
+                )
+        else:
+            staged_line = "no"
 
         print(f"version           : {ver}")
         print(f"app.asar          : {self.asar_path}")
+        if self.layout.read_only:
+            reason = (
+                "macOS .app bundle; official app is never modified"
+                if self.layout.app_bundle is not None
+                else "macOS regular install writes are disabled; use the signed-copy builder"
+            )
+            print(f"write mode        : read-only ({reason})")
+        else:
+            print("write mode        : writable")
         print(f"size              : {info['size']}")
         print(f"entries           : {info['entries']} (unpacked: {info['unpacked']})")
         print(f"v3 attach         : {info['has_v3_attach']}")
@@ -554,6 +767,7 @@ class AstraDeployer:
         print(f"anchor count      : {info['anchor_count']}")
         print(f"v3 baseline       : {has_v3_baseline}")
         print(f"legacy baseline   : {has_legacy_baseline}")
+        print(f"staged swap       : {staged_line}")
         print(f"ad-astra home     : {self.home_dir}")
         print(f"overlay dist      : {deploy.get('overlayDistDir') or str(OVERLAY_DIST_DIR)}")
         return 0
@@ -588,6 +802,7 @@ class AstraDeployer:
         return 0
 
     def apply(self, force: bool, strip_legacy: bool) -> int:
+        self.ensure_writable("apply the Ad Astra overlay")
         for p in (self.asar_path, MAIN_JS_SRC, OVERLAY_JS_SRC, OVERLAY_CSS_SRC):
             if not p.exists():
                 raise SystemExit(f"missing required file: {p}")
@@ -609,7 +824,7 @@ class AstraDeployer:
                 and (info["has_external_loader"] or state.get("main_js_sha256") == sha256_file(MAIN_JS_SRC))
                 and (not strip_legacy or (not info["has_v1_attach"] and not info["has_v1_main"]))
             ):
-                print(f"[ensure] Ad Astra v1.3.1 already current (version={version})")
+                print(f"[ensure] Ad Astra v1.3.2 already current (version={version})")
                 return 0
 
             baseline, baseline_sha = self.resolve_clean_baseline(version, cur_sha, info)
@@ -629,7 +844,7 @@ class AstraDeployer:
                 if read_version(self.install_dir, self.asar_path) != version or sha256_file(self.asar_path) != cur_sha:
                     raise SystemExit("app.asar changed concurrently; aborting safely")
 
-                os.replace(tmp_out, self.asar_path)
+                replace_with_retry(tmp_out, self.asar_path)
             finally:
                 if tmp_out.exists():
                     tmp_out.unlink(missing_ok=True)
@@ -647,12 +862,13 @@ class AstraDeployer:
                     "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 },
             )
-            print(f"[OK] Ad Astra v1.3.1 deployed to {self.asar_path} (version={version})")
+            print(f"[OK] Ad Astra v1.3.2 deployed to {self.asar_path} (version={version})")
             return self.check()
         finally:
             self.release_lock()
 
     def restore(self) -> int:
+        self.ensure_writable("restore app.asar")
         if not self.asar_path.exists():
             raise SystemExit(f"app.asar not found: {self.asar_path}")
         version = read_version(self.install_dir, self.asar_path)
@@ -669,7 +885,7 @@ class AstraDeployer:
         tmp_out = self.res_dir / f".app.asar.astra-restore.{os.getpid()}"
         try:
             shutil.copy2(base, tmp_out)
-            os.replace(tmp_out, self.asar_path)
+            replace_with_retry(tmp_out, self.asar_path)
         finally:
             if tmp_out.exists():
                 tmp_out.unlink(missing_ok=True)
@@ -678,7 +894,7 @@ class AstraDeployer:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Ad Astra v1.3.1 Lossless Antigravity ASAR Deployer")
+    ap = argparse.ArgumentParser(description="Ad Astra v1.3.2 Lossless Antigravity ASAR Deployer")
     ap.add_argument("--install-dir", help="Explicit Antigravity install directory")
     ap.add_argument("--home-dir", help="Explicit Ad Astra runtime home directory (for testing)")
     ap.add_argument("--keep-legacy", action="store_true", help="Keep legacy v1/v2 attach hooks if present")
@@ -686,7 +902,7 @@ def main() -> int:
     group.add_argument("--check", action="store_true", help="Inspect current app.asar and Ad Astra state")
     group.add_argument("--sync-assets", action="store_true", help="Sync built overlay assets & deploy.json")
     group.add_argument("--dry-run", action="store_true", help="Build and verify candidate app.asar in temp")
-    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.3.1 into app.asar")
+    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.3.2 into app.asar")
     group.add_argument("--ensure", action="store_true", help="Inject only if missing or updated")
     group.add_argument("--restore", action="store_true", help="Restore official baseline app.asar")
     args = ap.parse_args()

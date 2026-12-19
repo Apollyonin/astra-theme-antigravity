@@ -2,20 +2,20 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL v1.3.0
+# Ad Astra // LONE TRAIL v1.3.2
 
 **A NASA-Punk aerospace cockpit and Rhine OS theme suite inspired by *Arknights: Lone Trail***  
 Google Antigravity Desktop · 2.40.x / 2.41.x
 
 [简体中文](./README.md) · **English**
 
-[![Version v1.3.0](https://img.shields.io/badge/Version-v1.3.0-b93a32?style=flat-square)](https://github.com/Apollyonin/astra-theme-antigravity/releases/tag/v1.3.0)
+[![Latest stable](https://img.shields.io/github/v/release/Apollyonin/astra-theme-antigravity?style=flat-square&label=Latest%20stable&color=b93a32)](https://github.com/Apollyonin/astra-theme-antigravity/releases/latest)
 ![Antigravity 2.40+ / 2.41+](https://img.shields.io/badge/Antigravity-2.40%2B%20%2F%202.41%2B-23272d?style=flat-square)
 ![Windows / macOS / Linux](https://img.shields.io/badge/Platform-Windows%20%2F%20macOS%20%2F%20Linux-41474d?style=flat-square)
 ![Lossless ASAR + MCP Studio](https://img.shields.io/badge/Architecture-Lossless%20ASAR%20%2B%20MCP%20Studio-b85422?style=flat-square)
 [![MIT](https://img.shields.io/badge/License-MIT-485953?style=flat-square)](./LICENSE)
 
-[Highlights](#highlights) · [Six phases](#six-phases) · [Quick start](#quick-start) · [Auto-injection and Studio](#auto-injection-and-studio) · [Ecosystem](#ecosystem) · [Author](#author) · [Acknowledgements](#acknowledgements)
+[Highlights](#highlights) · [Six phases](#six-phases) · [Quick start](#quick-start) · [Auto-injection and Studio](#auto-injection-and-studio) · [Release and signing](#release-and-signing) · [Ecosystem](#ecosystem) · [Author](#author) · [Acknowledgements](#acknowledgements)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/real-home-starfield.png">
@@ -34,6 +34,10 @@ Google Antigravity Desktop · 2.40.x / 2.41.x
 | Stock Antigravity | Ad Astra · Lunar |
 | :---: | :---: |
 | ![Stock Antigravity](./docs/assets/real-stock-antigravity.png) | ![Ad Astra · Lunar](./docs/assets/real-home-lunar.png) |
+
+### v1.3.1 · One-click updates
+
+After checking for updates, select **Update Now** in Studio. Studio checks the package hashes, backs up the installation and applies the update. Reload or restart Antigravity to use the new version.
 
 ### v1.3.0　/　Major milestone
 
@@ -62,6 +66,8 @@ The Astra splash brings back the classic Rhine OS three-beat sequence. An outlin
 | 05 Epigraphs | Noto Serif SC for quotations and chapter titles |
 
 </details>
+
+[Release history](https://github.com/Apollyonin/astra-theme-antigravity/releases)
 
 ## Six phases
 
@@ -96,7 +102,29 @@ In Studio, enable **Circadian Auto-Schedule** to select a day and night preset. 
 2. Check the injection status. If pending, click **Inject ASAR**. If Studio requests an exit, save your work, quit Antigravity completely and reopen it after the swap finishes.
 3. Switch phases and open a new conversation to check the home screen. For future updates, choose **Stable** or **Beta** in Studio, check for updates and install in one click. Restart when prompted.
 
-> The [market manifest](./agy-market.json) currently lists Windows only. On macOS, Studio checks `/Applications/Antigravity.app/Contents`. On Linux or custom installations, set `ANTIGRAVITY_INSTALL_DIR` to the directory containing `resources/app.asar`. One-click installation on macOS and Linux remains unverified.
+> The [market manifest](./agy-market.json) currently lists Windows only. On macOS, Studio checks `/Applications/Antigravity.app/Contents`. On Linux or custom installations, set `ANTIGRAVITY_INSTALL_DIR` to a `.app`, a `Contents` directory, or a directory containing `Resources/app.asar`.
+>
+> **macOS read-only policy**: Ad Astra never writes into a signed `.app`; one-click injection reports a read-only state and clears staging jobs left by older betas. For the full theme, build and sign a copy in your home directory: first run `python packages/deployer/patch_asar.py --sync-assets` to install `overlay.js` / `overlay.css` and `deploy.json` under `~/.gemini/antigravity/ad-astra` (if you override `AD_ASTRA_HOME`, Studio and the mount module must use the same path), then `--dry-run`, then `python packages/deployer/macos_offline_build.py --source /Applications/Antigravity.app --dest "$HOME/Applications/Ad Astra Antigravity.app"`. The official app stays untouched; see [macOS read-only policy and offline signed copy](./docs/MACOS_OFFLINE_BUILD.md).
+>
+> Note: updating `ElectronAsarIntegrity` in `Info.plist` does not enable the corresponding Electron fuse — enforcement depends on the official build's fuse configuration. `--sign -` is an ad-hoc signature, not a Developer ID signature or notarization, so Gatekeeper may still block the copy. Real `codesign` and launch results must be verified on macOS; this repository does not claim a re-signed copy is guaranteed to launch. For palette/wallpaper-only needs, prefer Antigravity 2.42.0+’s official theme plugin (`~/.gemini/config/plugins`); it cannot express Ad Astra’s full CSS/JS overlay.
+
+### Experimental: macOS runtime loader (no repack)
+
+If you would rather not build a signed copy, `packages/deployer/runtime_loader/` offers a runtime path to the full theme: it leaves the `.app` untouched and installs no service. It starts your existing Antigravity through the host's own local debugging bridge (`--remote-debugging-port=0`) and injects the packaged `overlay.js` / `overlay.css` into the window it started itself. Stop the loader and the stock UI is back.
+
+```sh
+python packages/deployer/pack_runtime_loader.py
+# writes release/ad-astra-runtime-loader-v<X.Y.Z.N>-beta-macos.zip
+```
+
+- Test package entry: the Beta pre-releases on [GitHub Releases](https://github.com/Apollyonin/astra-theme-antigravity/releases); replace `<X.Y.Z.N>` with the actual version in the examples below.
+- Requires macOS 12+ and **Node.js 22+** (built-in `WebSocket`; nothing to `npm install`). Quit Antigravity with `Cmd+Q` first: if an instance is already running the loader exits without changing anything.
+- Unzip and double-click `Ad Astra Runtime.command`. Injection only counts as successful when the Terminal prints `overlay <X.Y.Z.N> is active in the Antigravity window.` (the API exists *and* the `--astra-*` styles are effective in the page, otherwise the loader rolls back). `Ctrl+C` or closing the Terminal unloads the theme and restores the stock UI; Antigravity keeps running with its debug port open. Press `Cmd+Q` in Antigravity to close that port.
+- If macOS blocks the loader through developer verification or Gatekeeper, stop and report it using the checklist in [runtime_loader/README.en.md](./packages/deployer/runtime_loader/README.en.md) section 8; do not disable system security protection.
+- It attaches only to the process it started: it parses the child's DevTools banner on stderr, falls back to `DevToolsActivePort` after checking owner, mode `0600`, no symlink and a fresh write, and finally proves with `lsof` that every listener is loopback and the single PID is that child. Every read and write re-checks top frame, locked origin, denied paths and AGY preload markers atomically in one execution context. Only same-origin Hub pages are injected (their navigation history must contain the origin's `/` entry); `iframe`, preview panes, `/viewer` and `/api` are refused. Config passes a field whitelist and nothing is downloaded. This build injects only the first window that passes the checks and never overwrites or removes an existing external `__AD_ASTRA__` engine. `--verbose` prints only safe categories, never raw stderr, port/UUID, `err.details` or paths; feedback should include only exit code, versions and symptoms.
+- It is unrelated to Studio's injection status: Studio will still report "not injected", and this path does not pretend to be an ASAR mount.
+- **Honest status**: injection, reload, live config and teardown are covered by automated tests against the packaged assets in a real Chromium page, but this build has **not** been verified end to end on a real macOS machine running Antigravity 2.42.0. Setup, exit behaviour, risks and the feedback checklist live in [runtime_loader/README.en.md](./packages/deployer/runtime_loader/README.en.md).
+- Regression tests: `python -m unittest packages/deployer/test_runtime_loader.py -v`.
 
 ### Manual installation and recovery
 
@@ -141,6 +169,31 @@ When Windows locks the archive, WMI launches a one-shot helper outside the host�
 | :--- | :--- | :--- |
 | **Stable** | `main` | Three-part `X.Y.Z` releases carry the Latest marker and establish the mandatory update baseline |
 | **Beta** | `beta` | Changes land first as `X.Y.Z.N` prereleases tagged `vX.Y.Z.N-beta`. Latest stays on Stable |
+
+> The version badge reads GitHub's `releases/latest`, so it always shows the newest stable release; Beta tags never move it.
+
+## Release and signing
+
+The release script commits selected files through the GitHub API and uploads release assets with `gh release upload --clobber`. It can replace same-name assets. Fetch the remote branch after publishing and verify local differences before syncing your checkout.
+
+### Local history archive
+
+`release/` keeps only the bundle named by the manifest; older runtimes move to `release/archive/` together with a SHA-256 index:
+
+```sh
+python scripts/archive-history.py --dry-run   # plan only
+python scripts/archive-history.py --apply     # move into release/archive/
+python scripts/archive-history.py --verify    # check archive-index.json
+python scripts/archive-history.py --restore ad-astra-runtime-v1.3.0.json.gz --apply
+```
+
+The tool only considers `ad-astra-runtime-v<version>.json.gz` files sitting directly in the release root. The manifest, the Studio tarball and `promo/` are never touched. A colliding target with a different hash aborts the run instead of overwriting history, and nothing is ever deleted.
+
+### Ed25519 signatures
+
+Starting with Beta 1.3.1.1, Studio requires a signed manifest for installation. Older clients still rely on hashes for their first upgrade. The release script signs the final manifest, including both package hashes, and verifies it against the [pinned public key](./packages/mcp-studio/server/release-public-key.ts) before publishing.
+
+Keep `~/.ad-astra-signing/private.pem` outside the repository and back it up offline. A replacement key requires a transition release trusted by existing clients. The current script rejects mismatched keys.
 
 ## Ecosystem
 

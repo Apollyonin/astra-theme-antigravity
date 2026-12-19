@@ -72,8 +72,14 @@ export function playPhaseWave(
 
   document.body.appendChild(wave);
 
+  // The delayed second ring outlasts the first. Let the actual last frame
+  // retire the effect even if the host was busy before the first paint.
+  wave.querySelector('.adastra-pw-ring-2, .adastra-pw-reticle, .adastra-pw-osd')
+    ?.addEventListener('animationend', () => {
+      if (wave.isConnected) clearPhaseWave();
+    }, { once: true });
   waveTimer = window.setTimeout(() => {
     wave.remove();
     waveTimer = 0;
-  }, 680);
+  }, 1500);
 }

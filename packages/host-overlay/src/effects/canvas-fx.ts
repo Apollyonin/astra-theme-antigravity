@@ -221,6 +221,8 @@ function lerp3(cur: [number, number, number], target: [number, number, number], 
 
 export class CanvasFxController {
   private timerId = 0;
+  private frameId = 0;
+  private renderedPreset?: PhaseId;
   private resizeTimerId = 0;
   private running = false;
   private sleeping = false;
@@ -293,7 +295,9 @@ export class CanvasFxController {
     this.windowFocused = focused;
     if (focused) {
       this.wake();
-    } else if (this.timerId) {
+    } else {
+      window.cancelAnimationFrame(this.frameId);
+      this.frameId = 0;
       window.clearTimeout(this.timerId);
       this.timerId = 0;
       this.sleeping = true;
@@ -325,6 +329,9 @@ export class CanvasFxController {
 
   public stop(releaseBuffer = false): void {
     this.running = false;
+    this.renderedPreset = undefined;
+    window.cancelAnimationFrame(this.frameId);
+    this.frameId = 0;
     this.sleeping = false;
     this.lowPowerStatic = false;
     this.getPresetFn = null;
@@ -373,7 +380,18 @@ export class CanvasFxController {
       if (!this.ctx2d) this.initGl();
     }
 
+    const preset = getPreset();
+    // Config echoes and visibility changes should not repaint an unchanged
+    // full-window surface or reset the ambient frame clock.
+    if (this.running && this.renderedPreset === preset.id && this.lowPowerStatic === isStaticMode &&
+        c.width && c.height && !this.resizeTimerId) {
+      this.getPresetFn = getPreset;
+      if (this.sleeping && !isStaticMode) this.wake();
+      return;
+    }
     // Splash replay and mode switches can reuse a sleeping or zero-sized surface.
+    window.cancelAnimationFrame(this.frameId);
+    this.frameId = 0;
     if (this.timerId) window.clearTimeout(this.timerId);
     this.timerId = 0;
     this.getPresetFn = getPreset;
@@ -382,7 +400,7 @@ export class CanvasFxController {
     this.sleeping = false;
     this.lastActivityTs = performance.now();
     this.resize();
-    this.renderOnce(getPreset(), true);
+    this.renderOnce(preset, true);
     if (!isStaticMode && !document.hidden && this.windowFocused) {
       this.scheduleNext();
     } else {
@@ -516,6 +534,7 @@ export class CanvasFxController {
     if (document.documentElement.classList.contains('adastra-booting')) return;
     if (!this.canvas) return;
     const now = this.lowPowerStatic ? 0 : performance.now();
+    this.renderedPreset = preset.id;
     const target = PRESET_SHADERS[preset.id] ?? PRESET_SHADERS.lunar;
 
     if (snapPalette || !this.paletteInitialized) {
@@ -807,11 +826,17 @@ export class CanvasFxController {
 
   private scheduleNext(): void {
     if (!this.running || this.sleeping || this.lowPowerStatic) return;
-    if (this.timerId) return;
+    if (this.timerId || this.frameId) return;
+    const now = performance.now();
+    const period = now - this.lastActivityTs > IDLE_SLEEP_MS ? AMBIENT_FRAME_MS : ACTIVE_FRAME_MS;
+    // Sleep through the entire interaction instead of polling while paused.
     this.timerId = window.setTimeout(() => {
       this.timerId = 0;
-      this.tick();
-    }, performance.now() - this.lastActivityTs > IDLE_SLEEP_MS ? AMBIENT_FRAME_MS : ACTIVE_FRAME_MS);
+      this.frameId = window.requestAnimationFrame(() => {
+        this.frameId = 0;
+        this.tick();
+      });
+    }, Math.max(period, this.pauseUntilTs - now));
   }
 }
 

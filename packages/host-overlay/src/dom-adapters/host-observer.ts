@@ -250,6 +250,10 @@ export class HostDomObserver {
     };
 
     this.observer = new MutationObserver((records) => {
+      if (document.hidden) {
+        this.pendingWhileHidden = true;
+        return;
+      }
       const activeView = document.documentElement.getAttribute('data-astra-view');
       const needsUrgentCrtRetag = activeView !== 'login' && activeView !== 'loading' && hasDetachedCrtMonitor();
       if ((activeView === 'login' || activeView === 'loading' || needsUrgentCrtRetag) && onUrgentViewSwitch) {
@@ -258,6 +262,11 @@ export class HostDomObserver {
             window.clearTimeout(this.timerId);
             this.timerId = 0;
           }
+          if (this.rafId) {
+            window.cancelAnimationFrame(this.rafId);
+            this.rafId = 0;
+          }
+          this.attachSidebarObserver();
           this.lastRunTs = Date.now();
           return;
         }

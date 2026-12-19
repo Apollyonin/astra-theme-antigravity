@@ -42,7 +42,7 @@ html[data-astra-engine="on"] [data-astra-module="crt-monitor"] {
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(90deg, transparent, var(--astra-line) 20%, var(--astra-line) 80%, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23181a1f' fill-opacity='0.30'%3ECRT-01 // AD ASTRA · 1.3.1%3C/text%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23181a1f' fill-opacity='0.30'%3ECRT-01 // AD ASTRA · 1.3.2%3C/text%3E%3C/svg%3E") !important;
   background-size:
     6px 6px, 6px 6px,
     16px 1.5px, 1.5px 16px,
@@ -74,7 +74,7 @@ html[data-astra-engine="on"][data-astra-dark="1"] [data-astra-module="crt-monito
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(var(--astra-ochre), var(--astra-ochre)),
     linear-gradient(90deg, transparent, var(--astra-line) 20%, var(--astra-line) 80%, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23f4f2ea' fill-opacity='0.28'%3ECRT-01 // AD ASTRA · 1.3.1%3C/text%3E%3C/svg%3E") !important;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='14' viewBox='0 0 168 14'%3E%3Ctext x='166' y='11' text-anchor='end' font-family='monospace' font-size='8.5' letter-spacing='1.3' fill='%23f4f2ea' fill-opacity='0.28'%3ECRT-01 // AD ASTRA · 1.3.2%3C/text%3E%3C/svg%3E") !important;
 }
 
 html[data-astra-engine="on"] [data-astra-module="archive-drive"] {
@@ -589,7 +589,7 @@ html[data-astra-engine="on"][data-astra-preset="cathode"] [data-astra-module="cr
 html[data-astra-engine="on"][data-astra-preset="rhine"] [data-astra-module="crt-monitor"],
 html[data-astra-engine="on"][data-astra-preset="rhine"] [data-astra-module="aux-bay"] {
   border-radius: 6px !important;
-  border-width: 1.5px !important;
+  border-width: 2px !important;
   border-color: var(--astra-side-border) !important;
   box-shadow:
     inset 0 0 0 3px var(--astra-bg),
@@ -640,7 +640,7 @@ html[data-astra-engine="on"][data-astra-preset="rhine"] div[data-testid="convers
 html[data-astra-engine="on"][data-astra-preset="stasis"] [data-astra-module="crt-monitor"],
 html[data-astra-engine="on"][data-astra-preset="stasis"] [data-astra-module="aux-bay"] {
   border-radius: 4px !important;
-  border-width: 1px !important;
+  border-width: 2px !important;
   border-color: rgba(235, 118, 38, 0.34) !important;
   box-shadow:
     inset 0 1px 0 rgba(235, 118, 38, 0.16),

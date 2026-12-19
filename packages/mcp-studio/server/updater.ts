@@ -1,5 +1,6 @@
 import { ensureAutoInjectOnStartup, lock as acquireLock } from './auto-inject.js';
 import { extractStudio } from './studio-archive.js';
+import { verifyReleaseManifestSignature } from './release-signature.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +20,8 @@ export type InstallErrorCode =
   | 'NO_BUNDLE_ASSET'
   | 'UNTRUSTED_URL'
   | 'DOWNLOAD_FAILED'
+  | 'SIGNATURE_MISSING'
+  | 'SIGNATURE_INVALID'
   | 'CHECKSUM_MISMATCH'
   | 'INVALID_BUNDLE'
   | 'WRITE_FAILED';
@@ -53,6 +56,7 @@ interface ManifestPayload {
   minSupportedVersion?: string;
   mandatoryReason?: string;
   files: Record<string, string>;
+  signature?: string;
 }
 
 interface BundleFileEntry {
@@ -250,6 +254,22 @@ export function applyVerifiedBundle(
     };
   }
 
+  // Trust gate: the manifest must be signed by the pinned release key before any
+  // hash, version or archive content is trusted. The signed payload covers the
+  // manifest version plus the hashes of every artifact that will be installed.
+  const signature = verifyReleaseManifestSignature(manifest);
+  if (signature.status !== 'verified') {
+    const missing = signature.status === 'missing';
+    return {
+      ...baseFail,
+      errorCode: missing ? 'SIGNATURE_MISSING' : 'SIGNATURE_INVALID',
+      errorMessage: `Release manifest signature ${missing ? 'missing' : 'invalid'} (${signature.reason}); refusing to install`,
+      message: missing
+        ? 'Release manifest is not signed; refusing to install'
+        : 'Release manifest signature verification failed; refusing to install',
+    };
+  }
+
   const actualBundleSha = sha256Buf(bundleBuf);
   if (actualBundleSha !== manifest.bundleSha256.toLowerCase() ||
       (manifest.bundleSize !== undefined && bundleBuf.length !== manifest.bundleSize)) {
@@ -393,6 +413,7 @@ export function applyVerifiedBundle(
       if (manifest.studioSha256) {
         for (const rel of ['package.json', 'agy-market.json', 'packages/deployer/ad-astra-main.js',
           'packages/deployer/apply_astra.ps1', 'packages/deployer/patch_asar.py',
+          'packages/deployer/macos_offline_build.py',
           'packages/host-overlay/dist/overlay.js', 'packages/host-overlay/dist/overlay.css']) {
           const buf = studio.get(rel);
           if (buf) pluginMap.set(rel, { buf, sha256: sha256Buf(buf) });
@@ -466,6 +487,17 @@ export function applyVerifiedBundle(
     ensureAutoInjectOnStartup();
     runtimeAfter = readRuntimeStatus();
   }
+  const zh = readConfig().locale !== 'en';
+  let message: string;
+  if (runtimeAfter.asarPatched) {
+    message = `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin). Reload or restart Antigravity to activate.`;
+  } else if (runtimeAfter.asarReadOnly) {
+    message = zh
+      ? `已安装 Ad Astra v${bundle.version} 的外置资源与 Studio 插件。macOS 官方 .app 为只读，Ad Astra 不会改写已签名应用包；请用 packages/deployer/macos_offline_build.py 在用户目录构建并启动签名副本。`
+      : `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin). The macOS .app bundle is read-only, so Ad Astra will not rewrite the signed application; build and launch a signed copy in your home directory with packages/deployer/macos_offline_build.py.`;
+  } else {
+    message = `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin), mount status: ${runtimeAfter.autoInjectStatus?.message}.`;
+  }
   return {
     ok: true,
     previousVersion: STUDIO_VERSION,
@@ -478,9 +510,7 @@ export function applyVerifiedBundle(
     updatedPaths: written.map(item => item.target),
     backupDir,
     releaseUrl,
-    message: runtimeAfter.asarPatched
-      ? `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin). Reload or restart Antigravity to activate.`
-      : `Installed Ad Astra v${bundle.version} (overlay assets & Studio plugin), mount status: ${runtimeAfter.autoInjectStatus?.message}.`,
+    message,
   };
 }
 

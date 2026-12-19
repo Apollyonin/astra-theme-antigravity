@@ -35,25 +35,101 @@ REPO_ROOT = DEPLOYER_DIR.parent.parent
 RELEASE_DIR = REPO_ROOT / "release"
 GITHUB_REPO = "Apollyonin/astra-theme-antigravity"
 
-EXCLUDE_DIRS = {
+# Workspace publishing is allowlist based. Only these top-level entries are
+# mirrored to GitHub; everything else (local handoff notes, private config,
+# secrets, build output, media, archives and symlinks) stays local.
+ALLOWED_ROOT_DIRS = {
+    ".stitch",
+    "ad-astra-design-kit",
+    "ad-astra-shotcraft",
+    "ad-astra-xhs",
+    "docs",
+    "legacy_reference",
+    "packages",
+    "scripts",
+}
+
+ALLOWED_ROOT_FILES = {
+    ".gitignore",
+    "AGENTS.md",
+    "LICENSE",
+    "README.en.md",
+    "README.md",
+    "agy-market.json",
+    "package.json",
+    "tsconfig.base.json",
+    "REFACTOR_PROMPT.md",
+}
+
+DENY_DIR_NAMES = {
     "node_modules",
     "dist",
     "dist-playground",
     ".vite",
     "__pycache__",
     ".git",
+    ".gemini-handoff",
+    ".gemini",
+    ".cache",
+    ".turbo",
+    ".opencode", ".ad-astra-signing", ".pnpm-store", ".venv", "venv", "tmp", "recordings",
+    ".ssh", ".aws", ".gnupg", "secrets", "credentials",
     "ad-astra-pv",
     "trajectory-exports",
     "release",
+    "coverage",
 }
 
-EXCLUDE_FILES = {
+DENY_FILE_NAMES = {
     "package-lock.json",
     "Thumbs.db",
     ".DS_Store",
+    ".npmrc",
+    ".netrc",
+    ".git-credentials",
+    ".envrc",
+    "credential.json",
+    "credentials.json",
+    "secret.json",
+    "secrets.json",
 }
 
-EXCLUDE_SUFFIXES = (".tsbuildinfo", ".log", ".pyc", ".mkv", ".mp4")
+DENY_SUFFIXES = (
+    ".tsbuildinfo",
+    ".log",
+    ".pyc",
+    ".mkv",
+    ".mp4",
+    ".mov",
+    ".pem",
+    ".key",
+    ".p12",
+    ".pfx",
+    ".jks",
+    ".keystore", ".asc", ".gpg", ".age", ".kdbx", ".pgpass", ".ovpn",
+    ".bak", ".tmp", ".webm", ".pyo", ".trajectory.json",
+    ".env", ".secret", ".secrets", ".token", ".credential", ".credentials",
+)
+
+ALLOWED_ROOT_DIRS_CASEFOLD = frozenset(name.casefold() for name in ALLOWED_ROOT_DIRS)
+ALLOWED_ROOT_FILES_CASEFOLD = frozenset(name.casefold() for name in ALLOWED_ROOT_FILES)
+DENY_DIR_NAMES_CASEFOLD = frozenset(name.casefold() for name in DENY_DIR_NAMES)
+DENY_FILE_NAMES_CASEFOLD = frozenset(name.casefold() for name in DENY_FILE_NAMES)
+DENY_SUFFIXES_CASEFOLD = tuple(suffix.casefold() for suffix in DENY_SUFFIXES)
+
+SIGNING_KEY_ENV = "AD_ASTRA_SIGNING_KEY"
+DEFAULT_SIGNING_KEY = Path.home() / ".ad-astra-signing" / "private.pem"
+SIGNER_SCRIPT = REPO_ROOT / "scripts" / "sign-manifest.mjs"
+PINNED_PUBLIC_KEY_SOURCE = REPO_ROOT / "packages" / "mcp-studio" / "server" / "release-public-key.ts"
+
+RELEASE_CHECK_SCRIPTS = (
+    "scripts/check-auto-inject.mjs",
+    "scripts/check-interop.mjs",
+    "scripts/check-macos-readonly.mjs",
+    "scripts/check-phase-a.mjs",
+    "scripts/check-phase-b.mjs",
+    "scripts/check-update.mjs",
+)
 
 DISPLAY_VER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
 PKG_VER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:(?:\.|-beta\.)(\d+))?$")
@@ -182,6 +258,10 @@ def build_version_rules(ver: str) -> list[tuple[str, list[tuple[str, str]]]]:
             [(rf"(# Ad Astra // LONE TRAIL \(孤星\) )v{VER_PAT}", rf"\g<1>v{ver}")],
         ),
         (
+            "README.en.md",
+            [(rf"(# Ad Astra // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}")],
+        ),
+        (
             "docs/ACCEPTANCE_CHECKLIST.md",
             [(rf"(# Ad Astra // LONE TRAIL )v{VER_PAT}", rf"\g<1>v{ver}")],
         ),
@@ -210,14 +290,14 @@ def apply_version(target_ver: str, dry_run: bool = False) -> list[str]:
         fp = REPO_ROOT / rel_path
         if not fp.exists():
             continue
-        orig = fp.read_text(encoding="utf-8")
+        orig = fp.read_bytes().decode("utf-8")
         updated = orig
         for pat, repl in patterns:
             updated = re.sub(pat, repl, updated)
         if updated != orig:
             changed.append(rel_path)
             if not dry_run:
-                fp.write_text(updated, encoding="utf-8")
+                fp.write_bytes(updated.encode("utf-8"))
     return changed
 
 
@@ -250,6 +330,89 @@ def write_release_asset(path: Path, data: bytes) -> None:
         os.replace(staged, path)
     finally:
         staged.unlink(missing_ok=True)
+
+
+def signing_key_path() -> Path:
+    override = os.environ.get(SIGNING_KEY_ENV, "").strip()
+    return Path(override).expanduser() if override else DEFAULT_SIGNING_KEY
+
+
+def read_pinned_release_public_key() -> str:
+    try:
+        source = PINNED_PUBLIC_KEY_SOURCE.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise SystemExit(f"Cannot read pinned release public key source: {exc}") from exc
+    match = re.search(r"RELEASE_PUBLIC_KEY_SPKI_BASE64\s*=\s*'([A-Za-z0-9+/=]+)'", source)
+    if not match:
+        raise SystemExit("Pinned release public key is missing from packages/mcp-studio/server/release-public-key.ts")
+    return match.group(1)
+
+
+def run_manifest_signer(args: list[str]) -> str:
+    if not SIGNER_SCRIPT.is_file():
+        raise SystemExit(f"Release manifest signer script is missing: {SIGNER_SCRIPT}")
+    res = subprocess.run(
+        ["node", str(SIGNER_SCRIPT), *args],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        detail = (res.stderr or res.stdout).strip()
+        raise SystemExit(f"Ed25519 release manifest signing failed: {detail}")
+    return (res.stdout or res.stderr).strip()
+
+
+def ensure_publish_signing_ready() -> None:
+    """Fail before any GitHub write when the pinned Ed25519 key is unavailable."""
+    key_path = signing_key_path()
+    if not key_path.is_file():
+        raise SystemExit(
+            f"Ed25519 signing key not found at {key_path}; refusing to push a release. "
+            "Create ~/.ad-astra-signing/private.pem with the key matching the pinned public key."
+        )
+    output = run_manifest_signer(
+        ["--check-key", "--key", str(key_path), "--expect-spki", read_pinned_release_public_key()]
+    )
+    print(output)
+
+
+def verify_release_manifest(manifest_path: Path) -> None:
+    if not manifest_path.is_file():
+        raise SystemExit(f"Release manifest is missing: {manifest_path}")
+    output = run_manifest_signer(
+        ["--manifest", str(manifest_path), "--verify", "--public-spki", read_pinned_release_public_key()]
+    )
+    print(output)
+
+
+def sign_release_manifest(manifest_path: Path, required: bool = True) -> bool:
+    """Sign the final manifest in place after every field (including studio) is set."""
+    if not manifest_path.is_file():
+        raise SystemExit(f"Release manifest is missing: {manifest_path}")
+    key_path = signing_key_path()
+    if not key_path.is_file():
+        message = (
+            f"Ed25519 signing key not found at {key_path}; the release manifest is unsigned. "
+            "Create ~/.ad-astra-signing/private.pem before publishing."
+        )
+        if required:
+            raise SystemExit(message)
+        print(f"[sign] WARNING: {message}")
+        return False
+    output = run_manifest_signer(
+        [
+            "--manifest",
+            str(manifest_path),
+            "--key",
+            str(key_path),
+            "--expect-spki",
+            read_pinned_release_public_key(),
+        ]
+    )
+    print(output)
+    verify_release_manifest(manifest_path)
+    return True
 
 
 def build_runtime_release_assets(
@@ -357,6 +520,8 @@ def build_market_release_tarball() -> Path:
         agy_meta = json.loads(agy_market_path.read_text(encoding="utf-8"))
         configured = str(agy_meta.get("releaseAsset", "")).strip()
         if configured:
+            if Path(configured).name != configured or not configured.endswith(".tar.gz"):
+                raise SystemExit(f"Invalid agy-market.json releaseAsset (expected plain .tar.gz filename): {configured!r}")
             asset_name = configured
 
     run_step(["npm", "run", "pack:release"])
@@ -373,28 +538,60 @@ def build_market_release_tarball() -> Path:
     return tarball_path
 
 
-def run_build_and_sync(
+def run_release_checks() -> None:
+    """Force the interop/phase/auto-inject/update checks before any sync step."""
+    run_step([sys.executable, "-B", "packages/deployer/test_release_sync.py"])
+    run_step([sys.executable, "-B", "packages/deployer/test_macos_readonly.py"])
+    for rel_path in RELEASE_CHECK_SCRIPTS:
+        script = REPO_ROOT / rel_path
+        if not script.is_file():
+            raise SystemExit(f"Required release check script is missing: {rel_path}")
+        run_step(["node", rel_path])
+
+
+def prepare_release_assets(
     version: str,
     mandatory: bool = False,
     min_supported_version: str | None = None,
     mandatory_reason: str | None = None,
-) -> None:
-    run_step(["npm", "run", "typecheck"])
-    run_step(["npm", "run", "build"])
-    run_step(["node", "--check", "packages/deployer/ad-astra-main.js"])
-    run_step(["node", "--check", "packages/host-overlay/dist/overlay.js"])
-    run_step(["node", "--check", "packages/mcp-studio/dist/server.mjs"])
-    run_step([sys.executable, "packages/deployer/patch_asar.py", "--sync-assets"])
-    run_step([sys.executable, "packages/deployer/patch_asar.py", "--dry-run"])
-    run_step([sys.executable, "packages/deployer/sync_plugin.py", "--sync"])
-    run_step([sys.executable, "packages/deployer/sync_plugin.py", "--check"])
-    build_runtime_release_assets(
+    require_signature: bool = True,
+) -> tuple[Path, Path, Path]:
+    """Build the final bundle/tarball, merge studio fields, then sign the manifest."""
+    bundle_path, manifest_path = build_runtime_release_assets(
         version,
         mandatory=mandatory,
         min_supported_version=min_supported_version,
         mandatory_reason=mandatory_reason,
     )
-    build_market_release_tarball()
+    tarball_path = build_market_release_tarball()
+    sign_release_manifest(manifest_path, required=require_signature)
+    return bundle_path, manifest_path, tarball_path
+
+
+def run_build_and_sync(
+    version: str,
+    mandatory: bool = False,
+    min_supported_version: str | None = None,
+    mandatory_reason: str | None = None,
+    require_signature: bool = False,
+) -> tuple[Path, Path, Path]:
+    run_step(["npm", "run", "typecheck"])
+    run_step(["npm", "run", "build"])
+    run_step(["node", "--check", "packages/deployer/ad-astra-main.js"])
+    run_step(["node", "--check", "packages/host-overlay/dist/overlay.js"])
+    run_step(["node", "--check", "packages/mcp-studio/dist/server.mjs"])
+    run_release_checks()
+    run_step([sys.executable, "packages/deployer/patch_asar.py", "--sync-assets"])
+    run_step([sys.executable, "packages/deployer/patch_asar.py", "--dry-run"])
+    run_step([sys.executable, "packages/deployer/sync_plugin.py", "--sync"])
+    run_step([sys.executable, "packages/deployer/sync_plugin.py", "--check"])
+    return prepare_release_assets(
+        version,
+        mandatory=mandatory,
+        min_supported_version=min_supported_version,
+        mandatory_reason=mandatory_reason,
+        require_signature=require_signature,
+    )
 
 
 def gh_api(endpoint: str, method: str = "GET", payload: dict | None = None, retries: int = 3) -> dict:
@@ -416,16 +613,60 @@ def gh_api(endpoint: str, method: str = "GET", payload: dict | None = None, retr
     raise SystemExit(f"gh api {method} {endpoint} failed: {last_err}")
 
 
-def should_skip(rel_path: Path) -> bool:
-    for part in rel_path.parts[:-1]:
-        if part in EXCLUDE_DIRS:
+def is_secret_filename(name: str) -> bool:
+    lowered = name.casefold()
+    if lowered == ".env" or lowered.startswith((".env.", ".npmrc.")):
+        return True
+    if lowered in {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"}:
+        return True
+    return lowered.startswith(("id_rsa.", "id_ed25519.", "id_ecdsa."))
+
+
+def should_publish_path(rel_path: Path) -> bool:
+    """Return True only for explicit source/doc files safe to mirror to GitHub."""
+    if rel_path.is_absolute():
+        return False
+    parts = rel_path.parts
+    if not parts or any(part in ("", ".", "..") for part in parts):
+        return False
+    # Compare case-insensitively so Windows-style casing and nested variants
+    # such as .GEMINI-HANDOFF / PRIVATE.PEM / Credentials.JSON cannot slip through.
+    lowered = [part.casefold() for part in parts]
+    if len(parts) == 1:
+        if lowered[0] not in ALLOWED_ROOT_FILES_CASEFOLD:
+            return False
+    elif lowered[0] not in ALLOWED_ROOT_DIRS_CASEFOLD:
+        return False
+    for part in lowered[:-1]:
+        if part in DENY_DIR_NAMES_CASEFOLD:
+            return False
+    name = lowered[-1]
+    if name in DENY_FILE_NAMES_CASEFOLD:
+        return False
+    if any(name.endswith(sfx) for sfx in DENY_SUFFIXES_CASEFOLD):
+        return False
+    return not is_secret_filename(name)
+
+
+def should_publish_dir(rel_path: Path) -> bool:
+    parts = [part.casefold() for part in rel_path.parts]
+    if not parts:
+        return False
+    if len(parts) == 1:
+        return parts[0] in ALLOWED_ROOT_DIRS_CASEFOLD
+    if parts[0] not in ALLOWED_ROOT_DIRS_CASEFOLD:
+        return False
+    return not any(part in DENY_DIR_NAMES_CASEFOLD for part in parts)
+
+
+def is_symlink_or_junction(path: Path) -> bool:
+    try:
+        if path.is_symlink():
             return True
-    name = rel_path.name
-    if name in EXCLUDE_FILES:
+        is_junction = getattr(path, "is_junction", None)
+        return bool(is_junction and is_junction())
+    except OSError:
         return True
-    if any(name.endswith(sfx) for sfx in EXCLUDE_SUFFIXES):
-        return True
-    return False
 
 
 def git_blob_sha(data: bytes) -> str:
@@ -433,19 +674,59 @@ def git_blob_sha(data: bytes) -> str:
     return hashlib.sha1(header + data).hexdigest()
 
 
-def collect_workspace_files() -> list[tuple[str, bytes, str]]:
+def collect_workspace_files(root: Path = REPO_ROOT) -> list[tuple[str, bytes, str]]:
+    """Collect allowlisted regular files below ``root`` without following links."""
+    root = root.resolve()
+    # Honor nested .gitignore files and local exclusions in a Git checkout.
+    # This is a read-only index query; failures fall back to the allowlist walk.
+    visible = None
+    if (root / ".git").exists():
+        try:
+            listing = subprocess.check_output(
+                ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+                cwd=root,
+                stderr=subprocess.DEVNULL,
+            )
+            visible = {entry for entry in listing.decode("utf-8").split("\0") if entry}
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise SystemExit("Unable to check Git exclusions") from exc
+        if not visible:
+            raise SystemExit("Refusing to publish an empty Git listing")
+    elif root == REPO_ROOT.resolve():
+        raise SystemExit("Publishing requires a Git checkout to enforce ignore rules")
     items: list[tuple[str, bytes, str]] = []
-    for root, dirs, files in os.walk(REPO_ROOT):
-        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
-        for fname in sorted(files):
-            full = Path(root) / fname
-            rel = full.relative_to(REPO_ROOT)
-            if should_skip(rel):
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        current = Path(dirpath)
+        kept_dirs: list[str] = []
+        for dirname in sorted(dirnames):
+            full = current / dirname
+            rel = full.relative_to(root)
+            if not should_publish_dir(rel) or is_symlink_or_junction(full):
+                continue
+            kept_dirs.append(dirname)
+        dirnames[:] = kept_dirs
+        for fname in sorted(filenames):
+            full = current / fname
+            rel = full.relative_to(root)
+            if visible is not None and rel.as_posix() not in visible:
+                continue
+            if not should_publish_path(rel) or is_symlink_or_junction(full):
+                continue
+            try:
+                if not full.is_file():
+                    continue
+                full.resolve().relative_to(root)
+            except (OSError, ValueError):
                 continue
             data = full.read_bytes()
             items.append((rel.as_posix(), data, git_blob_sha(data)))
-    items.sort(key=lambda x: x[0])
+    items.sort(key=lambda item: item[0])
     return items
+
+
+def build_tree_payload(parent_tree_sha: str, tree_entries: list[dict[str, str]]) -> dict[str, object]:
+    """Overlay local blobs on the current remote tree so remote-only files survive."""
+    return {"base_tree": parent_tree_sha, "tree": tree_entries}
 
 
 def upload_release_assets(tag: str, asset_paths: list[Path], retries: int = 3) -> None:
@@ -522,7 +803,20 @@ def push_and_release(
     mandatory: bool = False,
     min_supported_version: str | None = None,
     mandatory_reason: str | None = None,
+    assets: tuple[Path, Path, Path] | None = None,
 ) -> tuple[str, str]:
+    bundle_path: Path | None = None
+    manifest_path: Path | None = None
+    tarball_path: Path | None = None
+    if publish_release:
+        # Sign and verify before any GitHub mutation so an unavailable or
+        # mismatched key aborts the push instead of publishing an unsigned asset.
+        ensure_publish_signing_ready()
+        if assets is None:
+            raise SystemExit("Publishing requires assets from a validated --build")
+        bundle_path, manifest_path, tarball_path = assets
+        verify_release_manifest(manifest_path)
+
     target_branch = branch or ("beta" if channel == "beta" else "main")
     parent_sha = ensure_branch_ref(target_branch)
     parent_commit = gh_api(f"repos/{GITHUB_REPO}/git/commits/{parent_sha}")
@@ -559,10 +853,11 @@ def push_and_release(
         )
 
     print(f"[sync] files={len(files)}, reused={reused}, uploaded={uploaded}")
+    # base_tree preserves remote-only files; allowlisted local files are overlaid.
     tree = gh_api(
         f"repos/{GITHUB_REPO}/git/trees",
         method="POST",
-        payload={"tree": tree_entries},
+        payload=build_tree_payload(parent_tree_sha, tree_entries),
     )
     commit = gh_api(
         f"repos/{GITHUB_REPO}/git/commits",
@@ -659,13 +954,9 @@ def push_and_release(
 
     release_url = str(rel_out.get("html_url", f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}"))
     print(f"[release] published {tag} ({channel}, prerelease={is_prerelease}) -> {release_url}")
-    bundle_path, manifest_path = build_runtime_release_assets(
-        version,
-        mandatory=mandatory,
-        min_supported_version=min_supported_version,
-        mandatory_reason=mandatory_reason,
-    )
-    tarball_path = build_market_release_tarball()
+    if bundle_path is None or manifest_path is None or tarball_path is None:
+        raise SystemExit("Release assets were not prepared before publishing")
+    verify_release_manifest(manifest_path)
     upload_release_assets(tag, [bundle_path, manifest_path, tarball_path])
     return new_sha, release_url
 
@@ -721,6 +1012,13 @@ def main() -> int:
         f"[version] channel={args.channel} branch={target_branch} "
         f"current={current_ver} -> target={target_ver}{npm_info} tag={preview_tag}"
     )
+    publish_release = args.push and not args.no_release
+    if publish_release and not args.build and not args.dry_run:
+        raise SystemExit("Publishing requires --build with --push")
+    if publish_release and not args.dry_run:
+        # Refuse to touch versions or start a long release build when the pinned
+        # signing key is absent.
+        ensure_publish_signing_ready()
     changed = apply_version(target_ver, dry_run=args.dry_run)
     for rel in changed:
         print(f"  [{'dry-run' if args.dry_run else 'updated'}] {rel}")
@@ -728,12 +1026,14 @@ def main() -> int:
     if args.dry_run:
         return 0
 
+    assets: tuple[Path, Path, Path] | None = None
     if args.build:
-        run_build_and_sync(
+        assets = run_build_and_sync(
             target_ver,
             mandatory=args.mandatory,
             min_supported_version=args.min_supported_version,
             mandatory_reason=args.mandatory_reason,
+            require_signature=publish_release,
         )
 
     if args.push:
@@ -753,6 +1053,7 @@ def main() -> int:
             mandatory=args.mandatory,
             min_supported_version=args.min_supported_version,
             mandatory_reason=args.mandatory_reason,
+            assets=assets,
         )
 
     return 0

@@ -148,11 +148,12 @@ html[data-astra-engine="on"] .user-msg {
   border-radius: var(--astra-radius-md) !important;
   color: var(--astra-ink) !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05) !important;
-  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
+  transition: none !important;
 }
 
 html[data-astra-engine="on"] [data-testid="user-message"] [data-astra-user-bubble="1"]:hover,
 html[data-astra-engine="on"] .user-msg:hover {
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out) !important;
   border-color: var(--astra-side-border) !important;
   border-left-color: var(--astra-accent) !important;
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08) !important;
@@ -194,11 +195,12 @@ html[data-astra-engine="on"] .astra-thinking-card {
   padding: 8px 14px !important;
   color: var(--astra-ink-2) !important;
   font-family: var(--astra-font-ui) !important;
-  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out) !important;
+  transition: none !important;
 }
 
 html[data-astra-engine="on"] [data-testid="thinking-block"]:hover,
 html[data-astra-engine="on"] .astra-thinking-card:hover {
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out) !important;
   border-color: var(--astra-side-border) !important;
   box-shadow: inset 2px 0 0 var(--astra-teal), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
 }
@@ -212,11 +214,12 @@ html[data-astra-engine="on"] .astra-tool-card {
   border-radius: var(--astra-radius-sm) !important;
   padding: 8px 14px !important;
   color: var(--astra-ink) !important;
-  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out) !important;
+  transition: none !important;
 }
 
 html[data-astra-engine="on"] [data-testid="tool-call-card"]:hover,
 html[data-astra-engine="on"] .astra-tool-card:hover {
+  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), box-shadow var(--astra-dur-base, 240ms) var(--astra-ease-out) !important;
   border-color: var(--astra-side-border) !important;
   box-shadow: inset 2px 0 0 var(--astra-ochre), 0 3px 10px rgba(0, 0, 0, 0.05) !important;
 }
@@ -342,7 +345,8 @@ html[data-astra-engine="on"][data-astra-dark="1"] .astra-thinking-card {
 
 html[data-astra-engine="on"][data-astra-dark="1"] .markdown-body pre {
   border-color: var(--astra-line) !important;
-  border-top: 2.5px solid var(--astra-accent) !important;
+  /* Keep code block height invariant across polarities and pixel ratios. */
+  border-top-color: var(--astra-accent) !important;
   box-shadow: inset 0 1px 0 rgba(244, 242, 234, 0.05), 0 4px 16px rgba(0, 0, 0, 0.34) !important;
 }
 
@@ -371,4 +375,9 @@ html[data-astra-engine="on"]:not(:is([data-ag-prism-wallpaper="on"], [data-ag-wp
   box-shadow: none !important;
   mask-image: none !important;
   -webkit-mask-image: none !important;
+}
+
+html[data-astra-engine="on"] [data-astra-distant="1"]:not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--astra-history-height);
 }

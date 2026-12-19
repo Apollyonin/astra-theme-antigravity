@@ -184,6 +184,7 @@ export interface StudioStrings {
   injectingAsar: string;
   asarStaged: string;
   asarMissing: string;
+  asarMacosReadOnly: string;
   asarLabel: string;
   asarPatched: string;
   asarUnpatched: string;
@@ -447,6 +448,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     injectingAsar: '正在校验并注入...',
     asarStaged: '已暂存补丁 · 关闭 Antigravity 后自动生效',
     asarMissing: '未注入（Antigravity 更新后需重新注入）',
+    asarMacosReadOnly: '只读 · macOS .app 不写入',
     asarLabel: 'ASAR 补丁',
     asarPatched: '已注入',
     asarUnpatched: '未注入',
@@ -708,6 +710,7 @@ export const STUDIO_STRINGS: Record<StudioLocale, StudioStrings> = {
     injectingAsar: 'Injecting...',
     asarStaged: 'STAGED · CLOSE TO APPLY',
     asarMissing: 'NOT PATCHED',
+    asarMacosReadOnly: 'READ-ONLY · macOS .APP',
     asarLabel: 'ASAR',
     asarPatched: 'PATCHED',
     asarUnpatched: 'UNPATCHED',

@@ -1,4 +1,4 @@
-import { getAdAstraHome, findInstalledInstallDir } from './runtime-paths.js';
+import { getAdAstraHome, findInstalledLayout, findInstalledInstallDir } from './runtime-paths.js';
 import { runtimeInjectStatus } from './auto-inject.js';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -112,6 +112,7 @@ export interface RuntimeStatus {
   deploySynced: boolean;
   overlayDistDir: string;
   asarPatched: boolean;
+  asarReadOnly: boolean;
   antigravityVersion: string;
   studioVersion: string;
   updatedAt: string;
@@ -291,16 +292,17 @@ interface LiveAsarInfo {
 }
 
 function inspectInstalledAsar(): LiveAsarInfo | null {
-  const installDir = findInstalledInstallDir();
-  if (!installDir) return null;
-  const asarPath = path.join(installDir, 'resources', 'app.asar');
-  const versionFile = path.join(installDir, 'version');
+  const layout = findInstalledLayout();
+  if (!layout) return null;
+  const asarPath = layout.asarPath;
+  const versionFile = path.join(layout.installDir, 'version');
 
   let shellVer = 'unknown';
   try {
-    if (fs.existsSync(versionFile)) {
-      const rawVer = fs.readFileSync(versionFile, 'utf8').trim();
-      if (rawVer) shellVer = rawVer;
+    for (const candidate of [versionFile, path.join(layout.resourcesDir, 'version')]) {
+      if (!fs.existsSync(candidate)) continue;
+      const rawVer = fs.readFileSync(candidate, 'utf8').trim();
+      if (rawVer) { shellVer = rawVer; break; }
     }
   } catch {
     // Ignore version file read error
@@ -324,7 +326,28 @@ function inspectInstalledAsar(): LiveAsarInfo | null {
       };
     };
 
+    const dataBase = 8 + outerSize;
     const hasV3Main = Boolean(header.files?.dist?.files?.['ad-astra-main.js']);
+    // The blob alone does not mount anything: the hook must also be present in
+    // dist/utils.js, otherwise the runtime stays stock while status says patched.
+    let hasHook = false;
+    const utilsEntry = header.files?.dist?.files?.['utils.js'];
+    if (
+      utilsEntry &&
+      !utilsEntry.unpacked &&
+      typeof utilsEntry.offset === 'string' &&
+      typeof utilsEntry.size === 'number' &&
+      utilsEntry.size > 0 &&
+      utilsEntry.size <= 16 * 1024 * 1024
+    ) {
+      const utilsOffset = dataBase + Number.parseInt(utilsEntry.offset, 10);
+      if (Number.isFinite(utilsOffset) && utilsOffset >= dataBase) {
+        const utilsBuf = Buffer.alloc(utilsEntry.size);
+        if (fs.readSync(fd, utilsBuf, 0, utilsEntry.size, utilsOffset) === utilsEntry.size) {
+          hasHook = utilsBuf.includes('ad-astra-overlay-v3') && utilsBuf.includes('registerWindowWebContents');
+        }
+      }
+    }
     let appVer: string | null = null;
     const pkgEntry = header.files?.['package.json'];
     if (
@@ -335,7 +358,6 @@ function inspectInstalledAsar(): LiveAsarInfo | null {
       pkgEntry.size > 0 &&
       pkgEntry.size <= 65536
     ) {
-      const dataBase = 8 + outerSize;
       const pkgOffset = dataBase + Number.parseInt(pkgEntry.offset, 10);
       if (Number.isFinite(pkgOffset) && pkgOffset >= dataBase) {
         const pkgBuf = Buffer.alloc(pkgEntry.size);
@@ -350,7 +372,7 @@ function inspectInstalledAsar(): LiveAsarInfo | null {
 
     return {
       antigravityVersion: appVer ? `${appVer}+${shellVer}` : shellVer,
-      asarPatched: hasV3Main,
+      asarPatched: hasV3Main && hasHook,
     };
   } catch {
     return null;
@@ -446,9 +468,10 @@ export function readRuntimeStatus(): RuntimeStatus {
   const homeDir = getAdAstraHome();
   const deploy = readJsonSafe(path.join(homeDir, 'deploy.json'));
   const state = readJsonSafe(path.join(homeDir, 'state.json'));
+  const layout = findInstalledLayout();
   const liveAsar = inspectInstalledAsar();
   const asarPatched = liveAsar ? liveAsar.asarPatched : Boolean(state && typeof state.patched_sha256 === 'string');
-  const autoInjectStatus = runtimeInjectStatus(homeDir, findInstalledInstallDir(), asarPatched);
+  const autoInjectStatus = runtimeInjectStatus(homeDir, layout?.installDir ?? findInstalledInstallDir(), asarPatched);
 
   return {
     homeDir,
@@ -459,6 +482,7 @@ export function readRuntimeStatus(): RuntimeStatus {
     overlayDistDir:
       deploy && typeof deploy.overlayDistDir === 'string' ? deploy.overlayDistDir : '',
     asarPatched,
+    asarReadOnly: Boolean(layout?.readOnly),
     antigravityVersion: liveAsar
       ? liveAsar.antigravityVersion
       : state && typeof state.version === 'string'

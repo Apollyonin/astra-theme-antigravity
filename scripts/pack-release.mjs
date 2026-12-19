@@ -7,22 +7,52 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 
+function assertRegularFile(file, label) {
+  let stat;
+  try {
+    stat = fs.lstatSync(file);
+  } catch {
+    throw new Error(`Missing ${label}: ${file}`);
+  }
+  if (stat.isSymbolicLink()) {
+    throw new Error(`Refusing symlinked ${label}: ${file}`);
+  }
+  if (!stat.isFile()) {
+    throw new Error(`${label} is not a regular file: ${file}`);
+  }
+}
+
+function assertNoSymlinks(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isSymbolicLink()) {
+      throw new Error(`Staged release contains a symlink: ${full}`);
+    }
+    if (entry.isDirectory()) assertNoSymlinks(full);
+  }
+}
+
 const studioPkg = JSON.parse(
   fs.readFileSync(path.join(repoRoot, "packages", "mcp-studio", "package.json"), "utf8")
 );
+const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
 const agyMarket = JSON.parse(fs.readFileSync(path.join(repoRoot, "agy-market.json"), "utf8"));
 
 const pkgVersion = String(studioPkg.version);
 const version = pkgVersion.replace(/-beta\.(\d+)$/, ".$1");
+const rootVersion = String(rootPkg.version).replace(/-beta\.(\d+)$/, ".$1");
+if (rootVersion !== version) {
+  throw new Error(
+    `Version mismatch: root package.json=${rootPkg.version}, mcp-studio=${studioPkg.version}`
+  );
+}
 const serverSrc = path.join(repoRoot, "packages", "mcp-studio", "dist", "server.mjs");
 const studioHtmlSrc = path.join(repoRoot, "packages", "mcp-studio", "dist", "studio.html");
 const overlayJsSrc = path.join(repoRoot, "packages", "host-overlay", "dist", "overlay.js");
 const overlayCssSrc = path.join(repoRoot, "packages", "host-overlay", "dist", "overlay.css");
 
 for (const reqFile of [serverSrc, studioHtmlSrc, overlayJsSrc, overlayCssSrc]) {
-  if (!fs.existsSync(reqFile)) {
-    throw new Error(`Missing built artifact: ${reqFile}. Run \`npm run build\` first.`);
-  }
+  assertRegularFile(reqFile, "built artifact (run `npm run build` first)");
 }
 
 const PLUGIN_JSON = {
@@ -99,25 +129,36 @@ try {
   fs.writeFileSync(path.join(stageDir, "skills", "ad-astra", "SKILL.md"), SKILL_MD, "utf8");
 
   for (const file of ["README.md", "README.en.md", "LICENSE", "agy-market.json"]) {
+    assertRegularFile(path.join(repoRoot, file), `release source ${file}`);
     fs.copyFileSync(path.join(repoRoot, file), path.join(stageDir, file));
   }
 
   fs.copyFileSync(serverSrc, path.join(stageDir, "dist", "server.mjs"));
   fs.copyFileSync(studioHtmlSrc, path.join(stageDir, "dist", "studio.html"));
 
-  for (const f of ["ad-astra-main.js", "apply_astra.ps1", "patch_asar.py"]) {
-    fs.copyFileSync(
-      path.join(repoRoot, "packages", "deployer", f),
-      path.join(stageDir, "packages", "deployer", f)
-    );
+  for (const f of ["ad-astra-main.js", "apply_astra.ps1", "patch_asar.py", "macos_offline_build.py"]) {
+    const source = path.join(repoRoot, "packages", "deployer", f);
+    assertRegularFile(source, `deployer source ${f}`);
+    fs.copyFileSync(source, path.join(stageDir, "packages", "deployer", f));
   }
   fs.copyFileSync(overlayJsSrc, path.join(stageDir, "packages", "host-overlay", "dist", "overlay.js"));
   fs.copyFileSync(overlayCssSrc, path.join(stageDir, "packages", "host-overlay", "dist", "overlay.css"));
 
   const releaseDir = path.join(repoRoot, "release");
   fs.mkdirSync(releaseDir, { recursive: true });
-  const assetName = agyMarket.releaseAsset || `${PLUGIN_JSON.name}.tar.gz`;
+  const configuredAsset = String(agyMarket.releaseAsset || `${PLUGIN_JSON.name}.tar.gz`);
+  const assetName = path.basename(configuredAsset);
+  if (
+    assetName !== configuredAsset ||
+    assetName.startsWith(".") ||
+    assetName !== "ad-astra-studio.tar.gz"
+  ) {
+    throw new Error(
+      `Invalid agy-market.json releaseAsset (expected ad-astra-studio.tar.gz): ${configuredAsset}`
+    );
+  }
   const outTar = path.join(releaseDir, assetName);
+  assertNoSymlinks(stageDir);
   if (fs.existsSync(outTar)) fs.unlinkSync(outTar);
 
   const tarRes = spawnSync("tar", ["-czf", outTar, "-C", stageParent, wrapperName], { stdio: "inherit" });
@@ -125,6 +166,7 @@ try {
     throw new Error(`tar exited with code ${tarRes.status}`);
   }
 
+  assertRegularFile(outTar, "release archive");
   const bytes = fs.statSync(outTar).size;
   console.log(`Built self-contained release archive: ${outTar} (${(bytes / 1024).toFixed(1)} KiB)`);
 } finally {

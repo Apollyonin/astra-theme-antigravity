@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import crypto, { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -43,12 +43,63 @@ const version = '99.1.2';
 const wrapper = 'ad-astra-studio-' + version;
 const studioName = 'ad-astra-studio.tar.gz';
 const bundleName = 'ad-astra-runtime-v' + version + '.json.gz';
+const PINNED_SPKI = 'MCowBQYDK2VwAyEAfiyn61OmThx7xMjW0ReEkEwPQA3m9k5P5bZkFKz2Cdg=';
+
+// Ephemeral test trust anchor. The production signing key is never read here;
+// the test build swaps only the pinned-key module for this generated key.
+const testKey = crypto.generateKeyPairSync('ed25519');
+const forgedKey = crypto.generateKeyPairSync('ed25519');
+const spkiOf = pair => pair.publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+const testSpki = spkiOf(testKey);
+const forgedSpki = spkiOf(forgedKey);
+const unsignedManifest = manifest => {
+  const unsigned = Object.create(null);
+  for (const [name, value] of Object.entries(manifest)) if (name !== 'signature') unsigned[name] = value;
+  return unsigned;
+};
+const signManifest = (manifest, key = testKey.privateKey) => ({
+  ...manifest,
+  signature: crypto.sign(null, Buffer.from(JSON.stringify(unsignedManifest(manifest))), key)
+    .toString('base64'),
+});
+const testReleaseKey = spki => ({
+  name: 'test-release-key',
+  setup(builder) {
+    builder.onResolve({ filter: /(^|\/)release-public-key\.js$/ }, () => ({
+      path: 'test-release-public-key', namespace: 'test-release-key',
+    }));
+    builder.onLoad({ filter: /.*/, namespace: 'test-release-key' }, () => ({
+      contents: 'export const RELEASE_PUBLIC_KEY_SPKI_BASE64 = ' + JSON.stringify(spki) + ';',
+      loader: 'js',
+    }));
+  },
+});
+
 const oldFetch = globalThis.fetch;
 try {
+  // The pinned trust anchor is a valid Ed25519 SPKI key and matches the required value.
+  const pinnedKeyPath = join(dir, 'pinned-key.mjs');
+  await build({ entryPoints: ['packages/mcp-studio/server/release-public-key.ts'], bundle: true,
+    platform: 'node', format: 'esm', outfile: pinnedKeyPath });
+  const pinnedKey = await import(pathToFileURL(pinnedKeyPath).href);
+  assert.equal(pinnedKey.RELEASE_PUBLIC_KEY_SPKI_BASE64, PINNED_SPKI);
+  const pinnedSignaturePath = join(dir, 'pinned-signature.mjs');
+  await build({ entryPoints: ['packages/mcp-studio/server/release-signature.ts'], bundle: true,
+    platform: 'node', format: 'esm', outfile: pinnedSignaturePath });
+  const pinnedSignature = await import(pathToFileURL(pinnedSignaturePath).href);
+  const pem = pinnedSignature.releasePublicKeyPem();
+  assert.ok(pem.startsWith('-----BEGIN PUBLIC KEY-----\n' + PINNED_SPKI + '\n'), pem);
+  assert.equal(crypto.createPublicKey(pem).asymmetricKeyType, 'ed25519');
+  assert.throws(() => pinnedSignature.releasePublicKeyPem(forgedSpki.replace(/^./, 'A')));
+
   const server = join(dir, 'updater.mjs');
   await build({ entryPoints: ['packages/mcp-studio/server/updater.ts'], platform: 'node',
-    bundle: true, format: 'esm', outfile: server });
-  const { installLatestUpdate } = await import(pathToFileURL(server));
+    bundle: true, format: 'esm', outfile: server, plugins: [testReleaseKey(testSpki)] });
+  const { installLatestUpdate } = await import(pathToFileURL(server).href);
+  const checkerPath = join(dir, 'checker.mjs');
+  await build({ entryPoints: ['packages/mcp-studio/server/update-checker.ts'], platform: 'node',
+    bundle: true, format: 'esm', outfile: checkerPath, plugins: [testReleaseKey(testSpki)] });
+  const { checkForUpdates } = await import(pathToFileURL(checkerPath).href);
   const files = { overlay: {}, plugin: {} };
   const hashes = {};
   function add(section, name, data) {
@@ -68,8 +119,9 @@ try {
   execFileSync('tar', ['-czf', join(dir, studioName), '-C', dir, wrapper]);
   const studio = fs.readFileSync(join(dir, studioName));
   const bundle = gzipSync(JSON.stringify({ schemaVersion: 1, version, files }));
-  const manifest = { schemaVersion: 1, version, bundleName, files: hashes,
+  const base = { schemaVersion: 1, version, bundleName, files: hashes,
     bundleSha256: sha(bundle), studioSha256: sha(studio) };
+  let manifest = signManifest(base);
   const repo = 'https://github.com/Apollyonin/astra-theme-antigravity/releases/';
   const assets = { [studioName]: studio, [bundleName]: bundle };
   let redirect = false;
@@ -102,14 +154,39 @@ try {
   await rejected('UNTRUSTED_URL');
   redirect = false;
   assert.equal((await installLatestUpdate({ targetVersion: '99.1.1' })).errorCode, 'INVALID_BUNDLE');
-  manifest.bundleSha256 = '0'.repeat(64);
+
+  // A release without a valid Ed25519 signature must never be installed.
+  manifest = { ...base };
+  await rejected('SIGNATURE_MISSING');
+  manifest = { ...base, signature: '' };
+  await rejected('SIGNATURE_MISSING');
+  manifest = signManifest(base, forgedKey.privateKey);
+  await rejected('SIGNATURE_INVALID');
+  manifest = { ...signManifest(base), bundleSha256: '0'.repeat(64) };
+  await rejected('SIGNATURE_INVALID');
+  manifest = { ...signManifest(base), studioSha256: '0'.repeat(64) };
+  await rejected('SIGNATURE_INVALID');
+  manifest = { ...signManifest(base), files: { ...hashes, 'plugin/dist/server.mjs': '1'.repeat(64) } };
+  await rejected('SIGNATURE_INVALID');
+  manifest = { ...signManifest({ ...base, version: '99.1.1',
+    bundleName: 'ad-astra-runtime-v99.1.1.json.gz' }), version, bundleName };
+  await rejected('SIGNATURE_INVALID');
+  manifest = { ...base, signature: Buffer.alloc(32).toString('base64') };
+  await rejected('SIGNATURE_INVALID');
+  manifest = { ...signManifest(base), ['__proto__']: { added: true } };
+  await rejected('SIGNATURE_INVALID');
+  manifest = { ...base, signature: '%%%not-base64%%%' };
+  await rejected('SIGNATURE_INVALID');
+  manifest = signManifest(base);
+  console.log('PASS pinned key, missing/forged/tampered/cross-version signatures rejected');
+
+  manifest = signManifest({ ...base, bundleSha256: '0'.repeat(64) });
   await rejected('CHECKSUM_MISMATCH');
   assets[bundleName] = Buffer.from('bad gzip');
-  manifest.bundleSha256 = sha(assets[bundleName]);
+  manifest = signManifest({ ...base, bundleSha256: sha(assets[bundleName]) });
   await rejected('INVALID_BUNDLE');
   assets[bundleName] = bundle;
-  manifest.bundleSha256 = sha(bundle);
-  manifest.studioSha256 = '0'.repeat(64);
+  manifest = signManifest({ ...base, studioSha256: '0'.repeat(64) });
   await rejected('CHECKSUM_MISMATCH');
   for (const path of [wrapper + '/../escape', '/absolute', 'C:/escape']) {
     const tar = gunzipSync(studio);
@@ -118,11 +195,11 @@ try {
     const sum = tar.subarray(0, 512).reduce((a, b) => a + b, 0);
     tar.write(sum.toString(8).padStart(6, '0') + '\0 ', 148);
     assets[studioName] = gzipSync(tar);
-    manifest.studioSha256 = sha(assets[studioName]);
+    manifest = signManifest({ ...base, studioSha256: sha(assets[studioName]) });
     await rejected('INVALID_BUNDLE');
   }
   assets[studioName] = studio;
-  manifest.studioSha256 = sha(studio);
+  manifest = signManifest(base);
   fs.mkdirSync(plugin);
   fs.writeFileSync(join(plugin, 'dist'), 'blocked');
   await rejected('WRITE_FAILED');
@@ -140,6 +217,23 @@ try {
   assert.equal(JSON.parse(fs.readFileSync(join(plugin, 'plugin.json'))).version, version);
   assert.equal(JSON.parse(fs.readFileSync(join(home, 'deploy.json'))).installedVersion, version);
   console.log('PASS install, checksums, gzip, unsafe tar paths, rollback and concurrency');
+
+  // Legacy unsigned releases must still surface update information.
+  manifest = { ...base };
+  const legacy = await checkForUpdates(undefined, 'stable');
+  assert.equal(legacy.status, 'update_available', JSON.stringify(legacy));
+  assert.equal(legacy.latestVersion, version);
+  assert.equal(legacy.signatureVerified, false);
+  manifest = signManifest(base);
+  const signed = await checkForUpdates(undefined, 'stable');
+  assert.equal(signed.status, 'update_available', JSON.stringify(signed));
+  assert.equal(signed.signatureVerified, true);
+  manifest = { ...signManifest(base), studioSha256: '0'.repeat(64) };
+  const tampered = await checkForUpdates(undefined, 'stable');
+  assert.equal(tampered.status, 'update_available', JSON.stringify(tampered));
+  assert.equal(tampered.signatureVerified, false);
+  manifest = signManifest(base);
+  console.log('PASS legacy update check compatibility with signature state reporting');
   await testUI();
 } finally {
   globalThis.fetch = oldFetch;

@@ -5,10 +5,12 @@ import { resolvePhaseWaveFamily } from './shockwave';
 export type CrtTransitionKind = 'chat' | 'subview' | 'settings';
 
 let transitionTimer = 0;
+let trackingFrame = 0;
 let lastTriggerTs = 0;
-let lastTriggerKind: CrtTransitionKind | '' = '';
 
 export function clearCrtTransition(): void {
+  cancelAnimationFrame(trackingFrame);
+  trackingFrame = 0;
   if (transitionTimer) {
     window.clearTimeout(transitionTimer);
     transitionTimer = 0;
@@ -34,33 +36,13 @@ export function playCrtViewTransition(
   }
 
   const now = Date.now();
-  if (now - lastTriggerTs < 90 && kind === lastTriggerKind) {
+  const active = document.getElementById('adastra-crt-wipe');
+  if (active && now - lastTriggerTs < (active.dataset.kind === kind ? 230 : 75)) {
     return;
   }
   lastTriggerTs = now;
-  lastTriggerKind = kind;
 
   clearCrtTransition();
-
-  let left = 0;
-  let top = 0;
-  let width = window.innerWidth || 1280;
-  let height = window.innerHeight || 720;
-  let radius = '0px';
-
-  if (kind !== 'settings') {
-    const monitor = document.querySelector('[data-astra-module="crt-monitor"]');
-    if (monitor instanceof HTMLElement) {
-      const r = monitor.getBoundingClientRect();
-      if (r.width > 160 && r.height > 160) {
-        left = Math.round(r.left);
-        top = Math.round(r.top);
-        width = Math.round(r.width);
-        height = Math.round(r.height);
-        radius = 'var(--astra-radius-lg, 18px)';
-      }
-    }
-  }
 
   const family = resolvePhaseWaveFamily(preset?.id);
   const tagMapByFamily: Record<'orbital' | 'survey' | 'crt', Record<CrtTransitionKind, string>> = {
@@ -92,24 +74,44 @@ export function playCrtViewTransition(
   if (preset?.id) {
     wipe.setAttribute('data-preset', preset.id);
   }
-  wipe.style.cssText = [
-    `left:${left}px`,
-    `top:${top}px`,
-    `width:${width}px`,
-    `height:${height}px`,
-    `border-radius:${radius}`,
-    `--crt-h:${height}px`,
-  ].join(';');
   wipe.innerHTML =
     '<div class="adastra-crt-raster"></div>' +
     '<div class="adastra-crt-beam-down"></div>' +
     '<div class="adastra-crt-beam-up"></div>' +
     `<div class="adastra-crt-tag">${tagMap[kind]}</div>`;
 
+  if (kind === 'settings') {
+    wipe.style.cssText = 'inset:0;--crt-h:100vh';
+  } else {
+    // The capture-phase click still sees the outgoing split. Follow the live
+    // pane during the wipe, including position-only moves and DOM replacement.
+    let monitor: HTMLElement | null = null;
+    let previous: DOMRect | undefined;
+    wipe.style.visibility = 'hidden';
+    const followPane = () => {
+      if (!wipe.isConnected) return;
+      if (!monitor?.isConnected || monitor.dataset.astraModule !== 'crt-monitor') {
+        monitor = document.querySelector<HTMLElement>('[data-astra-module="crt-monitor"]');
+      }
+      const r = monitor?.getBoundingClientRect();
+      if (!r || !r.width || !r.height) {
+        if (previous) wipe.style.visibility = 'hidden';
+        previous = undefined;
+      } else if (!previous || r.left !== previous.left || r.top !== previous.top ||
+                 r.width !== previous.width || r.height !== previous.height) {
+        wipe.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;` +
+          `border-radius:var(--astra-radius-lg, 18px);--crt-h:${r.height}px`;
+        previous = r;
+      }
+      trackingFrame = requestAnimationFrame(followPane);
+    };
+    trackingFrame = requestAnimationFrame(followPane);
+  }
   document.body.appendChild(wipe);
 
-  transitionTimer = window.setTimeout(() => {
-    wipe.remove();
-    transitionTimer = 0;
-  }, 390);
+  wipe.querySelector('.adastra-crt-tag')?.addEventListener('animationend', () => {
+    if (wipe.isConnected) clearCrtTransition();
+  }, { once: true });
+  // Fallback for hosts that suppress CSS animations.
+  transitionTimer = window.setTimeout(clearCrtTransition, 1200);
 }

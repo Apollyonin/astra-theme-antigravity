@@ -133,12 +133,14 @@ async function test() {
     const [key, timer] = [...timers][0];
     timers.delete(key);
     timer.cb();
+    settle(); // Paint at the next display frame.
     check([...timers.values()][0]?.delay === 75, id + ' ambient');
     check(pixels().some((v, i) => v !== before[i]), id + ' animated');
     html.classList.add('adastra-booting');
     const [next, ambient] = [...timers][0];
     timers.delete(next);
     ambient.cb();
+    settle();
     check(!timers.size, 'boot pause');
     html.classList.remove('adastra-booting');
     canvas.width = 0;
