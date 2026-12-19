@@ -16,6 +16,7 @@
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
+  border-radius: var(--astra-radius-lg, 18px);
   box-shadow: 0 14px 42px #0003, 0 2px 5px #0002;
   font: 600 12px/1.5 ui-monospace, Consolas, sans-serif;
   text-align: left;
@@ -37,6 +38,9 @@
   gap: 8px;
 }
 #adastra-mandatory-update-banner header { letter-spacing: .085em; }
+#adastra-mandatory-update-banner :is(header, strong) {
+  border-radius: var(--astra-radius-sm, 8px);
+}
 #adastra-mandatory-update-banner i {
   width: 7px;
   height: 7px;
@@ -58,6 +62,7 @@
   user-select: text;
 }
 #adastra-mandatory-update-banner button {
+  border-radius: var(--astra-radius-md, 12px);
   cursor: pointer;
   font: inherit;
   color: inherit;

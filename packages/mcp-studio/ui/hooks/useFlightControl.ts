@@ -118,7 +118,7 @@ export interface InstallUpdateResult {
   errorMessage?: string;
 }
 
-export const STUDIO_UI_VERSION = '1.3.2';
+export const STUDIO_UI_VERSION = '1.3.2.1';
 
 const DEFAULT_STATUS: RuntimeStatus = {
   homeDir: '~/.gemini/antigravity/ad-astra',
