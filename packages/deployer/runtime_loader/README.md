@@ -36,22 +36,18 @@ node -v   # 需要 v22.x 或更高
 
 1. **完全退出 Antigravity**：按 `Cmd+Q`，确认 Dock 中没有残留图标。
    （加载器需要自己启动进程才能拿到专属调试端口；检测到已在运行时它会直接退出，不做任何改动。）
-2. 解压 zip，把整个 `ad-astra-runtime-loader-v1.3.1.4-beta` 文件夹放到任意位置
-   （桌面即可，不需要放进 `/Applications`）。
+2. 解压 zip，把整个 `ad-astra-runtime-loader-v<X.Y.Z.N>-beta` 文件夹放到任意位置
+   （桌面即可，不需要放进 `/Applications`）；`<X.Y.Z.N>` 为实际版本号。
 3. 双击文件夹里的 **`Ad Astra Runtime`**（即 `Ad Astra Runtime.command`）。
 
-首次使用时 macOS 可能提示"无法验证开发者"：在 **系统设置 → 隐私与安全性** 中点击
-"仍要打开"，或在终端里执行一次：
-
-```bash
-xattr -d com.apple.quarantine "ad-astra-runtime-loader-v1.3.1.4-beta"
-```
+若 macOS 因"无法验证开发者"或 Gatekeeper 拦截了加载器，请**停止运行**并按第 8 节
+反馈；**不要**关闭 Gatekeeper/系统安全保护，也不要执行 `xattr` 移除隔离属性。
 
 终端窗口会显示：
 
 ```
-[astra ..:..:..] Ad Astra runtime loader 1.3.1.4
-[astra ..:..:..] overlay 1.3.1.4 is active in the Antigravity window.
+[astra ..:..:..] Ad Astra runtime loader <X.Y.Z.N>
+[astra ..:..:..] overlay <X.Y.Z.N> is active in the Antigravity window.
 ```
 
 只有看到 `is active in the Antigravity window` 才算注入成功：此时脚本已确认主题 API 已装载，且主题声明的 `--astra-*` 样式变量在页面层叠中实际可读；只有 API、样式未生效会被判为失败并自动还原。**不要关闭这个终端窗口**——它就是加载器。关闭窗口或按 `Ctrl+C` 只卸载主题并恢复原版界面，Antigravity 继续运行、不会丢失对话，但它的本地调试端口会一直开到你在应用里按 `Cmd+Q` 退出为止。
@@ -175,14 +171,14 @@ Antigravity 里按 `Cmd+Q` 完全退出。
 ## 9. 文件说明
 
 ```
-ad-astra-runtime-loader-v1.3.1.4-beta/
+ad-astra-runtime-loader-v<X.Y.Z.N>-beta/
 ├── Ad Astra Runtime.command      # 双击入口（终端包装）
 ├── astra-runtime-loader.mjs      # 启动器：校验、握手、注入、配置同步、退出还原
 ├── astra-runtime-core.mjs        # CDP 客户端、目标信任策略、配置清洗、注入脚本
 ├── theme.json                    # 便携配置层
 ├── assets/overlay.js             # 打包的主题（不联网下载）
 ├── assets/overlay.css
-├── VERSION                       # 1.3.1.4
+├── VERSION                       # 实际版本（<X.Y.Z.N>）
 ├── SHA256SUMS                    # 文件校验值
 ├── README.md                     # 本文件
 └── README.en.md

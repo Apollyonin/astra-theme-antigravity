@@ -114,11 +114,13 @@ Studio 检测到新版本后，点击「立即更新」即可下载并安装。�
 
 ```sh
 python packages/deployer/pack_runtime_loader.py
-# 生成 release/ad-astra-runtime-loader-v1.3.1.4-beta-macos.zip
+# 生成 release/ad-astra-runtime-loader-v<X.Y.Z.N>-beta-macos.zip
 ```
 
+- 测试包入口：[GitHub Releases](https://github.com/Apollyonin/astra-theme-antigravity/releases) 的 Beta 预发布；以下示例中的 `<X.Y.Z.N>` 请替换为实际版本号。
 - 要求 macOS 12+ 与 **Node.js 22+**（使用内置 `WebSocket`，无需 `npm install`）；运行前先 `Cmd+Q` 完全退出 Antigravity，检测到仍在运行会直接退出且不做任何改动。
-- 解压后双击 `Ad Astra Runtime.command`；终端出现 `overlay 1.3.1.4 is active in the Antigravity window.` 才算注入成功（此时 API 已装载且 `--astra-*` 样式在页面中实际生效，否则判失败并自动还原）。`Ctrl+C` 或关闭终端只卸载主题、恢复原版界面，Antigravity 继续运行且调试端口仍开着；要关闭调试端口请在 Antigravity 中按 `Cmd+Q` 完全退出。
+- 解压后双击 `Ad Astra Runtime.command`；终端出现 `overlay <X.Y.Z.N> is active in the Antigravity window.` 才算注入成功（此时 API 已装载且 `--astra-*` 样式在页面中实际生效，否则判失败并自动还原）。`Ctrl+C` 或关闭终端只卸载主题、恢复原版界面，Antigravity 继续运行且调试端口仍开着；要关闭调试端口请在 Antigravity 中按 `Cmd+Q` 完全退出。
+- 若 macOS 因开发者验证或 Gatekeeper 拦截了加载器，请停止运行并按 [runtime_loader/README.md](./packages/deployer/runtime_loader/README.md) 第 8 节反馈，不要关闭系统安全保护。
 - 只连自己启动的进程：优先解析子进程 stderr 的 DevTools 横幅，回退读取 `DevToolsActivePort` 并校验属主、权限 `0600`、非符号链接与本次写入时间，最后用 `lsof` 证明监听均为回环地址且唯一 PID 就是该子进程。每次读写都在同一页面执行上下文内原子校验顶层帧、锁定 origin、路径黑名单与 AGY preload 标识；只注入同源 Hub 页面（导航历史须有同源 `/` 入口），`iframe`、预览、`/viewer`、`/api` 一律拒绝；配置按字段白名单清洗，无远程下载。当前版本只注入首个通过校验的窗口，且不会覆盖或清理页面中已有的其他 `__AD_ASTRA__` 引擎。`--verbose` 仅输出安全分类，不打印原始 stderr、端口/UUID、`err.details` 或路径；反馈只附退出码、版本与现象。
 - 与 Studio 的注入状态无关：它不会让 Studio 显示“已注入”，也不冒充 ASAR 挂载。
 - **诚实说明**：注入、重载、配置热更新与退出还原已由真实 Chromium 隔离页面自动化测试覆盖，但本版本**尚未在 macOS 真机上对 Antigravity 2.42.0 做端到端人工验证**；上手步骤、退出方式、风险与反馈清单见 [runtime_loader/README.md](./packages/deployer/runtime_loader/README.md)。

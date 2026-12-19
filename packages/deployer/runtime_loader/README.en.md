@@ -38,22 +38,20 @@ No Node yet? Install the LTS build from <https://nodejs.org/>.
 1. **Quit Antigravity completely** (`Cmd+Q`) and make sure no Dock icon remains.
    The loader must start the process itself to receive a private debugging port;
    if an instance is already running it exits without changing anything.
-2. Unzip and keep the whole `ad-astra-runtime-loader-v1.3.1.4-beta` folder anywhere,
-   for example on the Desktop. It does not belong in `/Applications`.
+2. Unzip and keep the whole `ad-astra-runtime-loader-v<X.Y.Z.N>-beta` folder anywhere,
+   for example on the Desktop. It does not belong in `/Applications`; replace
+   `<X.Y.Z.N>` with the actual version.
 3. Double-click **`Ad Astra Runtime`** (`Ad Astra Runtime.command`).
 
-On first launch macOS may warn about an unidentified developer. Allow it in
-**System Settings → Privacy & Security**, or run once:
-
-```bash
-xattr -d com.apple.quarantine "ad-astra-runtime-loader-v1.3.1.4-beta"
-```
+If macOS blocks the loader through "unidentified developer" verification or
+Gatekeeper, **stop** and report it using section 8. Do **not** disable Gatekeeper or
+system security protection, and do not run `xattr` to remove the quarantine attribute.
 
 A successful run prints:
 
 ```
-[astra ..:..:..] Ad Astra runtime loader 1.3.1.4
-[astra ..:..:..] overlay 1.3.1.4 is active in the Antigravity window.
+[astra ..:..:..] Ad Astra runtime loader <X.Y.Z.N>
+[astra ..:..:..] overlay <X.Y.Z.N> is active in the Antigravity window.
 ```
 
 Only `is active in the Antigravity window` counts as success: by then the loader
@@ -204,14 +202,14 @@ or screenshots that contain sensitive details:
 ## 9. Contents
 
 ```
-ad-astra-runtime-loader-v1.3.1.4-beta/
+ad-astra-runtime-loader-v<X.Y.Z.N>-beta/
 ├── Ad Astra Runtime.command      # double-click entry (Terminal wrapper)
 ├── astra-runtime-loader.mjs      # validation, handshake, injection, config, teardown
 ├── astra-runtime-core.mjs        # CDP client, trust policy, config sanitiser, scripts
 ├── theme.json                    # portable config layer
 ├── assets/overlay.js             # packaged theme (no downloads)
 ├── assets/overlay.css
-├── VERSION                       # 1.3.1.4
+├── VERSION                       # actual version (<X.Y.Z.N>)
 ├── SHA256SUMS                    # checksums
 ├── README.md
 └── README.en.md
