@@ -12,7 +12,7 @@ import {
   syncNativeTitleBarOverlay,
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
-import { invalidateGeometryCache, hasDetachedCrtMonitor, isInternalResizePulse, syncComposerVeils, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
+import { canReuseWorkstation, invalidateGeometryCache, hasDetachedCrtMonitor, isInternalResizePulse, syncComposerVeils, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -331,7 +331,8 @@ class AdAstraRuntime {
 
     const effectiveHomeStyle = resolveHomeStyle(cfg.homeStyle);
     const root = document.documentElement;
-    const reuseGeometry = withWave && root.dataset.astraEngine === 'on' &&
+    const reuseGeometry = withWave && cfg.enabled && root.dataset.astraEngine === 'on' &&
+      root.dataset.astraPreset !== preset.id &&
       root.dataset.astraDensity === cfg.density && root.dataset.astraHomeStyle === effectiveHomeStyle;
     safeRun('rootAttrs', () => this.store.applyRootAttributes(effectiveHomeStyle));
     safeRun('syncStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
@@ -362,7 +363,11 @@ class AdAstraRuntime {
       }
     });
 
-    safeRun('hostTagger', () => tagHostModules(cfg.enabled, { skipUnchangedGeometry: reuseGeometry }));
+    // The observer owns structural changes. Do not walk the transcript again
+    // when a user cycles palettes on an already measured workstation.
+    if (!reuseGeometry || !canReuseWorkstation()) {
+      safeRun('hostTagger', () => tagHostModules(cfg.enabled));
+    }
     safeRun('sidebarCrest', () => syncSidebarCrest(cfg.enabled));
     safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
     safeRun('loginHud', () => this.syncLoginHudState(cfg.enabled, preset));
@@ -600,7 +605,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.3.1.7',
+      version: '1.3.1.8',
       brand: 'Ad Astra',
       showMandatoryUpdateBanner,
       previewMandatoryUpdateBanner,
@@ -701,40 +706,44 @@ class AdAstraRuntime {
     this.eventAbort = new AbortController();
     const { signal } = this.eventAbort;
 
+    // Coalesce high-frequency pointer events before reading configuration,
+    // viewport dimensions or touching any rendering state.
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let mouseRaf = 0;
-    let lastMouseX = 0;
-    let lastMouseY = 0;
-    let prevStageMx = Number.NaN;
-    let prevStageMy = Number.NaN;
-    window.addEventListener(
-      'mousemove',
-      (e) => {
-        const cfg = this.store.getConfig();
-        if (this.booting || !cfg.enabled || !cfg.motion || cfg.lowPower) return;
-        if (document.documentElement.classList.contains('adastra-interacting')) return;
-        this.canvasFx.wake();
-        const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
-        const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
-        lastMouseX = nx;
-        lastMouseY = ny;
+    let pointerX = 0;
+    let pointerY = 0;
+    let prevStageMx = 0;
+    let prevStageMy = 0;
+    signal.addEventListener('abort', () => window.cancelAnimationFrame(mouseRaf), { once: true });
+    window.addEventListener('mousemove', (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (mouseRaf) return;
+      mouseRaf = window.requestAnimationFrame(() => {
+        mouseRaf = 0;
+        const root = document.documentElement;
+        if (this.booting || root.dataset.astraEngine !== 'on' || root.dataset.astraMotion !== 'on' ||
+            root.dataset.astraPower === 'low' || root.classList.contains('adastra-interacting') ||
+            reducedMotion.matches) return;
+        const nx = pointerX / Math.max(1, window.innerWidth) - 0.5;
+        const ny = pointerY / Math.max(1, window.innerHeight) - 0.5;
         this.canvasFx.setMouseOffset(nx, ny);
-        if (mouseRaf) return;
-        mouseRaf = window.requestAnimationFrame(() => {
-          mouseRaf = 0;
-          const stage = document.getElementById('adastra-stage-layer');
-          if (!stage) return;
-          const mx = Math.max(-1, Math.min(1, lastMouseX * 2));
-          const my = Math.max(-1, Math.min(1, lastMouseY * 2));
-          if (Math.abs(mx - prevStageMx) >= 0.008 || Math.abs(my - prevStageMy) >= 0.008) {
-            prevStageMx = mx;
-            prevStageMy = my;
-            stage.style.setProperty('--astra-mx', mx.toFixed(3));
-            stage.style.setProperty('--astra-my', my.toFixed(3));
-          }
-        });
-      },
-      { passive: true, signal }
-    );
+        const mx = Math.max(-1, Math.min(1, nx * 2));
+        const my = Math.max(-1, Math.min(1, ny * 2));
+        if (Math.abs(mx - prevStageMx) < 0.008 && Math.abs(my - prevStageMy) < 0.008) return;
+        const stage = document.getElementById('adastra-stage-layer');
+        if (!stage) return;
+        prevStageMx = mx;
+        prevStageMy = my;
+        stage.style.setProperty('--astra-mx', mx.toFixed(3));
+        stage.style.setProperty('--astra-my', my.toFixed(3));
+      });
+    }, { passive: true, signal });
+
+    // Inertial scrolling continues after wheel/touch input ends. Yield the
+    // decorative canvas without changing root styles or delaying host input.
+    document.addEventListener('scroll', () => this.canvasFx.pauseFor(120),
+      { passive: true, capture: true, signal });
 
     window.addEventListener(
       'focus',

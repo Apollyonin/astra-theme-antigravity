@@ -52,6 +52,9 @@ try {
   assert.ok(report.monitor && !report.errors);
   if (!process.env.OVERLAY_DIST) {
     assert.equal(report.chatReads, 0);
+    assert.equal(report.scrollPaints, 0);
+    assert.ok(report.resumed);
+    assert.ok(report.pointerUpdated);
     assert.equal(report.messageSizes, 1);
     if (messages >= 100) assert.ok(report.distant > 0);
     assert.ok(report.liveTail && report.revealed);
@@ -130,6 +133,26 @@ async function measure() {
   await settle();
   report.revealed = !middle.querySelector('[data-astra-distant]');
   report.scrollDelta = pane.scrollHeight - height;
+  // A burst of mouse events must use the final position. While the pane is
+  // moving the background should yield, then resume once scrolling settles.
+  const stage = document.getElementById('adastra-stage-layer');
+  for (let i = 0; i < 100; i++) {
+    window.dispatchEvent(new MouseEvent('mousemove', { clientX: i, clientY: 20 }));
+  }
+  await new Promise(requestAnimationFrame);
+  report.pointerUpdated = stage.style.getPropertyValue('--astra-mx') === (198 / innerWidth - 1).toFixed(3);
+  const ctx = document.getElementById('adastra-fx-canvas').getContext('2d');
+  const clear = ctx.clearRect;
+  let draws = 0;
+  ctx.clearRect = function(...args) { draws++; return clear.apply(this, args); };
+  for (let i = 0; i < 18; i++) {
+    pane.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
+  }
+  report.scrollPaints = draws;
+  await settle();
+  report.resumed = draws > report.scrollPaints;
+  ctx.clearRect = clear;
   window.__AD_ASTRA_DISPOSE__();
   report.remaining = distant();
   report.heightDelta = pane.scrollHeight - height;

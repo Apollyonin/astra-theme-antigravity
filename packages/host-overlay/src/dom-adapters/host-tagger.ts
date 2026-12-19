@@ -2257,6 +2257,18 @@ export function findHomeTerminal() {
   }
 }
 
+// Only a palette change may reuse existing tags. Host mutations and resize
+// callbacks still take the normal reconciliation path, even during a fade.
+export function canReuseWorkstation(): boolean {
+  return Boolean(lastGeomKey && lastMonitorRef?.isConnected &&
+    lastMonitorRef.getAttribute(MODULE_ATTR) === 'crt-monitor' &&
+    lastNavRef?.isConnected && lastNavRef.children.length === lastNavChildCount &&
+    lastSplitRef?.isConnected && lastSplitRef.children.length === lastSplitChildCount &&
+    lastSplitRef.contains(lastMonitorRef) && lastSplitRef.contains(lastNavRef) &&
+    (!lastAuxBayRef || lastAuxBayRef.isConnected) &&
+    window.innerWidth === lastWinW && window.innerHeight === lastWinH);
+}
+
 export interface TagHostModulesOptions {
   skipUnchangedGeometry?: boolean;
 }
