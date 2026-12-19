@@ -520,3 +520,49 @@ html[data-astra-engine="on"][data-astra-dark="1"] .settings-modal-container sele
 html[data-astra-engine="on"] *:focus-visible {
   outline-color: var(--astra-accent-ring) !important;
 }
+
+/* ZONE 5b: Selection Quote / Side Question Floating Pill (AGY 2.42.0)
+ * Host DOM: .selection-popup.selection-quote-popup > .agy-selection-pill.surface-glass.bg-muted.text-foreground
+ *           > button[data-testid="selection-quote-button"|"selection-btw-button"]
+ * Host paints .surface-glass with background-color: var(--glass), and --glass is stamped inline from the
+ * native theme (#FFFFFF light / #131317 dark). Ad Astra bridges --foreground to the active phase, so a dark
+ * native theme under a light phase rendered near-black ink over dark glass: labels only surfaced on :hover.
+ * Pin the pill surface, labels, shortcut keys and keyboard focus to the active phase instead. Scoped to the
+ * selection popup so unrelated glass surfaces, buttons, code blocks, selections and BYPASS stay untouched. */
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill {
+  background-color: var(--astra-pop-bg) !important;
+  background-image: none !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-quote-button"],
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-btw-button"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: var(--astra-line) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-quote-button"] > span.text-sm:not(.opacity-50),
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-btw-button"] > span.text-sm:not(.opacity-50) {
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-quote-button"] > span.opacity-50,
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-btw-button"] > span.opacity-50 {
+  color: var(--astra-ink-2) !important;
+  opacity: 1 !important;
+}
+
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-quote-button"]:is(:hover, :focus-visible),
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-btw-button"]:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--astra-accent) 10%, var(--astra-pop-bg)) !important;
+  color: var(--astra-ink) !important;
+}
+
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-quote-button"]:focus-visible,
+html[data-astra-engine="on"] .selection-popup.selection-quote-popup .agy-selection-pill > button[data-testid="selection-btw-button"]:focus-visible {
+  outline: 2px solid var(--astra-accent) !important;
+  outline-offset: -2px !important;
+}
