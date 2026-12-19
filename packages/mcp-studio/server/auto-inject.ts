@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { Script } from 'node:vm';
-import { findInstalledInstallDir, getAdAstraHome } from './runtime-paths.js';
+import { findInstalledLayout, getAdAstraHome, isReadOnlyAsarPath, resolveInstallLayout } from './runtime-paths.js';
 
 const ANCHOR = "    registerWindowWebContents(win, hubContents);\n";
 const SNIPPET = [
@@ -38,7 +38,7 @@ const STUB = Buffer.from([
 ].join('\n'));
 
 type Status = {
-  state: 'patched' | 'applied_now' | 'staged_pending_restart' | 'skipped' | 'error';
+  state: 'patched' | 'applied_now' | 'staged_pending_restart' | 'macos_read_only' | 'skipped' | 'error';
   message: string;
   attempts?: number;
   lastError?: string;
@@ -46,6 +46,16 @@ type Status = {
 };
 let status: Status = { state: 'skipped', message: 'Startup check pending' };
 export function getAutoInjectStatus(): Status { return { ...status }; }
+
+const READ_ONLY_MESSAGE =
+  'macOS .app bundle: Ad Astra keeps the signed official application read-only. ' +
+  'Build and launch a signed copy in your user folder with packages/deployer/macos_offline_build.py instead.';
+const READ_ONLY_PATCHED_MESSAGE =
+  'Verified mount detected in a signed .app bundle; Ad Astra keeps .app bundles read-only and will not rewrite them.';
+
+function readOnlyStatus(): Status {
+  return { state: 'macos_read_only', message: READ_ONLY_MESSAGE };
+}
 
 type Entry = {
   files?: Record<string, Entry>;
@@ -255,6 +265,7 @@ function readExternalMain(home: string): Buffer | null {
 }
 
 function prepare(job: Pending, bytes: Buffer): string {
+  check(!isReadOnlyAsarPath(job.asarPath), 'Refusing to write inside a macOS .app bundle');
   const tmp = job.asarPath + '.astra-' + randomUUID();
   try {
     fs.writeFileSync(tmp, bytes, { flag: 'wx' });
@@ -287,6 +298,7 @@ function recordApplied(p: Paths, job: Pending) {
 
 // Only the final same-directory rename may change the live archive.
 function apply(p: Paths, job: Pending, tmp: string): boolean {
+  check(!isReadOnlyAsarPath(job.asarPath), 'Refusing to write inside a macOS .app bundle');
   check(fileHash(tmp) === job.patchedSha256, 'Candidate changed during patch');
   check(fileHash(job.baselinePath) === job.baselineSha256, 'Baseline changed during patch');
   check(fileHash(job.asarPath) === job.expectedOriginalSha256, 'Antigravity changed during patch');
@@ -315,6 +327,23 @@ function clearStage(p: Paths, job?: Pending) {
   }
   discard(p.pending);
   discard(p.candidate);
+}
+
+// Old betas could stage a patch for /Applications/Antigravity.app. macOS .app
+// bundles are read-only now, so drop such jobs instead of reporting them as
+// pending or letting a worker write into the signed bundle.
+function clearReadOnlyStage(p: Paths): boolean {
+  const pending = readJsonFile<Pending>(p.pending);
+  if (!pending || !isReadOnlyAsarPath(pending.asarPath)) return false;
+  discard(p.pending);
+  discard(p.candidate);
+  try {
+    const swap = readSwapStatus(p);
+    if (swap && swap.phase === 'waiting') {
+      writeSwapStatus(p, { ...swap, phase: 'aborted', message: 'Read-only .app bundle' });
+    }
+  } catch { /* diagnostics only */ }
+  return true;
 }
 
 type InjectOptions = { installDir?: string; homeDir?: string; force?: boolean };
@@ -396,7 +425,7 @@ function ensureWorker(p: Paths, install: string): Status {
 
 // A stale or damaged pending job must never override live status.
 function matchingPending(p: Paths, target: string, digest?: string): Pending | undefined {
-  if (!fs.existsSync(p.pending)) return;
+  if (!fs.existsSync(p.pending) || isReadOnlyAsarPath(target)) return;
   try {
     const job: Pending = JSON.parse(fs.readFileSync(p.pending, 'utf8'));
     if (job.asarPath === target && job.expectedOriginalSha256 === (digest ?? fileHash(target)) &&
@@ -406,8 +435,16 @@ function matchingPending(p: Paths, target: string, digest?: string): Pending | u
 
 export function runtimeInjectStatus(home: string, install: string | null, patched: boolean): Status {
   if (install) {
+    const layout = resolveInstallLayout(install);
+    if (layout?.readOnly) {
+      return patched
+        ? { state: 'patched', message: READ_ONLY_PATCHED_MESSAGE }
+        : readOnlyStatus();
+    }
     const p = paths(home);
-    if (matchingPending(p, path.join(install, 'resources', 'app.asar'))) return stagedWithProgress(p);
+    if (matchingPending(p, layout?.asarPath ?? path.join(install, 'resources', 'app.asar'))) {
+      return stagedWithProgress(p);
+    }
   }
   if (status.state === 'staged_pending_restart') {
     return patched ? { state: 'patched', message: 'Mount installed' } : { state: 'skipped', message: 'No matching staged patch' };
@@ -417,7 +454,13 @@ export function runtimeInjectStatus(home: string, install: string | null, patche
 
 export async function runPendingSwap(options: InjectOptions = {}) {
   const p = paths(path.resolve(options.homeDir || getAdAstraHome()));
-  const install = options.installDir ? path.resolve(options.installDir) : findInstalledInstallDir();
+  const layout = options.installDir ? resolveInstallLayout(options.installDir) : findInstalledLayout();
+  const install = layout?.installDir ?? null;
+  if (layout?.readOnly) {
+    clearReadOnlyStage(p);
+    logSwap(p, 'finished: read-only .app target');
+    return;
+  }
   if (!lock(p.swapLock)) return;
   const startedAt = Date.now();
   const deadline = startedAt + SWAP_DEADLINE_MS;
@@ -453,7 +496,14 @@ export async function runPendingSwap(options: InjectOptions = {}) {
         jobRaw = rawPending;
       }
       if (!job) { await delay(SWAP_FAST_MS); continue; }
-      if (!install || normalize(path.join(install, 'resources', 'app.asar')) !== normalize(job.asarPath)) {
+      if (isReadOnlyAsarPath(job.asarPath)) {
+        logSwap(p, 'finished: pending job targets a read-only .app bundle');
+        swap = { ...swap, phase: 'aborted', message: 'Read-only .app bundle' };
+        writeSwapStatus(p, swap);
+        clearStage(p, job);
+        return;
+      }
+      if (!install || !layout || normalize(layout.asarPath) !== normalize(job.asarPath)) {
         logSwap(p, 'finished: install path changed');
         swap = { ...swap, phase: 'aborted', message: 'Antigravity install path changed' };
         writeSwapStatus(p, swap);
@@ -541,8 +591,11 @@ export async function runPendingSwap(options: InjectOptions = {}) {
 const applied: Status = { state: 'applied_now', message: 'Verified mount installed. Restart Antigravity to activate.' };
 
 function inject(install: string, p: Paths, force = false): Status {
-  const resources = path.join(install, 'resources');
-  const asarPath = path.join(resources, 'app.asar');
+  const layout = resolveInstallLayout(install);
+  if (!layout) throw new Error('Unrecognized Antigravity installation layout: ' + install);
+  if (layout.readOnly) return readOnlyStatus();
+  const resources = layout.resourcesDir;
+  const asarPath = layout.asarPath;
   const raw = fs.readFileSync(asarPath);
   const expectedOriginalSha256 = hash(raw);
   let source = verifyAsar(raw, resources);
@@ -674,15 +727,17 @@ function inject(install: string, p: Paths, force = false): Status {
 
 export function ensureAutoInjectOnStartup(options: InjectOptions = {}): Status {
   try {
-    const install = options.installDir || findInstalledInstallDir();
-    if (!install) return status = { state: 'skipped', message: 'Antigravity installation not found' };
+    const layout = options.installDir ? resolveInstallLayout(options.installDir) : findInstalledLayout();
     const p = paths(path.resolve(options.homeDir || getAdAstraHome()));
+    clearReadOnlyStage(p);
+    if (!layout) return status = { state: 'skipped', message: 'Antigravity installation not found' };
     fs.mkdirSync(p.home, { recursive: true });
+    if (layout.readOnly) return status = readOnlyStatus();
     if (!lock(p.lock)) {
-      const job = matchingPending(p, path.join(path.resolve(install), 'resources', 'app.asar'));
+      const job = matchingPending(p, layout.asarPath);
       return status = job ? stagedWithProgress(p) : { state: 'skipped', message: 'Patch already in progress' };
     }
-    try { status = inject(path.resolve(install), p, options.force); }
+    try { status = inject(layout.installDir, p, options.force); }
     finally { safeUnlink(p.lock); }
   } catch (error) {
     status = { state: 'error', message: String(error) };

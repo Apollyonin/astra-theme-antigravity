@@ -125,6 +125,7 @@ PINNED_PUBLIC_KEY_SOURCE = REPO_ROOT / "packages" / "mcp-studio" / "server" / "r
 RELEASE_CHECK_SCRIPTS = (
     "scripts/check-auto-inject.mjs",
     "scripts/check-interop.mjs",
+    "scripts/check-macos-readonly.mjs",
     "scripts/check-phase-a.mjs",
     "scripts/check-phase-b.mjs",
     "scripts/check-update.mjs",
@@ -540,6 +541,7 @@ def build_market_release_tarball() -> Path:
 def run_release_checks() -> None:
     """Force the interop/phase/auto-inject/update checks before any sync step."""
     run_step([sys.executable, "-B", "packages/deployer/test_release_sync.py"])
+    run_step([sys.executable, "-B", "packages/deployer/test_macos_readonly.py"])
     for rel_path in RELEASE_CHECK_SCRIPTS:
         script = REPO_ROOT / rel_path
         if not script.is_file():

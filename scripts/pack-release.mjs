@@ -136,7 +136,7 @@ try {
   fs.copyFileSync(serverSrc, path.join(stageDir, "dist", "server.mjs"));
   fs.copyFileSync(studioHtmlSrc, path.join(stageDir, "dist", "studio.html"));
 
-  for (const f of ["ad-astra-main.js", "apply_astra.ps1", "patch_asar.py"]) {
+  for (const f of ["ad-astra-main.js", "apply_astra.ps1", "patch_asar.py", "macos_offline_build.py"]) {
     const source = path.join(repoRoot, "packages", "deployer", f);
     assertRegularFile(source, `deployer source ${f}`);
     fs.copyFileSync(source, path.join(stageDir, "packages", "deployer", f));

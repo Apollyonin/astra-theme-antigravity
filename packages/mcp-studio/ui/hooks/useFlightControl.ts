@@ -38,6 +38,7 @@ export interface RuntimeStatus {
   deploySynced: boolean;
   overlayDistDir: string;
   asarPatched: boolean;
+  asarReadOnly?: boolean;
   antigravityVersion: string;
   studioVersion: string;
   updatedAt: string;
@@ -117,7 +118,7 @@ export interface InstallUpdateResult {
   errorMessage?: string;
 }
 
-export const STUDIO_UI_VERSION = '1.3.1.3';
+export const STUDIO_UI_VERSION = '1.3.1.4';
 
 const DEFAULT_STATUS: RuntimeStatus = {
   homeDir: '~/.gemini/antigravity/ad-astra',
@@ -125,6 +126,7 @@ const DEFAULT_STATUS: RuntimeStatus = {
   deploySynced: false,
   overlayDistDir: '',
   asarPatched: false,
+  asarReadOnly: false,
   antigravityVersion: 'unknown',
   studioVersion: STUDIO_UI_VERSION,
   updatedAt: '',
@@ -613,6 +615,12 @@ export function useFlightControl() {
           : `Direct install error: [${installResult.errorCode || 'ERR'}] ${installResult.errorMessage || ''}`
         : '';
     const chTag = updateChannel === 'beta' ? '测试版 (Beta)' : '正式版 (Stable)';
+    const needsPatchInstructionZh = status.asarReadOnly
+      ? 'macOS 官方 .app 为只读，请勿修改正在运行或已签名的应用包；请使用 packages/deployer/macos_offline_build.py 在 ~/Applications 构建并启动签名副本。'
+      : '请检查 ~/.gemini/antigravity/ad-astra/assets 与 ~/.gemini/config/plugins/ad-astra-studio 是否已同步到最新版；若 app.asar 尚未注入，切勿直接修改正在运行的 app.asar，请指导我退出 Antigravity 或提供安全补丁命令完成注入。';
+    const needsPatchInstructionEn = status.asarReadOnly
+      ? 'The macOS .app bundle is read-only. Do not modify a running or signed application bundle; use packages/deployer/macos_offline_build.py to build and launch a signed copy under ~/Applications.'
+      : 'Please verify ~/.gemini/antigravity/ad-astra/assets and ~/.gemini/config/plugins/ad-astra-studio are up to date, and since app.asar is not patched yet (never edit a live running app.asar), guide me to close Antigravity and run patch_asar.py safely.';
 
     const text =
       locale === 'zh'
@@ -628,11 +636,9 @@ export function useFlightControl() {
             `- GitHub Release / 仓库地址: ${relUrl}`,
             `- 本地数据目录 (AD_ASTRA_HOME): ${status.homeDir}`,
             `- 配置路径: ${status.configPath}`,
-            `- ASAR 注入状态: ${status.asarPatched ? '已注入' : '未注入'} (Antigravity: ${status.antigravityVersion})`,
+            `- ASAR 注入状态: ${status.asarPatched ? '已注入' : '未注入'}${status.asarReadOnly ? '（macOS 只读）' : ''} (Antigravity: ${status.antigravityVersion})`,
             ...(errLine ? [`- ${errLine}`] : []),
-            needsPatch
-              ? '请检查 ~/.gemini/antigravity/ad-astra/assets 与 ~/.gemini/config/plugins/ad-astra-studio 是否已同步到最新版；若 app.asar 尚未注入，切勿直接修改正在运行的 app.asar，请指导我退出 Antigravity 或提供安全补丁命令完成注入。'
-              : '请从官方仓库或 Release 同步最新 overlay.js / overlay.css 至 ~/.gemini/antigravity/ad-astra/assets（并更新 deploy.json），以及同步 ad-astra-studio 插件至 ~/.gemini/config/plugins/ad-astra-studio 后校验文件完整性。',
+            needsPatch ? needsPatchInstructionZh : '请从官方仓库或 Release 同步最新 overlay.js / overlay.css 至 ~/.gemini/antigravity/ad-astra/assets（并更新 deploy.json），以及同步 ad-astra-studio 插件至 ~/.gemini/config/plugins/ad-astra-studio 后校验文件完整性。',
           ].join('\n')
         : [
             `[${stringsRef.current.updatePromptHeader}]`,
@@ -645,11 +651,9 @@ export function useFlightControl() {
             `- GitHub Release / Repo URL: ${relUrl}`,
             `- Local Home (AD_ASTRA_HOME): ${status.homeDir}`,
             `- Config Path: ${status.configPath}`,
-            `- ASAR Status: ${status.asarPatched ? 'Patched' : 'Not Patched'} (Antigravity: ${status.antigravityVersion})`,
+            `- ASAR Status: ${status.asarPatched ? 'Patched' : 'Not Patched'}${status.asarReadOnly ? ' (macOS read-only)' : ''} (Antigravity: ${status.antigravityVersion})`,
             ...(errLine ? [`- ${errLine}`] : []),
-            needsPatch
-              ? 'Please verify ~/.gemini/antigravity/ad-astra/assets and ~/.gemini/config/plugins/ad-astra-studio are up to date, and since app.asar is not patched yet (never edit a live running app.asar), guide me to close Antigravity and run patch_asar.py safely.'
-              : 'Please sync the latest overlay.js / overlay.css into ~/.gemini/antigravity/ad-astra/assets (updating deploy.json) and sync the ad-astra-studio plugin into ~/.gemini/config/plugins/ad-astra-studio, then verify checksums/files.',
+            needsPatch ? needsPatchInstructionEn : 'Please sync the latest overlay.js / overlay.css into ~/.gemini/antigravity/ad-astra/assets (updating deploy.json) and sync the ad-astra-studio plugin into ~/.gemini/config/plugins/ad-astra-studio, then verify checksums/files.',
           ].join('\n');
 
     await app.sendMessage({

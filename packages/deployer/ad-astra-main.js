@@ -1,6 +1,6 @@
 'use strict';
 
-// AD ASTRA OVERLAY v1.3.1.3 (Electron Main Process Mount Module)
+// AD ASTRA OVERLAY v1.3.1.4 (Electron Main Process Mount Module)
 // Injected into app.asar/dist/ad-astra-main.js by packages/deployer/patch_asar.py.
 // Zero resident daemons; watches ~/.gemini/antigravity/ad-astra/ only while the window lives.
 
@@ -9,14 +9,17 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const AD_ASTRA_HOME = path.join(os.homedir(), '.gemini', 'antigravity', 'ad-astra');
+const AD_ASTRA_HOME_OVERRIDE = process.env.AD_ASTRA_HOME && process.env.AD_ASTRA_HOME.trim();
+const AD_ASTRA_HOME = AD_ASTRA_HOME_OVERRIDE
+  ? path.resolve(AD_ASTRA_HOME_OVERRIDE)
+  : path.join(os.homedir(), '.gemini', 'antigravity', 'ad-astra');
 const DEPLOY_FILE = path.join(AD_ASTRA_HOME, 'deploy.json');
 const CONFIG_FILE = path.join(AD_ASTRA_HOME, 'config.json');
 const FALLBACK_ASSETS = path.join(AD_ASTRA_HOME, 'assets');
 
 const attached = new WeakSet();
 const EXTERNAL_MAIN_FILE = path.join(AD_ASTRA_HOME, 'ad-astra-main.js');
-const embedded = { version: '1.3.1.3' };
+const embedded = { version: '1.3.1.4' };
 const repo = 'Apollyonin/astra-theme-antigravity';
 const githubHosts = new Set(['github.com', 'api.github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
 const versionPattern = /^\d+\.\d+\.\d+(?:\.\d+)?$/;

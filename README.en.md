@@ -2,7 +2,7 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL v1.3.1.3
+# Ad Astra // LONE TRAIL v1.3.1.4
 
 **A NASA-Punk aerospace cockpit and Rhine OS theme suite inspired by *Arknights: Lone Trail***  
 Google Antigravity Desktop · 2.40.x / 2.41.x
@@ -102,7 +102,11 @@ In Studio, enable **Circadian Auto-Schedule** to select a day and night preset. 
 2. Check the injection status. If pending, click **Inject ASAR**. If Studio requests an exit, save your work, quit Antigravity completely and reopen it after the swap finishes.
 3. Switch phases and open a new conversation to check the home screen. For future updates, choose **Stable** or **Beta** in Studio, check for updates and install in one click. Restart when prompted.
 
-> The [market manifest](./agy-market.json) currently lists Windows only. On macOS, Studio checks `/Applications/Antigravity.app/Contents`. On Linux or custom installations, set `ANTIGRAVITY_INSTALL_DIR` to the directory containing `resources/app.asar`. One-click installation on macOS and Linux remains unverified.
+> The [market manifest](./agy-market.json) currently lists Windows only. On macOS, Studio checks `/Applications/Antigravity.app/Contents`. On Linux or custom installations, set `ANTIGRAVITY_INSTALL_DIR` to a `.app`, a `Contents` directory, or a directory containing `Resources/app.asar`.
+>
+> **macOS read-only policy**: Ad Astra never writes into a signed `.app`; one-click injection reports a read-only state and clears staging jobs left by older betas. For the full theme, build and sign a copy in your home directory: first run `python packages/deployer/patch_asar.py --sync-assets` to install `overlay.js` / `overlay.css` and `deploy.json` under `~/.gemini/antigravity/ad-astra` (if you override `AD_ASTRA_HOME`, Studio and the mount module must use the same path), then `--dry-run`, then `python packages/deployer/macos_offline_build.py --source /Applications/Antigravity.app --dest "$HOME/Applications/Ad Astra Antigravity.app"`. The official app stays untouched; see [macOS read-only policy and offline signed copy](./docs/MACOS_OFFLINE_BUILD.md).
+>
+> Note: updating `ElectronAsarIntegrity` in `Info.plist` does not enable the corresponding Electron fuse — enforcement depends on the official build's fuse configuration. `--sign -` is an ad-hoc signature, not a Developer ID signature or notarization, so Gatekeeper may still block the copy. Real `codesign` and launch results must be verified on macOS; this repository does not claim a re-signed copy is guaranteed to launch. For palette/wallpaper-only needs, prefer Antigravity 2.42.0+’s official theme plugin (`~/.gemini/config/plugins`); it cannot express Ad Astra’s full CSS/JS overlay.
 
 ### Manual installation and recovery
 

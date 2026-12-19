@@ -2,7 +2,7 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL (孤星) v1.3.1.3
+# Ad Astra // LONE TRAIL (孤星) v1.3.1.4
 
 **以《明日方舟：孤星》为灵感的 NASA-Punk 航天座舱与 Rhine OS 主题套件**  
 Google Antigravity Desktop · 2.40.x / 2.41.x
@@ -102,7 +102,11 @@ Studio 检测到新版本后，点击「立即更新」即可下载并安装。�
 2. 查看注入状态。若尚未就绪，点击 **一键注入 ASAR**。如提示等待退出，保存工作并完全退出 Antigravity，待替换完成后重新打开。
 3. 在 Studio 切换相位，打开新对话确认主页效果。后续更新可直接在 Studio 选择 **Stable** 或 **Beta**，检查更新并一键安装，按提示重启。
 
-> [市场清单](./agy-market.json) 目前仅列出 Windows。macOS 会探测 `/Applications/Antigravity.app/Contents`。Linux 或自定义安装可将 `ANTIGRAVITY_INSTALL_DIR` 指向包含 `resources/app.asar` 的目录。后两平台的一键流程尚未验证。
+> [市场清单](./agy-market.json) 目前仅列出 Windows。macOS 会探测 `/Applications/Antigravity.app/Contents`。Linux 或自定义安装可将 `ANTIGRAVITY_INSTALL_DIR` 指向 `.app`、`Contents` 或包含 `Resources/app.asar` 的目录。
+>
+> **macOS 只读策略**：Ad Astra 不会写入任何已签名的 `.app`；一键注入会明确返回“只读”状态并清理旧版遗留的暂存任务。完整主题需在用户目录构建并签名副本：先运行 `python packages/deployer/patch_asar.py --sync-assets` 把 `overlay.js` / `overlay.css` 与 `deploy.json` 同步到 `~/.gemini/antigravity/ad-astra`（若自定义 `AD_ASTRA_HOME`，Studio 与挂载模块需使用同一路径），再 `--dry-run`，然后运行 `python packages/deployer/macos_offline_build.py --source /Applications/Antigravity.app --dest "$HOME/Applications/Ad Astra Antigravity.app"`。官方应用保持不变；详见 [macOS 只读策略与离线签名副本](./docs/MACOS_OFFLINE_BUILD.md)。
+>
+> 注意：更新 `Info.plist` 中的 `ElectronAsarIntegrity` 不等于启用对应 Electron fuse——是否实际校验取决于官方构建的 fuse 配置；`--sign -` 是 ad-hoc 签名，不等同于 Developer ID 签名或公证，Gatekeeper 仍可能拦截。真实 `codesign` 与启动结果必须在 macOS 上验证，本仓库未在真机确认“重签后必定能启动”。仅调色板/壁纸需求可优先使用 Antigravity 2.42.0+ 官方主题插件（`~/.gemini/config/plugins`），它不支持 Ad Astra 的完整 CSS/JS Overlay。
 
 ### 手动注入与还原
 

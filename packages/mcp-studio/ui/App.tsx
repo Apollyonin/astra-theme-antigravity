@@ -65,6 +65,7 @@ export function App() {
   }, [config.typography]);
 
   const staged = status.autoInjectState === 'staged_pending_restart';
+  const readOnlyBundle = Boolean(status.asarReadOnly) && !status.asarPatched;
   const prism = status.companions?.find(plugin => plugin.id === 'obsidian-prism');
   return (
     <div className="studio-shell">
@@ -125,8 +126,8 @@ export function App() {
         <section className="asar-control" aria-label="Track A · ASAR" aria-busy={injectingAsar}>
           <div className="asar-meta">
             <div className="deck-kicker">TRACK A // Antigravity v{status.antigravityVersion}</div>
-            <strong className="asar-badge" data-ready={status.asarPatched && !staged}>
-              {staged ? t.asarStaged : status.asarPatched ? <>ASAR {t.asarPatched}</> : t.asarMissing}
+            <strong className="asar-badge" data-ready={status.asarPatched && !staged} title={readOnlyBundle ? t.asarMacosReadOnly : undefined}>
+              {readOnlyBundle ? t.asarMacosReadOnly : staged ? t.asarStaged : status.asarPatched ? <>ASAR {t.asarPatched}</> : t.asarMissing}
             </strong>
           </div>
           <button

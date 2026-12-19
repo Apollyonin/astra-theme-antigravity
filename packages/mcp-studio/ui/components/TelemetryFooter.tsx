@@ -64,7 +64,9 @@ export const TelemetryFooter = memo(function TelemetryFooter({
     pillText = versionBadge;
   } else if (installResult?.ok) {
     pillClass = 'update-pill ok';
-    pillText = installResult.needsAsarPatch ? t.noticeUpdateInstalledNeedsAsar : t.updateInstalledBadge.replace('{version}', installResult.installedVersion);
+    pillText = installResult.needsAsarPatch
+      ? (status.asarReadOnly ? t.asarMacosReadOnly : t.noticeUpdateInstalledNeedsAsar)
+      : t.updateInstalledBadge.replace('{version}', installResult.installedVersion);
   } else if (installResult && !installResult.ok) {
     pillClass = 'update-pill err';
     pillText = `${t.updateInstallErrorBadge}${installResult.errorCode ? ` [${installResult.errorCode}]` : ''}`;
@@ -104,8 +106,10 @@ export const TelemetryFooter = memo(function TelemetryFooter({
               {t.overlayAssetsLabel}: {status.deploySynced ? t.assetsSynced : t.assetsPending}
             </span>
             <span className="telemetry-asar">
-              {t.asarLabel}: {status.autoInjectState === 'staged_pending_restart'
-                ? t.asarStaged : status.asarPatched ? t.asarPatched : t.asarUnpatched}
+              {t.asarLabel}: {status.autoInjectState === 'macos_read_only'
+                ? t.asarMacosReadOnly
+                : status.autoInjectState === 'staged_pending_restart'
+                  ? t.asarStaged : status.asarPatched ? t.asarPatched : t.asarUnpatched}
             </span>
           </div>
           <div className="telemetry-path">

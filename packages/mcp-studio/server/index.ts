@@ -348,6 +348,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       }
       if (result.state === 'applied_now') result.message = '已完成无损注入，重启 Antigravity 生效。';
       if (result.state === 'patched') result.message = '已校验 ASAR，挂载模块与当前版本一致。';
+      if (result.state === 'macos_read_only') {
+        result.message =
+          'macOS 官方 .app 为只读：Ad Astra 不会改写已签名应用包（否则会破坏 ASAR 完整性与代码签名）。请使用 packages/deployer/macos_offline_build.py 在用户目录生成并签名一份全新副本，再从副本启动。';
+      }
     }
     return { content: [{ type: 'text', text: result.message }], structuredContent: result };
   }
