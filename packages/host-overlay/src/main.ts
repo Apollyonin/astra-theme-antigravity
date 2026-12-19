@@ -1,3 +1,4 @@
+import { resetHistory } from './dom-adapters/history';
 import { resolveHomeStyle } from './dom-adapters/selectors';
 import {
   showMandatoryUpdateBanner, previewMandatoryUpdateBanner, dismissMandatoryUpdateBanner, disposeUpdateBanner,
@@ -195,6 +196,7 @@ class AdAstraRuntime {
     this.phaseTransition?.skipTransition();
     disposeUpdateBanner();
     this.domObserver.stop();
+    resetHistory();
     window.clearTimeout(this.geometryTimer);
     window.cancelAnimationFrame(this.geometryFrame);
     syncHomeTerminal(false);
@@ -328,6 +330,9 @@ class AdAstraRuntime {
     const streaming = Boolean(safeRun('resolveStreaming', () => this.resolveStreamingState()));
 
     const effectiveHomeStyle = resolveHomeStyle(cfg.homeStyle);
+    const root = document.documentElement;
+    const reuseGeometry = withWave && root.dataset.astraEngine === 'on' &&
+      root.dataset.astraDensity === cfg.density && root.dataset.astraHomeStyle === effectiveHomeStyle;
     safeRun('rootAttrs', () => this.store.applyRootAttributes(effectiveHomeStyle));
     safeRun('syncStreaming', () => this.syncStreamingAttr(cfg.enabled, streaming));
 
@@ -357,7 +362,7 @@ class AdAstraRuntime {
       }
     });
 
-    safeRun('hostTagger', () => tagHostModules(cfg.enabled));
+    safeRun('hostTagger', () => tagHostModules(cfg.enabled, { skipUnchangedGeometry: reuseGeometry }));
     safeRun('sidebarCrest', () => syncSidebarCrest(cfg.enabled));
     safeRun('vintageDecks', () => this.syncVintageDecksState(cfg.enabled, streaming, preset));
     safeRun('loginHud', () => this.syncLoginHudState(cfg.enabled, preset));
@@ -595,7 +600,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.3.1.6',
+      version: '1.3.1.7',
       brand: 'Ad Astra',
       showMandatoryUpdateBanner,
       previewMandatoryUpdateBanner,

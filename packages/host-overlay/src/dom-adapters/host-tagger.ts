@@ -1,3 +1,4 @@
+import { syncHistory } from './history';
 import { HOST_SELECTORS, prismWallpaperActive, queryFirst } from './selectors';
 import { findSidebarPluginsSection, getSidebarNav } from './host-adapter';
 
@@ -111,8 +112,8 @@ function reconcileAttribute(attr: string, desired: Map<HTMLElement, string>): vo
   });
 }
 
-function reconcileElementAttribute(attr: string, desired: Map<Element, string>): void {
-  const existing = document.querySelectorAll(`[${attr}]`);
+function reconcileElementAttribute(attr: string, desired: Map<Element, string>, scope: ParentNode = document): void {
+  const existing = scope.querySelectorAll(`[${attr}]`);
   for (let i = 0; i < existing.length; i += 1) {
     const el = existing[i];
     if (!desired.has(el)) {
@@ -643,10 +644,10 @@ export function syncSidebarTaskStatuses(enabled: boolean, navOverride?: HTMLElem
     }
   }
 
-  reconcileElementAttribute(TASK_INDICATOR_ATTR, desiredIndicator);
-  reconcileElementAttribute(TASK_ROW_STATUS_ATTR, desiredRowStatus);
-  reconcileElementAttribute(TASK_ROW_FALLBACK_ATTR, desiredRowFallback);
-  reconcileElementAttribute(TASK_SVG_HIDDEN_ATTR, desiredSvgHidden);
+  reconcileElementAttribute(TASK_INDICATOR_ATTR, desiredIndicator, root);
+  reconcileElementAttribute(TASK_ROW_STATUS_ATTR, desiredRowStatus, root);
+  reconcileElementAttribute(TASK_ROW_FALLBACK_ATTR, desiredRowFallback, root);
+  reconcileElementAttribute(TASK_SVG_HIDDEN_ATTR, desiredSvgHidden, root);
 }
 
 function hasNonEmptyText(el: HTMLElement): boolean {
@@ -882,7 +883,9 @@ interface WindowControlsMatch {
 function collectWindowControlsTags(split: HTMLElement | null): WindowControlsMatch {
   const buttons = new Map<HTMLElement, string>();
   const winW = window.innerWidth || 1280;
-  const candidates = document.querySelectorAll('button, [role="button"], a');
+  // Unlabelled chat actions cannot be native window controls. Resolve the
+  // accessible name before touching layout, even on a virtualized transcript.
+  const candidates = document.querySelectorAll(':is(button, [role="button"], a):is([aria-label], [title], [data-testid])');
 
   type WinBtnKind = 'minimize' | 'maximize' | 'close';
   const bestByKind: Partial<Record<WinBtnKind, { el: HTMLElement; right: number }>> = {};
@@ -890,6 +893,26 @@ function collectWindowControlsTags(split: HTMLElement | null): WindowControlsMat
   for (let i = 0; i < candidates.length; i += 1) {
     const el = candidates[i];
     if (!(el instanceof HTMLElement)) continue;
+    const meta = [
+      el.getAttribute('aria-label') || '',
+      el.getAttribute('title') || '',
+      el.getAttribute('data-testid') || '',
+    ]
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!meta) continue;
+
+    let kind: WinBtnKind | null = null;
+    if (/\b(minimize|minimise)\b|最小化/i.test(meta)) {
+      kind = 'minimize';
+    } else if (/\b(maximize|maximise|unmaximize|restore)\b|最大化|还原|向下还原|恢复窗口/i.test(meta)) {
+      kind = 'maximize';
+    } else if (/\bclose\b|关闭/i.test(meta)) {
+      kind = 'close';
+    }
+
+    if (!kind) continue;
     if (isAdAstraOwnElement(el)) continue;
     if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
 
@@ -907,26 +930,7 @@ function collectWindowControlsTags(split: HTMLElement | null): WindowControlsMat
       continue;
     }
 
-    const meta = [
-      el.getAttribute('aria-label') || '',
-      el.getAttribute('title') || '',
-      el.getAttribute('data-testid') || '',
-    ]
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (!meta) continue;
-
-    let kind: WinBtnKind | null = null;
-    if (/\b(minimize|minimise)\b|最小化/i.test(meta)) {
-      kind = 'minimize';
-    } else if (/\b(maximize|maximise|unmaximize|restore)\b|最大化|还原|向下还原|恢复窗口/i.test(meta)) {
-      kind = 'maximize';
-    } else if ((/\bclose\b|关闭/i.test(meta)) && rect.right >= winW - 72) {
-      kind = 'close';
-    }
-
-    if (!kind) continue;
+    if (kind === 'close' && rect.right < winW - 72) continue;
     const prev = bestByKind[kind];
     if (!prev || rect.right >= prev.right) {
       bestByKind[kind] = { el, right: rect.right };
@@ -1062,7 +1066,20 @@ function collectFloatingTopChrome(
   };
 
   if (!titlebarShell) {
-    const allInteractives = document.querySelectorAll('button, [role="button"], a');
+    // The split contains the transcript and sidebar. Traverse only its sibling
+    // subtrees, which are the only places floating chrome can live.
+    const selector = 'button, [role="button"], a';
+    const allInteractives: Element[] = [];
+    const collect = (node: Element) => {
+      if (node === split) return;
+      if (node.matches(selector)) allInteractives.push(node);
+      if (split && node.contains(split)) {
+        for (const child of node.children) collect(child);
+      } else {
+        node.querySelectorAll(selector).forEach(el => allInteractives.push(el));
+      }
+    };
+    collect(document.body);
 
     const leftMaxRight = Math.min(440, winW * 0.45);
     const leftButtons: HTMLElement[] = [];
@@ -1072,7 +1089,6 @@ function collectFloatingTopChrome(
       const el = allInteractives[i];
       if (!(el instanceof HTMLElement)) continue;
       if (isAdAstraOwnElement(el) || winControls.buttons.has(el)) continue;
-      if (split && split.contains(el)) continue;
       if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
 
       const r = el.getBoundingClientRect();
@@ -1127,7 +1143,6 @@ function collectFloatingTopChrome(
       const el = allInteractives[i];
       if (!(el instanceof HTMLElement)) continue;
       if (isAdAstraOwnElement(el) || winControls.buttons.has(el)) continue;
-      if (split && split.contains(el)) continue;
       if (leftPillEl && (el === leftPillEl || leftPillEl.contains(el))) continue;
       if (el.closest('[role="dialog"], [role="alertdialog"], [role="tablist"], .agy-aux-tab')) continue;
 
@@ -2248,6 +2263,7 @@ export interface TagHostModulesOptions {
 
 export function tagHostModules(enabled: boolean, options?: TagHostModulesOptions): void {
   reconcileHostModules(enabled, options);
+  syncHistory(enabled && lastMonitorRef?.isConnected ? lastMonitorRef : null);
   syncComposerVeils(enabled);
 }
 

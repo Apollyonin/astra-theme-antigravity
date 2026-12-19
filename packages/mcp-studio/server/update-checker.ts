@@ -2,7 +2,7 @@ import type { UpdateChannel } from '@ad-astra/design-tokens';
 import { verifyReleaseManifestSignature } from './release-signature.js';
 
 export type { UpdateChannel };
-export const STUDIO_VERSION = '1.3.1.6';
+export const STUDIO_VERSION = '1.3.1.7';
 export const MANDATORY_BASELINE_VERSION = '1.2.1';
 export const GITHUB_REPO = 'Apollyonin/astra-theme-antigravity';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;

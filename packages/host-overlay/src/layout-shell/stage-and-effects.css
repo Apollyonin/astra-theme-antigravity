@@ -722,13 +722,6 @@ html.adastra-entering .surface-composer {
   animation: adastraUiReveal 0.42s var(--astra-ease-out) calc(var(--astra-stagger-step, 36ms) * 2) both;
 }
 
-/* Subtle interactive motion inside telemetry stream & modal reveals */
-html[data-astra-engine="on"][data-astra-motion="on"] [data-astra-user-bubble="1"],
-html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="tool-call-card"],
-html[data-astra-engine="on"][data-astra-motion="on"] [data-testid="thinking-block"] {
-  transition: border-color var(--astra-dur-fast, 150ms) var(--astra-ease-out), transform var(--astra-dur-fast, 150ms) var(--astra-ease-out);
-}
-
 /* ==========================================================================
    6.0s RHINE OS // AD ASTRA BOOT SEQUENCE (Modeled on BV1dH1Rz1Ejh)
    ========================================================================== */
