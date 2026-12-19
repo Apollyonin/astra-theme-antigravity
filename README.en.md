@@ -2,7 +2,7 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL v1.3.1.1
+# Ad Astra // LONE TRAIL v1.3.1.2
 
 **A NASA-Punk aerospace cockpit and Rhine OS theme suite inspired by *Arknights: Lone Trail***  
 Google Antigravity Desktop · 2.40.x / 2.41.x

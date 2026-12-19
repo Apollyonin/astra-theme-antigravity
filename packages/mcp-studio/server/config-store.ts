@@ -324,7 +324,28 @@ function inspectInstalledAsar(): LiveAsarInfo | null {
       };
     };
 
+    const dataBase = 8 + outerSize;
     const hasV3Main = Boolean(header.files?.dist?.files?.['ad-astra-main.js']);
+    // The blob alone does not mount anything: the hook must also be present in
+    // dist/utils.js, otherwise the runtime stays stock while status says patched.
+    let hasHook = false;
+    const utilsEntry = header.files?.dist?.files?.['utils.js'];
+    if (
+      utilsEntry &&
+      !utilsEntry.unpacked &&
+      typeof utilsEntry.offset === 'string' &&
+      typeof utilsEntry.size === 'number' &&
+      utilsEntry.size > 0 &&
+      utilsEntry.size <= 16 * 1024 * 1024
+    ) {
+      const utilsOffset = dataBase + Number.parseInt(utilsEntry.offset, 10);
+      if (Number.isFinite(utilsOffset) && utilsOffset >= dataBase) {
+        const utilsBuf = Buffer.alloc(utilsEntry.size);
+        if (fs.readSync(fd, utilsBuf, 0, utilsEntry.size, utilsOffset) === utilsEntry.size) {
+          hasHook = utilsBuf.includes('ad-astra-overlay-v3') && utilsBuf.includes('registerWindowWebContents');
+        }
+      }
+    }
     let appVer: string | null = null;
     const pkgEntry = header.files?.['package.json'];
     if (
@@ -335,7 +356,6 @@ function inspectInstalledAsar(): LiveAsarInfo | null {
       pkgEntry.size > 0 &&
       pkgEntry.size <= 65536
     ) {
-      const dataBase = 8 + outerSize;
       const pkgOffset = dataBase + Number.parseInt(pkgEntry.offset, 10);
       if (Number.isFinite(pkgOffset) && pkgOffset >= dataBase) {
         const pkgBuf = Buffer.alloc(pkgEntry.size);
@@ -350,7 +370,7 @@ function inspectInstalledAsar(): LiveAsarInfo | null {
 
     return {
       antigravityVersion: appVer ? `${appVer}+${shellVer}` : shellVer,
-      asarPatched: hasV3Main,
+      asarPatched: hasV3Main && hasHook,
     };
   } catch {
     return null;

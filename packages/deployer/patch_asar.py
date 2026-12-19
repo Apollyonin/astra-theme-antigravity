@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AD ASTRA v1.3.1.1 // Lossless Antigravity ASAR Deployer
+AD ASTRA v1.3.1.2 // Lossless Antigravity ASAR Deployer
 --------------------------------------------------
 Manages official ASAR baseline archival, integrity verification, atomic overlay
 injection, upgrade detection, and lossless --restore.
@@ -102,6 +102,23 @@ def sha256_file(path: Path) -> str:
         while chunk := fh.read(1048576):
             h.update(chunk)
     return h.hexdigest()
+
+
+def replace_with_retry(src: Path, dst: Path, timeout_s: float = 8.0) -> None:
+    """os.replace that tolerates Windows sharing violations while Antigravity exits.
+
+    A fast close+reopen can keep the archive handle alive for a moment after the
+    process list looks empty; retrying avoids a spurious PermissionError.
+    """
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if time.time() >= deadline:
+                raise
+            time.sleep(0.15)
 
 
 def read_asar(path: Path):
@@ -404,6 +421,9 @@ class AstraDeployer:
         self.deploy_file = home_dir / "deploy.json"
         self.state_file = home_dir / "state.json"
         self.lock_file = home_dir / "patch.lock"
+        self.staged_dir = home_dir / "staged"
+        self.staged_pending_file = self.staged_dir / "pending.json"
+        self.staged_status_file = self.staged_dir / "swap.status.json"
         self.legacy_state_file = Path.home() / ".gemini" / "antigravity" / "astra_engine" / "state.json"
 
     def acquire_lock(self, timeout_s: float = 5.0) -> None:
@@ -542,6 +562,15 @@ class AstraDeployer:
             and legacy_state.get("baseline_path")
             and Path(legacy_state["baseline_path"]).exists()
         )
+        staged_pending = self.load_json(self.staged_pending_file)
+        staged_status = self.load_json(self.staged_status_file)
+        if staged_pending:
+            staged_line = (
+                f"yes (attempts={staged_status.get('attempt', 0)}, "
+                f"worker={staged_status.get('phase', 'unknown')})"
+            )
+        else:
+            staged_line = "no"
 
         print(f"version           : {ver}")
         print(f"app.asar          : {self.asar_path}")
@@ -554,6 +583,7 @@ class AstraDeployer:
         print(f"anchor count      : {info['anchor_count']}")
         print(f"v3 baseline       : {has_v3_baseline}")
         print(f"legacy baseline   : {has_legacy_baseline}")
+        print(f"staged swap       : {staged_line}")
         print(f"ad-astra home     : {self.home_dir}")
         print(f"overlay dist      : {deploy.get('overlayDistDir') or str(OVERLAY_DIST_DIR)}")
         return 0
@@ -609,7 +639,7 @@ class AstraDeployer:
                 and (info["has_external_loader"] or state.get("main_js_sha256") == sha256_file(MAIN_JS_SRC))
                 and (not strip_legacy or (not info["has_v1_attach"] and not info["has_v1_main"]))
             ):
-                print(f"[ensure] Ad Astra v1.3.1.1 already current (version={version})")
+                print(f"[ensure] Ad Astra v1.3.1.2 already current (version={version})")
                 return 0
 
             baseline, baseline_sha = self.resolve_clean_baseline(version, cur_sha, info)
@@ -629,7 +659,7 @@ class AstraDeployer:
                 if read_version(self.install_dir, self.asar_path) != version or sha256_file(self.asar_path) != cur_sha:
                     raise SystemExit("app.asar changed concurrently; aborting safely")
 
-                os.replace(tmp_out, self.asar_path)
+                replace_with_retry(tmp_out, self.asar_path)
             finally:
                 if tmp_out.exists():
                     tmp_out.unlink(missing_ok=True)
@@ -647,7 +677,7 @@ class AstraDeployer:
                     "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 },
             )
-            print(f"[OK] Ad Astra v1.3.1.1 deployed to {self.asar_path} (version={version})")
+            print(f"[OK] Ad Astra v1.3.1.2 deployed to {self.asar_path} (version={version})")
             return self.check()
         finally:
             self.release_lock()
@@ -669,7 +699,7 @@ class AstraDeployer:
         tmp_out = self.res_dir / f".app.asar.astra-restore.{os.getpid()}"
         try:
             shutil.copy2(base, tmp_out)
-            os.replace(tmp_out, self.asar_path)
+            replace_with_retry(tmp_out, self.asar_path)
         finally:
             if tmp_out.exists():
                 tmp_out.unlink(missing_ok=True)
@@ -678,7 +708,7 @@ class AstraDeployer:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Ad Astra v1.3.1.1 Lossless Antigravity ASAR Deployer")
+    ap = argparse.ArgumentParser(description="Ad Astra v1.3.1.2 Lossless Antigravity ASAR Deployer")
     ap.add_argument("--install-dir", help="Explicit Antigravity install directory")
     ap.add_argument("--home-dir", help="Explicit Ad Astra runtime home directory (for testing)")
     ap.add_argument("--keep-legacy", action="store_true", help="Keep legacy v1/v2 attach hooks if present")
@@ -686,7 +716,7 @@ def main() -> int:
     group.add_argument("--check", action="store_true", help="Inspect current app.asar and Ad Astra state")
     group.add_argument("--sync-assets", action="store_true", help="Sync built overlay assets & deploy.json")
     group.add_argument("--dry-run", action="store_true", help="Build and verify candidate app.asar in temp")
-    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.3.1.1 into app.asar")
+    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.3.1.2 into app.asar")
     group.add_argument("--ensure", action="store_true", help="Inject only if missing or updated")
     group.add_argument("--restore", action="store_true", help="Restore official baseline app.asar")
     args = ap.parse_args()

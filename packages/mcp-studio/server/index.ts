@@ -342,9 +342,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   if (name === 'ad_astra_ensure_auto_inject') {
     const result = ensureAutoInjectOnStartup({ force: args.force === true });
     if (readConfig().locale !== 'en') {
-      if (result.state === 'staged_pending_restart') result.message = '已暂存校验补丁，关闭 Antigravity 后将自动完成替换，再次打开即可生效。';
+      if (result.state === 'staged_pending_restart') {
+        const tries = result.attempts ? `（已尝试 ${result.attempts} 次）` : '';
+        result.message = `已暂存校验补丁${tries}，关闭 Antigravity 后会立即自动替换，再次打开即可生效。`;
+      }
       if (result.state === 'applied_now') result.message = '已完成无损注入，重启 Antigravity 生效。';
-      if (result.state === 'patched') result.message = '已校验 ASAR，挂载模块已安装。';
+      if (result.state === 'patched') result.message = '已校验 ASAR，挂载模块与当前版本一致。';
     }
     return { content: [{ type: 'text', text: result.message }], structuredContent: result };
   }
