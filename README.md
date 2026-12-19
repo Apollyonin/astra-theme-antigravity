@@ -2,7 +2,7 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL (孤星) v1.3.1.4
+# Ad Astra // LONE TRAIL (孤星) v1.3.1.5
 
 **以《明日方舟：孤星》为灵感的 NASA-Punk 航天座舱与 Rhine OS 主题套件**  
 Google Antigravity Desktop · 2.40.x / 2.41.x
@@ -107,6 +107,22 @@ Studio 检测到新版本后，点击「立即更新」即可下载并安装。�
 > **macOS 只读策略**：Ad Astra 不会写入任何已签名的 `.app`；一键注入会明确返回“只读”状态并清理旧版遗留的暂存任务。完整主题需在用户目录构建并签名副本：先运行 `python packages/deployer/patch_asar.py --sync-assets` 把 `overlay.js` / `overlay.css` 与 `deploy.json` 同步到 `~/.gemini/antigravity/ad-astra`（若自定义 `AD_ASTRA_HOME`，Studio 与挂载模块需使用同一路径），再 `--dry-run`，然后运行 `python packages/deployer/macos_offline_build.py --source /Applications/Antigravity.app --dest "$HOME/Applications/Ad Astra Antigravity.app"`。官方应用保持不变；详见 [macOS 只读策略与离线签名副本](./docs/MACOS_OFFLINE_BUILD.md)。
 >
 > 注意：更新 `Info.plist` 中的 `ElectronAsarIntegrity` 不等于启用对应 Electron fuse——是否实际校验取决于官方构建的 fuse 配置；`--sign -` 是 ad-hoc 签名，不等同于 Developer ID 签名或公证，Gatekeeper 仍可能拦截。真实 `codesign` 与启动结果必须在 macOS 上验证，本仓库未在真机确认“重签后必定能启动”。仅调色板/壁纸需求可优先使用 Antigravity 2.42.0+ 官方主题插件（`~/.gemini/config/plugins`），它不支持 Ad Astra 的完整 CSS/JS Overlay。
+
+### 实验：macOS 运行时加载器（不改包）
+
+不想构建签名副本时，可用 `packages/deployer/runtime_loader/` 的运行时方案试用完整主题：不改 `.app`、不装后台服务，用官方自带的本地调试桥（`--remote-debugging-port=0`）启动你已安装的 Antigravity，再把打包好的 `overlay.js` / `overlay.css` 注入到它自己启动的那个窗口；停止加载器即还原。
+
+```sh
+python packages/deployer/pack_runtime_loader.py
+# 生成 release/ad-astra-runtime-loader-v1.3.1.4-beta-macos.zip
+```
+
+- 要求 macOS 12+ 与 **Node.js 22+**（使用内置 `WebSocket`，无需 `npm install`）；运行前先 `Cmd+Q` 完全退出 Antigravity，检测到仍在运行会直接退出且不做任何改动。
+- 解压后双击 `Ad Astra Runtime.command`；终端出现 `overlay 1.3.1.4 is active in the Antigravity window.` 才算注入成功（此时 API 已装载且 `--astra-*` 样式在页面中实际生效，否则判失败并自动还原）。`Ctrl+C` 或关闭终端只卸载主题、恢复原版界面，Antigravity 继续运行且调试端口仍开着；要关闭调试端口请在 Antigravity 中按 `Cmd+Q` 完全退出。
+- 只连自己启动的进程：优先解析子进程 stderr 的 DevTools 横幅，回退读取 `DevToolsActivePort` 并校验属主、权限 `0600`、非符号链接与本次写入时间，最后用 `lsof` 证明监听均为回环地址且唯一 PID 就是该子进程。每次读写都在同一页面执行上下文内原子校验顶层帧、锁定 origin、路径黑名单与 AGY preload 标识；只注入同源 Hub 页面（导航历史须有同源 `/` 入口），`iframe`、预览、`/viewer`、`/api` 一律拒绝；配置按字段白名单清洗，无远程下载。当前版本只注入首个通过校验的窗口，且不会覆盖或清理页面中已有的其他 `__AD_ASTRA__` 引擎。`--verbose` 仅输出安全分类，不打印原始 stderr、端口/UUID、`err.details` 或路径；反馈只附退出码、版本与现象。
+- 与 Studio 的注入状态无关：它不会让 Studio 显示“已注入”，也不冒充 ASAR 挂载。
+- **诚实说明**：注入、重载、配置热更新与退出还原已由真实 Chromium 隔离页面自动化测试覆盖，但本版本**尚未在 macOS 真机上对 Antigravity 2.42.0 做端到端人工验证**；上手步骤、退出方式、风险与反馈清单见 [runtime_loader/README.md](./packages/deployer/runtime_loader/README.md)。
+- 回归测试：`python -m unittest packages/deployer/test_runtime_loader.py -v`。
 
 ### 手动注入与还原
 

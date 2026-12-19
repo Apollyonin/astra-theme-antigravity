@@ -2,7 +2,7 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL v1.3.1.4
+# Ad Astra // LONE TRAIL v1.3.1.5
 
 **A NASA-Punk aerospace cockpit and Rhine OS theme suite inspired by *Arknights: Lone Trail***  
 Google Antigravity Desktop · 2.40.x / 2.41.x
@@ -107,6 +107,22 @@ In Studio, enable **Circadian Auto-Schedule** to select a day and night preset. 
 > **macOS read-only policy**: Ad Astra never writes into a signed `.app`; one-click injection reports a read-only state and clears staging jobs left by older betas. For the full theme, build and sign a copy in your home directory: first run `python packages/deployer/patch_asar.py --sync-assets` to install `overlay.js` / `overlay.css` and `deploy.json` under `~/.gemini/antigravity/ad-astra` (if you override `AD_ASTRA_HOME`, Studio and the mount module must use the same path), then `--dry-run`, then `python packages/deployer/macos_offline_build.py --source /Applications/Antigravity.app --dest "$HOME/Applications/Ad Astra Antigravity.app"`. The official app stays untouched; see [macOS read-only policy and offline signed copy](./docs/MACOS_OFFLINE_BUILD.md).
 >
 > Note: updating `ElectronAsarIntegrity` in `Info.plist` does not enable the corresponding Electron fuse — enforcement depends on the official build's fuse configuration. `--sign -` is an ad-hoc signature, not a Developer ID signature or notarization, so Gatekeeper may still block the copy. Real `codesign` and launch results must be verified on macOS; this repository does not claim a re-signed copy is guaranteed to launch. For palette/wallpaper-only needs, prefer Antigravity 2.42.0+’s official theme plugin (`~/.gemini/config/plugins`); it cannot express Ad Astra’s full CSS/JS overlay.
+
+### Experimental: macOS runtime loader (no repack)
+
+If you would rather not build a signed copy, `packages/deployer/runtime_loader/` offers a runtime path to the full theme: it leaves the `.app` untouched and installs no service. It starts your existing Antigravity through the host's own local debugging bridge (`--remote-debugging-port=0`) and injects the packaged `overlay.js` / `overlay.css` into the window it started itself. Stop the loader and the stock UI is back.
+
+```sh
+python packages/deployer/pack_runtime_loader.py
+# writes release/ad-astra-runtime-loader-v1.3.1.4-beta-macos.zip
+```
+
+- Requires macOS 12+ and **Node.js 22+** (built-in `WebSocket`; nothing to `npm install`). Quit Antigravity with `Cmd+Q` first: if an instance is already running the loader exits without changing anything.
+- Unzip and double-click `Ad Astra Runtime.command`. Injection only counts as successful when the Terminal prints `overlay 1.3.1.4 is active in the Antigravity window.` (the API exists *and* the `--astra-*` styles are effective in the page, otherwise the loader rolls back). `Ctrl+C` or closing the Terminal unloads the theme and restores the stock UI; Antigravity keeps running with its debug port open. Press `Cmd+Q` in Antigravity to close that port.
+- It attaches only to the process it started: it parses the child's DevTools banner on stderr, falls back to `DevToolsActivePort` after checking owner, mode `0600`, no symlink and a fresh write, and finally proves with `lsof` that every listener is loopback and the single PID is that child. Every read and write re-checks top frame, locked origin, denied paths and AGY preload markers atomically in one execution context. Only same-origin Hub pages are injected (their navigation history must contain the origin's `/` entry); `iframe`, preview panes, `/viewer` and `/api` are refused. Config passes a field whitelist and nothing is downloaded. This build injects only the first window that passes the checks and never overwrites or removes an existing external `__AD_ASTRA__` engine. `--verbose` prints only safe categories, never raw stderr, port/UUID, `err.details` or paths; feedback should include only exit code, versions and symptoms.
+- It is unrelated to Studio's injection status: Studio will still report "not injected", and this path does not pretend to be an ASAR mount.
+- **Honest status**: injection, reload, live config and teardown are covered by automated tests against the packaged assets in a real Chromium page, but this build has **not** been verified end to end on a real macOS machine running Antigravity 2.42.0. Setup, exit behaviour, risks and the feedback checklist live in [runtime_loader/README.en.md](./packages/deployer/runtime_loader/README.en.md).
+- Regression tests: `python -m unittest packages/deployer/test_runtime_loader.py -v`.
 
 ### Manual installation and recovery
 

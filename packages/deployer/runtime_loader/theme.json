@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "preset": "lunar",
+  "density": "standard",
+  "homeStyle": "ad-astra",
+  "motion": true,
+  "bootOnStart": true,
+  "sound": false,
+  "constellation": true,
+  "lowPower": false,
+  "locale": "zh",
+  "schedule": {
+    "enabled": false,
+    "dayPreset": "lunar",
+    "nightPreset": "starfield",
+    "dayStartHour": 7,
+    "nightStartHour": 19
+  },
+  "telemetry": {
+    "unifyEnabled": true,
+    "pulseSpeed": true,
+    "pulseCache": true,
+    "pulseContext": true,
+    "pulseQuota": false,
+    "capsuleQuota": true,
+    "capsuleContext": false
+  }
+}

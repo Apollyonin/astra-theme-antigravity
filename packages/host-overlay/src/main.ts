@@ -538,7 +538,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.3.1.4',
+      version: '1.3.1.5',
       brand: 'Ad Astra',
       showMandatoryUpdateBanner,
       previewMandatoryUpdateBanner,
