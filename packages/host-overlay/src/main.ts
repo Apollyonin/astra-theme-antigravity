@@ -15,7 +15,7 @@ import { invalidateGeometryCache, hasDetachedCrtMonitor, isInternalResizePulse, 
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
-import { CanvasFxController } from './effects/canvas-fx';
+import { CanvasFxController, isPrefersReducedMotion } from './effects/canvas-fx';
 import {
   clearCrtTransition,
   playCrtViewTransition,
@@ -152,7 +152,47 @@ class AdAstraRuntime {
     }, durationMs);
   }
 
+  // Store updates stay synchronous. Clicks during capture share one render
+  // of the latest phase, including changes received from Studio.
+  private phaseTransition?: ViewTransition;
+  private phasePending = false;
+
+  private transitionPhase(): void {
+    const cfg = this.store.getConfig();
+    if (this.booting || !cfg.enabled || !cfg.motion || cfg.lowPower || document.hidden ||
+        isPrefersReducedMotion() || !document.startViewTransition ||
+        !CSS.supports('selector(:active-view-transition-type(astra-phase))')) {
+      this.sync(true);
+      return;
+    }
+    if (this.phasePending) return;
+    if (!this.phaseTransition && document.documentElement.matches(':active-view-transition')) {
+      this.sync(true);
+      return;
+    }
+    this.phaseTransition?.skipTransition();
+    this.phasePending = true;
+    const update = () => {
+      if (!this.phasePending) return;
+      this.phasePending = false;
+      this.sync(true);
+    };
+    try {
+      const transition = document.startViewTransition({ types: ['astra-phase'], update });
+      this.phaseTransition = transition;
+      void transition.ready.catch(() => {}); // A newer click can skip the animation.
+      const release = () => {
+        if (this.phaseTransition === transition) this.phaseTransition = undefined;
+      };
+      void transition.finished.then(release, release);
+    } catch {
+      update();
+    }
+  }
+
   public dispose(): void {
+    this.phasePending = false;
+    this.phaseTransition?.skipTransition();
     disposeUpdateBanner();
     this.domObserver.stop();
     window.clearTimeout(this.geometryTimer);
@@ -274,6 +314,11 @@ class AdAstraRuntime {
   }
 
   public sync(withWave: boolean): void {
+    // A direct API/config update supersedes a queued visual update.
+    if (this.phasePending) {
+      this.phasePending = false;
+      this.phaseTransition?.skipTransition();
+    }
     if (this.booting) {
       if (!this.store.getConfig().enabled) dismissBootSplash(true, false);
       return;
@@ -324,7 +369,11 @@ class AdAstraRuntime {
     safeRun('telemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
 
-    if (withWave && cfg.enabled) {
+    if (!cfg.motion || isPrefersReducedMotion()) {
+      clearPhaseWave();
+      clearCrtTransition();
+    } else if (withWave && cfg.enabled) {
+      this.canvasFx.pauseFor(300);
       safeRun('shockwave', () => playPhaseWave(cfg.enabled, cfg.motion, preset));
     }
     if (!cfg.enabled) {
@@ -428,7 +477,7 @@ class AdAstraRuntime {
       onCyclePhase: () => {
         this.store.cyclePreset();
         playRelaySound(this.store.getConfig().sound, 'phase');
-        this.sync(true);
+        this.transitionPhase();
       },
       onToggleEnabled: () => {
         const next = !this.store.getConfig().enabled;
@@ -444,12 +493,12 @@ class AdAstraRuntime {
       onCyclePhase: () => {
         this.store.cyclePreset();
         playRelaySound(this.store.getConfig().sound, 'phase');
-        this.sync(true);
+        this.transitionPhase();
       },
       onTogglePolarity: () => {
         this.store.togglePolarity();
         playRelaySound(this.store.getConfig().sound, 'phase');
-        this.sync(true);
+        this.transitionPhase();
       },
       onToggleEnabled: () => {
         const next = !this.store.getConfig().enabled;
@@ -465,12 +514,12 @@ class AdAstraRuntime {
       onCyclePhase: () => {
         this.store.cyclePreset();
         playRelaySound(this.store.getConfig().sound, 'phase');
-        this.sync(true);
+        this.transitionPhase();
       },
       onTogglePolarity: () => {
         this.store.togglePolarity();
         playRelaySound(this.store.getConfig().sound, 'phase');
-        this.sync(true);
+        this.transitionPhase();
       },
       onToggleEnabled: () => {
         const next = !this.store.getConfig().enabled;
@@ -506,14 +555,22 @@ class AdAstraRuntime {
     window.cancelAnimationFrame(this.geometryFrame);
     window.clearTimeout(this.geometryTimer);
     this.geometryFrame = window.requestAnimationFrame(measure);
-    this.geometryTimer = window.setTimeout(measure, 120);
+    this.geometryTimer = window.setTimeout(() => {
+      if (!this.booting && this.store.getConfig().enabled) {
+        safeRun('paneGeometry', () => tagHostModules(true, { skipUnchangedGeometry: true }));
+      }
+    }, 120);
   }
 
   private applyExternal(next: Partial<AstraConfig>): void {
     const outcome = safeRun('applyExternalConfig', () =>
       this.bridge.applyExternalConfig(this.store, next)
     );
-    this.sync(Boolean(outcome?.phaseChanged));
+    if (outcome?.phaseChanged && !outcome.commandToRun) {
+      this.transitionPhase();
+    } else {
+      this.sync(Boolean(outcome?.phaseChanged));
+    }
 
     if (outcome?.phaseChanged) {
       playRelaySound(this.store.getConfig().sound, 'phase');
@@ -538,7 +595,7 @@ class AdAstraRuntime {
     };
 
     return {
-      version: '1.3.1.5',
+      version: '1.3.1.6',
       brand: 'Ad Astra',
       showMandatoryUpdateBanner,
       previewMandatoryUpdateBanner,
@@ -729,12 +786,12 @@ class AdAstraRuntime {
             e.preventDefault();
             this.store.cyclePreset();
             playRelaySound(this.store.getConfig().sound, 'phase');
-            this.sync(true);
+            this.transitionPhase();
           } else if (k === 'T') {
             e.preventDefault();
             this.store.togglePolarity();
             playRelaySound(this.store.getConfig().sound, 'phase');
-            this.sync(true);
+            this.transitionPhase();
           } else if (k === 'D') {
             e.preventDefault();
             void copyLayoutSnapshotToClipboard();
@@ -928,7 +985,7 @@ class AdAstraRuntime {
 
     this.scheduleWatcher.start(this.store, () => {
       playRelaySound(this.store.getConfig().sound, 'phase');
-      this.sync(true);
+      this.transitionPhase();
     });
 
     if (!this.clockTimer) {

@@ -2,7 +2,7 @@
 
 <sub>RHINE LAB　 /　 TRIMOUNT　 /　 FLIGHT CONTROL</sub>
 
-# Ad Astra // LONE TRAIL (孤星) v1.3.1.5
+# Ad Astra // LONE TRAIL (孤星) v1.3.1.6
 
 **以《明日方舟：孤星》为灵感的 NASA-Punk 航天座舱与 Rhine OS 主题套件**  
 Google Antigravity Desktop · 2.40.x / 2.41.x

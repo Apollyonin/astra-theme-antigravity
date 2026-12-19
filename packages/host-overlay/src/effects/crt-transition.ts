@@ -6,7 +6,6 @@ export type CrtTransitionKind = 'chat' | 'subview' | 'settings';
 
 let transitionTimer = 0;
 let lastTriggerTs = 0;
-let lastTriggerKind: CrtTransitionKind | '' = '';
 
 export function clearCrtTransition(): void {
   if (transitionTimer) {
@@ -34,11 +33,11 @@ export function playCrtViewTransition(
   }
 
   const now = Date.now();
-  if (now - lastTriggerTs < 90 && kind === lastTriggerKind) {
+  const active = document.getElementById('adastra-crt-wipe');
+  if (active && now - lastTriggerTs < (active.dataset.kind === kind ? 230 : 75)) {
     return;
   }
   lastTriggerTs = now;
-  lastTriggerKind = kind;
 
   clearCrtTransition();
 
@@ -108,8 +107,12 @@ export function playCrtViewTransition(
 
   document.body.appendChild(wipe);
 
+  wipe.querySelector('.adastra-crt-tag')?.addEventListener('animationend', () => {
+    if (wipe.isConnected) clearCrtTransition();
+  }, { once: true });
+  // Fallback for hosts that suppress CSS animations.
   transitionTimer = window.setTimeout(() => {
     wipe.remove();
     transitionTimer = 0;
-  }, 390);
+  }, 1200);
 }
