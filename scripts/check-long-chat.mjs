@@ -47,6 +47,28 @@ try {
   };
   for (let i=0; i<100 && !await evaluate('!!window.benchmark && document.readyState==="complete"'); i++) await sleep(80);
   await sleep(800);
+  if (!process.env.OVERLAY_DIST) {
+    const aligned = await evaluate(`(async () => {
+      const pane = document.querySelector('[data-astra-module="crt-monitor"]');
+      const original = pane.style.cssText;
+      document.querySelector('[data-testid="conversation-row-sidebar"]').click();
+      const wipe = document.getElementById('adastra-crt-wipe');
+      const results = [];
+      for (const [left,width,height] of [[276,395,655],[276,880,600],[330,880,600]]) {
+        pane.style.cssText = 'position:fixed!important;inset:auto!important;top:90px!important;left:'+left+
+          'px!important;width:'+width+'px!important;height:'+height+'px!important;transition:none!important';
+        await new Promise(requestAnimationFrame);
+        const a = pane.getBoundingClientRect(), b = wipe.getBoundingClientRect();
+        results.push(['left','top','width','height'].every(k => Math.abs(a[k]-b[k])<1) &&
+          Math.abs(parseFloat(wipe.style.getPropertyValue('--crt-h'))-a.height)<1);
+      }
+      pane.style.cssText = original;
+      return results;
+    })()`);
+    assert.deepEqual(aligned, [true,true,true]);
+    await sleep(650);
+    assert.ok(await evaluate('!document.getElementById("adastra-crt-wipe")'));
+  }
   const report = await evaluate('benchmark()');
   console.log(JSON.stringify({messages,...report}));
   assert.ok(report.monitor && !report.errors);
