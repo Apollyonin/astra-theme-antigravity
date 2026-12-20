@@ -89,6 +89,7 @@ class PackedBundleTests(unittest.TestCase):
         prefix = f"ad-astra-runtime-loader-v{self.version}-beta"
         expected = {
             f"{prefix}/Ad Astra Runtime.command",
+            f"{prefix}/install-launchagent.sh",
             f"{prefix}/astra-runtime-loader.mjs",
             f"{prefix}/astra-runtime-core.mjs",
             f"{prefix}/theme.json",
@@ -111,9 +112,9 @@ class PackedBundleTests(unittest.TestCase):
             for name in archive.namelist():
                 info = archive.getinfo(name)
                 mode = (info.external_attr >> 16) & 0o777
-                if name.endswith("Ad Astra Runtime.command"):
+                if name.endswith(("Ad Astra Runtime.command", "install-launchagent.sh")):
                     self.assertEqual(mode, 0o755, name)
-                    self.assertTrue(info.create_system == 3, "command entry must be a unix entry")
+                    self.assertTrue(info.create_system == 3, "executable entry must be a unix entry")
                 else:
                     self.assertEqual(mode, 0o644, name)
 
@@ -277,6 +278,22 @@ class LoaderDryRunTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("unreadable", result.stdout)
         self.assertNotIn("not-a-phase", result.stdout)
+
+    def test_dry_run_supports_attach_and_watch_modes(self) -> None:
+        for flag, expected_mode in (("--attach", "attach"), ("--watch", "watch")):
+            result = run_node(["astra-runtime-loader.mjs", flag, "--dry-run"], cwd=self.tmp, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertRegex(result.stdout, rf"mode\s*:\s*{expected_mode}")
+
+    def test_install_launchagent_script_is_valid_bash_with_lf(self) -> None:
+        script = LOADER_DIR / "install-launchagent.sh"
+        raw = script.read_bytes()
+        self.assertNotIn(b"\r\n", raw, "install-launchagent.sh must use LF endings")
+        bash = shutil.which("bash")
+        if not bash:
+            self.skipTest("bash is not installed")
+        result = subprocess.run([bash, "-n", str(script)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_missing_asset_fails_with_usage_code(self) -> None:
         (self.tmp / "assets" / "overlay.css").unlink()

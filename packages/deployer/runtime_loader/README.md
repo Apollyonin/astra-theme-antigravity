@@ -58,7 +58,24 @@ node -v   # 需要 v22.x 或更高
 node astra-runtime-loader.mjs
 node astra-runtime-loader.mjs --verbose     # 打印握手细节
 node astra-runtime-loader.mjs --dry-run     # 只检查配置与资源，不启动
+node astra-runtime-loader.mjs --attach      # 挂载到已带调试端口运行的 Antigravity
+node astra-runtime-loader.mjs --watch       # 后台待命，检测到调试端口后自动挂载
 ```
+
+### 可选：后台自动挂载 + 启动图标（免终端窗口）
+
+如果不想每次重启 Antigravity 都重新跑脚本，可以安装可选的 `LaunchAgent` 和启动图标（不改原版 `Antigravity.app`，也不改任何第三方启动器）：
+
+```bash
+./install-launchagent.sh install                # 装好后台待命 + ~/Applications/Antigravity Ad Astra.app
+./install-launchagent.sh install --no-launcher  # 只装后台待命（适合搭配 Antigravity Prism.app 使用）
+./install-launchagent.sh status                 # 查看当前状态
+./install-launchagent.sh uninstall              # 彻底卸载后台待命和启动图标
+```
+
+装好之后：
+- **只用 Ad Astra**：把 `~/Applications/Antigravity Ad Astra.app` 拖进程序坞点击启动即可；
+- **和 Obsidian Prism 共存**：继续点 `Antigravity Prism.app` 启动，两个主题会自动一起挂上。
 
 ---
 
