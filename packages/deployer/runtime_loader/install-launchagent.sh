@@ -10,7 +10,8 @@
 # Never modifies /Applications/Antigravity.app or any third-party launcher.
 #
 # Usage:
-#   ./install-launchagent.sh install [--no-launcher]
+#   ./install-launchagent.sh install-launcher       # standalone icon (no LaunchAgent)
+#   ./install-launchagent.sh install [--no-launcher] # background LaunchAgent (--watch)
 #   ./install-launchagent.sh uninstall
 #   ./install-launchagent.sh status
 
@@ -40,8 +41,20 @@ xml_escape() {
 
 sh_single_quote() {
   local s="$1"
-  s="${s//\'/\'\\\'\'}"
-  printf "'%s'" "$s"
+  local out=""
+  while :; do
+    case "$s" in
+      *"'"*)
+        out="${out}${s%%\'*}'\\''"
+        s="${s#*\'}"
+        ;;
+      *)
+        out="${out}${s}"
+        break
+        ;;
+    esac
+  done
+  printf "'%s'" "$out"
 }
 
 resolve_app() {
@@ -90,6 +103,36 @@ require_node_and_assets() {
   printf '%s\n' "$node_bin"
 }
 
+bootout_agent() {
+  local uid="$1"
+  if ! launchctl print "gui/$uid/$LABEL" >/dev/null 2>&1; then
+    return 0
+  fi
+  launchctl bootout "gui/$uid/$LABEL" >/dev/null 2>&1 || true
+  # bootout returns asynchronously on macOS; wait briefly and fail closed if still loaded.
+  local _i
+  for _i in 1 2 3 4 5 6 7 8 9 10; do
+    if ! launchctl print "gui/$uid/$LABEL" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 0.2
+  done
+  printf 'Failed to unload existing LaunchAgent: %s\n' "$LABEL" >&2
+  return 1
+}
+
+remove_plist_safely() {
+  if [ -L "$PLIST_PATH" ]; then
+    printf 'Refusing to remove symlinked LaunchAgent plist: %s\n' "$PLIST_PATH" >&2
+    return 1
+  fi
+  if [ -f "$PLIST_PATH" ]; then
+    rm -f "$PLIST_PATH"
+    printf '[ok] removed LaunchAgent plist: %s\n' "$PLIST_PATH"
+  fi
+  return 0
+}
+
 owns_launcher() {
   local item
   for item in "$LAUNCHER_APP" "$LAUNCHER_APP/Contents" "$LAUNCHER_APP/Contents/"{MacOS,Resources,Info.plist,MacOS/launch,Resources/icon.icns} "$LAUNCHER_MARKER"; do
@@ -107,12 +150,61 @@ check_launcher_path() {
 
 create_launcher() {
   local target_app="$1"
+  local mode="${2:-agent}"
+  local node_bin="${3:-}"
   check_launcher_path
   mkdir -p "$LAUNCHER_APP/Contents/MacOS" "$LAUNCHER_APP/Contents/Resources"
   local escaped_app
   escaped_app="$(sh_single_quote "$target_app")"
 
-  cat > "$LAUNCHER_APP/Contents/MacOS/launch" <<EOF
+  if [ "$mode" = "standalone" ]; then
+    local escaped_node escaped_loader escaped_log_dir env_prefix=""
+    escaped_node="$(sh_single_quote "$node_bin")"
+    escaped_loader="$(sh_single_quote "$LOADER_SCRIPT")"
+    escaped_log_dir="$(sh_single_quote "$LOG_DIR")"
+    if [ -n "${AD_ASTRA_HOME:-}" ]; then
+      env_prefix="AD_ASTRA_HOME=$(sh_single_quote "$AD_ASTRA_HOME") "
+    fi
+    cat > "$LAUNCHER_APP/Contents/MacOS/launch" <<EOF
+#!/bin/sh
+set -eu
+
+PREFERRED_APP=$escaped_app
+if [ -d "\$PREFERRED_APP" ]; then
+  TARGET_APP="\$PREFERRED_APP"
+elif [ -d "/Applications/Antigravity.app" ]; then
+  TARGET_APP="/Applications/Antigravity.app"
+elif [ -d "\$HOME/Applications/Antigravity.app" ]; then
+  TARGET_APP="\$HOME/Applications/Antigravity.app"
+else
+  /usr/bin/osascript -e 'display dialog "Antigravity.app was not found." with title "Antigravity Ad Astra" buttons {"OK"} default button "OK"' >/dev/null 2>&1 || true
+  exit 1
+fi
+
+LOG_DIR=$escaped_log_dir
+mkdir -p "\$LOG_DIR"
+chmod 0700 "\$LOG_DIR"
+LOADER_SCRIPT=$escaped_loader
+if /bin/ps -ax -o comm=,args= | /usr/bin/awk -v s="\$LOADER_SCRIPT" 'index(\$1, "node") > 0 && index(\$0, s) > 0 { found=1 } END { exit !found }'; then
+  /usr/bin/osascript -e 'display notification "Ad Astra is already running for this window." with title "Antigravity Ad Astra"' >/dev/null 2>&1 || true
+  exit 0
+fi
+if /bin/ps -ax -o comm= | /usr/bin/grep -Fqx "\$TARGET_APP/Contents/MacOS/Antigravity"; then
+  ${env_prefix}nohup $escaped_node "\$LOADER_SCRIPT" --attach "\$TARGET_APP" >>"\$LOG_DIR/stdout.log" 2>>"\$LOG_DIR/stderr.log" </dev/null &
+  LOADER_PID=\$!
+  sleep 1
+  if ! kill -0 "\$LOADER_PID" 2>/dev/null; then
+    wait "\$LOADER_PID" || ATTACH_RC=\$?
+    if [ "\${ATTACH_RC:-0}" -ne 0 ]; then
+      /usr/bin/osascript -e 'display dialog "Antigravity is already running without a usable local DevTools port (or another Ad Astra instance is active). Quit Antigravity (Cmd+Q) and click Antigravity Ad Astra again." with title "Antigravity Ad Astra" buttons {"OK"} default button "OK"' >/dev/null 2>&1 || true
+    fi
+  fi
+else
+  ${env_prefix}nohup $escaped_node "\$LOADER_SCRIPT" "\$TARGET_APP" >>"\$LOG_DIR/stdout.log" 2>>"\$LOG_DIR/stderr.log" </dev/null &
+fi
+EOF
+  else
+    cat > "$LAUNCHER_APP/Contents/MacOS/launch" <<EOF
 #!/bin/sh
 set -eu
 
@@ -130,6 +222,7 @@ fi
 
 exec /usr/bin/open -a "\$TARGET_APP" --args --remote-debugging-port=0
 EOF
+  fi
   chmod 0755 "$LAUNCHER_APP/Contents/MacOS/launch"
 
   local has_icon="false"
@@ -276,23 +369,46 @@ EOF
   chmod 0644 "$PLIST_PATH"
   /usr/bin/plutil -lint "$PLIST_PATH" >/dev/null
 
-  launchctl bootout "gui/$uid/$LABEL" >/dev/null 2>&1 || true
+  bootout_agent "$uid"
   launchctl bootstrap "gui/$uid" "$PLIST_PATH"
   printf '[ok] LaunchAgent installed and started: %s\n' "$LABEL"
 
   if [ "$with_launcher" = "true" ]; then
-    create_launcher "$target_app"
+    create_launcher "$target_app" "agent" "$node_bin"
   fi
+}
+
+cmd_install_launcher() {
+  require_darwin
+  local node_bin target_app uid
+  node_bin="$(require_node_and_assets)"
+  target_app="$(resolve_app || true)"
+  if [ -z "$target_app" ]; then
+    printf 'Antigravity.app was not found in /Applications or ~/Applications.\n' >&2
+    exit 2
+  fi
+  uid="$(id -u)"
+  # Validate launcher destination and log/plist paths before changing any LaunchAgent state.
+  check_launcher_path
+  if [ -L "$PLIST_PATH" ] || [ -L "$LOG_DIR" ] || [ -L "$LOG_DIR/stdout.log" ] || [ -L "$LOG_DIR/stderr.log" ]; then
+    printf 'Refusing symlinked LaunchAgent or log paths.\n' >&2
+    exit 2
+  fi
+  mkdir -p "$LOG_DIR"
+  chmod 0700 "$LOG_DIR"
+  # Remove any always-on LaunchAgent only after confirming it actually unloaded.
+  bootout_agent "$uid"
+  remove_plist_safely
+  create_launcher "$target_app" "standalone" "$node_bin"
 }
 
 cmd_uninstall() {
   require_darwin
   local uid
   uid="$(id -u)"
-  launchctl bootout "gui/$uid/$LABEL" >/dev/null 2>&1 || true
-  if [ -f "$PLIST_PATH" ]; then
-    rm -f "$PLIST_PATH"
-    printf '[ok] removed LaunchAgent plist: %s\n' "$PLIST_PATH"
+  bootout_agent "$uid"
+  if [ -f "$PLIST_PATH" ] || [ -L "$PLIST_PATH" ]; then
+    remove_plist_safely
   else
     printf '[ok] LaunchAgent plist was not installed.\n'
   fi
@@ -332,13 +448,14 @@ fi
 
 case "$ACTION" in
   install) cmd_install "$@" ;;
+  install-launcher) cmd_install_launcher "$@" ;;
   uninstall) cmd_uninstall "$@" ;;
   status) cmd_status "$@" ;;
   -h|--help|help)
     sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
-    printf 'Usage: %s {install [--no-launcher]|uninstall|status}\n' "$0" >&2
+    printf 'Usage: %s {install-launcher|install [--no-launcher]|uninstall|status}\n' "$0" >&2
     exit 2
     ;;
 esac
