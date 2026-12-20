@@ -77,15 +77,14 @@ node astra-runtime-loader.mjs --watch       # stay idle and auto-attach whenever
 If you don't want to re-run the script every time Antigravity restarts, install the optional `LaunchAgent` and launcher app (neither `/Applications/Antigravity.app` nor any third-party launcher is modified):
 
 ```bash
+./install-launchagent.sh install-launcher       # Recommended: standalone dockable icon, no daemon (isolated from Prism)
 ./install-launchagent.sh install                # LaunchAgent + ~/Applications/Antigravity Ad Astra.app
-./install-launchagent.sh install --no-launcher  # LaunchAgent only (e.g. when launching via Antigravity Prism.app)
+./install-launchagent.sh install --no-launcher  # LaunchAgent only (auto-attach whenever CDP is open)
 ./install-launchagent.sh status                 # inspect status
 ./install-launchagent.sh uninstall              # remove LaunchAgent and launcher cleanly
 ```
 
-Once installed:
-- **Ad Astra alone**: launch `~/Applications/Antigravity Ad Astra.app` (can be pinned to the Dock);
-- **With Obsidian Prism**: keep launching `Antigravity Prism.app` and both themes attach automatically.
+With `install-launcher`, pin `~/Applications/Antigravity Ad Astra.app` to the Dock: launching it opens Ad Astra alone with no Terminal window and no dependency on Prism, and exits with Antigravity; launching `Antigravity Prism.app` is left completely untouched.
 
 ---
 
