@@ -290,12 +290,135 @@ class LoaderDryRunTests(unittest.TestCase):
     def test_install_launchagent_script_is_valid_bash_with_lf(self) -> None:
         script = LOADER_DIR / "install-launchagent.sh"
         raw = script.read_bytes()
-        self.assertNotIn(b"\r\n", raw, "install-launchagent.sh must use LF endings")
+        self.assertNotIn(b"\r", raw, "install-launchagent.sh must use LF endings")
         bash = shutil.which("bash")
         if not bash:
             self.skipTest("bash is not installed")
         result = subprocess.run([bash, "-n"], input=raw, capture_output=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def run_launcher_case(self, checks: str) -> None:
+        bash = shutil.which("bash")
+        if not bash:
+            self.skipTest("bash is not installed")
+        source = (LOADER_DIR / "install-launchagent.sh").read_text(encoding="utf-8")
+        for command in ("plutil", "osascript", "ps"):
+            source = source.replace(f"/usr/bin/{command}", command).replace(f"/bin/{command}", command)
+        (self.tmp / "install.sh").write_bytes(source.encode())
+        fixture = r"""
+set -eu
+export HOME="$PWD" PATH="$PWD/bin:$PATH" ANTIGRAVITY_APP="$PWD/Test.app"
+mkdir -p bin Library/LaunchAgents Test.app/Contents/{MacOS,Resources}
+echo '#!/bin/bash' > Test.app/Contents/MacOS/Antigravity
+touch Test.app/Contents/Resources/app.asar
+chmod +x Test.app/Contents/MacOS/Antigravity
+label=io.github.apollyonin.ad-astra-runtime-loader
+plist="Library/LaunchAgents/$label.plist"
+app="Applications/Antigravity Ad Astra.app"
+launch="$app/Contents/MacOS/launch"
+lock="Library/Caches/$label/launch.lock"
+echo original > "$plist"
+echo 'echo Darwin' > bin/uname
+echo 'exit "${LINT_RC:-0}"' > bin/plutil
+echo 'echo "$*" >> "$HOME/dialogs"' > bin/osascript
+cat > bin/launchctl <<'SH'
+echo "$1" >> "$HOME/calls"
+case "$1:${PROBE:-absent}" in
+  print:post) [ -f "$HOME/unloading" ] || exit 0 ;;
+  print:absent) exit 113 ;;
+  print:missing) echo "Could not find service" >&2; exit 1 ;;
+  bootout:*) touch "$HOME/unloading"; exit 0 ;;
+esac
+echo "I/O error" >&2
+exit 5
+SH
+cat > bin/ps <<'SH'
+case "$*" in
+  "-p "*) echo "$HOME/Applications/Antigravity Ad Astra.app/Contents/MacOS/launch" ;;
+  "-ax -o comm=") echo "$(cd -P "$ANTIGRAVITY_APP" && pwd -P)/Contents/MacOS/Antigravity" ;;
+esac
+SH
+cat > bin/node <<'SH'
+#!/bin/bash
+if [ "$1" = -p ]; then echo 22; exit 0; fi
+[ "$2" = --attach ] || exit 9
+echo attach >> "$HOME/spawns"
+sleep "${DELAY:-0}"
+exit "${RESULT:-0}"
+SH
+for mock in bin/{uname,plutil,osascript,launchctl,ps}; do
+  body=$(cat "$mock")
+  printf '#!/bin/bash\n%s\n' "$body" > "$mock"
+done
+chmod +x bin/*
+install_launcher() { bash install.sh install-launcher; }
+expect_failure() {
+  if install_launcher; then exit 1; fi
+  test "$(cat "$plist")" = original
+  test -z "$(find . -name '.ad-astra.*')"
+}
+"""
+        result = subprocess.run(
+            [bash, "-s"], input=(fixture + checks).encode(), cwd=self.tmp,
+            capture_output=True, timeout=40,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_launcher_creation_failure_preserves_agent(self) -> None:
+        self.run_launcher_case(r"""
+touch Applications
+expect_failure
+test ! -e calls
+rm Applications
+LINT_RC=1 expect_failure
+test ! -e calls
+test ! -e "$app"
+""")
+
+    def test_launcher_probe_errors_restore_previous_bundle(self) -> None:
+        self.run_launcher_case(r"""
+PROBE=missing install_launcher
+test ! -e "$plist"
+echo original > "$plist"
+echo previous > "$launch"
+PROBE=initial expect_failure
+test "$(cat calls)" = "$(printf 'print\nprint')"
+test "$(cat "$launch")" = previous
+PROBE=post expect_failure
+test -f unloading
+test "$(cat "$launch")" = previous
+""")
+
+    def test_launcher_concurrent_clicks_and_dead_owner(self) -> None:
+        self.run_launcher_case(r"""
+install_launcher
+export DELAY=2
+bash "$launch" &
+first=$!
+bash "$launch" &
+second=$!
+wait "$first"
+wait "$second"
+test "$(cat spawns)" = attach
+test ! -e "$lock"
+mkdir -p "$lock/launch.2147483646.dead"
+DELAY=0 bash "$launch"
+test "$(cat spawns)" = "$(printf 'attach\nattach')"
+test ! -e "$lock"
+""")
+
+    def test_launcher_immediate_and_delayed_attach_failure(self) -> None:
+        self.run_launcher_case(r"""
+install_launcher
+echo "overlay old is active in the Antigravity window." > Library/Logs/ad-astra-runtime-loader/stdout.log
+for delay in 0 2; do
+  if DELAY=$delay RESULT=3 bash "$launch"; then exit 1; fi
+  grep -q 'display dialog.*could not attach' dialogs
+  rm dialogs
+  test ! -e "$lock"
+done
+test "$(cat spawns)" = "$(printf 'attach\nattach')"
+""")
 
     def test_launcher_marker_and_path_escaping(self) -> None:
         bash = shutil.which("bash")

@@ -103,18 +103,32 @@ require_node_and_assets() {
   printf '%s\n' "$node_bin"
 }
 
-bootout_agent() {
-  local uid="$1"
-  if ! launchctl print "gui/$uid/$LABEL" >/dev/null 2>&1; then
+probe_agent() {
+  local output rc
+  if output="$(launchctl print "$1" 2>&1)"; then
+    agent_loaded=true
+    return 0
+  else
+    rc=$?
+  fi
+  if [ "$rc" -eq 113 ] || [[ "$output" == *"Could not find service"* ]]; then
+    agent_loaded=false
     return 0
   fi
+  printf 'launchctl print %s failed (%s): %s\n' "$1" "$rc" "$output" >&2
+  return 1
+}
+
+bootout_agent() {
+  local uid="$1" agent_loaded
+  probe_agent "gui/$uid/$LABEL" || return 1
+  [ "$agent_loaded" = true ] || return 0
   launchctl bootout "gui/$uid/$LABEL" >/dev/null 2>&1 || true
   # bootout returns asynchronously on macOS; wait briefly and fail closed if still loaded.
   local _i
   for _i in 1 2 3 4 5 6 7 8 9 10; do
-    if ! launchctl print "gui/$uid/$LABEL" >/dev/null 2>&1; then
-      return 0
-    fi
+    probe_agent "gui/$uid/$LABEL" || return 1
+    [ "$agent_loaded" = true ] || return 0
     sleep 0.2
   done
   printf 'Failed to unload existing LaunchAgent: %s\n' "$LABEL" >&2
@@ -163,10 +177,10 @@ create_launcher() {
     escaped_loader="$(sh_single_quote "$LOADER_SCRIPT")"
     escaped_log_dir="$(sh_single_quote "$LOG_DIR")"
     if [ -n "${AD_ASTRA_HOME:-}" ]; then
-      env_prefix="AD_ASTRA_HOME=$(sh_single_quote "$AD_ASTRA_HOME") "
+      env_prefix="export AD_ASTRA_HOME=$(sh_single_quote "$AD_ASTRA_HOME")"
     fi
     cat > "$LAUNCHER_APP/Contents/MacOS/launch" <<EOF
-#!/bin/sh
+#!/bin/bash
 set -eu
 
 PREFERRED_APP=$escaped_app
@@ -185,22 +199,65 @@ LOG_DIR=$escaped_log_dir
 mkdir -p "\$LOG_DIR"
 chmod 0700 "\$LOG_DIR"
 LOADER_SCRIPT=$escaped_loader
-if /bin/ps -ax -o comm=,args= | /usr/bin/awk -v s="\$LOADER_SCRIPT" 'index(\$1, "node") > 0 && index(\$0, s) > 0 { found=1 } END { exit !found }'; then
+NODE=$escaped_node
+$env_prefix
+EOF
+    cat >> "$LAUNCHER_APP/Contents/MacOS/launch" <<'EOF'
+# Serialize the process check and spawn. Only remove an observed owner's
+# unique directory; rmdir cannot take a replacement's non-empty lock.
+umask 077
+LOCK="$HOME/Library/Caches/io.github.apollyonin.ad-astra-runtime-loader/launch.lock"
+mkdir -p "${LOCK%/*}"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  [ -d "$LOCK" ] && [ ! -L "$LOCK" ] || exit 1
+  # Allow an in-flight mkdir to publish its PID before recovering an empty lock.
+  sleep 0.1
+  for owner in "$LOCK"/launch.*; do
+    [ -d "$owner" ] || continue
+    pid=${owner##*/launch.}
+    pid=${pid%%.*}
+    case "$pid" in ''|*[!0-9]*) exit 1 ;; esac
+    if kill -0 "$pid" 2>/dev/null; then
+      case "$(/bin/ps -p "$pid" -o args=)" in
+        *"/Contents/MacOS/launch"*|*"$LOADER_SCRIPT"*) exit 0 ;;
+      esac
+    fi
+    rmdir "$owner" 2>/dev/null || exit 0
+  done
+  rmdir "$LOCK" 2>/dev/null || exit 0
+  mkdir "$LOCK" 2>/dev/null || exit 0
+fi
+OWNER=$(mktemp -d "$LOCK/launch.$$.XXXXXXXX") || exit 1
+trap 'rmdir "$OWNER" 2>/dev/null && rmdir "$LOCK" 2>/dev/null || true' EXIT
+trap 'exit 1' HUP INT TERM
+# Another click may have reclaimed an empty lock before mktemp completed.
+set -- "$LOCK"/launch.*
+[ "$#" -eq 1 ] && [ "$1" = "$OWNER" ] || exit 0
+
+if /bin/ps -ax -o comm=,args= | /usr/bin/awk -v s="$LOADER_SCRIPT" 'index($1, "node") > 0 && index($0, s) > 0 { found=1 } END { exit !found }'; then
   /usr/bin/osascript -e 'display notification "Ad Astra is already running for this window." with title "Antigravity Ad Astra"' >/dev/null 2>&1 || true
   exit 0
 fi
-if /bin/ps -ax -o comm= | /usr/bin/grep -Fqx "\$TARGET_APP/Contents/MacOS/Antigravity"; then
-  ${env_prefix}nohup $escaped_node "\$LOADER_SCRIPT" --attach "\$TARGET_APP" >>"\$LOG_DIR/stdout.log" 2>>"\$LOG_DIR/stderr.log" </dev/null &
-  LOADER_PID=\$!
-  sleep 1
-  if ! kill -0 "\$LOADER_PID" 2>/dev/null; then
-    wait "\$LOADER_PID" || ATTACH_RC=\$?
-    if [ "\${ATTACH_RC:-0}" -ne 0 ]; then
-      /usr/bin/osascript -e 'display dialog "Antigravity is already running without a usable local DevTools port (or another Ad Astra instance is active). Quit Antigravity (Cmd+Q) and click Antigravity Ad Astra again." with title "Antigravity Ad Astra" buttons {"OK"} default button "OK"' >/dev/null 2>&1 || true
+if /bin/ps -ax -o comm= | /usr/bin/grep -Fqx "$TARGET_APP/Contents/MacOS/Antigravity"; then
+  # Ignore readiness messages from previous sessions.
+  touch "$LOG_DIR/stdout.log"
+  offset=$(( $(wc -c < "$LOG_DIR/stdout.log") + 1 ))
+  nohup "$NODE" "$LOADER_SCRIPT" --attach "$TARGET_APP" >>"$LOG_DIR/stdout.log" 2>>"$LOG_DIR/stderr.log" </dev/null &
+  LOADER_PID=$!
+  deadline=$((SECONDS + 5))
+  while kill -0 "$LOADER_PID" 2>/dev/null; do
+    if tail -c "+$offset" "$LOG_DIR/stdout.log" | /usr/bin/grep -Fq ' is active in the Antigravity window.'; then
+      exit 0
     fi
+    [ "$SECONDS" -lt "$deadline" ] || exit 0
+    sleep 0.2
+  done
+  if ! wait "$LOADER_PID"; then
+    /usr/bin/osascript -e 'display dialog "Ad Astra could not attach. Quit Antigravity (Cmd+Q) and click Antigravity Ad Astra again." with title "Antigravity Ad Astra" buttons {"OK"} default button "OK"' >/dev/null 2>&1 || true
+    exit 1
   fi
 else
-  ${env_prefix}nohup $escaped_node "\$LOADER_SCRIPT" "\$TARGET_APP" >>"\$LOG_DIR/stdout.log" 2>>"\$LOG_DIR/stderr.log" </dev/null &
+  nohup "$NODE" "$LOADER_SCRIPT" "$TARGET_APP" >>"$LOG_DIR/stdout.log" 2>>"$LOG_DIR/stderr.log" </dev/null &
 fi
 EOF
   else
@@ -396,10 +453,37 @@ cmd_install_launcher() {
   fi
   mkdir -p "$LOG_DIR"
   chmod 0700 "$LOG_DIR"
-  # Remove any always-on LaunchAgent only after confirming it actually unloaded.
+  mkdir -p "$HOME/Applications"
+  stage="$(mktemp -d "$HOME/Applications/.ad-astra.XXXXXXXX")"
+  trap 'rollback_launcher' EXIT
+  trap 'exit 1' HUP INT TERM
+  (
+    LAUNCHER_APP="$stage/new.app"
+    LAUNCHER_MARKER="$LAUNCHER_APP/Contents/Resources/.ad-astra-launcher"
+    create_launcher "$target_app" standalone "$node_bin" >/dev/null
+  )
+  check_launcher_path
+  if [ -d "$LAUNCHER_APP" ]; then
+    mv "$LAUNCHER_APP" "$stage/previous.app"
+  fi
+  touch "$stage/publishing"
+  mv "$stage/new.app" "$LAUNCHER_APP"
   bootout_agent "$uid"
   remove_plist_safely
-  create_launcher "$target_app" "standalone" "$node_bin"
+  trap - EXIT HUP INT TERM
+  rm -rf "$stage"
+  printf '[ok] launcher ready: %s\n' "$LAUNCHER_APP"
+}
+
+rollback_launcher() {
+  if [ -f "$stage/publishing" ] && [ ! -d "$stage/new.app" ] && owns_launcher; then
+    mv "$LAUNCHER_APP" "$stage/new.app" || return 1
+  fi
+  if [ -d "$stage/previous.app" ]; then
+    [ ! -e "$LAUNCHER_APP" ] || return 1
+    mv "$stage/previous.app" "$LAUNCHER_APP" || return 1
+  fi
+  rm -rf "$stage"
 }
 
 cmd_uninstall() {
