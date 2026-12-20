@@ -65,6 +65,8 @@ type Entry = {
   integrity?: { algorithm: string; hash: string; blockSize: number; blocks: string[] };
 };
 type Pending = {
+  // Preserve the pre-build snapshot across deferred swaps. Older jobs stay strict.
+  baselineMissing?: [string, string][];
   asarPath: string; version: string; expectedOriginalSha256: string; patchedSha256: string;
   baselinePath: string; baselineSha256: string; mainJsSha256: string;
 };
@@ -88,7 +90,8 @@ function integrity(blob: Buffer) {
   return { algorithm: 'SHA256', hash: hash(blob), blockSize, blocks };
 }
 
-function verifyAsar(raw: Buffer, resources: string) {
+function verifyAsar(raw: Buffer, resources: string, baselineMissing?: Map<string, string>) {
+  const missing = new Map<string, string>();
   const length = raw.readUInt32LE(12);
   const inner = Math.ceil((length + 4) / 4) * 4;
   const base = inner + 12;
@@ -104,7 +107,12 @@ function verifyAsar(raw: Buffer, resources: string) {
       const rel = prefix + name;
       if (entry.files) { walk(entry, rel + '/'); continue; }
       if (entry.unpacked) {
-        check(fs.existsSync(path.join(resources, 'app.asar.unpacked', rel)), 'Missing unpacked file ' + rel);
+        const stat = fs.statSync(path.join(resources, 'app.asar.unpacked', rel), { throwIfNoEntry: false });
+        if (!stat) {
+          const metadata = JSON.stringify(entry);
+          if (baselineMissing) check(baselineMissing.get(rel) === metadata, 'Missing unpacked file ' + rel);
+          else missing.set(rel, metadata);
+        } else check(stat.isFile(), 'Invalid unpacked file ' + rel);
         continue;
       }
       const start = base + Number(entry.offset);
@@ -130,7 +138,7 @@ function verifyAsar(raw: Buffer, resources: string) {
   check(end === raw.length, 'ASAR trailing bytes');
   const utils = entries.get(UTILS)?.blob.toString('utf8');
   check(utils && Buffer.from(utils).equals(entries.get(UTILS)!.blob), 'Missing or invalid dist/utils.js');
-  return { header, entries, utils };
+  return { header, entries, utils, missing };
 }
 
 function isCleanMount(source: ReturnType<typeof verifyAsar>) {
@@ -271,7 +279,7 @@ function prepare(job: Pending, bytes: Buffer): string {
     fs.writeFileSync(tmp, bytes, { flag: 'wx' });
     const candidate = fs.readFileSync(tmp);
     check(hash(candidate) === job.patchedSha256, 'Candidate digest changed');
-    const verified = verifyAsar(candidate, path.dirname(job.asarPath));
+    const verified = verifyAsar(candidate, path.dirname(job.asarPath), new Map(job.baselineMissing));
     check(verified.utils.includes(SNIPPET) && hash(verified.entries.get(MAIN)!.blob) === job.mainJsSha256,
       'Invalid candidate mount');
     check(fileHash(job.baselinePath) === job.baselineSha256, 'Baseline digest changed');
@@ -699,6 +707,7 @@ function inject(install: string, p: Paths, force = false): Status {
 
   const bytes = build(source, main);
   const job: Pending = {
+    baselineMissing: [...source.missing],
     asarPath, version, expectedOriginalSha256, patchedSha256: hash(bytes),
     baselinePath, baselineSha256, mainJsSha256: hash(main),
   };

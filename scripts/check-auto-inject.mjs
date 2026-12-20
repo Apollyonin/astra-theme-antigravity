@@ -36,6 +36,8 @@ async function until(test) {
 function fixture() {
   const blob = Buffer.from('function open() {\n    registerWindowWebContents(win, hubContents);\n}\n');
   const json = Buffer.from(JSON.stringify({ files: { dist: { files: {
+    // Stock Antigravity can omit an unpacked license from disk.
+    'LICENSE': { size: 42, unpacked: true },
     'utils.js': { size: blob.length, offset: '0' },
   } } } }));
   const inner = Math.ceil((json.length + 4) / 4) * 4;
@@ -64,6 +66,7 @@ try {
   const candidate = fs.readFileSync(asar);
   const state = JSON.parse(read(join(home, 'state.json')));
   const job = { asarPath: asar, version: state.version, expectedOriginalSha256: state.baseline_sha256,
+    baselineMissing: [['dist/LICENSE', JSON.stringify({ size: 42, unpacked: true })]],
     patchedSha256: state.patched_sha256, baselinePath: state.baseline_path,
     baselineSha256: state.baseline_sha256, mainJsSha256: state.main_js_sha256 };
   function restorePending() {

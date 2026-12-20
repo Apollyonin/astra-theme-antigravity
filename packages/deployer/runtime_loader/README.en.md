@@ -1,12 +1,12 @@
 # Ad Astra · macOS runtime loader (experimental)
 
-A no-repack way to try the theme: the loader starts the **unmodified** signed
+A no-repack way to try the theme: by default the loader starts the **unmodified** signed
 `Antigravity.app` you already have, using the local debugging bridge Antigravity
 ships with, then injects the packaged `overlay.js` / `overlay.css` into the window
 it started itself.
 
 - Never writes into the `.app`, never edits `app.asar`, never re-signs anything.
-- Installs no service, sets no login item, changes no system setting.
+- Only the optional installer registers a per-user LaunchAgent at login.
 - Stop the loader (or Cmd+Q Antigravity) and the theme unloads; the stock UI is back.
 
 > **Status**: experimental. Injection, re-injection after reload, live config and
@@ -68,14 +68,31 @@ Prefer a shell?
 node astra-runtime-loader.mjs
 node astra-runtime-loader.mjs --verbose     # handshake details
 node astra-runtime-loader.mjs --dry-run     # inspect config and assets only
+node astra-runtime-loader.mjs --attach      # attach to an already-running Antigravity with CDP
+node astra-runtime-loader.mjs --watch       # stay idle and auto-attach whenever CDP is available
 ```
+
+### Optional: LaunchAgent + dockable launcher (no Terminal window)
+
+If you don't want to re-run the script every time Antigravity restarts, install the optional `LaunchAgent` and launcher app (neither `/Applications/Antigravity.app` nor any third-party launcher is modified):
+
+```bash
+./install-launchagent.sh install                # LaunchAgent + ~/Applications/Antigravity Ad Astra.app
+./install-launchagent.sh install --no-launcher  # LaunchAgent only (e.g. when launching via Antigravity Prism.app)
+./install-launchagent.sh status                 # inspect status
+./install-launchagent.sh uninstall              # remove LaunchAgent and launcher cleanly
+```
+
+Once installed:
+- **Ad Astra alone**: launch `~/Applications/Antigravity Ad Astra.app` (can be pinned to the Dock);
+- **With Obsidian Prism**: keep launching `Antigravity Prism.app` and both themes attach automatically.
 
 ---
 
 ## 3. What happens while it runs
 
 - Antigravity is launched with `--remote-debugging-port=0`, so the port is random.
-- The loader attaches only to **the process it just started**: it first parses the
+- In default mode the loader attaches only to **the process it just started**: it first parses the
   child's stderr for `DevTools listening on ws://127.0.0.1:<port>/devtools/browser/<uuid>`,
   falls back to `~/Library/Application Support/Antigravity/DevToolsActivePort`, and
   accepts that file only when it is a regular non-symlink file owned by you, mode
@@ -129,7 +146,7 @@ session did not install is never touched.
 
 ## 5. What it deliberately does not do
 
-- No scanning for, or attaching to, an already-running browser or Antigravity.
+- Only `--attach` and `--watch` use an existing instance. They match the executable path via `ps`, check port file ownership and permissions without a launch timestamp, and require a single matching loopback listener PID via `lsof`.
 - No debug port exposed beyond `127.0.0.1`, and never a fixed port.
 - No reading or uploading of tokens, cookies or conversation content.
 - No remote downloads: only the two files in `assets/`.

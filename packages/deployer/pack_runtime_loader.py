@@ -33,6 +33,7 @@ def build_manifest(bundle_dir: str) -> list[tuple[Path, str, bool]]:
         (LOADER_DIR / "astra-runtime-loader.mjs", f"{bundle_dir}/astra-runtime-loader.mjs", False),
         (LOADER_DIR / "astra-runtime-core.mjs", f"{bundle_dir}/astra-runtime-core.mjs", False),
         (LOADER_DIR / "Ad Astra Runtime.command", f"{bundle_dir}/Ad Astra Runtime.command", True),
+        (LOADER_DIR / "install-launchagent.sh", f"{bundle_dir}/install-launchagent.sh", True),
         (LOADER_DIR / "theme.json", f"{bundle_dir}/theme.json", False),
         (LOADER_DIR / "README.md", f"{bundle_dir}/README.md", False),
         (LOADER_DIR / "README.en.md", f"{bundle_dir}/README.en.md", False),

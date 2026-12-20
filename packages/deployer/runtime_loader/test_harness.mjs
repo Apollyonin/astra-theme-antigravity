@@ -90,16 +90,16 @@ function runUnit() {
 
   // DevToolsActivePort reader
   throwsCode('port file missing', () => readDevToolsActivePort(path.join(tmpRoot, 'nope'), { uid: null }), 'port-file-missing');
-  const good = writeTmp('DevToolsActivePort', '51000\n/devtools/browser/abcdefgh-1234\n');
+  const good = writeTmp('DevToolsActivePort', '51000\n/devtools/browser/abcdefgh-1234\n', 0o600);
   const record = readDevToolsActivePort(good, { uid: null, sinceMs: 0 });
   equal('port file port', record.port, 51000);
   equal('port file wsUrl', record.wsUrl, 'ws://127.0.0.1:51000/devtools/browser/abcdefgh-1234');
   equal('port file source', record.source, 'active-port-file');
   throwsCode('port file stale', () => readDevToolsActivePort(good, { uid: null, sinceMs: Date.now() + 60_000 }), 'port-file-stale');
-  throwsCode('port file single line', () => readDevToolsActivePort(writeTmp('one-line', '51000\n'), { uid: null }), 'port-file-format');
-  throwsCode('port file bad port', () => readDevToolsActivePort(writeTmp('bad-port', '51000x\n/devtools/browser/abcdefgh\n'), { uid: null }), 'port-file-format');
-  throwsCode('port file bad path', () => readDevToolsActivePort(writeTmp('bad-path', '51000\n/http://evil/\n'), { uid: null }), 'port-file-format');
-  throwsCode('port file oversized', () => readDevToolsActivePort(writeTmp('huge', 'x'.repeat(2000)), { uid: null }), 'port-file-size');
+  throwsCode('port file single line', () => readDevToolsActivePort(writeTmp('one-line', '51000\n', 0o600), { uid: null }), 'port-file-format');
+  throwsCode('port file bad port', () => readDevToolsActivePort(writeTmp('bad-port', '51000x\n/devtools/browser/abcdefgh\n', 0o600), { uid: null }), 'port-file-format');
+  throwsCode('port file bad path', () => readDevToolsActivePort(writeTmp('bad-path', '51000\n/http://evil/\n', 0o600), { uid: null }), 'port-file-format');
+  throwsCode('port file oversized', () => readDevToolsActivePort(writeTmp('huge', 'x'.repeat(2000), 0o600), { uid: null }), 'port-file-size');
   if (process.platform !== 'win32') {
     const loose = writeTmp('loose-port', '51000\n/devtools/browser/abcdefgh\n', 0o644);
     throwsCode('port file world readable', () => readDevToolsActivePort(loose, { uid: null }), 'port-file-permissions');

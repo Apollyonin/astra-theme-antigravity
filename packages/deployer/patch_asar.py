@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AD ASTRA v1.3.2.1 // Lossless Antigravity ASAR Deployer
+AD ASTRA v1.3.2.2 // Lossless Antigravity ASAR Deployer
 --------------------------------------------------
 Manages official ASAR baseline archival, integrity verification, atomic overlay
 injection, upgrade detection, and lossless --restore.
@@ -357,7 +357,8 @@ def serialize_pickle_header(json_bytes: bytes) -> bytes:
     return bytes(buf)
 
 
-def verify_asar(path: Path, res_dir: Path | None = None) -> list[str]:
+def verify_asar(path: Path, res_dir: Path | None = None,
+                baseline_missing: dict | None = None) -> list[str]:
     raw, header, base = read_asar(path)
     entries = iter_entries(header)
     problems = []
@@ -398,11 +399,18 @@ def verify_asar(path: Path, res_dir: Path | None = None) -> list[str]:
         problems.append(f"trailing mismatch: {base + cursor} vs {len(raw)}")
 
     if res_dir is not None:
+        unchanged_missing = []
         for rel, entry in entries:
             if entry.get("unpacked"):
                 disk = res_dir / "app.asar.unpacked" / rel.replace("/", os.sep)
-                if not disk.exists():
+                if not disk.is_file():
+                    if baseline_missing and baseline_missing.get(rel) == entry:
+                        unchanged_missing.append(rel)
+                        continue
                     problems.append(f"{rel}: unpacked file missing on disk")
+        if unchanged_missing:
+            print(f"[WARN] {len(unchanged_missing)} unpacked files already missing with unchanged metadata "
+                  f"(first: {unchanged_missing[0]})")
     return problems
 
 
@@ -486,13 +494,17 @@ def remove_header_entry(header: dict, rel: str) -> None:
     (node.get("files") or {}).pop(parts[-1], None)
 
 
-def build_candidate_asar(source_asar: Path, out_asar: Path, strip_legacy: bool = True) -> None:
+def build_candidate_asar(source_asar: Path, out_asar: Path, strip_legacy: bool = True,
+                         *, res_dir: Path | None = None) -> dict:
+    baseline_missing = {}
     raw, header, base = read_asar(source_asar)
     entries = iter_entries(header)
     blobs = {}
     order = []
     for rel, entry in entries:
         if entry.get("unpacked"):
+            if res_dir is not None and not (res_dir / "app.asar.unpacked" / rel).exists():
+                baseline_missing[rel] = entry.copy()
             continue
         if strip_legacy and rel in (V1_MAIN_ENTRY, V2_MAIN_ENTRY):
             remove_header_entry(header, rel)
@@ -548,6 +560,7 @@ def build_candidate_asar(source_asar: Path, out_asar: Path, strip_legacy: bool =
         fh.write(pickle_header)
         for rel in order:
             fh.write(blobs[rel])
+    return baseline_missing
 
 
 def verify_candidate_js(asar_path: Path) -> None:
@@ -669,7 +682,8 @@ class AstraDeployer:
 
     def resolve_clean_baseline(self, version: str, cur_sha: str, cur_info: dict) -> tuple[Path, str]:
         if is_clean_official_asar(cur_info):
-            probs = verify_asar(self.asar_path, self.res_dir)
+            # Check packed integrity here. Compare unpacked files against the selected source at build time.
+            probs = verify_asar(self.asar_path)
             if probs:
                 raise SystemExit(f"current app.asar failed integrity check: {probs[0]}")
             baseline = self.baseline_path_for(version, cur_sha)
@@ -784,8 +798,8 @@ class AstraDeployer:
 
         with tempfile.TemporaryDirectory(prefix="astra_v3_dry_") as tmpdir:
             tmp_asar = Path(tmpdir) / "app.asar.candidate"
-            build_candidate_asar(source_asar, tmp_asar, strip_legacy=strip_legacy)
-            probs = verify_asar(tmp_asar, self.res_dir)
+            missing = build_candidate_asar(source_asar, tmp_asar, strip_legacy=strip_legacy, res_dir=self.res_dir)
+            probs = verify_asar(tmp_asar, self.res_dir, missing)
             if probs:
                 raise SystemExit(f"dry-run ASAR verification failed: {probs[0]}")
             verify_candidate_js(tmp_asar)
@@ -824,14 +838,14 @@ class AstraDeployer:
                 and (info["has_external_loader"] or state.get("main_js_sha256") == sha256_file(MAIN_JS_SRC))
                 and (not strip_legacy or (not info["has_v1_attach"] and not info["has_v1_main"]))
             ):
-                print(f"[ensure] Ad Astra v1.3.2.1 already current (version={version})")
+                print(f"[ensure] Ad Astra v1.3.2.2 already current (version={version})")
                 return 0
 
             baseline, baseline_sha = self.resolve_clean_baseline(version, cur_sha, info)
             tmp_out = self.res_dir / f".app.asar.astra-v3.{os.getpid()}"
             try:
-                build_candidate_asar(baseline, tmp_out, strip_legacy=strip_legacy)
-                probs = verify_asar(tmp_out, self.res_dir)
+                missing = build_candidate_asar(baseline, tmp_out, strip_legacy=strip_legacy, res_dir=self.res_dir)
+                probs = verify_asar(tmp_out, self.res_dir, missing)
                 if probs:
                     raise SystemExit(f"candidate verification failed: {probs[0]}")
                 verify_candidate_js(tmp_out)
@@ -862,7 +876,7 @@ class AstraDeployer:
                     "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 },
             )
-            print(f"[OK] Ad Astra v1.3.2.1 deployed to {self.asar_path} (version={version})")
+            print(f"[OK] Ad Astra v1.3.2.2 deployed to {self.asar_path} (version={version})")
             return self.check()
         finally:
             self.release_lock()
@@ -894,7 +908,7 @@ class AstraDeployer:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Ad Astra v1.3.2.1 Lossless Antigravity ASAR Deployer")
+    ap = argparse.ArgumentParser(description="Ad Astra v1.3.2.2 Lossless Antigravity ASAR Deployer")
     ap.add_argument("--install-dir", help="Explicit Antigravity install directory")
     ap.add_argument("--home-dir", help="Explicit Ad Astra runtime home directory (for testing)")
     ap.add_argument("--keep-legacy", action="store_true", help="Keep legacy v1/v2 attach hooks if present")
@@ -902,7 +916,7 @@ def main() -> int:
     group.add_argument("--check", action="store_true", help="Inspect current app.asar and Ad Astra state")
     group.add_argument("--sync-assets", action="store_true", help="Sync built overlay assets & deploy.json")
     group.add_argument("--dry-run", action="store_true", help="Build and verify candidate app.asar in temp")
-    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.3.2.1 into app.asar")
+    group.add_argument("--apply", action="store_true", help="Inject Ad Astra v1.3.2.2 into app.asar")
     group.add_argument("--ensure", action="store_true", help="Inject only if missing or updated")
     group.add_argument("--restore", action="store_true", help="Restore official baseline app.asar")
     args = ap.parse_args()

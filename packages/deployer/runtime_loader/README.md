@@ -1,11 +1,11 @@
 # Ad Astra · macOS 运行时加载器（实验）
 
-这是一个**不改包**的试用入口：它用 Antigravity 官方自带的本地调试桥启动你已安装的、
+这是一个**不改包**的试用入口：默认用 Antigravity 官方自带的本地调试桥启动你已安装的、
 签名完好的 `Antigravity.app`，然后只把打包好的 `overlay.js` / `overlay.css` 注入到
 自己启动的那个窗口里。
 
 - 不写入 `.app`，不修改 `app.asar`，不重新签名。
-- 不安装后台服务，不设置开机启动，不改动任何系统配置。
+- 仅可选安装脚本会注册用户登录时启动的 LaunchAgent。
 - 退出加载器（或 Cmd+Q 退出 Antigravity）后，主题立即卸载，界面回到原版。
 
 > **状态**：实验路径。合并后的 `overlay.js` / `overlay.css` 与真实 Chromium 页面上的
@@ -58,14 +58,31 @@ node -v   # 需要 v22.x 或更高
 node astra-runtime-loader.mjs
 node astra-runtime-loader.mjs --verbose     # 打印握手细节
 node astra-runtime-loader.mjs --dry-run     # 只检查配置与资源，不启动
+node astra-runtime-loader.mjs --attach      # 挂载到已带调试端口运行的 Antigravity
+node astra-runtime-loader.mjs --watch       # 后台待命，检测到调试端口后自动挂载
 ```
+
+### 可选：后台自动挂载 + 启动图标（免终端窗口）
+
+如果不想每次重启 Antigravity 都重新跑脚本，可以安装可选的 `LaunchAgent` 和启动图标（不改原版 `Antigravity.app`，也不改任何第三方启动器）：
+
+```bash
+./install-launchagent.sh install                # 装好后台待命 + ~/Applications/Antigravity Ad Astra.app
+./install-launchagent.sh install --no-launcher  # 只装后台待命（适合搭配 Antigravity Prism.app 使用）
+./install-launchagent.sh status                 # 查看当前状态
+./install-launchagent.sh uninstall              # 彻底卸载后台待命和启动图标
+```
+
+装好之后：
+- **只用 Ad Astra**：把 `~/Applications/Antigravity Ad Astra.app` 拖进程序坞点击启动即可；
+- **和 Obsidian Prism 共存**：继续点 `Antigravity Prism.app` 启动，两个主题会自动一起挂上。
 
 ---
 
 ## 3. 运行时的行为
 
 - 加载器以 `--remote-debugging-port=0` 启动 Antigravity，端口由系统随机分配。
-- 它只连接**自己刚启动的这个进程**：优先解析子进程 stderr 的
+- 默认模式只连接**自己刚启动的这个进程**：优先解析子进程 stderr 的
   `DevTools listening on ws://127.0.0.1:<端口>/devtools/browser/<uuid>`，回退读取
   `~/Library/Application Support/Antigravity/DevToolsActivePort`，并要求该文件是
   本人所有、权限 `0600`、非符号链接、且在本次启动之后写入；最后用 `lsof` 证明所有
@@ -104,7 +121,7 @@ Antigravity 里按 `Cmd+Q` 完全退出。
 
 ## 5. 它明确不做的事
 
-- 不扫描、不连接任何已在运行的浏览器/Antigravity 实例（检测到已运行就直接退出）。
+- 仅 `--attach` 和 `--watch` 连接已运行的实例。它们通过 `ps` 匹配完整可执行文件路径，检查端口文件属主和权限，不要求启动时间戳，并通过 `lsof` 确认只有一个匹配的 PID 在回环地址监听。
 - 不打开对外网监听的调试端口，只使用 `127.0.0.1` 随机端口。
 - 不读取、不上传任何登录令牌、Cookie 或对话内容。
 - 不下载远程代码，只加载本文件夹 `assets/` 里的两个文件。

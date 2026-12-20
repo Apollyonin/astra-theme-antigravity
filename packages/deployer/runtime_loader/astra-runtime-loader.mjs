@@ -2,12 +2,15 @@
 // Ad Astra // Runtime Loader (macOS, experimental)
 //
 // Launches the signed Antigravity.app unmodified with the official local
-// DevTools bridge (`--remote-debugging-port=0`), attaches to the Antigravity
-// Hub page that this very child process created, and injects the packaged
-// overlay assets. Nothing is written into the .app, no daemon is installed and
-// the stock UI comes back as soon as the loader exits.
+// DevTools bridge (`--remote-debugging-port=0`), or with `--attach` connects
+// to an already-running Antigravity instance opened with that flag (for
+// example via a separate launcher), attaches to the verified Hub page, and
+// injects the packaged overlay assets. With `--watch`, stays idle in the
+// background and automatically attaches whenever Antigravity starts with
+// that flag. Nothing is written into the .app and the stock UI comes back
+// as soon as the loader exits.
 //
-// Exit codes: 0 ok, 2 usage/app problem, 3 Antigravity already running,
+// Exit codes: 0 ok, 2 usage/app problem, 3 Antigravity already running (launch mode),
 // 4 DevTools handshake failed, 5 no trusted Hub page, 6 injection failed,
 // 130 interrupted.
 
@@ -29,6 +32,8 @@ const args = process.argv.slice(2);
 const flags = new Set(args.filter((arg) => arg.startsWith('--')));
 const verbose = flags.has('--verbose') || flags.has('-v');
 const dryRun = flags.has('--dry-run');
+const watchMode = flags.has('--watch');
+const attachMode = watchMode || flags.has('--attach');
 
 function log(level, message) {
   if (level === 'debug' && !verbose) return;
@@ -179,22 +184,32 @@ function run(command, commandArgs, options = {}) {
   return { status: result.status, stdout: (result.stdout || '').trim(), stderr: (result.stderr || '').trim() };
 }
 
-/** Refuse to start when an Antigravity instance of this app is already running. */
+/** Return exact-match PIDs for this Antigravity executable. */
 function findRunningInstances(app) {
   if (process.platform !== 'darwin') return [];
-  const result = run('pgrep', ['-f', `${app.appPath}/Contents/MacOS/Antigravity`]);
+  const result = run('/bin/ps', ['-ax', '-o', 'pid=,comm=']);
   if (result.status !== 0) return [];
-  return result.stdout.split(/\s+/).filter(Boolean).map(Number).filter((pid) => pid > 0 && pid !== process.pid);
+  const pids = [];
+  for (const line of result.stdout.split(/\r?\n/)) {
+    const match = /^\s*(\d+)\s+(.*)$/.exec(line);
+    if (!match) continue;
+    const pid = Number(match[1]);
+    if (pid > 0 && pid !== process.pid && match[2].trim() === app.executable) {
+      pids.push(pid);
+    }
+  }
+  return pids;
 }
 
 /**
- * Prove the loopback port belongs to the child process we just started, and that
+ * Prove the loopback port belongs to the expected Antigravity PID(s), and that
  * nothing else listens on it. Only `127.0.0.1`/`::1` sockets are accepted: a
  * debug port reachable from another host is never used.
  */
-function verifyListenerPid(port, expectedPid) {
-  const result = run('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-Fpn']);
-  if (result.status !== 0 && !result.stdout) {
+function verifyListenerPid(port, expectedPids) {
+  const allowed = new Set(Array.isArray(expectedPids) ? expectedPids : [expectedPids]);
+  const result = run('/usr/sbin/lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-Fpn']);
+  if (result.status !== 0) {
     return { ok: false, reason: 'lsof-unavailable' };
   }
   const records = [];
@@ -219,7 +234,7 @@ function verifyListenerPid(port, expectedPid) {
   }
   const pids = [...new Set(records.map((record) => record.pid))];
   if (pids.length !== 1) return { ok: false, reason: 'multiple-listeners' };
-  if (pids[0] !== expectedPid) return { ok: false, reason: 'pid-mismatch' };
+  if (!allowed.has(pids[0])) return { ok: false, reason: 'pid-mismatch' };
   return { ok: true };
 }
 
@@ -287,6 +302,23 @@ async function handshake(child, app, startedAt, deadlineMs = 25_000) {
   return { ...record };
 }
 
+function attachHandshake(app, runningPids) {
+  const portFile = path.join(userDataDir(app), 'DevToolsActivePort');
+  let record;
+  try {
+    record = readDevToolsActivePort(portFile);
+  } catch (err) {
+    throw new LoaderError(err?.code ?? 'handshake-failed', 'Could not read DevToolsActivePort');
+  }
+  const ownership = verifyListenerPid(record.port, runningPids);
+  if (!ownership.ok) {
+    throw new LoaderError('port-owner-unverified', 'Could not prove the DevTools port belongs to the running Antigravity process', {
+      reason: ownership.reason,
+    });
+  }
+  return { ...record };
+}
+
 // ---------------------------------------------------------------------------
 // Trust wait
 // ---------------------------------------------------------------------------
@@ -318,6 +350,203 @@ async function waitForHub(connection, { timeoutMs = 60_000, log: logFn }) {
 // Main
 // ---------------------------------------------------------------------------
 
+const WATCH_POLL_MS = 2500;
+const WATCH_RETRY_MS = 5000;
+
+async function runWatchLoop({ app, version, overlayJs, overlayCss, initialConfig }) {
+  let shuttingDown = false;
+  let activeSession = null;
+  let activeConnection = null;
+  let lastState = '';
+  let configWatcher = null;
+  let wakeResolve = null;
+
+  const setState = (state, message, level = 'info') => {
+    if (lastState === state) return;
+    lastState = state;
+    if (message) log(level, message);
+  };
+
+  const pause = (ms) => new Promise((resolve) => {
+    if (shuttingDown) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(() => {
+      wakeResolve = null;
+      resolve();
+    }, ms);
+    wakeResolve = () => {
+      clearTimeout(timer);
+      wakeResolve = null;
+      resolve();
+    };
+  });
+
+  const shutdown = async (reason, code) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    if (configWatcher) {
+      clearInterval(configWatcher);
+      configWatcher = null;
+    }
+    if (wakeResolve) wakeResolve();
+    if (reason === 'interrupt') {
+      log('info', 'Ctrl+C: stopping watch mode and removing the theme from the current window.');
+    } else {
+      log('info', `stopping watch mode (${reason}).`);
+    }
+    if (activeSession) {
+      try {
+        const result = await activeSession.dispose();
+        if (result?.leftover && (result.leftover.api || result.leftover.style || result.leftover.engine)) {
+          log('warn', 'dispose left remnants in the page');
+        }
+      } catch { /* connection may already be gone */ }
+      activeSession = null;
+    }
+    if (activeConnection) {
+      activeConnection.close();
+      activeConnection = null;
+    }
+    process.exit(code);
+  };
+
+  process.on('SIGINT', () => { void shutdown('interrupt', EXIT.interrupted); });
+  process.on('SIGTERM', () => { void shutdown('terminated', EXIT.ok); });
+  process.on('SIGHUP', () => { void shutdown('hangup', EXIT.ok); });
+
+  log('info', `Ad Astra runtime loader ${version} (watch mode)`);
+  log('info', `waiting for ${app.flavour} with a local DevTools bridge (no files are modified)`);
+
+  let currentConfig = initialConfig;
+  while (!shuttingDown) {
+    const running = findRunningInstances(app);
+    if (running.length === 0) {
+      setState('idle', 'Antigravity is not running; standing by.', 'debug');
+      await pause(WATCH_POLL_MS);
+      continue;
+    }
+
+    let endpoint;
+    try {
+      endpoint = attachHandshake(app, running);
+    } catch (err) {
+      const msg = HANDSHAKE_MESSAGES[err?.code] ?? 'no usable local DevTools bridge yet';
+      setState(`waiting-cdp:${err?.code ?? 'error'}`, `Antigravity is running without a usable DevTools bridge (${msg}); waiting.`);
+      await pause(WATCH_RETRY_MS);
+      continue;
+    }
+
+    let connection;
+    try {
+      connection = await CdpConnection.connect(endpoint.wsUrl, { timeoutMs: 15_000 });
+      const browser = await verifyBrowser(connection);
+      log('debug', `browser: ${browser.product}`);
+    } catch (err) {
+      if (connection) connection.close();
+      setState(`ws:${err?.code ?? 'error'}`, HANDSHAKE_MESSAGES[err?.code] ?? 'The local DevTools bridge did not become usable; retrying.');
+      await pause(WATCH_RETRY_MS);
+      continue;
+    }
+
+    let hub;
+    try {
+      hub = await waitForHub(connection, { timeoutMs: 20_000, log });
+    } catch {
+      connection.close();
+      setState('waiting-hub', 'Waiting for an Antigravity Hub page that passes the trust checks.');
+      await pause(WATCH_RETRY_MS);
+      continue;
+    }
+
+    // Reload config right before attaching so edits made while Antigravity was
+    // closed take effect immediately on the next launch.
+    currentConfig = loadConfig().config;
+    const session = new RuntimeSession({
+      connection,
+      sessionId: hub.sessionId,
+      targetId: hub.targetInfo.targetId,
+      overlayJs,
+      css: overlayCss,
+      config: currentConfig,
+      deployMeta: { version, source: 'runtime-loader', overlayDistDir: 'runtime_loader/assets' },
+      log,
+    });
+
+    // A termination signal can arrive while start() verifies an injected overlay.
+    activeSession = session;
+    activeConnection = connection;
+    let installed;
+    try {
+      installed = await session.start(hub.origin);
+    } catch (err) {
+      if (shuttingDown) return;
+      activeSession = activeConnection = null;
+      await session.dispose();
+      log('warn', `Injection failed (${err?.code ?? 'error'}); will retry.`);
+      connection.close();
+      await pause(WATCH_RETRY_MS);
+      continue;
+    }
+    if (shuttingDown) return;
+    if (!installed?.ok) {
+      activeSession = activeConnection = null;
+      if (installed?.reason === 'external-engine' || installed?.reason === 'owned-by-another-loader') {
+        setState(`external:${installed.reason}`, `Another Ad Astra instance is already active (${installed.reason}); standing by.`);
+        connection.close();
+        await pause(WATCH_RETRY_MS);
+        continue;
+      }
+      setState(`inject-fail:${installed?.reason ?? 'unknown'}`, `The overlay did not load (${installed?.reason ?? 'unknown'}); will retry.`, 'warn');
+      try { await session.dispose(); } catch { /* ignore */ }
+      connection.close();
+      await pause(WATCH_RETRY_MS);
+      continue;
+    }
+
+    const activeVersion = installed.state?.version ?? version;
+    lastState = 'attached';
+    log('info', `overlay ${activeVersion} is active in the Antigravity window.`);
+
+    let stamp = configStamp();
+    configWatcher = setInterval(async () => {
+      if (shuttingDown || !activeSession) return;
+      const next = configStamp();
+      if (next === stamp) return;
+      stamp = next;
+      const { config: updated, report: updatedReport } = loadConfig();
+      try {
+        const applied = await activeSession.applyConfig(updated);
+        const changed = updatedReport.filter((item) => item.status === 'ok').map((item) => item.label).join(', ');
+        log('info', `config reloaded (${changed || 'none'}; ${applied.ok ? 'applied' : `not applied: ${applied.reason}`})`);
+      } catch (err) {
+        log('warn', `Config reload failed (${err?.code ?? 'error'}).`);
+      }
+    }, 1500);
+
+    await new Promise((resolve) => {
+      if (connection.closed || shuttingDown) {
+        resolve();
+        return;
+      }
+      connection.onClose(resolve);
+    });
+
+    if (configWatcher) {
+      clearInterval(configWatcher);
+      configWatcher = null;
+    }
+    activeSession = null;
+    activeConnection = null;
+    connection.close();
+    if (!shuttingDown) {
+      setState('detached', 'Antigravity closed; returning to standby.');
+      await pause(WATCH_POLL_MS);
+    }
+  }
+}
+
 async function main() {
   const { version, source: versionSource } = resolveVersion();
 
@@ -329,6 +558,7 @@ async function main() {
   if (dryRun) {
     console.log('Ad Astra runtime loader (dry run)');
     console.log(`  platform       : ${process.platform}${process.platform === 'darwin' ? '' : ' (launch not supported here)'}`);
+    console.log(`  mode           : ${watchMode ? 'watch' : attachMode ? 'attach' : 'launch'}`);
     console.log(`  loader version : ${version} (from ${versionSource})`);
     console.log(`  app            : ${app ? app.appPath : 'not found'}`);
     if (app) console.log(`  userData       : ${userDataDir(app)}`);
@@ -348,39 +578,63 @@ async function main() {
     fail(EXIT.usage, 'Antigravity.app was not found.', 'Install it in /Applications, or pass the path to a .app, or set ANTIGRAVITY_APP.');
   }
 
+  if (watchMode) {
+    await runWatchLoop({ app, version, overlayJs, overlayCss, initialConfig: config });
+    return EXIT.ok;
+  }
+
   const running = findRunningInstances(app);
-  if (running.length > 0) {
-    fail(EXIT.running,
-      'Antigravity is already running, so the loader cannot use a fresh DevTools port.',
-      'Quit Antigravity completely (Cmd+Q), then run this loader again. Nothing was changed.');
-  }
-
-  const startedAt = Date.now();
-  log('info', `Ad Astra runtime loader ${version}`);
-  log('info', `starting ${app.flavour} with a local DevTools bridge (no files are modified)`);
-
-  const child = spawn(app.executable, ['--remote-debugging-port=0'], {
-    stdio: ['ignore', 'pipe', 'pipe'],
-    // Own process group: Ctrl+C in this terminal must unload the theme without
-    // killing Antigravity (only Cmd+Q inside the app closes the debug port).
-    detached: true,
-    env: { ...process.env },
-  });
-  // Capture stderr for the handshake banner only: never echo it, because it can
-  // carry the DevTools endpoint, tokens and user paths.
-  child.stdout.on('data', () => {});
-  child.stderr.on('data', () => {});
-  const childExit = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
-
   let endpoint;
-  try {
-    endpoint = await handshake(child, app, startedAt);
-  } catch (err) {
-    log('error', HANDSHAKE_MESSAGES[err?.code] ?? 'The local DevTools bridge did not become usable.');
-    log('error', 'Nothing was injected. Quit Antigravity and try again.');
-    process.exit(EXIT.handshake);
+  let exitPromise;
+  if (attachMode) {
+    if (running.length === 0) {
+      fail(EXIT.usage,
+        'Antigravity is not running.',
+        'Launch Antigravity with --remote-debugging-port=0 (for example via Antigravity Prism.app), or run this loader without --attach.');
+    }
+    log('info', `Ad Astra runtime loader ${version} (attach mode)`);
+    log('info', `verifying local DevTools bridge for running ${app.flavour} (no files are modified)`);
+    try {
+      endpoint = attachHandshake(app, running);
+    } catch (err) {
+      log('error', HANDSHAKE_MESSAGES[err?.code] ?? 'The local DevTools bridge did not become usable.');
+      log('error', 'Nothing was injected. Make sure Antigravity was launched with --remote-debugging-port=0.');
+      process.exit(EXIT.handshake);
+    }
+    log('debug', 'local DevTools endpoint ready; the only listener is the running Antigravity process on loopback');
+  } else {
+    if (running.length > 0) {
+      fail(EXIT.running,
+        'Antigravity is already running, so the loader cannot use a fresh DevTools port.',
+        'Quit Antigravity completely (Cmd+Q) and run this loader again, or pass --attach if it was launched with --remote-debugging-port=0.');
+    }
+
+    const startedAt = Date.now();
+    log('info', `Ad Astra runtime loader ${version}`);
+    log('info', `starting ${app.flavour} with a local DevTools bridge (no files are modified)`);
+
+    const child = spawn(app.executable, ['--remote-debugging-port=0'], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      // Own process group: Ctrl+C in this terminal must unload the theme without
+      // killing Antigravity (only Cmd+Q inside the app closes the debug port).
+      detached: true,
+      env: { ...process.env },
+    });
+    // Capture stderr for the handshake banner only: never echo it, because it can
+    // carry the DevTools endpoint, tokens and user paths.
+    child.stdout.on('data', () => {});
+    child.stderr.on('data', () => {});
+    exitPromise = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
+
+    try {
+      endpoint = await handshake(child, app, startedAt);
+    } catch (err) {
+      log('error', HANDSHAKE_MESSAGES[err?.code] ?? 'The local DevTools bridge did not become usable.');
+      log('error', 'Nothing was injected. Quit Antigravity and try again.');
+      process.exit(EXIT.handshake);
+    }
+    log('debug', 'local DevTools endpoint ready; the only listener is our own child process on loopback');
   }
-  log('debug', 'local DevTools endpoint ready; the only listener is our own child process on loopback');
 
   let connection;
   let browser;
@@ -444,9 +698,13 @@ async function main() {
     if (next === stamp) return;
     stamp = next;
     const { config: updated, report: updatedReport } = loadConfig();
-    const applied = await session.applyConfig(updated);
-    const changed = updatedReport.filter((item) => item.status === 'ok').map((item) => item.label).join(', ');
-    log('info', `config reloaded (${changed || 'none'}; ${applied.ok ? 'applied' : `not applied: ${applied.reason}`})`);
+    try {
+      const applied = await session.applyConfig(updated);
+      const changed = updatedReport.filter((item) => item.status === 'ok').map((item) => item.label).join(', ');
+      log('info', `config reloaded (${changed || 'none'}; ${applied.ok ? 'applied' : `not applied: ${applied.reason}`})`);
+    } catch (err) {
+      log('warn', `Config reload failed (${err?.code ?? 'error'}).`);
+    }
   }, 1500);
 
   const shutdown = async (reason, code) => {
@@ -471,7 +729,11 @@ async function main() {
   process.on('SIGTERM', () => { void shutdown('terminated', EXIT.interrupted); });
   process.on('SIGHUP', () => { void shutdown('hangup', EXIT.interrupted); });
 
-  const { code, signal } = await childExit;
+  const { code, signal } = await (exitPromise ?? new Promise((resolve) => {
+    const closed = () => resolve({ code: 0, signal: null });
+    if (connection.closed) closed();
+    else connection.onClose(closed);
+  }));
   await shutdown(`Antigravity exited: ${signal ?? code}`, EXIT.ok);
 }
 
