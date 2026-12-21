@@ -26,6 +26,9 @@ LOADER_DIR = Path(__file__).resolve().parent / "runtime_loader"
 OVERLAY_DIST = REPO_ROOT / "packages" / "host-overlay" / "dist"
 
 PKG_VERSION_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:[.-]beta[.-](\d+))?$")
+OVERLAY_VERSION_RE = re.compile(
+    r'version\s*:\s*["\'](\d+\.\d+\.\d+(?:\.\d+)?)["\']\s*,\s*brand\s*:\s*["\']Ad Astra["\']'
+)
 
 # name -> (source, archive relative path, is_executable)
 def build_manifest(bundle_dir: str) -> list[tuple[Path, str, bool]]:
@@ -83,6 +86,22 @@ def write_member(archive: zipfile.ZipFile, data: bytes, name: str, executable: b
     archive.writestr(info, data)
 
 
+def verify_overlay_version(overlay_js: bytes, expected_display: str) -> None:
+    """Fail closed when packages/host-overlay/dist/overlay.js is stale."""
+    text = overlay_js.decode("utf-8", errors="ignore")
+    match = OVERLAY_VERSION_RE.search(text)
+    if not match:
+        raise SystemExit(
+            "Could not detect embedded version in overlay.js; rebuild with `npm run build:overlay`."
+        )
+    actual = match.group(1)
+    if actual != expected_display:
+        raise SystemExit(
+            f"Stale overlay.js version: found {actual}, expected {expected_display}. "
+            "Run `npm run build:overlay` before packing."
+        )
+
+
 def build(out_dir: Path, version: str | None) -> Path:
     display = version or read_display_version()
     if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", display):
@@ -94,6 +113,9 @@ def build(out_dir: Path, version: str | None) -> Path:
     manifest = build_manifest(bundle_name)
     for source, _, _ in manifest:
         assert_regular_file(source, "loader input")
+
+    if version is None:
+        verify_overlay_version((OVERLAY_DIST / "overlay.js").read_bytes(), display)
 
     payload: list[tuple[str, bytes, bool]] = []
     for source, arcname, executable in manifest:

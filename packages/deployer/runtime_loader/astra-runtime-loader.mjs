@@ -37,7 +37,9 @@ const attachMode = watchMode || flags.has('--attach');
 
 function log(level, message) {
   if (level === 'debug' && !verbose) return;
-  const stamp = new Date().toISOString().slice(11, 19);
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const stream = level === 'error' || level === 'warn' ? process.stderr : process.stdout;
   stream.write(`[astra ${stamp}] ${message}\n`);
 }
@@ -659,6 +661,18 @@ async function main() {
     process.exit(EXIT.trust);
   }
 
+  let shuttingDown = false;
+  const sessionLog = (level, message) => {
+    if (level === 'warn' && message.startsWith('lost the local DevTools connection')) {
+      if (shuttingDown) return;
+      setTimeout(() => {
+        if (!shuttingDown) log(level, message);
+      }, 1500).unref();
+      return;
+    }
+    log(level, message);
+  };
+
   const session = new RuntimeSession({
     connection,
     sessionId: hub.sessionId,
@@ -667,7 +681,7 @@ async function main() {
     css: overlayCss,
     config,
     deployMeta: { version, source: 'runtime-loader', overlayDistDir: 'runtime_loader/assets' },
-    log,
+    log: sessionLog,
   });
 
   let installed;
@@ -690,7 +704,6 @@ async function main() {
   log('info', 'Quit Antigravity (Cmd+Q) to close the debug port and restore the stock UI.');
   log('info', 'Stopping this loader (Ctrl+C) unloads the theme but leaves Antigravity running with the debug port open.');
 
-  let shuttingDown = false;
   let stamp = configStamp();
   const watcher = setInterval(async () => {
     if (shuttingDown) return;
