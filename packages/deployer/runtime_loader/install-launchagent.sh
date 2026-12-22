@@ -172,12 +172,12 @@ create_launcher() {
   escaped_app="$(sh_single_quote "$target_app")"
 
   if [ "$mode" = "standalone" ]; then
-    local escaped_node escaped_loader escaped_log_dir env_prefix=""
+    local escaped_node escaped_loader escaped_log_dir env_line=""
     escaped_node="$(sh_single_quote "$node_bin")"
     escaped_loader="$(sh_single_quote "$LOADER_SCRIPT")"
     escaped_log_dir="$(sh_single_quote "$LOG_DIR")"
     if [ -n "${AD_ASTRA_HOME:-}" ]; then
-      env_prefix="export AD_ASTRA_HOME=$(sh_single_quote "$AD_ASTRA_HOME")"
+      env_line=$'\n'"export AD_ASTRA_HOME=$(sh_single_quote "$AD_ASTRA_HOME")"
     fi
     cat > "$LAUNCHER_APP/Contents/MacOS/launch" <<EOF
 #!/bin/bash
@@ -199,10 +199,19 @@ LOG_DIR=$escaped_log_dir
 mkdir -p "\$LOG_DIR"
 chmod 0700 "\$LOG_DIR"
 LOADER_SCRIPT=$escaped_loader
-NODE=$escaped_node
-$env_prefix
+NODE=$escaped_node$env_line
 EOF
     cat >> "$LAUNCHER_APP/Contents/MacOS/launch" <<'EOF'
+# Keep logs bounded (rotate at 2 MiB, keep one backup).
+for log_file in "$LOG_DIR/stdout.log" "$LOG_DIR/stderr.log"; do
+  if [ -f "$log_file" ] && [ ! -L "$log_file" ]; then
+    log_size="$(wc -c < "$log_file" 2>/dev/null || echo 0)"
+    if [ "${log_size:-0}" -gt 2097152 ]; then
+      mv -f "$log_file" "$log_file.1"
+    fi
+  fi
+done
+
 # Serialize the process check and spawn. Only remove an observed owner's
 # unique directory; rmdir cannot take a replacement's non-empty lock.
 umask 077
@@ -218,7 +227,7 @@ if ! mkdir "$LOCK" 2>/dev/null; then
     pid=${pid%%.*}
     case "$pid" in ''|*[!0-9]*) exit 1 ;; esac
     if kill -0 "$pid" 2>/dev/null; then
-      case "$(/bin/ps -p "$pid" -o args=)" in
+      case "$(/bin/ps -p "$pid" -o args= 2>/dev/null || true)" in
         *"/Contents/MacOS/launch"*|*"$LOADER_SCRIPT"*) exit 0 ;;
       esac
     fi
@@ -239,9 +248,10 @@ if /bin/ps -ax -o comm=,args= | /usr/bin/awk -v s="$LOADER_SCRIPT" 'index($1, "n
   exit 0
 fi
 if /bin/ps -ax -o comm= | /usr/bin/grep -Fqx "$TARGET_APP/Contents/MacOS/Antigravity"; then
-  # Ignore readiness messages from previous sessions.
-  touch "$LOG_DIR/stdout.log"
+  # Ignore readiness and error messages from previous sessions.
+  touch "$LOG_DIR/stdout.log" "$LOG_DIR/stderr.log"
   offset=$(( $(wc -c < "$LOG_DIR/stdout.log") + 1 ))
+  err_offset=$(( $(wc -c < "$LOG_DIR/stderr.log") + 1 ))
   nohup "$NODE" "$LOADER_SCRIPT" --attach "$TARGET_APP" >>"$LOG_DIR/stdout.log" 2>>"$LOG_DIR/stderr.log" </dev/null &
   LOADER_PID=$!
   deadline=$((SECONDS + 5))
@@ -253,7 +263,14 @@ if /bin/ps -ax -o comm= | /usr/bin/grep -Fqx "$TARGET_APP/Contents/MacOS/Antigra
     sleep 0.2
   done
   if ! wait "$LOADER_PID"; then
-    /usr/bin/osascript -e 'display dialog "Ad Astra could not attach. Quit Antigravity (Cmd+Q) and click Antigravity Ad Astra again." with title "Antigravity Ad Astra" buttons {"OK"} default button "OK"' >/dev/null 2>&1 || true
+    dialog_msg="Ad Astra could not attach. Quit Antigravity (Cmd+Q) and click Antigravity Ad Astra again."
+    if tail -c "+$err_offset" "$LOG_DIR/stderr.log" 2>/dev/null | /usr/bin/grep -Fq 'did not write its DevTools port record'; then
+      dialog_msg="Antigravity is already running without a local DevTools port. Quit Antigravity (Cmd+Q) and click Antigravity Ad Astra again."
+    fi
+    choice="$(/usr/bin/osascript -e "display dialog \"$dialog_msg\" with title \"Antigravity Ad Astra\" buttons {\"View Log\", \"OK\"} default button \"OK\"" 2>/dev/null || true)"
+    if [[ "$choice" == *"View Log"* ]]; then
+      /usr/bin/open "$LOG_DIR" >/dev/null 2>&1 || true
+    fi
     exit 1
   fi
 else
@@ -293,6 +310,17 @@ EOF
     icon_xml=$'  <key>CFBundleIconFile</key>\n  <string>icon.icns</string>\n'
   fi
 
+  local bundle_version="1.0"
+  if [ -f "$SCRIPT_DIR/VERSION" ] && [ ! -L "$SCRIPT_DIR/VERSION" ]; then
+    local raw_ver
+    raw_ver="$(tr -d ' \t\r\n' < "$SCRIPT_DIR/VERSION" 2>/dev/null || true)"
+    if [[ "$raw_ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+      bundle_version="$raw_ver"
+    fi
+  fi
+  local x_bundle_version
+  x_bundle_version="$(xml_escape "$bundle_version")"
+
   cat > "$LAUNCHER_APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -309,9 +337,9 @@ EOF
   <key>CFBundleExecutable</key>
   <string>launch</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.0</string>
+  <string>$x_bundle_version</string>
   <key>CFBundleVersion</key>
-  <string>1</string>
+  <string>$x_bundle_version</string>
   <key>LSUIElement</key>
   <true/>
 $icon_xml</dict>
