@@ -549,6 +549,50 @@ async function runWatchLoop({ app, version, overlayJs, overlayCss, initialConfig
   }
 }
 
+export function createDisconnectWarningGuard({ log, delayMs = 1500 }) {
+  let suppressed = false;
+  let pendingMessage = null;
+  let timer = null;
+
+  const clearPending = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    pendingMessage = null;
+  };
+
+  const sessionLog = (level, message) => {
+    if (level === 'warn' && message.startsWith('lost the local DevTools connection')) {
+      if (suppressed || pendingMessage !== null) return;
+      pendingMessage = message;
+      timer = setTimeout(() => {
+        const msg = pendingMessage;
+        clearPending();
+        if (!suppressed && msg) log('warn', msg);
+      }, delayMs);
+      timer.unref?.();
+      return;
+    }
+    log(level, message);
+  };
+
+  const finish = ({ suppress }) => {
+    if (suppress) {
+      suppressed = true;
+      clearPending();
+      return;
+    }
+    if (pendingMessage !== null) {
+      const msg = pendingMessage;
+      clearPending();
+      log('warn', msg);
+    }
+  };
+
+  return { sessionLog, finish };
+}
+
 async function main() {
   const { version, source: versionSource } = resolveVersion();
 
@@ -662,16 +706,7 @@ async function main() {
   }
 
   let shuttingDown = false;
-  const sessionLog = (level, message) => {
-    if (level === 'warn' && message.startsWith('lost the local DevTools connection')) {
-      if (shuttingDown) return;
-      setTimeout(() => {
-        if (!shuttingDown) log(level, message);
-      }, 1500).unref();
-      return;
-    }
-    log(level, message);
-  };
+  const disconnectWarning = createDisconnectWarningGuard({ log });
 
   const session = new RuntimeSession({
     connection,
@@ -681,7 +716,7 @@ async function main() {
     css: overlayCss,
     config,
     deployMeta: { version, source: 'runtime-loader', overlayDistDir: 'runtime_loader/assets' },
-    log: sessionLog,
+    log: disconnectWarning.sessionLog,
   });
 
   let installed;
@@ -720,10 +755,11 @@ async function main() {
     }
   }, 1500);
 
-  const shutdown = async (reason, code) => {
+  const shutdown = async (reason, code, { suppressDisconnectWarning = false } = {}) => {
     if (shuttingDown) return;
     shuttingDown = true;
     clearInterval(watcher);
+    disconnectWarning.finish({ suppress: suppressDisconnectWarning });
     if (reason === 'interrupt') {
       log('info', 'Ctrl+C: removing the theme now. Antigravity keeps running with its debug port open.');
       log('info', 'Quit Antigravity (Cmd+Q) to close that port.');
@@ -738,20 +774,36 @@ async function main() {
     process.exit(code);
   };
 
-  process.on('SIGINT', () => { void shutdown('interrupt', EXIT.interrupted); });
-  process.on('SIGTERM', () => { void shutdown('terminated', EXIT.interrupted); });
-  process.on('SIGHUP', () => { void shutdown('hangup', EXIT.interrupted); });
+  process.on('SIGINT', () => { void shutdown('interrupt', EXIT.interrupted, { suppressDisconnectWarning: true }); });
+  process.on('SIGTERM', () => { void shutdown('terminated', EXIT.interrupted, { suppressDisconnectWarning: true }); });
+  process.on('SIGHUP', () => { void shutdown('hangup', EXIT.interrupted, { suppressDisconnectWarning: true }); });
 
-  const { code, signal } = await (exitPromise ?? new Promise((resolve) => {
-    const closed = () => resolve({ code: 0, signal: null });
-    if (connection.closed) closed();
-    else connection.onClose(closed);
-  }));
-  await shutdown(`Antigravity exited: ${signal ?? code}`, EXIT.ok);
+  if (exitPromise) {
+    const { code, signal } = await exitPromise;
+    const normalExit = code === 0 && signal == null;
+    await shutdown(`Antigravity exited: ${signal ?? code}`, EXIT.ok, { suppressDisconnectWarning: normalExit });
+  } else {
+    await new Promise((resolve) => {
+      if (connection.closed) resolve();
+      else connection.onClose(resolve);
+    });
+    await shutdown('attach-disconnected', EXIT.ok, { suppressDisconnectWarning: false });
+  }
 }
 
-main().catch((err) => {
-  // Deliberately no stack and no details: they can carry endpoints and paths.
-  log('error', `Unexpected failure (${err?.code ?? 'error'}).`);
-  process.exit(1);
-});
+function isDirectExecution() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isDirectExecution()) {
+  main().catch((err) => {
+    // Deliberately no stack and no details: they can carry endpoints and paths.
+    log('error', `Unexpected failure (${err?.code ?? 'error'}).`);
+    process.exit(1);
+  });
+}

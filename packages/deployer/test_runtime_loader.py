@@ -530,5 +530,49 @@ class PrivacyAndDiagnosticsTests(unittest.TestCase):
         self.assertNotIn("Full Terminal output from a `--verbose` run", en)
 
 
+class DisconnectWarningTests(unittest.TestCase):
+    """Locks in disconnect warning behavior for attach vs launch exits."""
+
+    def test_disconnect_warning_suppression_and_flush(self) -> None:
+        script = r"""
+import assert from 'node:assert/strict';
+import { createDisconnectWarningGuard } from './astra-runtime-loader.mjs';
+
+const msg = 'lost the local DevTools connection; the overlay will not follow navigation until the loader is restarted';
+
+// 1. Intentional exit (SIGINT/SIGTERM) or child exit code 0 suppresses pending warning.
+{
+  const logs = [];
+  const guard = createDisconnectWarningGuard({ log: (level, text) => logs.push([level, text]), delayMs: 500 });
+  guard.sessionLog('warn', msg);
+  assert.deepEqual(logs, []);
+  guard.finish({ suppress: true });
+  await new Promise((r) => setTimeout(r, 60));
+  assert.deepEqual(logs, []);
+}
+
+// 2. Unexpected --attach disconnect or non-zero child exit flushes warning immediately.
+{
+  const logs = [];
+  const guard = createDisconnectWarningGuard({ log: (level, text) => logs.push([level, text]), delayMs: 1500 });
+  guard.sessionLog('warn', msg);
+  assert.deepEqual(logs, []);
+  guard.finish({ suppress: false });
+  assert.deepEqual(logs, [['warn', msg]]);
+}
+
+// 3. Delayed warning still fires if process stays alive past delayMs.
+{
+  const logs = [];
+  const guard = createDisconnectWarningGuard({ log: (level, text) => logs.push([level, text]), delayMs: 20 });
+  guard.sessionLog('warn', msg);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(logs, [['warn', msg]]);
+}
+"""
+        result = run_node(["--input-type=module", "-e", script], cwd=LOADER_DIR, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
