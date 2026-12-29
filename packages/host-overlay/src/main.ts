@@ -13,6 +13,13 @@ import {
 } from './dom-adapters/host-adapter';
 import { HostDomObserver } from './dom-adapters/host-observer';
 import { canReuseWorkstation, invalidateGeometryCache, hasDetachedCrtMonitor, isInternalResizePulse, syncComposerVeils, syncSidebarTaskStatuses, tagHostModules } from './dom-adapters/host-tagger';
+import {
+  getCachedSshRemoteInfo,
+  refreshSshRemoteInfo,
+  resetSshRemoteCache,
+  syncSshRemoteRootAttr,
+  type SshRemoteInfo,
+} from './dom-adapters/ssh-remote';
 import { copyLayoutSnapshotToClipboard } from './dom-adapters/layout-snapshot';
 import { playRelaySound } from './effects/audio';
 import { dismissBootSplash, hasBootedInSession, playBootSplash } from './effects/boot-splash';
@@ -108,6 +115,7 @@ export interface AdAstraPublicApi {
   listPresets: () => PhasePreset[];
   getSweepReport: () => CssomSweepReport;
   getBootstrapMeta: () => DeployBootstrapMeta;
+  getSshRemoteInfo: () => SshRemoteInfo;
   copyLayoutSnapshot: () => Promise<boolean>;
   applyExternalConfig: (next: Partial<AstraConfig>) => void;
   __applyExternalConfig: (next: Partial<AstraConfig>) => void;
@@ -228,6 +236,7 @@ class AdAstraRuntime {
     this.prismResizePulse = false;
     resetObsidianPrismInterop();
     resetTelemetryInterop();
+    resetSshRemoteCache();
     document.documentElement.classList.remove('adastra-interacting');
     document.documentElement.classList.remove('adastra-unfocused');
     this.store.clearTypographyOverrides();
@@ -296,6 +305,7 @@ class AdAstraRuntime {
         syncNativeTitleBarOverlay(current.enabled, preset);
         tagHostModules(current.enabled);
         this.syncVintageDecksState(current.enabled, this.resolveStreamingState(), preset);
+        this.syncSshRemoteState(true);
       });
     };
     this.hydrationTimer = window.setTimeout(sweep, 800);
@@ -342,7 +352,10 @@ class AdAstraRuntime {
     );
     if (report) this.lastSweep = report;
 
-    safeRun('stageLayer', () => syncStageLayer(cfg.enabled, preset));
+    const sshInfo = getCachedSshRemoteInfo();
+    const sshHost = cfg.enabled && sshInfo.isRemote ? sshInfo.host : null;
+    safeRun('sshRootAttr', () => syncSshRemoteRootAttr(cfg.enabled, sshInfo));
+    safeRun('stageLayer', () => syncStageLayer(cfg.enabled, preset, sshHost));
     safeRun('canvasFx', () => {
       if (cfg.enabled) {
         this.canvasFx.start(
@@ -378,6 +391,9 @@ class AdAstraRuntime {
     safeRun('prismRimSync', () => this.notifyPrismRimRadiusChange(cfg.enabled, preset.id));
     safeRun('telemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
     safeRun('scheduleBaseline', () => this.scheduleWatcher.syncBaseline(this.store));
+    if (cfg.enabled) {
+      safeRun('sshRemoteRefresh', () => this.syncSshRemoteState(false));
+    }
 
     if (!cfg.motion || isPrefersReducedMotion()) {
       clearPhaseWave();
@@ -519,7 +535,21 @@ class AdAstraRuntime {
     });
   }
 
+  private syncSshRemoteState(force = false): void {
+    void refreshSshRemoteInfo((info) => {
+      if (this.booting) return;
+      const cfg = this.store.getConfig();
+      const preset = this.store.getActivePreset();
+      const host = cfg.enabled && info.isRemote ? info.host : null;
+      safeRun('sshRootAttr', () => syncSshRemoteRootAttr(cfg.enabled, info));
+      safeRun('sshStageLayer', () => syncStageLayer(cfg.enabled, preset, host));
+      safeRun('sshDecks', () => this.syncVintageDecksState(cfg.enabled, this.resolveStreamingState(), preset));
+    }, force);
+  }
+
   private syncVintageDecksState(enabled: boolean, streaming: boolean, preset: PhasePreset): void {
+    const sshInfo = getCachedSshRemoteInfo();
+    const sshHost = enabled && sshInfo.isRemote ? sshInfo.host : null;
     syncVintageDecks(enabled, streaming, preset, {
       onCyclePhase: () => {
         this.store.cyclePreset();
@@ -545,7 +575,7 @@ class AdAstraRuntime {
         const cfg = this.store.getConfig();
         playCrtViewTransition(cfg.enabled, cfg.motion, kind, this.store.getActivePreset());
       },
-    });
+    }, sshHost);
   }
 
   private syncHome(cfg: AstraConfig, preset: PhasePreset, effectiveHomeStyle = resolveHomeStyle(cfg.homeStyle)): void {
@@ -694,6 +724,7 @@ class AdAstraRuntime {
         skippedNonColorVars: [...this.lastSweep.skippedNonColorVars],
       }),
       getBootstrapMeta: () => this.bridge.getDeployMeta(),
+      getSshRemoteInfo: () => getCachedSshRemoteInfo(),
       copyLayoutSnapshot: () => copyLayoutSnapshotToClipboard(),
       applyExternalConfig: applyExternalBound,
       __applyExternalConfig: applyExternalBound,
@@ -751,6 +782,9 @@ class AdAstraRuntime {
         document.documentElement.classList.remove('adastra-unfocused');
         this.canvasFx.setWindowFocused(true);
         safeRun('focusClock', () => refreshStageClock());
+        if (this.store.getConfig().enabled) {
+          safeRun('focusSshRemote', () => this.syncSshRemoteState(false));
+        }
       },
       { signal }
     );
@@ -959,6 +993,9 @@ class AdAstraRuntime {
       this.syncHome(cfg, preset);
       safeRun('obsBadge', () => this.syncTopbarBadge(cfg.enabled, streaming, preset));
       safeRun('obsTelemetryInterop', () => syncTelemetryInterop(cfg.enabled, preset, cfg.telemetry));
+      if (cfg.enabled) {
+        safeRun('obsSshRemote', () => this.syncSshRemoteState(false));
+      }
     };
 
     const handleUrgentViewSwitch = (): boolean => {

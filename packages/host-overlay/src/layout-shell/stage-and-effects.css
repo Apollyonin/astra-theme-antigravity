@@ -367,6 +367,42 @@ html[data-astra-engine="on"][data-astra-streaming="1"] .adastra-rib-beacon {
   color: var(--astra-ochre);
 }
 
+.adastra-rib-ssh {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  max-width: 240px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--astra-teal) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--astra-teal) 56%, transparent);
+  color: var(--astra-teal);
+  font-family: var(--astra-font-stamp);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adastra-rib-ssh[hidden] {
+  display: none !important;
+}
+
+html[data-astra-engine="on"]:is([data-astra-preset="rhine"], [data-astra-preset="stasis"]) .adastra-rib-ssh {
+  background: color-mix(in srgb, var(--astra-ochre) 18%, transparent);
+  border-color: color-mix(in srgb, var(--astra-ochre) 58%, transparent);
+  color: var(--astra-ochre);
+}
+
+html[data-astra-engine="on"]:is([data-astra-preset="monochrome"], [data-astra-preset="cathode"]) .adastra-rib-ssh {
+  background: rgba(240, 240, 240, 0.12);
+  border-color: rgba(240, 240, 240, 0.42);
+  color: var(--astra-chrome-ink);
+}
+
 html[data-astra-engine="on"][data-astra-dark="1"] .adastra-stage-ripples {
   opacity: 0.72;
 }

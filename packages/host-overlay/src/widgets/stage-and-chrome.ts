@@ -91,7 +91,7 @@ function ensurePrismFilterDefs(enabled: boolean): void {
   if (!existing) document.body.appendChild(svg);
 }
 
-export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
+export function syncStageLayer(enabled: boolean, preset: PhasePreset, sshHost?: string | null): void {
   ensurePrismFilterDefs(enabled);
   if (!enabled || !document.body) {
     document.getElementById('adastra-topbar-drag-strip')?.remove();
@@ -174,6 +174,7 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
     ribbon.innerHTML =
       '<span class="adastra-rib-left">' +
         '<span class="adastra-rib-beacon"></span>' +
+        '<span class="adastra-rib-ssh" id="adastra-rib-ssh" hidden></span>' +
         '<span><span class="adastra-rib-stripe" aria-hidden="true"></span> RHINE LAB PIONEER PROJECT // <span class="adastra-rib-phase" id="adastra-rib-phase">TRIMOUNT DOME</span></span>' +
       '</span>' +
       '<span class="adastra-rib-mid">' +
@@ -183,6 +184,20 @@ export function syncStageLayer(enabled: boolean, preset: PhasePreset): void {
         '<span id="adastra-rib-optics" class="adastra-rib-optics">OPTICS // LIVE</span>' +
       '</span>';
     document.body.appendChild(ribbon);
+  }
+
+  const ribSsh = document.getElementById('adastra-rib-ssh') as HTMLElement | null;
+  if (ribSsh) {
+    const hostText = typeof sshHost === 'string' && sshHost.trim() ? sshHost.trim() : '';
+    if (hostText) {
+      ribSsh.hidden = false;
+      ribSsh.textContent = `SSH // ${hostText}`;
+      ribSsh.title = `当前 SSH 远程主机：${hostText}`;
+    } else {
+      ribSsh.hidden = true;
+      ribSsh.textContent = '';
+      ribSsh.removeAttribute('title');
+    }
   }
 
   const phEl = document.getElementById('adastra-rib-phase');
