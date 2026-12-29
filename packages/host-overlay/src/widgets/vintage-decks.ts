@@ -31,6 +31,8 @@ let lastLoginHudPhaseText = '';
 let lastDeckStreamState = '';
 let lastDeckPhaseText = '';
 let lastDeckBackState = '';
+let lastDeckSshHost = '';
+let sshCopyResetTimer = 0;
 let subviewEntered = false;
 let wasInHostSubview = false;
 let lastConvEl: HTMLElement | null = null;
@@ -86,6 +88,16 @@ function applyDeckThemeVars(host: HTMLElement, preset: PhasePreset): void {
   host.style.setProperty('--deck-ochre', p.ochre);
   host.style.setProperty('--deck-teal', p.teal);
   host.style.setProperty('--deck-led-idle', preset.id === 'stasis' || preset.id === 'cathode' ? p.accent : preset.id === 'monochrome' ? '#161616' : p.teal);
+  host.style.setProperty(
+    '--deck-ssh-accent',
+    preset.id === 'monochrome'
+      ? p.chromeInk
+      : preset.id === 'cathode'
+        ? p.accent
+        : preset.id === 'rhine' || preset.id === 'stasis'
+          ? p.ochre
+          : p.teal
+  );
   host.style.setProperty('--deck-specular', isDark ? 'rgba(244, 242, 234, 0.08)' : 'rgba(255, 255, 255, 0.55)');
   host.style.setProperty('--deck-inset-bot', isDark ? 'rgba(0, 0, 0, 0.48)' : 'rgba(22, 24, 28, 0.14)');
   host.style.setProperty(
@@ -632,7 +644,8 @@ function mountLaunchPod(preset: PhasePreset, callbacks: VintageDecksCallbacks): 
 function mountCommandDeck(
   streaming: boolean,
   preset: PhasePreset,
-  callbacks: VintageDecksCallbacks
+  callbacks: VintageDecksCallbacks,
+  sshHost: string | null = null
 ): void {
   let host = document.getElementById(COMMAND_DECK_HOST_ID);
   let shadow: ShadowRoot;
@@ -844,6 +857,86 @@ function mountCommandDeck(
           border-right: 1px dashed var(--deck-line, #c6c1b3);
           flex-shrink: 0;
         }
+        .deck-ssh-wrap {
+          display: inline-flex;
+          align-items: center;
+          padding-right: 10px;
+          margin-right: 2px;
+          border-right: 1px dashed var(--deck-line, #c6c1b3);
+          flex-shrink: 0;
+        }
+        .deck-ssh-wrap[hidden] {
+          display: none;
+        }
+        .deck-ssh-badge {
+          -webkit-app-region: no-drag;
+          height: 33px;
+          max-width: 220px;
+          padding: 0 10px;
+          border-radius: var(--deck-keycap-radius, 9px);
+          border: 1px solid var(--deck-launch-border, rgba(244, 242, 234, 0.2));
+          border-bottom: 2.5px solid var(--deck-ssh-accent, var(--deck-teal, #74b8ae));
+          background: var(--deck-launch-bg, var(--deck-chrome, #16181c));
+          color: var(--deck-chrome-ink, #f4f2ea);
+          font-family: var(--astra-font-display, 'Saira Variable', 'Tektur Variable', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif);
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          cursor: pointer;
+          white-space: nowrap;
+          overflow: hidden;
+          box-sizing: border-box;
+          box-shadow: inset 0 1px 0 var(--deck-keycap-rim, rgba(255, 255, 255, 0.14));
+          transition: transform 150ms cubic-bezier(0.34, 1.38, 0.64, 1), border-color 140ms ease, box-shadow 140ms ease;
+        }
+        .deck-ssh-badge:hover {
+          transform: translateY(-1px);
+          border-color: var(--deck-ssh-accent, var(--deck-teal, #74b8ae));
+          box-shadow: 0 0 0 2px color-mix(in srgb, var(--deck-ssh-accent, #74b8ae) 24%, transparent);
+        }
+        .deck-ssh-badge:active {
+          transform: translateY(1px) scale(0.975);
+          border-bottom-width: 1px;
+          transition-duration: 75ms;
+        }
+        .deck-ssh-badge:focus-visible {
+          outline: 2px solid var(--deck-accent, #b93a32);
+          outline-offset: 2px;
+        }
+        .deck-ssh-badge.copied .ssh-tag {
+          color: var(--deck-ochre, #e59a38);
+        }
+        .ssh-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: var(--deck-ssh-accent, var(--deck-teal, #74b8ae));
+          box-shadow: 0 0 6px var(--deck-ssh-accent, var(--deck-teal, #74b8ae));
+          flex-shrink: 0;
+        }
+        .ssh-tag {
+          font-family: var(--astra-font-stamp, 'AstraHUD-Telemetry', 'JetBrains Mono Variable', monospace);
+          font-size: 9.5px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          color: var(--deck-ssh-accent, var(--deck-teal, #74b8ae));
+          padding-right: 6px;
+          border-right: 1px solid color-mix(in srgb, var(--deck-ssh-accent, #74b8ae) 36%, transparent);
+          flex-shrink: 0;
+        }
+        .ssh-host {
+          font-family: var(--astra-font-display, 'Saira Variable', 'Tektur Variable', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif);
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
         .deck-back-btn {
           -webkit-app-region: no-drag;
           height: 33px;
@@ -996,12 +1089,13 @@ function mountCommandDeck(
         :host([data-motion="off"]) .keycap::after,
         :host([data-motion="off"]) .deck-back-btn,
         :host([data-motion="off"]) .deck-back-btn svg,
+        :host([data-motion="off"]) .deck-ssh-badge,
         :host([data-motion="off"]) .util-btn {
           transition: none !important;
         }
         @media (prefers-reduced-motion: reduce) {
           .stream-led, .stream-led::after { animation: none !important; }
-          .keycap, .keycap::after, .deck-back-btn, .deck-back-btn svg, .util-btn { transition: none !important; }
+          .keycap, .keycap::after, .deck-back-btn, .deck-back-btn svg, .deck-ssh-badge, .util-btn { transition: none !important; }
         }
       </style>
       <div class="deck">
@@ -1012,6 +1106,13 @@ function mountCommandDeck(
               <path d="M6.5 8H13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
             <span>返回</span>
+          </button>
+        </div>
+        <div class="deck-ssh-wrap" id="deck-ssh-wrap" hidden>
+          <button type="button" class="deck-ssh-badge" id="deck-ssh-badge" title="点击复制当前 SSH 主机名">
+            <span class="ssh-dot" aria-hidden="true"></span>
+            <span class="ssh-tag" id="deck-ssh-tag">SSH</span>
+            <span class="ssh-host" id="deck-ssh-host"></span>
           </button>
         </div>
         <div class="keycap-rail-wrap" id="keycap-rail-wrap">
@@ -1041,6 +1142,32 @@ function mountCommandDeck(
       e.preventDefault();
       e.stopPropagation();
       triggerBackNavigation(callbacks);
+    });
+    shadow.getElementById('deck-ssh-badge')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      callbacks.onKeyClick();
+      const hostValue = lastDeckSshHost;
+      if (!hostValue) return;
+      try {
+        void navigator.clipboard?.writeText?.(hostValue)?.catch?.(() => {});
+      } catch {
+        // Ignore clipboard denial in restricted contexts
+      }
+      const badgeEl = shadow.getElementById('deck-ssh-badge');
+      const tagEl = shadow.getElementById('deck-ssh-tag');
+      if (badgeEl) badgeEl.classList.add('copied');
+      if (tagEl) tagEl.textContent = 'COPIED';
+      if (sshCopyResetTimer) {
+        window.clearTimeout(sshCopyResetTimer);
+      }
+      sshCopyResetTimer = window.setTimeout(() => {
+        sshCopyResetTimer = 0;
+        const liveHost = document.getElementById(COMMAND_DECK_HOST_ID)?.shadowRoot;
+        liveHost?.getElementById('deck-ssh-badge')?.classList.remove('copied');
+        const liveTag = liveHost?.getElementById('deck-ssh-tag');
+        if (liveTag) liveTag.textContent = 'SSH';
+      }, 1400);
     });
     shadow.getElementById('deck-phase-btn')?.addEventListener('click', (e) => {
       e.preventDefault();
@@ -1212,6 +1339,7 @@ function mountCommandDeck(
     lastDeckStreamState = '';
     lastDeckPhaseText = '';
     lastDeckBackState = '';
+    lastDeckSshHost = '';
   } else {
     shadow = host.shadowRoot!;
   }
@@ -1220,6 +1348,28 @@ function mountCommandDeck(
   if (lastDeckThemeId !== preset.id) {
     lastDeckThemeId = preset.id;
     applyDeckThemeVars(host, preset);
+  }
+
+  const normalizedSshHost = typeof sshHost === 'string' && sshHost.trim() ? sshHost.trim() : '';
+  if (normalizedSshHost !== lastDeckSshHost) {
+    lastDeckSshHost = normalizedSshHost;
+    const sshWrap = shadow.getElementById('deck-ssh-wrap') as HTMLElement | null;
+    const sshBadge = shadow.getElementById('deck-ssh-badge') as HTMLElement | null;
+    const sshTagEl = shadow.getElementById('deck-ssh-tag');
+    const sshHostEl = shadow.getElementById('deck-ssh-host');
+    if (sshCopyResetTimer) {
+      window.clearTimeout(sshCopyResetTimer);
+      sshCopyResetTimer = 0;
+    }
+    if (sshBadge) {
+      sshBadge.classList.remove('copied');
+      sshBadge.title = normalizedSshHost
+        ? `当前 SSH 远程主机：${normalizedSshHost}（点击复制）`
+        : '点击复制当前 SSH 主机名';
+    }
+    if (sshTagEl) sshTagEl.textContent = 'SSH';
+    if (sshHostEl) sshHostEl.textContent = normalizedSshHost;
+    if (sshWrap) sshWrap.hidden = !normalizedSshHost;
   }
 
   const nextStreamClass = streaming ? 'stream-led busy' : 'stream-led';
@@ -1546,12 +1696,17 @@ export function syncVintageDecks(
   enabled: boolean,
   streaming: boolean,
   preset: PhasePreset,
-  callbacks: VintageDecksCallbacks
+  callbacks: VintageDecksCallbacks,
+  sshHost?: string | null
 ): void {
   const hasWorkstation = Boolean(document.querySelector('[data-astra-shell="workstation"]'));
   if (!enabled || !hasWorkstation || !document.body) {
     commandDeckCleanup?.();
     commandDeckCleanup = null;
+    if (sshCopyResetTimer) {
+      window.clearTimeout(sshCopyResetTimer);
+      sshCopyResetTimer = 0;
+    }
     suppressRailClickUntil = 0;
     document.getElementById(COMMAND_DECK_HOST_ID)?.remove();
     document.getElementById(UTILITY_POD_HOST_ID)?.remove();
@@ -1562,6 +1717,7 @@ export function syncVintageDecks(
     lastDeckStreamState = '';
     lastDeckPhaseText = '';
     lastDeckBackState = '';
+    lastDeckSshHost = '';
     subviewEntered = false;
     wasInHostSubview = false;
     cachedNativeBackBtn = null;
@@ -1571,5 +1727,5 @@ export function syncVintageDecks(
   }
 
   mountLaunchPod(preset, callbacks);
-  mountCommandDeck(streaming, preset, callbacks);
+  mountCommandDeck(streaming, preset, callbacks, sshHost ?? null);
 }
